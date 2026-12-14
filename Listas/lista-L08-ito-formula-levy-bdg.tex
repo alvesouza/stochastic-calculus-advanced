@@ -1,0 +1,519 @@
+% =============================================================================
+% L08 --- It\^o's formula, L\'evy's characterisation, Dambis--Dubins--Schwarz and BDG: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L08-ito-formula-levy-bdg.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L08-ito-formula-levy-bdg-gabarito
+%                         "\def\buildkey{}\input{lista-L08-ito-formula-levy-bdg.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L08-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L08 --- It\^o's formula, L\'evy's characterisation, Dambis--Dubins--Schwarz and BDG}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L08\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\sloppy\noindent\textbf{Instructions.} Ten exercises on Class 08 (\texttt{rules/}\allowbreak\texttt{08\_ito-formula-levy-bdg.md}, deck
+\texttt{Aula/class-08/}\allowbreak\texttt{class-08-ito-formula-levy-bdg.tex}): It\^o's formula (moments, products with finite-variation
+factors, functions of the running maximum), L\'evy's characterisation, the Dambis--Dubins--Schwarz time change, the Davis and
+Burkholder--Davis--Gundy inequalities, Feynman--Kac-type exponential functionals, L\'evy's area, and Bessel processes (recurrence and
+transience). Eight are book exercises (\O ksendal, \textit{Stochastic Differential Equations}, 6th ed.; Klebaner, \textit{Introduction to
+Stochastic Calculus with Applications}, 3rd ed.; Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}), reproduced verbatim
+after a source line; anything a statement refers to follows it in a \emph{Referenced material} block. Two (Questions~7 and~10) are original and
+marked as such. Difficulty: Questions 1--3 basic, 4--8 medium, 9--10 hard. Every number in the answer key is reproduced by
+\texttt{Listas/check/L08-check.py} (exact computation, ODE/quadrature and seeded simulation). Show every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{Brownian moments from It\^o's formula.}
+\fonte{B.~\O ksendal, \textit{Stochastic Differential Equations: An Introduction with Applications}, 6th ed., Universitext, Springer 2003
+(sixth corrected printing 2013), Ch.~4, Exercise 4.5, printed p.~56 [PDF p.~87]; answer in the book's ``Solutions and Additional Hints''. Basic.}
+\textbf{4.5.*} Let $B_t\in\R$, $B_0=0$. Define
+\[
+\beta_k(t)=E[B_t^k];\qquad k=0,1,2,\dots;\ t\ge0 .
+\]
+Use It\^o's formula to prove that
+\[
+\beta_k(t)=\tfrac12k(k-1)\int_0^t\beta_{k-2}(s)\,ds;\qquad k\ge2 .
+\]
+\begin{enumerate}[label=\alph*)]
+\item Deduce that
+\[
+E[B_t^4]=3t^2\qquad(\text{see (2.2.14)})
+\]
+and find
+\[
+E[B_t^6].
+\]
+\item Show that
+\[
+E[B(t)^{2k+1}]=0
+\]
+and
+\[
+E[B(t)^{2k}]=\frac{(2k)!\,t^k}{2^kk!};\qquad k=1,2,\dots
+\]
+(Compare with Exercise 2.8.)
+\end{enumerate}
+\begin{refmaterial}
+\O ksendal, p.~14 [PDF p.~45]: ``$E^x[|B_t-B_s|^4]=n(n+2)|t-s|^2$.'' (2.2.14) (for $n$-dimensional Brownian motion; here $n=1$). Exercise 2.8
+is a comparison pointer (moments via the characteristic function) and is not needed.
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $f_k(x)=x^k$; $\mathcal V(0,t)$ as in \O ksendal Definition 3.1.4 (progressive, $E\int_0^tf^2\,ds<\infty$).
+\end{notacao}
+\passo{1 --- It\^o}{For $k\ge2$, It\^o's formula for $f_k(B_t)$ gives $B_t^k=\int_0^tkB_s^{k-1}\,dB_s+\frac12k(k-1)\int_0^tB_s^{k-2}\,ds$.}
+\passo{2 --- the stochastic integral has mean $0$}{$E\int_0^tB_s^{2k-2}ds=\int_0^tE B_s^{2k-2}ds<\infty$, so $B^{k-1}\in\mathcal V(0,t)$ and its It\^o integral is an $L^2$
+martingale with mean $0$. Taking expectations and using Fubini,
+$\beta_k(t)=\frac12k(k-1)\int_0^t\beta_{k-2}(s)\,ds$.}
+\passo{3 --- a)}{$\beta_0=1$, $\beta_2(t)=\int_0^t1\,ds=t$, $\beta_4(t)=6\int_0^ts\,ds=3t^2$, $\beta_6(t)=15\int_0^t3s^2\,ds=15t^3$.}
+\passo{4 --- b)}{$\beta_1=E B_t=0$, and the recursion maps odd indices to odd indices, so $\beta_{2k+1}\equiv0$. For even indices, induction: if
+$\beta_{2k-2}(s)=\frac{(2k-2)!}{2^{k-1}(k-1)!}s^{k-1}$, then
+\[
+\beta_{2k}(t)=k(2k-1)\frac{(2k-2)!}{2^{k-1}(k-1)!}\cdot\frac{t^k}k=\frac{(2k-1)!}{2^{k-1}(k-1)!}t^k=\frac{(2k)!}{2^kk!}t^k .
+\]}
+\passo{5 --- answer}{$E B_t^4=3t^2$, $E B_t^6=15t^3$, odd moments vanish, $E B_t^{2k}=(2k)!t^k/(2^kk!)=(2k-1)!!\,t^k$. Agrees with the book's answer and with
+L04 Question~1.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``It\^o's formula''; OK \S4.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{$\int\mathrm{sign}(B)\,dB$ is a Brownian motion.}
+\fonte{F.~C.~Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed., Imperial College Press 2012, Ch.~7, Exercise 7.12,
+printed p.~212 [PDF p.~227]; no answer in the book. Basic.}
+\textbf{Exercise 7.12:} Let $B(t)$ be a Brownian motion, $X(t)=\int_0^t\mathrm{sign}(B(s))\,dB(s)$. Show that $X$ is also a Brownian motion.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\mathrm{sign}(x)=1$ for $x>0$, $-1$ for $x<0$; the value at $0$ is irrelevant (Step~1).
+\end{notacao}
+\passo{1 --- the integral and its bracket}{$H_s=\mathrm{sign}(B_s)$ is progressive and bounded, so $X$ is a continuous $L^2$ martingale with
+$\langle X\rangle_t=\int_0^tH_s^2\,ds$. By Fubini, $E\int_0^t\ind_{\{B_s=0\}}ds=\int_0^tP(B_s=0)\,ds=0$, so a.s.\ $H_s^2=1$ for Lebesgue-a.e.\ $s$ and
+$\langle X\rangle_t=t$.}
+\passo{2 --- L\'evy's characterisation}{For $u\in\R$, $Z_t=\exp(iuX_t+\frac{u^2}2t)$ satisfies, by It\^o, $dZ=iuZ\,dX$ (the $dt$ terms cancel because $d\langle X\rangle_t=dt$); $|Z_t|=e^{u^2t/2}$
+is bounded on compacts, so $Z$ is a martingale and $E[e^{iu(X_t-X_s)}\mid\F_s]=e^{-u^2(t-s)/2}$. Hence $X_t-X_s$ is $N(0,t-s)$ and independent of $\F_s$;
+$X_0=0$ and $X$ is continuous: $X$ is an $(\F_t)$-Brownian motion.}
+\passo{3 --- answer and remark}{$X$ is a Brownian motion. It is not $B$, nor $-B$; by Tanaka's formula (Class 13), $X=|B|-L$ with $L$ the local time at $0$, so
+$\F^X\subseteq\F^{|B|}\subsetneq\F^B$: a Brownian motion in a strictly larger filtration.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``L\'evy's characterisation'' (examples); KL \S7.6.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{A deterministic time change turns a Wiener integral into a Brownian motion.}
+\fonte{F.~C.~Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed., Ch.~7, Exercise 7.13, printed p.~212 [PDF p.~227];
+no answer in the book. Basic.}
+\textbf{Exercise 7.13:} Let $M(t)=\int_0^te^s\,dB(s)$. Find $g(t)$ such that $M(g(t))$ is a Brownian motion.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $A(t)=\langle M\rangle_t=\int_0^te^{2s}ds=\frac12(e^{2t}-1)$, continuous, strictly increasing, from $0$ to $\infty$.
+\end{notacao}
+\passo{1 --- candidate}{Dambis--Dubins--Schwarz: $\beta_u=M_{A^{-1}(u)}$ is a Brownian motion. Solving $\frac12(e^{2g}-1)=t$ gives
+$g(t)=A^{-1}(t)=\frac12\log(1+2t)$.}
+\passo{2 --- direct verification}{$g$ is deterministic, continuous and increasing, so $\mathcal G_t:=\F_{g(t)}$ is a filtration and $Y_t:=M_{g(t)}$ is a continuous
+$(\mathcal G_t)$-martingale ($M$ is an $L^2$ martingale and optional sampling at deterministic times). $Y_t^2-A(g(t))=Y_t^2-t$ is a $(\mathcal G_t)$-martingale too
+(time change of $M^2-\langle M\rangle$). So $\langle Y\rangle_t=t$, and L\'evy's characterisation (Question~2, Step~2) shows that $Y$ is a $(\mathcal G_t)$-Brownian motion.
+(Also directly: $Y$ is a continuous centred Gaussian process with $\Cov(Y_s,Y_t)=A(g(s\wedge t))=s\wedge t$.)}
+\passo{3 --- answer}{$g(t)=\frac12\log(1+2t)$, unique among functions with $A(g(t))=t$. Example: $M(g(1))=M(\frac12\log3)\sim N(0,1)$.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``Dambis--Dubins--Schwarz''; KL \S7.8.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{An exponential functional of Brownian motion up to $T_a$.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, GTM 274, Springer 2016, Ch.~5, Exercise 5.26, printed
+pp.~141--142 [PDF pp.~153--154]; no answer in the book. Medium.}
+\emph{In the following exercises, processes are defined on a probability space $(\Omega,\F,P)$ equipped with a complete filtration $(\F_t)_{t\in[0,\infty]}$.}
+
+\textbf{Exercise 5.26}
+\begin{enumerate}[label=\arabic*.]
+\item Let $B$ be a one-dimensional $(\F_t)$-Brownian motion with $B_0=0$. Let $f$ be a twice continuously differentiable function on $\R$, and let $g$ be a
+continuous function on $\R$. Verify that the process
+\[
+X_t=f(B_t)\,\exp\Bigl(-\int_0^tg(B_s)\,ds\Bigr)
+\]
+is a semimartingale, and give its decomposition as the sum of a continuous local martingale and a finite variation process.
+\item Prove that $X$ is a continuous local martingale if and only if the function $f$ satisfies the differential equation
+\[
+f''=2gf .
+\]
+\item From now on, we suppose in addition that $g$ is nonnegative and vanishes outside a compact subinterval of $(0,\infty)$. Justify the existence and
+uniqueness of a solution $f_1$ of the equation $f''=2gf$ such that $f_1(0)=1$ and $f_1'(0)=0$. Let $a>0$ and $T_a=\inf\{t\ge0:B_t=a\}$. Prove that
+\[
+E\Bigl[\exp\Bigl(-\int_0^{T_a}g(B_s)\,ds\Bigr)\Bigr]=\frac1{f_1(a)} .
+\]
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $V_t=\exp(-\int_0^tg(B_s)ds)$: continuous, adapted, of finite variation, $dV_t=-g(B_t)V_t\,dt$, $0<V\le1$ when $g\ge0$.
+\item $h:=\frac12f''-gf$.
+\end{notacao}
+\passo{1 --- part 1}{$f(B)$ is a semimartingale by It\^o: $df(B_t)=f'(B_t)dB_t+\frac12f''(B_t)dt$. The product rule with the FV process $V$ ($\langle f(B),V\rangle=0$) gives
+\[
+X_t=f(0)+\underbrace{\int_0^tV_sf'(B_s)\,dB_s}_{\text{local martingale}}+\underbrace{\int_0^tV_s\bigl(\tfrac12f''(B_s)-g(B_s)f(B_s)\bigr)ds}_{\text{finite variation}} .
+\]}
+\passo{2 --- part 2}{If $f''=2gf$ the FV part vanishes and $X$ is a continuous local martingale. Conversely, if $X$ is a continuous local martingale, its FV
+part is a continuous FV local martingale started at $0$, hence $\equiv0$ (uniqueness of the decomposition): a.s.\ $\int_0^tV_sh(B_s)ds=0$ for all $t$, hence
+$V_sh(B_s)=0$ for all $s$ (continuous integrand), i.e.\ $h(B_s)=0$ for all $s$. Since $B$ a.s.\ visits every real $x$, $h(x)=0$ for all $x$: $f''=2gf$.}
+\passo{3 --- part 3, the solution $f_1$}{The ODE $f''=2gf$ is linear with continuous coefficient, so (Picard--Lindel\"of, global for linear equations)
+there is a unique $C^2$ solution on $\R$ with $f_1(0)=1$, $f_1'(0)=0$. Since $g=0$ on $(-\infty,\alpha]$ with $\alpha>0$, $f_1''=0$ there and $f_1\equiv1$ on
+$(-\infty,\alpha]$. On $[0,\infty)$: as long as $f_1>0$, $f_1''=2gf_1\ge0$ and $f_1'\ge f_1'(0)=0$, so $f_1\ge1$; hence $f_1\ge1$ on all of $\R$, nondecreasing.}
+\passo{4 --- part 3, optional stopping}{By part 2, $X_t=f_1(B_t)V_t$ is a continuous local martingale. For $t\le T_a$, $B_t\le a$, so $1\le f_1(B_t)\le f_1(a)$ and $0<V_t\le1$:
+$X^{T_a}$ is bounded, hence a martingale. $T_a<\infty$ a.s., so bounded convergence in $E X_{t\wedge T_a}=X_0=1$ gives
+$1=E[f_1(B_{T_a})V_{T_a}]=f_1(a)E[V_{T_a}]$.}
+\passo{5 --- answer and a number}{1.\ decomposition above; 2.\ $X$ local martingale $\iff f''=2gf$; 3.\ $E\exp(-\int_0^{T_a}g(B_s)ds)=1/f_1(a)$. For
+$g(x)=(x-1)(2-x)$ on $[1,2]$, $0$ elsewhere, and $a=3$: $f_1(3)=1.518894$ and $E[\cdot]=0.658374$. \texttt{L08-check.py} integrates the ODE and
+brackets the expectation by seeded simulation ($E[V_{T_a\wedge H}]\ge E V_{T_a}\ge E[V_{T_a};T_a\le H]$).}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``It\^o's formula''; rules 06, uniqueness of the decomposition; LG \S5.2; Feynman--Kac: Class 12.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{$E\exp(-\lambda\int_0^{T_\epsilon}B_s^{-2}ds)$ for Brownian motion started at $1$.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~5, Exercise 5.28, printed p.~143 [PDF p.~155]; no answer in
+the book. Medium.}
+\textbf{Exercise 5.28} Let $B$ be an $(\F_t)$-Brownian motion started from $1$. We fix $\epsilon\in(0,1)$ and set $T_\epsilon=\inf\{t\ge0:B_t=\epsilon\}$. We also
+let $\lambda>0$ and $\alpha\in\R\setminus\{0\}$.
+\begin{enumerate}[label=\arabic*.]
+\item Show that $Z_t=(B_{t\wedge T_\epsilon})^\alpha$ is a semimartingale and give its canonical decomposition as the sum of a continuous local martingale
+and a finite variation process.
+\item Show that the process
+\[
+Z_t=(B_{t\wedge T_\epsilon})^\alpha\exp\Bigl(-\lambda\int_0^{t\wedge T_\epsilon}\frac{ds}{B_s^2}\Bigr)
+\]
+is a continuous local martingale if $\alpha$ and $\lambda$ satisfy a polynomial equation to be determined.
+\item Compute
+\[
+E\Bigl[\exp\Bigl(-\lambda\int_0^{T_\epsilon}\frac{ds}{B_s^2}\Bigr)\Bigr].
+\]
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $C_t=\int_0^{t\wedge T_\epsilon}B_s^{-2}ds$ (finite: $B\ge\epsilon$ on $[0,T_\epsilon]$); $T_\epsilon<\infty$ a.s.\ (recurrence).
+\end{notacao}
+\passo{1 --- part 1}{On $[0,T_\epsilon]$ the process stays in $[\epsilon,\infty)$, where $x\mapsto x^\alpha$ is $C^2$; apply It\^o to $B^{T_\epsilon}$ (with $x^\alpha$ modified to a
+$C^2$ function on $\R$ below $\epsilon/2$, which changes nothing):
+\[
+Z_t=1+\int_0^{t\wedge T_\epsilon}\alpha B_s^{\alpha-1}dB_s+\int_0^{t\wedge T_\epsilon}\tfrac12\alpha(\alpha-1)B_s^{\alpha-2}ds .
+\]}
+\passo{2 --- part 2}{With $E_t=e^{-\lambda C_t}$ (FV, $dE_t=-\lambda B_t^{-2}E_t\ind_{\{t\le T_\epsilon\}}dt$), the product rule gives, on $[0,T_\epsilon]$,
+$d\bigl(B^\alpha E\bigr)=E\alpha B^{\alpha-1}dB+EB^{\alpha-2}\bigl(\tfrac12\alpha(\alpha-1)-\lambda\bigr)dt$. As in Question~4, part 2, this is a continuous local martingale iff
+\[
+\alpha^2-\alpha-2\lambda=0,\qquad\text{i.e.}\quad\alpha_\pm=\frac{1\pm\sqrt{1+8\lambda}}2 .
+\]}
+\passo{3 --- part 3, the right root}{Take $\alpha=\alpha_-<0$. On $[0,T_\epsilon]$, $B\ge\epsilon$, so $B^{\alpha_-}\le\epsilon^{\alpha_-}$ and $e^{-\lambda C}\le1$: $Z$ is bounded by $\epsilon^{\alpha_-}$,
+hence a martingale; $T_\epsilon<\infty$ a.s.\ and bounded convergence give $E Z_{T_\epsilon}=Z_0=1$, i.e.\ $\epsilon^{\alpha_-}E e^{-\lambda C_{T_\epsilon}}=1$:
+\[
+E\Bigl[\exp\Bigl(-\lambda\int_0^{T_\epsilon}\frac{ds}{B_s^2}\Bigr)\Bigr]=\epsilon^{-\alpha_-}=\epsilon^{(\sqrt{1+8\lambda}-1)/2}.
+\]
+(With $\alpha_+>0$ the process is unbounded, because $B$ makes large excursions before $T_\epsilon$, and optional stopping fails.)}
+\passo{4 --- a check by Dambis--Dubins--Schwarz}{$\log B_t=\int_0^t\frac{dB}{B}-\frac12\int_0^t\frac{ds}{B^2}$, and $\int dB/B$ is a local martingale with bracket $C$; by DDS,
+$\log B_t=W_{C_t}-\frac12C_t$ for a Brownian motion $W$. So $C_{T_\epsilon}$ is the first passage time of $W_u-\frac u2$ to $-\log(1/\epsilon)$, whose Laplace transform is
+$\exp\bigl(-\log(1/\epsilon)(\sqrt{\frac14+2\lambda}-\frac12)\bigr)=\epsilon^{(\sqrt{1+8\lambda}-1)/2}$ (L03 Question~10 with drift $\frac12$): the same answer.}
+\passo{5 --- answer and a number}{$\epsilon^{(\sqrt{1+8\lambda}-1)/2}$. For $\epsilon=\frac12$, $\lambda=1$: $\frac12$. \texttt{L08-check.py} checks this by quadrature of the inverse Gaussian density
+of the passage time in Step~4.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``It\^o's formula'' (stop before leaving the domain), ``Dambis--Dubins--Schwarz''; LG \S5.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{The Davis inequality and the exit time from $(-1,1)$.}
+\fonte{F.~C.~Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed., Ch.~7, Exercise 7.11, printed p.~212 [PDF p.~227];
+no answer in the book. Medium.}
+\textbf{Exercise 7.11:} Let $B(t)$ be a Brownian motion starting at zero and $T$ be the first exit time from $(-1,1)$, that is, the first time when $|B|$ takes
+value 1. Use the Davis inequality to show that $\mathrm E(\sqrt T)<\infty$.
+\begin{refmaterial}
+Klebaner, \S7.7 (printed p.~203 [PDF p.~218]): ``$M(t)$ denotes a martingale or a local martingale on the interval $[0,T]$ with possibly $T=\infty$. [\dots]
+\textbf{Theorem 7.33 (Davis Inequality):} \emph{There are constants $c>0$ and $C<\infty$ such that for any local martingale $M(t)$, null at zero,}
+\[
+c\,\mathrm E\Bigl(\sqrt{[M,M](T)}\Bigr)\le\mathrm E\Bigl(\sup_{t\le T}|M(t)|\Bigr)\le C\,\mathrm E\Bigl(\sqrt{[M,M](T)}\Bigr).\qquad(7.40)
+\]
+[\dots] The above inequalities hold when $T$ is a stopping time.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $T=\inf\{t:|B_t|=1\}$, a stopping time, $T<\infty$ a.s.; $M=B^{T}$, $[M,M](t)=\langle M\rangle_t=t\wedge T$.
+\end{notacao}
+\passo{1 --- apply (7.40) at the bounded stopping time $T\wedge n$}{$M$ is a continuous martingale null at $0$ with $\sup_t|M_t|\le1$. The lower Davis bound gives
+$c\,E\sqrt{T\wedge n}\le E\sup_{t\le T\wedge n}|B_t|\le1$.}
+\passo{2 --- let $n\to\infty$}{Monotone convergence: $E\sqrt T=\lim_nE\sqrt{T\wedge n}\le1/c<\infty$.}
+\passo{3 --- answer and a sharper statement}{$E\sqrt T\le1/c<\infty$. In fact more is true: optional stopping for $B_t^2-t$ at $T\wedge n$ gives $E(T\wedge n)=E B_{T\wedge n}^2\le1$, so
+$E T=1$ (L02 Question~4 in continuous time) and, by Jensen, $E\sqrt T\le1$; moreover $E e^{\theta T}<\infty$ for $\theta<\pi^2/8$. Davis is the tool when only the maximal
+function is controlled; here the BDG inequality with $p=1$ is used in its ``lower'' direction. Exactly, from $E e^{-\lambda T}=1/\cosh\sqrt{2\lambda}$ (L03 Question~9 with $a=-1$, $b=1$) and $\sqrt t=\frac1{2\sqrt\pi}\int_0^\infty(1-e^{-\lambda t})\lambda^{-3/2}d\lambda$,
+$E\sqrt T=\frac1{2\sqrt\pi}\int_0^\infty\bigl(1-\frac1{\cosh\sqrt{2\lambda}}\bigr)\lambda^{-3/2}d\lambda=0.930528$; \texttt{L08-check.py} computes this by quadrature and confirms it and
+$E T=1$ by simulation.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``Burkholder--Davis--Gundy''; KL \S7.7.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{Bessel processes: points are polar in the plane, Brownian motion is transient in $d\ge3$.}
+\origem{original exercise on Bessel processes and recurrence/transience, built on \texttt{rules/08\_ito-formula-levy-bdg.md}, ``Bessel processes'',
+``L\'evy's characterisation'' (examples) and Self-checks 3 and 6; LG \S5.3.}
+Let $B$ be a $d$-dimensional Brownian motion started at $x\ne0$, $R=|B|$, and for $0<r<|x|<\rho$ let $\sigma_r=\inf\{t:R_t=r\}$, $\sigma_\rho=\inf\{t:R_t=\rho\}$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $\beta_t=\int_0^t\frac{B_s\cdot dB_s}{|B_s|}$ is a Brownian motion and that $R_t=|x|+\beta_t+\frac{d-1}2\int_0^t\frac{ds}{R_s}$ (as long as $B$ does not hit $0$).
+\item Using $u(y)=\log|y|$ ($d=2$) and $u(y)=|y|^{2-d}$ ($d\ge3$), compute $P(\sigma_r<\sigma_\rho)$.
+\item Deduce: for $d=2$, $B$ a.s.\ never hits $0$ but comes arbitrarily close to it; for $d\ge3$, $P(\text{ever hit }\{|y|\le r\})=(r/|x|)^{d-2}$ and $|B_t|\to\infty$ a.s.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\tau=\sigma_r\wedge\sigma_\rho$ (exit time from the annulus $D=\{r<|y|<\rho\}$, finite a.s.: one coordinate alone leaves any bounded interval).
+\end{notacao}
+\passo{1 --- (a)}{Until $B$ hits $0$, $f(y)=|y|$ is $C^2$ near $B$, with $\nabla f=y/|y|$ and $\Delta f=(d-1)/|y|$. It\^o gives
+$dR=\frac{B\cdot dB}{R}+\frac{d-1}{2R}dt$. $\beta$ is a continuous local martingale with $\langle\beta\rangle_t=\int_0^t\sum_iB_s^{i\,2}/|B_s|^2ds=t$, so $\beta$ is a Brownian motion by
+L\'evy's characterisation (for $d\ge2$ the time spent at $0$ has Lebesgue measure $0$; define the integrand as $e_1$ there).}
+\passo{2 --- (b)}{$u$ is harmonic on $\R^d\setminus\{0\}$ ($\Delta\log|y|=0$ in $d=2$; $\Delta|y|^{2-d}=0$ in $d\ge3$). It\^o up to $\tau$ (where $B$ stays in the closure of $D$,
+on which $u$ is $C^2$) shows that $u(B_{t\wedge\tau})$ is a local martingale; it is bounded, hence a martingale, and $E u(B_\tau)=u(x)$. With
+$p=P(\sigma_r<\sigma_\rho)$ and $u(B_\tau)$ taking only the values $u_r$, $u_\rho$ (the values of the radial function at radii $r,\rho$):
+\[
+p=\frac{u_\rho-u(x)}{u_\rho-u_r}=\begin{cases}\dfrac{\log\rho-\log|x|}{\log\rho-\log r},&d=2,\\[2ex]\dfrac{|x|^{2-d}-\rho^{2-d}}{r^{2-d}-\rho^{2-d}},&d\ge3.\end{cases}
+\]}
+\passo{3 --- (c), $d=2$}{Fix $\rho$ and let $r\downarrow0$: $p\to0$, so $P(B$ hits $0$ before $\sigma_\rho)=0$; letting $\rho\uparrow\infty$ ($\sigma_\rho\uparrow\infty$), $B$ never hits $0$. Fix $r$ and let
+$\rho\uparrow\infty$: $p\to1$, so $B$ enters $\{|y|\le r\}$ a.s., for every $r>0$; by the strong Markov property this happens again after any time, so
+$\liminf_t|B_t|=0$ a.s.: neighbourhood-recurrent, point-polar.}
+\passo{4 --- (c), $d\ge3$}{$\rho\uparrow\infty$ gives $P(\sigma_r<\infty)=(r/|x|)^{d-2}<1$. Apply this at the stopping times $\sigma_n=\inf\{t:|B_t|=n\}$ with $r=\sqrt n$: by the strong Markov
+property, $P(B$ returns to $\{|y|\le\sqrt n\}$ after $\sigma_n)=n^{-(d-2)/2}\to0$, so $\liminf_t|B_t|\ge\sqrt n$ with probability $\ge1-n^{-(d-2)/2}$ for every $n$:
+$|B_t|\to\infty$ a.s.}
+\passo{5 --- answer and numbers}{(a) $R$ is a Bessel process of dimension $d$; (b) the formulas above; (c) recurrence of neighbourhoods and polarity of points
+in $d=2$, transience in $d\ge3$. Numbers for $|x|=1$, $r=\frac12$, $\rho=2$: $p=\frac12$ ($d=2$), $p=\frac13$ ($d=3$); $\rho=\infty$, $d=3$: $\frac12$. \texttt{L08-check.py} reproduces
+them with an exact walk-on-spheres simulation.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``Bessel processes'', ``Common pitfalls'' (applying It\^o to $\log|x|$ at $0$); LG \S5.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{L\'evy's stochastic area.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~5, Exercise 5.30, printed pp.~144--145 [PDF pp.~156--157];
+no answer in the book. Medium.}
+\textbf{Exercise 5.30 (L\'evy area)} Let $(X_t,Y_t)_{t\ge0}$ be a two-dimensional $(\F_t)$-Brownian motion started from $0$. We set, for every $t\ge0$:
+\[
+\mathscr A_t=\int_0^tX_s\,dY_s-\int_0^tY_s\,dX_s\qquad(\text{L\'evy's area}).
+\]
+\begin{enumerate}[label=\arabic*.]
+\item Compute $\langle\mathscr A,\mathscr A\rangle_t$ and infer that $(\mathscr A_t)_{t\ge0}$ is a square-integrable (true) martingale.
+\item Let $\lambda>0$. Justify the equality
+\[
+E[e^{i\lambda\mathscr A_t}]=E[\cos(\lambda\mathscr A_t)].
+\]
+\item Let $f$ be a twice continuously differentiable function on $\R_+$. Give the canonical decomposition of the semimartingales
+\[
+Z_t=\cos(\lambda\mathscr A_t),\qquad W_t=-\frac{f'(t)}2(X_t^2+Y_t^2)+f(t).
+\]
+Verify that $\langle Z,W\rangle_t=0$.
+\item Show that, for the process $Z_te^{W_t}$ to be a continuous local martingale, it suffices that $f$ solves the differential equation
+\[
+f''(t)=f'(t)^2-\lambda^2 .
+\]
+\item Let $r>0$. Verify that the function
+\[
+f(t)=-\log\cosh(\lambda(r-t))
+\]
+solves the differential equation of question 4.\ and derive the formula
+\[
+E[e^{i\lambda\mathscr A_r}]=\frac1{\cosh(\lambda r)} .
+\]
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\rho_t^2=X_t^2+Y_t^2$; $\langle X\rangle_t=\langle Y\rangle_t=t$, $\langle X,Y\rangle=0$.
+\end{notacao}
+\passo{1 --- part 1}{$\langle\mathscr A\rangle_t=\int_0^t(X_s^2+Y_s^2)ds$ (the cross term carries $\langle X,Y\rangle=0$), and $E\langle\mathscr A\rangle_t=\int_0^t2s\,ds=t^2<\infty$. So $\mathscr A$ is a continuous
+local martingale with $E\langle\mathscr A\rangle_t<\infty$ for all $t$, hence a square-integrable martingale with $E\mathscr A_t^2=t^2$ (rules 06).}
+\passo{2 --- part 2}{$(Y,X)$ is again a two-dimensional $(\F_t)$-Brownian motion and its area is $-\mathscr A$; the stochastic integral is a measurable function of the
+driving paths (limit in probability of Riemann sums), so $\mathscr A_t\overset d=-\mathscr A_t$ and $E\sin(\lambda\mathscr A_t)=0$.}
+\passo{3 --- part 3}{By It\^o, $dZ=-\lambda\sin(\lambda\mathscr A)(X\,dY-Y\,dX)-\frac12\lambda^2\cos(\lambda\mathscr A)\rho^2dt$. Since $d\rho^2=2X\,dX+2Y\,dY+2\,dt$,
+\[
+dW=-\tfrac12f''(t)\rho_t^2\,dt-f'(t)(X\,dX+Y\,dY)-f'(t)\,dt+f'(t)\,dt=-f'(t)(X\,dX+Y\,dY)-\tfrac12f''(t)\rho_t^2\,dt .
+\]
+Then $d\langle Z,W\rangle=\lambda\sin(\lambda\mathscr A)f'\,d\langle X\,dY-Y\,dX,\ X\,dX+Y\,dY\rangle=\lambda\sin(\lambda\mathscr A)f'(XY-YX)\,dt=0$.}
+\passo{4 --- part 4}{It\^o for $Ze^W$, with $d\langle W\rangle=f'^2\rho^2dt$ and $\langle Z,W\rangle=0$:
+\[
+d(Ze^W)=e^W\,dZ+Ze^W\,dW+\tfrac12Ze^W\,d\langle W\rangle=(\text{local mart.})+\tfrac12Ze^W\rho^2\bigl(-\lambda^2-f''+f'^2\bigr)dt .
+\]
+If $f''=f'^2-\lambda^2$ the drift vanishes and $Ze^W$ is a continuous local martingale.}
+\passo{5 --- part 5}{$f'(t)=\lambda\tanh(\lambda(r-t))$, $f''(t)=-\lambda^2\cosh^{-2}(\lambda(r-t))=-\lambda^2(1-\tanh^2)=f'^2-\lambda^2$. On $[0,r]$: $f'\ge0$ and $f\le0$, so $W\le0$ and
+$|Ze^W|\le1$; the bounded local martingale $Ze^W$ is a martingale on $[0,r]$. At $t=r$, $f(r)=f'(r)=0$, so $W_r=0$; at $t=0$, $W_0=f(0)=-\log\cosh(\lambda r)$. Hence
+$E\cos(\lambda\mathscr A_r)=E[Z_re^{W_r}]=Z_0e^{W_0}=1/\cosh(\lambda r)$, and by part 2, $E e^{i\lambda\mathscr A_r}=1/\cosh(\lambda r)$.}
+\passo{6 --- answer and a number}{$\langle\mathscr A\rangle_t=\int_0^t\rho_s^2ds$; $\mathscr A$ is an $L^2$ martingale; $E e^{i\lambda\mathscr A_r}=1/\cosh(\lambda r)$ (the density of $\mathscr A_r$ is $\frac1{2r\cosh(\pi x/(2r))}$).
+For $\lambda=r=1$: $0.648054$; \texttt{L08-check.py} confirms it by simulation (Riemann sums on a fine grid, $10^5$ seeded paths) and $E\mathscr A_1^2=1$.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``It\^o's formula'' (cross terms); rules 07, ``Characterisation''; LG \S5.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Stochastic calculus with the running supremum (Az\'ema--Yor martingales).}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~5, Exercise 5.27, printed pp.~142--143 [PDF pp.~154--155];
+no answer in the book. Hard.}
+\textbf{Exercise 5.27 (Stochastic calculus with the supremum)} \emph{Preliminary question.} Let $m:\R_+\longrightarrow\R$ be a continuous function such that
+$m(0)=0$, and let $s:\R_+\longrightarrow\R$ be the monotone increasing function defined by
+\[
+s(t)=\sup_{0\le r\le t}m(r).
+\]
+Show that, for every bounded Borel function $h$ on $\R$ and every $t>0$,
+\[
+\int_0^t(s(r)-m(r))\,h(r)\,ds(r)=0 .
+\]
+(One may first observe that $\int\mathbf 1_I(r)\,ds(r)=0$ for every open interval $I$ that does not intersect $\{r\ge0:s(r)=m(r)\}$.)
+\begin{enumerate}[label=\arabic*.]
+\item Let $M$ be a continuous local martingale such that $M_0=0$, and for every $t\ge0$, let
+\[
+S_t=\sup_{0\le r\le t}M_r .
+\]
+Let $\varphi:\R_+\longrightarrow\R$ be a twice continuously differentiable function. Justify the equality
+\[
+\varphi(S_t)=\varphi(0)+\int_0^t\varphi'(S_s)\,dS_s .
+\]
+\item Show that
+\[
+(S_t-M_t)\,\varphi(S_t)=\Phi(S_t)-\int_0^t\varphi(S_s)\,dM_s
+\]
+where $\Phi(x)=\int_0^x\varphi(y)\,dy$ for every $x\in\R$.
+\item Infer that, for every $\lambda>0$,
+\[
+e^{-\lambda S_t}+\lambda(S_t-M_t)e^{-\lambda S_t}
+\]
+is a continuous local martingale.
+\item Let $a>0$ and $T=\inf\{t\ge0:S_t-M_t=a\}$. We assume that $\langle M,M\rangle_\infty=\infty$ a.s. Show that $T<\infty$ a.s.\ and $S_T$ is exponentially distributed with
+parameter $1/a$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\mathcal Z=\{r\ge0:s(r)=m(r)\}$, closed (zero set of the continuous $s-m\ge0$); $ds$ the Stieltjes measure of the continuous nondecreasing $s$.
+\end{notacao}
+\passo{1 --- preliminary}{Let $I$ be an open interval with $I\cap\mathcal Z=\emptyset$ and $u<v$ in $I$. Then $s(v)=\max\bigl(s(u),\max_{[u,v]}m\bigr)$. If $s(v)>s(u)$, the maximum of $m$ on $[u,v]$ equals
+$s(v)$ and is attained at some $w\in[u,v]$, where $m(w)=s(v)\ge s(w)\ge m(w)$; so $w\in\mathcal Z\cap I$, impossible. Hence $s$ is constant on $I$ and $\int\ind_I\,ds=0$. The open set
+$[0,t]\setminus\mathcal Z$ (relative to $[0,t]$) is a countable union of such intervals (plus possibly a relatively open end piece, treated the same way), so $ds([0,t]\setminus\mathcal Z)=0$. Therefore
+$\int_0^t(s-m)h\,ds=\int_{[0,t]\cap\mathcal Z}(s-m)h\,ds=0$, as $s-m=0$ on $\mathcal Z$. ($s(0)=m(0)=0$ gives $0\in\mathcal Z$; $ds$ has no atoms.)}
+\passo{2 --- part 1}{$S$ is continuous, adapted and nondecreasing, so a continuous FV process with $\langle S\rangle=0$. It\^o's formula for a continuous semimartingale with zero
+bracket (equivalently, the chain rule for Stieltjes integrals of a $C^1$ function along a continuous monotone path) gives $\varphi(S_t)=\varphi(0)+\int_0^t\varphi'(S_s)dS_s$.}
+\passo{3 --- part 2}{Product rule for $U=S-M$ and $V=\varphi(S)$ (FV, so $\langle U,V\rangle=0$):
+$d(UV)=(S-M)\varphi'(S)\,dS+\varphi(S)\,dS-\varphi(S)\,dM$. Pathwise, apply Step~1 with $m=M(\omega)$, $s=S(\omega)$ and the bounded continuous $h(r)=\varphi'(S_r(\omega))$ on $[0,t]$:
+$\int_0^t(S-M)\varphi'(S)\,dS=0$. By Step~2 applied to $\Phi\in C^2$, $\int_0^t\varphi(S)\,dS=\Phi(S_t)-\Phi(0)=\Phi(S_t)$. Since $U_0V_0=0$,
+$(S_t-M_t)\varphi(S_t)=\Phi(S_t)-\int_0^t\varphi(S_s)\,dM_s$.}
+\passo{4 --- part 3}{Take $\varphi(x)=\lambda e^{-\lambda x}$, $\Phi(x)=1-e^{-\lambda x}$: $\lambda(S_t-M_t)e^{-\lambda S_t}=1-e^{-\lambda S_t}-\int_0^t\lambda e^{-\lambda S_s}dM_s$, so
+$e^{-\lambda S_t}+\lambda(S_t-M_t)e^{-\lambda S_t}=1-\int_0^t\lambda e^{-\lambda S_s}\,dM_s$, a continuous local martingale.}
+\passo{5 --- part 4, $T<\infty$}{By Dambis--Dubins--Schwarz ($\langle M\rangle_\infty=\infty$), $M_t=\beta_{\langle M\rangle_t}$ with $\beta$ a Brownian motion; as $t\mapsto\langle M\rangle_t$ is continuous, nondecreasing and onto
+$[0,\infty)$, $S_t=\sup_{u\le\langle M\rangle_t}\beta_u$, so the drawdown $S-M$ of $M$ is the drawdown of $\beta$ read at time $\langle M\rangle_t$. The events $\{\beta_{k+1}-\beta_k<-a\}$, $k\in\N$,
+are independent with a common positive probability, so a.s.\ one occurs, forcing the drawdown of $\beta$ to exceed $a$ at a finite time; hence $T<\infty$ a.s.}
+\passo{6 --- part 4, the law of $S_T$}{Let $N$ be the local martingale of part 3. On $[0,T]$, $0\le S-M\le a$ and $0<e^{-\lambda S}\le1$, so $|N^T|\le1+\lambda a$: a bounded martingale. With
+$T<\infty$, $E N_T=N_0=1$, and $N_T=e^{-\lambda S_T}(1+\lambda a)$. Hence $E e^{-\lambda S_T}=\frac1{1+\lambda a}$ for all $\lambda>0$: the Laplace transform of the exponential law with mean
+$a$ (parameter $1/a$).}
+\passo{7 --- answer}{Preliminary: $ds$ lives on $\{s=m\}$; 1.\ chain rule for $S$; 2.\ $(S-M)\varphi(S)=\Phi(S)-\int\varphi(S)\,dM$; 3.\ the Az\'ema--Yor martingale
+$e^{-\lambda S}(1+\lambda(S-M))$; 4.\ $S_T\sim\mathrm{Exp}(1/a)$, $E S_T=a$. \texttt{L08-check.py} simulates Brownian drawdowns ($a=1$) and checks $E S_T=1$ and $P(S_T>1)=e^{-1}$
+within simulation and discretisation tolerance.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``It\^o's formula'', ``Dambis--Dubins--Schwarz''; LG \S5.2--5.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{BDG for $p=4$ with explicit constants.}
+\origem{original exercise on the Burkholder--Davis--Gundy inequality, built on \texttt{rules/08\_ito-formula-levy-bdg.md}, ``Burkholder--Davis--Gundy''
+(proof sketch for $p\ge2$), ``Proofs to write out'' and Self-check 5; KS \S3.3.D.}
+Let $M$ be a continuous local martingale with $M_0=0$, $T$ a stopping time, $M^*_T=\sup_{t\le T}|M_t|$.
+\begin{enumerate}[label=(\alph*)]
+\item Prove $E(M^*_T)^4\le C_4\,E\langle M\rangle_T^2$ with $C_4=36\,(4/3)^8$.
+\item Prove $E\langle M\rangle_T^2\le c_4^{-1}E(M^*_T)^4$ with $c_4^{-1}=(4+3\sqrt2)^2$.
+\item Check the identity $E M_T^4=6E\int_0^TM_s^2\,d\langle M\rangle_s$ for $M=B$, $T=1$, and compare $E(B^*_1)^4$ with the bounds.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $T_n=T\wedge\inf\{t:|M_t|\ge n\text{ or }\langle M\rangle_t\ge n\}$; first prove (a), (b) at $T_n$, then let $n\to\infty$ (monotone convergence on both sides).
+\item $x=(E\langle M\rangle_{T_n}^2)^{1/2}$, $y=(E(M^*_{T_n})^4)^{1/2}$, both finite.
+\end{notacao}
+\passo{1 --- It\^o for $x^4$}{$M_t^4=4\int_0^tM_s^3dM_s+6\int_0^tM_s^2d\langle M\rangle_s$. At $T_n$ the stochastic integral is a bounded-integrand $\mathbb H^2$ martingale, so
+\begin{equation}
+E M_{T_n}^4=6E\int_0^{T_n}M_s^2\,d\langle M\rangle_s\le6E\bigl[(M^*_{T_n})^2\langle M\rangle_{T_n}\bigr]\le6\,y\,x .\label{q10:ito}
+\end{equation}}
+\passo{2 --- (a)}{Doob's $L^4$ inequality for the martingale $M^{T_n}$: $y^2=E(M^*_{T_n})^4\le(4/3)^4E M_{T_n}^4\le(4/3)^4\cdot6xy$, so $y\le6(4/3)^4x$ and
+$E(M^*_{T_n})^4\le36(4/3)^8E\langle M\rangle_{T_n}^2$. $C_4=36\cdot65536/6561=359.594$.}
+\passo{3 --- (b)}{$\langle M\rangle_{T_n}=M_{T_n}^2-2\int_0^{T_n}M\,dM$ (It\^o for $x^2$). With $(a+b)^2\le2a^2+2b^2$ and the isometry,
+\[
+x^2\le2E M_{T_n}^4+8E\int_0^{T_n}M^2\,d\langle M\rangle\le2y^2+8xy
+\]
+(using \eqref{q10:ito} for the second term). Solving $x^2-8xy-2y^2\le0$ for $x\ge0$: $x\le(4+\sqrt{18})y=(4+3\sqrt2)y$, so $E\langle M\rangle_{T_n}^2\le(4+3\sqrt2)^2E(M^*_{T_n})^4$,
+$(4+3\sqrt2)^2=67.9411$.}
+\passo{4 --- unlocalise}{$T_n\uparrow T$ (on $\{T=\infty\}$ read $M^*_\infty$, $\langle M\rangle_\infty$), $M^*_{T_n}\uparrow M^*_T$, $\langle M\rangle_{T_n}\uparrow\langle M\rangle_T$; monotone convergence on both sides of both inequalities.}
+\passo{5 --- (c)}{For $B$ on $[0,1]$: $E B_1^4=3$ and $6E\int_0^1B_s^2ds=6\cdot\frac12=3$; $E\langle B\rangle_1^2=1$. From the series $P(B^*_1<x)=\frac4\pi\sum_{k\ge0}\frac{(-1)^k}{2k+1}e^{-(2k+1)^2\pi^2/(8x^2)}$ one gets $E(B^*_1)^4=\int_0^\infty4x^3P(B^*_1>x)\,dx=5.93367$,
+inside $[1/67.94,\ 359.59]$, and also between $E B_1^4=3$ and Doob's bound $(4/3)^4\cdot3=9.48$. The constants are far from optimal; the point is that they depend on nothing but $p$.}
+\passo{6 --- answer}{(a) $C_4=36(4/3)^8\approx359.59$; (b) $c_4^{-1}=(4+3\sqrt2)^2\approx67.94$; (c) the identity holds and the BM moment sits inside the bounds. Numbers in
+\texttt{L08-check.py}.}
+\refbib{\texttt{rules/08\_ito-formula-levy-bdg.md}, ``Burkholder--Davis--Gundy''; rules 02, ``Doob's maximal inequalities''; KS \S3.3.D.}
+\end{sol}
+
+\end{document}

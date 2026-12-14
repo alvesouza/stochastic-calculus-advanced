@@ -1,0 +1,229 @@
+Class 08, part 2 of 4: stochastic exponentials, Lévy's characterisation, Dambis–Dubins–Schwarz, Burkholder–Davis–Gundy, and Bessel processes.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part three: stochastic exponentials. This part covers the deck's third section: exponential local martingales, and the stochastic exponential's uniqueness and the martingale question.
+
+Exponential local martingales. The proposition, LG Proposition 5.11.
+
+Let M be a continuous local martingale and lambda a complex number. Then script E of lambda M at time t, defined as the exponential of lambda M t minus lambda squared over two times the bracket of M at t, is a complex continuous local martingale. And script E of lambda M at time t equals e to the lambda M zero, plus lambda times the integral from zero to t of script E of lambda M at s against d M s.
+
+The proof. Apply Itô's formula for a function F of r and x to the pair, the bracket of M at t and M t: F of the bracket of M at t and M t equals F of zero and M zero, plus the integral from zero to t of the partial derivative of F in x against d M s, plus the integral from zero to t of the partial derivative of F in r plus one half the second partial derivative of F in x, against d of the bracket of M at s. The function F of r and x equal to the exponential of lambda x minus lambda squared over two times r solves the equation, partial in r plus one half the second partial in x equals zero, for the real and imaginary parts separately. And its partial derivative in x is lambda times F. That ends the proof.
+
+The stochastic exponential: uniqueness, and the martingale question. Five points.
+
+First, uniqueness, as the rule file puts it: script E of M is the unique solution of Z equals one plus the integral of Z against d M. If Z prime is another solution, Itô's formula gives d of Z prime over script E of M equals zero.
+
+Second, real lambda. Script E of lambda M is positive, so it is a positive local martingale, hence a supermartingale, by LG Proposition 4.7. So the expectation of script E of lambda M at time t is at most one.
+
+Third. It is a true martingale if and only if the expectation of script E of lambda M at time t equals one for all t; that is class 06, in-class exercise 1. Sufficient conditions are Novikov's, the expectation of e to the one half the bracket of M at infinity being finite, and Kazamaki's, both in unit 09.
+
+Fourth, bounded bracket on compacts, for example M equal to lambda W. Then script E of lambda W at time t, equal to e to the lambda W t minus lambda squared t over two, is a martingale, by a direct Gaussian computation.
+
+Fifth, imaginary lambda, equal to i u. The absolute value of script E of i u M at time t is e to the u squared times the bracket of M at t over two. It is bounded on the interval from zero to a whenever the bracket of M at a is bounded. This is the key to Lévy's theorem.
+
+The pitfall on the slide: "Z solves d Z equals Z d M, so Z is a martingale" is false in general. Unit 09 treats strict local martingale densities.
+
+Checklist for part three. You should be able to state and prove Proposition 5.11, naming the backward heat equation. You should be able to prove uniqueness of the solution of Z equals one plus the integral of Z against d M. You should be able to explain why the real stochastic exponential is a supermartingale with mean at most one, and when it is a martingale. And you should be able to say why the imaginary exponential is bounded on compacts when the bracket is.
+
+Part four: Lévy's characterisation. This part covers the deck's fourth section: the theorem, its proof, and its applications.
+
+Lévy's characterisation of Brownian motion. The theorem, LG Theorem 5.12; KS Theorem 3.3.16.
+
+Let X, equal to X one up to X d, be adapted with continuous paths. The following are equivalent. Statement one: X is a d-dimensional F t Brownian motion. Statement two: X one up to X d are continuous local martingales, and the bracket of X i and X j at time t equals delta i j times t.
+
+In particular, a continuous local martingale M is an F t Brownian motion if and only if the bracket of M at time t equals t, if and only if M t squared minus t is a continuous local martingale.
+
+The slide's comment: this is striking. Second-order information, the bracket, together with the martingale property, determines the whole law. Gaussianity and independence of increments are consequences.
+
+The rule file states the theorem with X zero equal to zero, and concludes that X is a d-dimensional F t Brownian motion. The deck allows any X zero, and concludes, in the proof, that X minus X zero is a Brownian motion independent of X zero.
+
+The proof of Lévy's theorem. Statement one implies statement two: that was shown in class 06, LG Proposition 4.16. Now assume statement two, and fix a vector xi in d-dimensional space. Five steps.
+
+Step one. Xi dotted with X, the sum over j of xi j times X j, is a continuous local martingale, and its bracket at time t is the sum over j and k of xi j times xi k times the bracket of X j and X k at t, which equals the squared norm of xi times t.
+
+Step two. By Proposition 5.11, Z t, the exponential of i times xi dotted with X t, plus one half the squared norm of xi times t, is a complex continuous local martingale. Its absolute value is at most e to the squared norm of xi times a over two, on the interval from zero to a. So it is bounded, hence a true martingale, by LG Proposition 4.7, part two.
+
+Step three. So the conditional expectation, given F s, of e to the i xi dotted with X t minus X s, equals e to the minus the squared norm of xi times t minus s, over two. Equivalently, for every A in F s: the expectation of the indicator of A times e to the i xi dotted with X t minus X s equals the probability of A times e to the minus the squared norm of xi times t minus s, over two.
+
+Step four. With A equal to Omega: X t minus X s is normal with mean zero and covariance t minus s times the identity matrix of size d. For A with positive probability, under the conditional probability P A, equal to P of the intersection with A divided by P of A, the increment has the same characteristic function, hence the same law. So X t minus X s is independent of F s.
+
+Step five. Independent Gaussian increments with continuous paths: X minus X zero is a d-dimensional Brownian motion, independent of X zero, adapted, and with increments independent of the filtration. So it is an F t Brownian motion. That ends the proof.
+
+Applications of Lévy's theorem. Four of them.
+
+First. Beta t, the integral from zero to t of the sign of W s against d W s, has bracket at time t equal to the integral from zero to t of the sign of W s squared, d s, which equals t, because W s is nonzero for Lebesgue almost every s, by the zero set of class 05. So beta is a Brownian motion. Yet beta is a functional of W; that is Tanaka's formula, in unit 13.
+
+Second, rotations, KS Problem 3.3.18: Q W for an orthogonal matrix Q; more generally, the integral from zero to t of O s against d B s, with O s a progressive process taking values in the orthogonal matrices.
+
+Third, the radial part. For a d-dimensional Brownian motion started from x different from zero, beta t, the integral from zero to t of B s dotted with d B s, over the absolute value of B s, has bracket at time t equal to the integral from zero to t of the absolute value of B s squared over the absolute value of B s squared, d s, which is t. So it is a Brownian motion: the one that drives the Bessel process, below.
+
+Fourth, correlated Brownian motions, from class 06: rho W one plus the square root of one minus rho squared times W two is a Brownian motion.
+
+The pitfall on the slide: statement two requires the joint bracket condition, the bracket of X i and X j equals delta i j times t. Pairwise Brownian components are not enough; that is worked example 2, KS Exercise 3.3.17.
+
+Checklist for part four. You should be able to state Lévy's characterisation in both forms, the d-dimensional one and the one-dimensional "bracket equals t". You should be able to prove it in five steps, naming where the boundedness of the complex exponential is used and how independence of increments follows from conditional characteristic functions. And you should be able to apply it to the sign integral, to rotations, to the radial part, and to correlated Brownian motions.
+
+Part five: Dambis–Dubins–Schwarz. This part covers the deck's fifth section: the theorem, the lemma that M is constant exactly where its bracket is, the proof, the consequences, and orthogonal martingales.
+
+The theorem, LG Theorem 5.13; KS Theorem 3.4.6. Let M be a continuous local martingale with the bracket of M at infinity equal to infinity, almost surely. Then there is a Brownian motion beta such that, almost surely, M t equals beta evaluated at the bracket of M at t, for all t at least zero.
+
+Four remarks.
+
+First. Beta r equals M at tau r, where tau r is the infimum of the times t at which the bracket of M at t is at least r, as in Le Gall; equivalently, with "strictly greater than r", after the lemma below.
+
+Second. Beta is a Brownian motion for the time-changed filtration, G r equal to F at tau r, not for the original filtration F t. That is LG Remark two.
+
+Third. If the probability that the bracket of M at infinity is finite is positive, the same conclusion holds after enlarging the probability space with an independent Brownian motion. That is LG Remark one, and KS Problem 3.4.7.
+
+Fourth, Knight's theorem, KS Theorem 3.4.13, statement only: for M one up to M d pairwise orthogonal, with the bracket of each M i at infinity equal to infinity, the separately time-changed processes are independent Brownian motions. LG Proposition 5.15 proves the case d equal to 2 with the bracket of M equal to the bracket of N.
+
+The rule file defines the inverse clock with the strict inequality: tau s is the infimum of the times t at which the bracket of M at t is strictly greater than s. The deck follows Le Gall's "at least" version, and notes that the two give the same beta once the lemma is proved.
+
+The lemma, LG Lemma 5.14: M is constant exactly where its bracket is. Almost surely, for every a and b with zero at most a less than b: M t equals M a for all t in the interval from a to b if and only if the bracket of M at b equals the bracket of M at a.
+
+The proof. Fixed a and b suffice, by continuity. The forward direction: sums of squares, LG Theorem 4.9. The backward direction, in four steps.
+
+Step one. N t, equal to M t minus M at the minimum of t and a, has bracket at time t equal to the bracket of M at t minus the bracket of M at the minimum of t and a.
+
+Step two. Let T epsilon be the infimum of the times t at which the bracket of N at t is at least epsilon. Then N stopped at T epsilon is in H two, and the expectation of N squared at the minimum of t and T epsilon equals the expectation of the bracket of N at the minimum of t and T epsilon, which is at most epsilon.
+
+Step three. On the event A, where the bracket of M at b equals the bracket of M at a, which is contained in the event that T epsilon is at least b, and for t in the interval from a to b: the expectation of the indicator of A times N t squared equals the expectation of the indicator of A times N squared at the minimum of t and T epsilon, which is at most epsilon.
+
+Step four. Let epsilon tend to zero: N t is zero almost surely on A. That ends the proof.
+
+The slide's comment: this is what makes the map sending r to M at tau r continuous across the flat stretches of the bracket of M.
+
+The proof of Dambis–Dubins–Schwarz. Assume M zero equals zero, and on the null set where the bracket of M at infinity is finite, set tau r equal to zero. Five steps.
+
+Step one. Tau r is a stopping time. The map sending r to tau r is nondecreasing and left-continuous, with right limits tau r plus, equal to the infimum of the times t at which the bracket of M at t is strictly greater than r.
+
+Step two. Beta r, equal to M at tau r, is adapted to G r, equal to F at tau r, by LG Theorem 3.7. Since the bracket of M at tau r equals the bracket of M at tau r plus, the lemma gives M at tau r equals M at tau r plus. So beta has continuous paths.
+
+Step three. M stopped at tau n, and M stopped at tau n squared minus the bracket of M stopped at tau n, are uniformly integrable martingales, because the bracket of M stopped at tau n, at infinity, equals n; that is LG Theorem 4.13. Optional stopping at tau r at most tau s, for s at most n, gives: the conditional expectation of beta s given G r is beta r; and the conditional expectation of beta s squared minus s given G r is beta r squared minus r.
+
+Step four. Lévy's theorem in dimension one: beta is a G r Brownian motion.
+
+Step five. Tau evaluated at the bracket of M at t is at most t, which is at most tau plus evaluated at the bracket of M at t, and the bracket of M is constant on that interval. By the lemma, M t equals M at tau of the bracket of M at t, which is beta evaluated at the bracket of M at t. That ends the proof.
+
+Consequences of Dambis–Dubins–Schwarz. Four of them.
+
+First, oscillation. On the event where the bracket of M at infinity is infinite, the limit superior of M t as t tends to infinity is plus infinity, and the limit inferior is minus infinity, because Brownian motion hits all levels, class 05. On the event where the bracket of M at infinity is finite, M converges; that is class 06, LG Exercise 4.24.
+
+Second, the law of the iterated logarithm in the intrinsic clock: the limit superior, as t tends to infinity, of M t over the square root of two times the bracket of M at t times the log log of the bracket of M at t, is one, on the event where the bracket of M at infinity is infinite.
+
+Third, distribution-free statements. Anything about the supremum over t up to T of the absolute value of M t, compared with the bracket of M at T, is a statement about Brownian motion up to the random time, the bracket of M at T. That is the reason the Burkholder–Davis–Gundy constants are universal.
+
+Fourth, Gaussian martingales, LG Exercise 4.23 from class 06, have a deterministic bracket, equal to a function f; so M equals beta evaluated at f of t, a deterministically time-changed Brownian motion.
+
+The pitfall on the slide: beta is not adapted to the filtration F t. Claims of the type "beta s is independent of F t" need the time-changed filtration.
+
+Orthogonal martingales give independent time-changed Brownian motions. The proposition, LG Proposition 5.15. Let M and N be continuous local martingales with M zero and N zero equal to zero, the bracket of M equal to the bracket of N, the bracket of M and N equal to zero, and the bracket of M at infinity equal to infinity, almost surely. Then the Dambis–Dubins–Schwarz Brownian motions, beta of M and gamma of N, are independent.
+
+The proof. Both use the same clock tau r. Beta and gamma are G r Brownian motions. M times N is a local martingale, because the bracket of M and N is zero. By LG Proposition 4.15, part five, M stopped at tau n times N stopped at tau n is a uniformly integrable martingale, and optional stopping gives that beta r times gamma r is a G r martingale. So the bracket of beta and gamma is zero. Lévy's theorem in dimension 2: the pair beta and gamma is a planar Brownian motion, so beta and gamma are independent. That ends the proof.
+
+Two remarks. Knight's theorem, KS Theorem 3.4.13, removes the condition that the brackets of M and N are equal: each component gets its own clock. And a use: the real and imaginary parts of f of B, for a planar Brownian motion B and a holomorphic function f; that is conformal invariance, LG chapter 7.
+
+Checklist for part five. You should be able to state the Dambis–Dubins–Schwarz theorem with its hypothesis that the bracket at infinity is infinite, and say for which filtration beta is a Brownian motion. You should be able to prove Lemma 5.14 in four steps. You should be able to prove the theorem in five steps: the inverse clock, continuity of beta through the lemma, optional stopping for beta and beta squared minus r, Lévy, and the identification of M t. You should be able to state the four consequences. And you should be able to prove Proposition 5.15 and state Knight's theorem.
+
+Part six: Burkholder–Davis–Gundy. This part covers the deck's sixth section: the inequalities; the proof of the upper bound for p at least 2; the proof for p between zero and 2; the lower bound and why the maximal function matters; Burkholder–Davis–Gundy in pictures; and moment bounds for stochastic differential equations.
+
+The theorem, LG Theorem 5.16; KS Theorem 3.3.28.
+
+For every p greater than zero there are constants c p and C p, both greater than zero and depending only on p, such that, for every continuous local martingale M with M zero equal to zero and every stopping time T, with M star T defined as the supremum over t up to T of the absolute value of M t: c p times the expectation of the bracket of M at T to the power p over two, is at most the expectation of M star T to the power p, which is at most C p times the expectation of the bracket of M at T to the power p over two.
+
+Four remarks.
+
+First, both sides are finite, or both are infinite; that is Le Gall's remark.
+
+Second, for p equal to 2: the expectation of the bracket of M at T is at most the expectation of M star T squared, which is at most four times the expectation of the bracket of M at T. That is the isometry plus Doob.
+
+Third. Le Gall proves the upper bound for all p, and refers to Revuz and Yor for the lower one, except for p at least 4, which is LG Exercise 4.26, part 4. Karatzas and Shreve prove both: KS Proposition 3.3.26 for m greater than one half, then Lenglart's inequality for small m.
+
+Fourth, the corollary, LG Corollary 5.17: if the expectation of the square root of the bracket of M at infinity is finite, then M is a uniformly integrable martingale. This is the case p equal to 1: M star infinity is integrable, and it dominates M.
+
+The rule file writes the constants as zero less than c p at most C p, less than infinity.
+
+Proof of the upper bound, p at least 2.
+
+Reduce to T equal to infinity, by replacing M with M stopped at T, and to M bounded, by stopping at T n, the first time the absolute value of M equals n, then letting n tend to infinity. Four steps.
+
+Step one. Itô's formula for the absolute value of x to the power p, which is twice continuously differentiable for p at least 2: the absolute value of M t to the p equals the integral from zero to t of p times the absolute value of M s to the p minus 1, times the sign of M s, against d M s, plus one half the integral from zero to t of p times p minus 1, times the absolute value of M s to the p minus 2, against d of the bracket of M at s.
+
+Step two. M is bounded, so the stochastic integral is in H two and has mean zero. Hence the expectation of the absolute value of M t to the p equals p times p minus 1 over two, times the expectation of the integral from zero to t of the absolute value of M s to the p minus 2 against d of the bracket of M. And this is at most p times p minus 1 over two, times the expectation of M star t to the p minus 2, times the bracket of M at t.
+
+Step three. Hölder's inequality with exponents p over p minus 2, and p over 2: this is at most p times p minus 1 over two, times the expectation of M star t to the p, raised to the power p minus 2 over p, times the expectation of the bracket of M at t to the p over two, raised to the power 2 over p.
+
+Step four. Doob's inequality in L p: the expectation of M star t to the p is at most p over p minus 1, to the power p, times the expectation of the absolute value of M t to the p. Combine and solve for the expectation of M star t to the p. The result is: the expectation of M star t to the p is at most p over p minus 1 to the power p squared over two, times p times p minus 1 over two to the power p over two, times the expectation of the bracket of M at t to the power p over two. That ends the proof.
+
+Why the exponent is p squared over two. The slide spells out the "combine and solve" step: dividing by the expectation of M star t to the p, to the power p minus 2 over p, and then raising to the power p over two, turns Doob's factor p over p minus 1 to the power p into p over p minus 1 to the power p squared over two. Le Gall's own display prints this exponent as p; carrying out the step gives p squared over two. For p equal to 4 the constant is four thirds to the eighth times 6 squared, which is six times four thirds to the fourth, squared: the constant 359.6 of worked example 4.
+
+Proof of the upper bound, for p strictly between zero and 2, following Le Gall.
+
+M is bounded, so M is in H two, and the expectation of M T squared equals the expectation of the bracket of M at T, for every stopping time T. Three steps.
+
+Step one, domination. For x greater than zero, let T x be the infimum of the times t at which M t squared is at least x, and let T be a bounded stopping time. Then the probability that M star T squared is at least x equals the probability that T x is at most T. That is at most one over x times the expectation of M squared at the minimum of T x and T, which equals one over x times the expectation of the bracket of M at the minimum of T x and T, which is at most one over x times the expectation of the bracket of M at T.
+
+Step two, truncate the clock. Let S x be the infimum of the times t at which the bracket of M at t is at least x. The event that M star t squared is at least x is contained in the union of two events: that M star at the minimum of S x and t, squared, is at least x; and that S x is at most t. So the probability that M star t squared is at least x is at most one over x times the expectation of the minimum of the bracket of M at t and x, plus the probability that the bracket of M at t is at least x. And that equals one over x times the expectation of the bracket of M at t times the indicator that it is less than x, plus two times the probability that the bracket of M at t is at least x.
+
+Step three, integrate against q times x to the q minus 1, d x, with q equal to p over two, a number strictly between zero and one. The left side gives the expectation of M star t to the power two q. The last term gives two times the expectation of the bracket of M at t to the power q. And the middle term gives the expectation of the bracket of M at t times the integral, from the bracket of M at t to infinity, of q x to the q minus 2, d x; that equals q over one minus q, times the expectation of the bracket of M at t to the power q.
+
+The result, as in Le Gall: the expectation of M star t to the power two q is at most two plus q over one minus q, times the expectation of the bracket of M at t to the power q. Let t tend to infinity. That ends the proof.
+
+The slide's remark: step two is Lenglart's inequality, KS Remark 1.4.17 and class 06, in disguise.
+
+The rule file describes the case p less than 2 through Lenglart's domination inequality, or a good-lambda argument. The deck gives Le Gall's direct argument above and identifies its step two as Lenglart's inequality.
+
+The lower bound, and why the maximal function matters. Three points about the lower bound.
+
+First, p equal to 2: the expectation of the bracket of M at T equals the expectation of M T squared, which is at most the expectation of M star T squared.
+
+Second, p at least 4, LG Exercise 4.26, part 4. Start from: the expectation of the bracket of M at infinity to the power q plus one is at most q plus one times the expectation of the bracket of M at infinity to the power q, times M infinity squared. With Hölder, this gives: the expectation of the bracket of M at infinity to the power p is at most p to the p times the expectation of the absolute value of M infinity to the power two p, for p at least 2, that is, exponent two p at least 4. And the absolute value of M infinity is at most M star infinity.
+
+Third, general p: KS Proposition 3.3.26 and Theorem 3.3.28. Itô's formula is applied to quantities weighted by powers of epsilon plus the bracket of M, then Lenglart's inequality is used for p less than one.
+
+Why M star and not the absolute value of M T. For p at least one, Doob turns the expectation of the absolute value of M T to the p into the expectation of M star to the p, up to constants, when M stopped at T is a uniformly integrable martingale. For p less than one, or for local martingales, the expectation of the absolute value of M T to the p can be much smaller. For example, W stopped at the minimum of T 1 and T minus n, the hitting times of 1 and of minus n, has the absolute value of M T at most n, but the probability that M star is at least 1 is one. The rule file's pitfall: Burkholder–Davis–Gundy with the terminal value on the left fails for p less than one.
+
+Burkholder–Davis–Gundy in pictures: what is universal.
+
+By Dambis–Dubins–Schwarz, M star T equals the supremum over u up to the bracket of M at T of the absolute value of beta u. So Burkholder–Davis–Gundy compares two things: the running maximum of a Brownian motion up to a random time tau, equal to the bracket of M at T; and the square root of tau. And it does so for any random time tau that is a stopping time in the time-changed filtration. The constants cannot depend on M.
+
+The example: a deterministic tau equal to one. The expectation of the supremum over u up to one of the absolute value of beta u is the square root of pi over two, approximately 1.2533. In the Burkholder–Davis–Gundy run of d08.py, this was computed as the p equal to 1 ratio for M equal to W: 1.236, biased low by the grid.
+
+The figure on the right of the slide is a schematic Brownian path beta in the intrinsic clock u, run up to the bracket of M at T, which is marked by a dashed vertical line. A dotted horizontal line marks the path's maximum, labelled M star T.
+
+Burkholder–Davis–Gundy at work: moment bounds for solutions of stochastic differential equations, a preview of unit 10.
+
+Let X t equal x, plus the integral from zero to t of b of X s d s, plus the integral from zero to t of sigma of X s against d W s, where the absolute values of b and sigma have linear growth, at most K times one plus the absolute value of x; and let p be at least 2. Then the expectation of the supremum over s up to t of the absolute value of X s to the p is at most three to the p minus 1, times the sum of three terms: the absolute value of x to the p; the expectation of the integral from zero to t of the absolute value of b of X s d s, to the power p; and C p times the expectation of the integral from zero to t of sigma of X s squared d s, to the power p over two.
+
+Three steps follow. First, Burkholder–Davis–Gundy converts the martingale term into a bracket term; Hölder then gives a bound by a constant C times one plus the integral from zero to t of the expectation of the supremum over r up to s of the absolute value of X r to the p, d s. Second, Gronwall's lemma closes the bound: the expectation of the supremum over s up to T of the absolute value of X s to the p is at most C T times one plus the absolute value of x to the p. Third, the same structure for the difference of two solutions gives pathwise uniqueness and Picard convergence, LG section 8.2.
+
+The key idea of the slide: Burkholder–Davis–Gundy is used far more often as an upper bound on the supremum of the absolute value of M than as a two-sided comparison, which is why Le Gall proves only that half.
+
+Checklist for part six. You should be able to state the Burkholder–Davis–Gundy inequalities with all hypotheses, the case p equal to 2 with the constants 1 and 4, and Corollary 5.17. You should be able to prove the upper bound for p at least 2: localise, Itô for the p-th power, mean zero, Hölder, Doob, and solve. You should be able to prove the upper bound for p less than 2: domination, truncation of the clock, and integration against q x to the q minus 1, with the constant two plus q over one minus q. You should be able to explain why the maximal function, not the terminal value, must appear. And you should be able to explain the universality of the constants through Dambis–Dubins–Schwarz, and sketch the moment bound for stochastic differential equations.
+
+Part seven: Bessel processes. This part covers the deck's seventh section: the radial part of Brownian motion, and recurrence and transience.
+
+The radial part of Brownian motion. Let B be a d-dimensional Brownian motion from x different from zero, with d at least 2, and let R be the absolute value of B. This is KS Definition 3.3.19 and LG Exercise 5.33. Three steps.
+
+Step one. Itô's formula for the absolute value of y squared: the absolute value of B t squared equals the absolute value of x squared, plus two times the integral from zero to t of B s dotted with d B s, plus d times t. LG Exercise 5.33, part 3, writes the integral as two times the integral of the absolute value of B s against d beta s.
+
+Step two. Beta t, the integral from zero to t of B s dotted with d B s, over the absolute value of B s, is a Brownian motion, by Lévy, since its bracket at time t is t.
+
+Step three. B does not hit zero for d at least 2; that is KS Proposition 3.3.22 and LG Exercise 5.33, part 5. So Itô's formula applies on the open set, d-dimensional space minus the origin, to the absolute value of y: R t equals the absolute value of x, plus beta t, plus d minus 1 over two, times the integral from zero to t of d s over R s. That is LG Exercise 5.33, part 6.
+
+R is the Bessel process of dimension d. Its law depends on x only through the absolute value of x, by rotation invariance, KS equation 3.15. The squared Bessel process Z, equal to R squared, satisfies d Z equals two times the square root of Z d beta, plus d times d t; it is written BESQ d, and Yamada–Watanabe applies to it, in unit 10.
+
+Recurrence and transience. Let f of a be the logarithm of a in dimension 2, and a to the power two minus d in dimension d at least 3. Then f of the absolute value of y is harmonic off the origin. So f of R at the minimum of t, T epsilon and S R is a bounded martingale, where T epsilon and S R are the hitting times of the spheres of radius epsilon and radius R. Optional stopping, LG Exercise 5.33, part 5, gives: the probability, starting from x, that T epsilon is less than S R, equals f of R minus f of the absolute value of x, over f of R minus f of epsilon.
+
+Three cases.
+
+Dimension 2. Let epsilon tend to zero: the probability tends to zero, so points are polar. Let R tend to infinity: the probability tends to one, so every disc is hit. Brownian motion is neighbourhood recurrent.
+
+Dimension at least 3. Let R tend to infinity: the probability, starting from x, that T epsilon is finite is epsilon over the absolute value of x, to the power d minus 2, which is less than one. And the absolute value of B t tends to infinity almost surely, since the absolute value of B to the power two minus d is a nonnegative supermartingale, LG Exercise 5.33, part 7. Brownian motion is transient.
+
+Dimension 1: recurrent, every point is hit, from class 05.
+
+The key idea of the slide: recurrence versus transience is decided by whether the radial harmonic function f is bounded at infinity.
+
+Checklist for part seven. You should be able to derive the Bessel equation, R t equals the absolute value of x plus beta t plus d minus 1 over two times the integral of d s over R s, naming where Lévy's theorem and the non-hitting of the origin are used. You should be able to write the squared Bessel equation. And you should be able to derive the exit probability from an annulus and classify recurrence and transience in dimensions 1, 2, and 3 and above.

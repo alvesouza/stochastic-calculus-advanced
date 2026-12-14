@@ -1,0 +1,1683 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 02 --- Discrete-Time Martingales}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Bc}{\mathcal{B}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Lp}[1]{L^{#1}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: fair games, urns, and why limits need care
+    \item Filtrations, martingales, stopping times, $\F_\tau$
+    \item Martingale transforms (the discrete stochastic integral); Doob decomposition
+    \item Optional stopping for bounded stopping times (with proof)
+    \item Upcrossings and a.s.\ convergence (with proof)
+    \item Doob's maximal and $L^p$ inequalities (with proof)
+    \item UI martingales, closure, L\'evy upward/downward, optional stopping for UI martingales (with proof)
+    \item Backward martingales and the SLLN; Azuma--Hoeffding; Burkholder (statement)
+    \item Worked examples, computation, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 01):} $\E[X\mid\G]$ on a general sub-$\sigma$-algebra; Vitali;
+      the family $\{\E[X\mid\G]\}_\G$ is UI.
+    \item \textbf{This class:} conditional expectations indexed by time. Every result here is
+      re-used in continuous time, usually through a discrete-time approximation.
+    \item \textbf{Next (Class 03):} continuous-time martingales: usual conditions, c\`adl\`ag
+      modifications, optional sampling, Doob--Meyer. Its proofs \emph{reduce to this class}.
+    \item \textbf{Model course:} Karatzas, Columbia G4153, L6--L13 (martingales, optional
+      sampling, upcrossings, Burkholder--Gundy, Davis); Princeton MAT 486, Sep 18
+      (Azuma--Hoeffding).
+    \item \textbf{Primary text:} Resnick, \emph{A Probability Path}, \S10.4--10.15 (PDF pp.~365--427).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  By the end of the class you can:
+  \begin{enumerate}
+    \item Decide whether a random time is a stopping time and work with $\F_\tau$.
+    \item Write a stopped martingale as a martingale transform and prove bounded optional stopping.
+    \item Prove the upcrossing inequality and deduce a.s.\ convergence of $L^1$-bounded
+      (sub)martingales.
+    \item Prove Doob's maximal and $L^p$ inequalities.
+    \item Characterise UI martingales, prove optional stopping for them, and recognise when it fails.
+    \item Use backward martingales (SLLN) and Azuma--Hoeffding.
+    \item Test each statement by simulation and read the outcome, including when the test misleads.
+  \end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------------- Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: can a fair game be beaten?}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      Fair coin, stake 1; after every loss double the stake; stop at the first win
+      (Resnick \S10.17, Ex.~23).
+      \begin{itemize}
+        \item After $k$ losses and a win, net gain $=2^k-(1+2+\dots+2^{k-1})=1$.
+        \item The first win comes a.s.\ ($\P(\tau>n)=2^{-n}$), so the final gain is
+          $1$ \textbf{with probability one}.
+        \item Yet each round is fair: $\E[\text{gain}_n]=0$ for every fixed $n$.
+      \end{itemize}
+      \keyidea{``Fair at fixed times'' does not imply ``fair at random times''. Optional stopping
+      says exactly which random times are safe.}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.75cm,y=0.22cm]
+        \draw[-Latex] (0,0) -- (5.6,0) node[right] {\small $n$};
+        \draw[-Latex] (0,-8.5) -- (0,3) node[above] {\small $X_n$};
+        \draw[thick,warn] (0,0) -- (1,-1) -- (2,-3) -- (3,-7) -- (4,1) -- (5.3,1);
+        \foreach \x/\y in {1/-1,2/-3,3/-7,4/1} \fill[warn] (\x,\y) circle (1.5pt);
+        \node[font=\scriptsize,right] at (3,-7) {$-7$};
+        \node[font=\scriptsize,above] at (4,1) {$+1$};
+        \draw[dashed,gray] (4,-8.5) -- (4,2.5);
+        \node[font=\scriptsize] at (4,-9.5) {$\tau=4$};
+      \end{tikzpicture}\\
+      {\scriptsize Three losses ($1,2,4$), then a win of $8$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Motivation 2: does the urn settle down?}
+  \small
+  P\'olya's urn (Resnick \S10.17, Ex.~17): one black and one red ball; draw, replace, add one
+  ball of the drawn colour. Let $X_n$ be the fraction of black balls after $n$ draws.
+  \begin{itemize}
+    \item Early draws are self-reinforcing: the fraction does not drift to $1/2$.
+    \item Questions: does $X_n$ converge for each $\omega$? If so, to what random variable?
+      Can we interchange limit and expectation?
+    \item No law of large numbers applies: the draws are neither independent nor identically
+      distributed given the past.
+  \end{itemize}
+  \keyidea{$X_n$ is a bounded martingale. The martingale convergence theorem answers the first two
+  questions without computing any distribution; boundedness answers the third.}
+  The limit is $\mathrm{Unif}(0,1)$: proved in worked example 1, checked by a KS test.
+\end{frame}
+
+\begin{frame}{Motivation 3: why stochastic calculus needs this class}
+  \small
+  \begin{itemize}
+    \item The It\^o integral is a limit of \textbf{martingale transforms}
+      $\sum_kH_{t_{k-1}}(M_{t_k}-M_{t_{k-1}})$ with predictable $H$ (Classes 06--07).
+    \item Its $L^2$ isometry is the discrete identity $\E[(H\cdot M)_n^2]=\E\sum_kH_k^2(\Delta M_k)^2$
+      for square-integrable $M$ with bounded predictable $H$.
+    \item Doob's $L^2$ inequality turns $L^2$ convergence of integrals into \emph{uniform}
+      convergence of paths: continuity of the integral.
+    \item Optional stopping is how hitting probabilities and exit times of Brownian motion are
+      computed (Class 04).
+    \item Continuous-time convergence and optional sampling are proved by restricting to dyadic
+      times and applying the discrete theorems (Class 03).
+  \end{itemize}
+  \keyidea{Discrete time is not a toy version. It is the engine every continuous-time proof calls.}
+\end{frame}
+
+% ---------------------------------------------------------------- Setup
+\section{Formal setup}
+
+\begin{frame}{Filtrations, adapted and predictable processes}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      Fix $(\Omega,\F,\P)$.
+      \begin{itemize}
+        \item A \textbf{filtration} is $\F_0\subset\F_1\subset\dots\subset\F$;
+          $\F_\infty:=\sigma\bigl(\bigcup_n\F_n\bigr)$.
+        \item $(X_n)$ is \textbf{adapted} if $X_n$ is $\F_n$-measurable for every $n$.
+        \item $(H_n)_{n\ge1}$ is \textbf{predictable} if $H_n$ is $\F_{n-1}$-measurable.
+        \item Natural filtration: $\F^X_n=\sigma(X_0,\dots,X_n)$.
+      \end{itemize}
+      Read $\F_n$ as ``what is known at time $n$''. Predictable $=$ ``decided one step ahead''.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.2cm,y=0.55cm,every node/.style={font=\scriptsize}]
+        \node[circle,draw,inner sep=1pt] (r) at (0,0) {$\Omega$};
+        \node[circle,draw,inner sep=1pt] (u) at (1,1.6) {H};
+        \node[circle,draw,inner sep=1pt] (d) at (1,-1.6) {T};
+        \node (uu) at (2,2.4) {HH}; \node (ud) at (2,0.8) {HT};
+        \node (du) at (2,-0.8) {TH}; \node (dd) at (2,-2.4) {TT};
+        \draw (r)--(u); \draw (r)--(d);
+        \draw (u)--(uu); \draw (u)--(ud); \draw (d)--(du); \draw (d)--(dd);
+        \node[accent] at (0,-3.4) {$\F_0$};
+        \node[accent] at (1,-3.4) {$\F_1$};
+        \node[accent] at (2,-3.4) {$\F_2$};
+      \end{tikzpicture}\\
+      {\scriptsize Two coin tosses: $\F_n$ is generated by the partition into
+      nodes at depth $n$; it refines as $n$ grows.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Martingales, submartingales, supermartingales}
+  \begin{block}{Definition (Resnick \S10.4; LG App.~A2, printed p.~263 [PDF p.~274])}
+    An adapted sequence $(X_n)$ with $X_n\in L^1$ for all $n$ is a
+    \begin{itemize}
+      \item \textbf{martingale} if $\E[X_{n+1}\mid\F_n]=X_n$ a.s.\ for all $n$;
+      \item \textbf{submartingale} if $\E[X_{n+1}\mid\F_n]\ge X_n$; \textbf{supermartingale} if $\le$.
+    \end{itemize}
+  \end{block}
+  \small
+  \begin{itemize}
+    \item One step suffices: by the tower property $\E[X_m\mid\F_n]=X_n$ for all $m>n$.
+    \item Equivalent: $\E[X_{n+1}\1_A]=\E[X_n\1_A]$ for all $A\in\F_n$ (SMIM Problem 23.4).
+    \item The filtration matters: a martingale for $(\F_n)$ is one for any smaller filtration to
+      which it is adapted, not for a larger one (SMIM Problem 23.2).
+    \item Sub $=$ ``favourable game'', super $=$ ``unfavourable''; the names come from
+      sub/superharmonic functions.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The basic examples}
+  \small
+  \begin{enumerate}
+    \item \textbf{Sums:} $\xi_k$ independent, $\E\xi_k=0$: $S_n=\sum_{k\le n}\xi_k$.
+    \item \textbf{Squares minus compensator:} if moreover $\E\xi_k^2=\sigma_k^2<\infty$:
+      $S_n^2-\sum_{k\le n}\sigma_k^2$ (Resnick \S10.17 Ex.~14; SMIM Problem 23.9).
+    \item \textbf{Products:} $Y_k\ge0$ independent, $\E Y_k=1$: $X_n=\prod_{k\le n}Y_k$
+      (Resnick \S10.17 Ex.~28).
+    \item \textbf{Exponential:} $\exp(\theta S_n)/\varphi(\theta)^n$ with $\varphi(\theta)=\E e^{\theta\xi}$,
+      iid steps (Resnick Prop.~10.14.1, printed p.~400 [PDF p.~412]).
+    \item \textbf{Closed martingale:} $X\in L^1$, $M_n=\E[X\mid\F_n]$ (tower property).
+    \item \textbf{Likelihood ratios:} $\Q|_{\F_n}\ll\P|_{\F_n}$, $Z_n=\dd\Q|_{\F_n}/\dd\P|_{\F_n}$.
+  \end{enumerate}
+  Each is verified by the one-step check: e.g.\ for (3),
+  $\E[X_{n+1}\mid\F_n]=X_n\E[Y_{n+1}]=X_n$ by independence and taking out what is known.
+\end{frame}
+
+\begin{frame}{Convex functions of martingales}
+  \begin{block}{Proposition (Resnick Prop.~10.6.2, printed p.~362 [PDF p.~374])}
+    \begin{enumerate}
+      \item[(a)] $(X_n)$ martingale, $\varphi$ convex, $\varphi(X_n)\in L^1$ $\Rightarrow$
+        $\varphi(X_n)$ is a submartingale.
+      \item[(b)] $(X_n)$ submartingale, $\varphi$ convex \emph{and nondecreasing},
+        $\varphi(X_n)\in L^1$ $\Rightarrow$ $\varphi(X_n)$ is a submartingale.
+    \end{enumerate}
+  \end{block}
+  \small
+  \textbf{Proof.} (a) Conditional Jensen (Class 01): $\E[\varphi(X_{n+1})\mid\F_n]\ge
+  \varphi(\E[X_{n+1}\mid\F_n])=\varphi(X_n)$.
+  (b) Jensen, then $\E[X_{n+1}\mid\F_n]\ge X_n$ and monotonicity of $\varphi$. \hfill$\square$
+  \begin{itemize}
+    \item $|M_n|$, $M_n^2$, $M_n^+$, $(M_n-a)^+$ are submartingales when $M$ is a martingale
+      (with the needed integrability).
+    \item For a submartingale, $X_n^+$ and $(X_n-a)^+$ are submartingales ($x\mapsto(x-a)^+$ is
+      convex nondecreasing): used in the upcrossing and maximal inequalities.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Stopping times}
+  \begin{block}{Definition (SMIM Def.~23.5, printed p.~283 [PDF p.~303])}
+    $\tau:\Omega\to\N_0\cup\{\infty\}$ is a \textbf{stopping time} if $\{\tau\le n\}\in\F_n$ for
+    all $n$; equivalently $\{\tau=n\}\in\F_n$ for all $n$ (SMIM Problem 23.15).
+  \end{block}
+  \small
+  \begin{itemize}
+    \item \textbf{Hitting times:} for adapted $X$ and Borel $B$, $\tau_B=\inf\{n:X_n\in B\}$:
+      $\{\tau_B\le n\}=\bigcup_{k\le n}\{X_k\in B\}\in\F_n$.
+    \item \textbf{Not a stopping time:} the last visit $\lambda_B=\sup\{n\le N:X_n\in B\}$;
+      $\{\lambda_B=n\}$ requires knowing $X_{n+1},\dots,X_N$.
+    \item \textbf{Closure} (SMIM Lemma 23.6): $\sigma\wedge\tau$, $\sigma\vee\tau$, $\tau+k$
+      ($k\in\N_0$) are stopping times; $\tau-1$ in general is not.
+  \end{itemize}
+  \pitfall{``Stop just before the price falls'' is not a stopping time. Every ``strategy that
+  beats the market'' in a fair model is hiding such a look-ahead.}
+\end{frame}
+
+\begin{frame}{The $\sigma$-algebra $\F_\tau$}
+  \small
+  \textbf{Definition.} $\F_\tau=\{A\in\F_\infty:A\cap\{\tau\le n\}\in\F_n\ \forall n\}$: the events
+  whose occurrence is known by time $\tau$ (SMIM Def.~23.5; LG App.~A2, printed p.~265 [PDF p.~276]).
+  \begin{block}{Properties (SMIM Lemma 23.6, printed pp.~283--284 [PDF pp.~303--304])}
+    \begin{enumerate}
+      \item $\F_\tau$ is a $\sigma$-algebra and $\tau$ is $\F_\tau$-measurable.
+      \item $\sigma\le\tau\Rightarrow\F_\sigma\subset\F_\tau$; and $\{\sigma<\tau\},\{\sigma\le\tau\}\in\F_\sigma\cap\F_\tau$.
+      \item If $X$ is adapted, $X_\tau\1_{\{\tau<\infty\}}$ is $\F_\tau$-measurable.
+    \end{enumerate}
+  \end{block}
+  \textbf{Proof of 2 and 3.} For $A\in\F_\sigma$: $A\cap\{\tau\le n\}=(A\cap\{\sigma\le n\})\cap
+  \{\tau\le n\}\in\F_n$. For 3: $\{X_\tau\in B\}\cap\{\tau\le n\}=\bigcup_{k\le n}\{X_k\in B\}\cap
+  \{\tau=k\}\in\F_n$. \hfill$\square$
+
+  On $\{\tau=n\}$, $\F_\tau$ ``is'' $\F_n$: $A\in\F_\tau\Leftrightarrow A\cap\{\tau=n\}\in\F_n$ for all $n$.
+\end{frame}
+
+% ---------------------------------------------------------------- Transforms
+\section{Martingale transforms and Doob decomposition}
+
+\begin{frame}{The martingale transform: a discrete stochastic integral}
+  \small
+  \textbf{Definition.} For adapted $X$ and predictable $H$:
+  \[
+    (H\cdot X)_0=0,\qquad (H\cdot X)_n=\sum_{k=1}^nH_k\,(X_k-X_{k-1}).
+  \]
+  Interpretation: $H_k$ is the stake (number of shares) held during $(k-1,k]$, chosen with the
+  information $\F_{k-1}$; $(H\cdot X)_n$ is the cumulative gain.
+  \begin{block}{Theorem (SMIM Problem 23.7; CI V.3)}
+    \begin{enumerate}
+      \item[(a)] $X$ martingale, $H$ predictable and each $H_k$ bounded $\Rightarrow$ $H\cdot X$ is a martingale.
+      \item[(b)] $X$ submartingale, $H$ predictable, bounded and $H_k\ge0$ $\Rightarrow$ $H\cdot X$ is a submartingale.
+    \end{enumerate}
+  \end{block}
+  ``You cannot beat a fair game with a predictable strategy'' --- at fixed times.
+\end{frame}
+
+\begin{frame}{Proof of the transform theorem}
+  \small
+  \textbf{Step 1 (integrability).} $|H_k|\le c_k$ gives $\E|(H\cdot X)_n|\le\sum_{k\le n}c_k
+  (\E|X_k|+\E|X_{k-1}|)<\infty$. $(H\cdot X)_n$ is $\F_n$-measurable.
+
+  \textbf{Step 2 (one-step increment).} Taking out what is known ($H_{n+1}$ is
+  $\F_n$-measurable and bounded):
+  \[
+    \E\bigl[(H\cdot X)_{n+1}-(H\cdot X)_n\bigm|\F_n\bigr]
+    =H_{n+1}\,\E[X_{n+1}-X_n\mid\F_n].
+  \]
+  \textbf{Step 3.} Martingale: the bracket is $0$. Submartingale: the bracket is $\ge0$ and
+  $H_{n+1}\ge0$. \hfill$\square$
+  \begin{itemize}
+    \item Boundedness of $H_k$ is only used to make $H_k\Delta X_k$ integrable; any condition
+      giving that suffices. If $X_k\in L^2$ and $H_k\in L^2$, Cauchy--Schwarz gives
+      $H_k\Delta X_k\in L^1$ and the proof goes through. Without integrability (e.g.\ $H$
+      unbounded, $X$ only in $L^1$) the transform need not be a martingale.
+    \item Square-integrable case: if $X\in L^2$ martingale and $H$ bounded,
+      $\E[(H\cdot X)_n^2]=\sum_{k\le n}\E[H_k^2(\Delta X_k)^2]$ (cross terms vanish by Step 2).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Stopped processes are transforms}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      For a stopping time $\tau$ put $H_k=\1_{\{\tau\ge k\}}=1-\1_{\{\tau\le k-1\}}$:
+      predictable. Then
+      \[
+        X_{\tau\wedge n}=X_0+\sum_{k=1}^n\1_{\{\tau\ge k\}}(X_k-X_{k-1})=X_0+(H\cdot X)_n .
+      \]
+      \begin{block}{Corollary}
+        If $X$ is a (sub)martingale and $\tau$ a stopping time, the \textbf{stopped process}
+        $X^\tau_n=X_{\tau\wedge n}$ is a (sub)martingale. In particular
+        $\E X_{\tau\wedge n}=\E X_0$ for a martingale.
+      \end{block}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.5cm,y=0.4cm]
+        \draw[-Latex] (0,0) -- (9.5,0) node[right] {\small $n$};
+        \draw[-Latex] (0,-2) -- (0,4.2);
+        \draw[dashed,gray] (0,3) -- (9,3) node[right,font=\scriptsize] {$b$};
+        \draw[gray] (0,1)--(1,2)--(2,1)--(3,2)--(4,3)--(5,2)--(6,1)--(7,0)--(8,-1)--(9,0);
+        \draw[very thick,accent] (0,1)--(1,2)--(2,1)--(3,2)--(4,3)--(9,3);
+        \draw[dotted] (4,0)--(4,3);
+        \node[font=\scriptsize,below] at (4,0) {$\tau$};
+        \node[font=\scriptsize,accent] at (7,3.7) {$X_{\tau\wedge n}$};
+        \node[font=\scriptsize,gray] at (7.6,-1.6) {$X_n$};
+      \end{tikzpicture}\\
+      {\scriptsize $\tau=$ first hitting of $b$: the stopped path freezes at $b$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Doob decomposition}
+  \begin{block}{Theorem (Doob decomposition; Resnick Thm.~10.6.1, printed p.~360 [PDF p.~372])}
+    Every adapted integrable $(X_n)$ can be written uniquely as
+    \[
+      X_n=X_0+M_n+A_n,\qquad M_0=A_0=0,
+    \]
+    with $M$ a martingale and $A$ predictable. $X$ is a submartingale iff $A$ is nondecreasing
+    (an \emph{increasing process}).
+  \end{block}
+  \small
+  \begin{itemize}
+    \item $A$ is the \textbf{compensator}: the predictable drift that must be removed to leave a
+      fair game.
+    \item Continuous-time analogue: Doob--Meyer (Class 03), which needs class (D) and much more
+      work because ``predictable'' is no longer ``measurable one step earlier''.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the Doob decomposition}
+  \small
+  \textbf{Existence.} Define the predictable increments
+  \[
+    A_n=\sum_{k=1}^n\E[X_k-X_{k-1}\mid\F_{k-1}],\qquad M_n=X_n-X_0-A_n .
+  \]
+  $A_n$ is $\F_{n-1}$-measurable. $M_{n+1}-M_n=(X_{n+1}-X_n)-\E[X_{n+1}-X_n\mid\F_n]$ has
+  zero conditional mean: $M$ is a martingale.
+
+  \textbf{Uniqueness.} If $X_0+M_n+A_n=X_0+M'_n+A'_n$, then $N=M-M'=A'-A$ is a martingale that
+  is predictable with $N_0=0$. A predictable martingale is constant:
+  \[
+    N_n=\E[N_n\mid\F_{n-1}]=N_{n-1}=\dots=N_0=0
+  \]
+  (Resnick \S10.17, Ex.~15 --- in-class exercise 1).
+
+  \textbf{Sub $\Leftrightarrow$ increasing.} $A_{n+1}-A_n=\E[X_{n+1}-X_n\mid\F_n]\ge0$ iff the
+  submartingale inequality holds. \hfill$\square$
+\end{frame}
+
+\begin{frame}{The predictable quadratic variation}
+  \small
+  Let $M$ be a square-integrable martingale, $M_0=0$. $M^2$ is a submartingale; its
+  Doob decomposition is
+  \[
+    M_n^2=N_n+\langle M\rangle_n,\qquad \langle M\rangle_n=\sum_{k=1}^n\E[(\Delta M_k)^2\mid\F_{k-1}],
+  \]
+  because $\E[M_k^2-M_{k-1}^2\mid\F_{k-1}]=\E[(\Delta M_k)^2\mid\F_{k-1}]$ (cross term
+  $2M_{k-1}\E[\Delta M_k\mid\F_{k-1}]=0$).
+  \begin{itemize}
+    \item Two ``brackets'': predictable $\langle M\rangle_n$ and optional
+      $[M]_n=\sum_{k\le n}(\Delta M_k)^2$; both make $M^2-\cdot$ a martingale.
+    \item iid steps with variance $\sigma^2$: $\langle S\rangle_n=n\sigma^2$, recovering Resnick
+      Ex.~14: $S_n^2-n\sigma^2$ is a martingale.
+    \item \textbf{Orthogonality of increments:} $\E M_n^2=\sum_{k\le n}\E(\Delta M_k)^2=\E\langle M\rangle_n$.
+  \end{itemize}
+  \keyidea{In Class 04, $\langle W\rangle_t=t$ for Brownian motion is exactly this compensator.}
+\end{frame}
+
+% ---------------------------------------------------------------- OST bounded
+\section{Optional stopping: bounded case}
+
+\begin{frame}{Optional stopping for bounded stopping times}
+  \begin{block}{Theorem (SMIM Thm.~23.7, printed p.~284 [PDF p.~304]; LG App.~A2, p.~265)}
+    Let $X$ be a submartingale and $\sigma\le\tau\le N$ bounded stopping times. Then
+    $X_\sigma,X_\tau\in L^1$ and
+    \[
+      X_\sigma\le\E[X_\tau\mid\F_\sigma]\quad\text{a.s.};
+    \]
+    with equality for a martingale. In particular $\E X_\tau=\E X_0$ for a martingale.
+  \end{block}
+  \small
+  SMIM proves the converse too: $X$ adapted integrable is a submartingale iff $\E X_\sigma\le\E
+  X_\tau$ for all bounded $\sigma\le\tau$.
+
+  \textbf{Plan.} (1) integrability; (2) the increment $X_\tau-X_\sigma$ is a transform with a
+  predictable $\{0,1\}$ integrand; (3) localise the integrand to $A\in\F_\sigma$.
+\end{frame}
+
+\begin{frame}{Proof of bounded optional stopping, steps 1--2}
+  \small
+  \textbf{Step 1 (integrability).} $|X_\tau|=\sum_{k=0}^N|X_k|\1_{\{\tau=k\}}\le\sum_{k=0}^N|X_k|\in L^1$;
+  likewise for $X_\sigma$. By SMIM Lemma 23.6(iii), $X_\sigma$ is $\F_\sigma$-measurable.
+
+  \textbf{Step 2 (the increment as a transform).} Put
+  \[
+    H_k=\1_{\{\sigma<k\le\tau\}}=\1_{\{\sigma\le k-1\}}-\1_{\{\tau\le k-1\}},\qquad k\ge1 .
+  \]
+  This is predictable, $\{0,1\}$-valued, and
+  \[
+    X_\tau-X_\sigma=\sum_{k=1}^NH_k(X_k-X_{k-1})=(H\cdot X)_N .
+  \]
+  By the transform theorem, $\E[X_\tau-X_\sigma]=\E(H\cdot X)_N\ge(H\cdot X)_0=0$, with equality
+  for a martingale.
+\end{frame}
+
+\begin{frame}{Proof of bounded optional stopping, step 3}
+  \small
+  \textbf{Step 3 (localise).} Fix $A\in\F_\sigma$ and set $H^A_k=\1_A\1_{\{\sigma<k\le\tau\}}$.
+  It is still predictable:
+  \[
+    A\cap\{\sigma\le k-1\}\in\F_{k-1}\ \text{(definition of }\F_\sigma\text{)},\qquad
+    \{\tau\le k-1\}^c\in\F_{k-1}.
+  \]
+  Hence $\E[(X_\tau-X_\sigma)\1_A]=\E(H^A\cdot X)_N\ge0$.
+
+  \textbf{Step 4 (conclude).} $X_\sigma$ is $\F_\sigma$-measurable and integrable, and
+  $\E[X_\sigma\1_A]\le\E[X_\tau\1_A]=\E\bigl[\E[X_\tau\mid\F_\sigma]\1_A\bigr]$ for every
+  $A\in\F_\sigma$. Taking $A=\{X_\sigma>\E[X_\tau\mid\F_\sigma]\}\in\F_\sigma$ forces
+  $\P(A)=0$. \hfill$\square$
+  \keyidea{Same pattern as the uniqueness proof of Class 01: an inequality of integrals over
+  every $A$ in a $\sigma$-algebra becomes an a.s.\ inequality of measurable versions.}
+\end{frame}
+
+\begin{frame}{Beyond bounded stopping times}
+  \small
+  \textbf{SMIM Remark 23.8} (printed p.~285 [PDF p.~305]). For a martingale and stopping times
+  $\sigma\le\tau$, $\E X_\sigma=\E X_\tau$ still holds if either
+  \begin{enumerate}
+    \item[(a)] $\tau<\infty$ a.s.\ and $|X_n|\le w$ for some $w\in L^1$; or
+    \item[(b)] $\E\tau<\infty$ and $|X_n-X_{n-1}|\le K$.
+  \end{enumerate}
+  \textbf{Proof of (b).} $|X_{\tau\wedge n}-X_0|\le\sum_{k\le\tau}|X_k-X_{k-1}|\le K\tau\in L^1$;
+  apply bounded OST to $\tau\wedge n$, then DCT as $n\to\infty$. \hfill$\square$
+  \begin{itemize}
+    \item \textbf{Wald's identity} (Resnick Prop.~10.14.4, printed p.~405 [PDF p.~417]): iid steps,
+      $\E\tau<\infty$ $\Rightarrow$ $\E S_\tau=\E\tau\cdot\E\xi_1$.
+    \item The doubling strategy has $\E\tau=2<\infty$ but unbounded increments: (b) fails, and so
+      does the conclusion.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Upcrossings
+\section{Upcrossings and almost sure convergence}
+
+\begin{frame}{Upcrossings}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Definition (LG App.~A2, printed p.~264 [PDF p.~275]).} For $a<b$,
+      $U_n[a,b]$ is the largest $k$ with
+      $m_1<n_1<\dots<m_k<n_k\le n$, $x_{m_i}\le a$, $x_{n_i}\ge b$.
+      \begin{itemize}
+        \item \textbf{Key fact:} a real sequence converges in $[-\infty,\infty]$ iff
+          $U_\infty[a,b]<\infty$ for all rational $a<b$.
+        \item If $\liminf x_n<a<b<\limsup x_n$ the sequence crosses $[a,b]$ upwards
+          infinitely often.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.36cm,y=0.42cm]
+        \fill[accent!12] (1,-0.3) rectangle (4,4.3);
+        \fill[accent!12] (7,-0.3) rectangle (10,4.3);
+        \draw[-Latex] (0,-0.3) -- (14.5,-0.3) node[right] {\small $n$};
+        \draw[dashed,warn] (0,1) -- (14,1) node[right,font=\scriptsize] {$a$};
+        \draw[dashed,ok] (0,3) -- (14,3) node[right,font=\scriptsize] {$b$};
+        \draw[thick] (0,2)--(1,0.6)--(2,1.8)--(3,2.4)--(4,3.4)--(5,2.6)--(6,1.6)--(7,0.4)
+          --(8,1.4)--(9,2.2)--(10,3.6)--(11,2.8)--(12,1.8)--(13,0.7)--(14,1.5);
+        \node[font=\scriptsize,accent] at (2.5,4.8) {1st};
+        \node[font=\scriptsize,accent] at (8.5,4.8) {2nd};
+        \node[font=\scriptsize] at (13,-1.2) {aborted};
+      \end{tikzpicture}\\
+      {\scriptsize Two completed upcrossings; the last attempt ends below $a$ (cf.\ SMIM Fig.~24.1).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Doob's upcrossing inequality}
+  \begin{block}{Lemma (SMIM Lemma 24.1, printed p.~289 [PDF p.~309]; LG App.~A2)}
+    If $(X_n)$ is a submartingale and $a<b$, then for every $n$
+    \[
+      (b-a)\,\E\,U_n[a,b]\ \le\ \E(X_n-a)^+-\E(X_0-a)^+\ \le\ \E(X_n-a)^+ .
+    \]
+  \end{block}
+  \small
+  For a \emph{super}martingale LG states $(b-a)\E U_n[a,b]\le\E(X_n-a)^-$: same strategy, but now
+  $\E(H\cdot X)_n\le0$ and the only possible pathwise loss is an aborted attempt, at most $(X_n-a)^-$.
+
+  \textbf{Strategy of proof (``buy low, sell high'').}
+  \begin{enumerate}
+    \item Reduce to the nonnegative submartingale $Y_n=(X_n-a)^+$ crossing $[0,b-a]$.
+    \item Hold one unit while an upcrossing is in progress: a predictable $\{0,1\}$ strategy $H$.
+    \item Pathwise: gain $\ge(b-a)\times$(completed upcrossings). In expectation: the complementary
+      strategy $1-H$ cannot lose on a submartingale.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of the upcrossing inequality, step 1: the strategy}
+  \small
+  $Y_n=(X_n-a)^+$ is a submartingale (convex nondecreasing function), and $U_n[a,b]$ for $X$
+  equals $U_n[0,b-a]$ for $Y$ ($X\le a\Leftrightarrow Y=0$, $X\ge b\Leftrightarrow Y\ge b-a$).
+
+  \textbf{Stopping times.} $\sigma_0=0$ and for $j\ge1$
+  \[
+    \sigma_{2j-1}=\inf\{k\ge\sigma_{2j-2}:Y_k=0\},\qquad
+    \sigma_{2j}=\inf\{k\ge\sigma_{2j-1}:Y_k\ge b-a\}.
+  \]
+  Each is a stopping time (induction: hitting time after a stopping time; SMIM Problem 24.1).
+
+  \textbf{Strategy.} $H_k=\sum_{j\ge1}\1_{\{\sigma_{2j-1}<k\le\sigma_{2j}\}}$, $k\ge1$:
+  hold one unit from the time $Y$ hits $0$ until it next reaches $b-a$.
+  $H_k\in\{0,1\}$ and $\{\sigma_{2j-1}<k\le\sigma_{2j}\}=\{\sigma_{2j-1}\le k-1\}\cap\{\sigma_{2j}\le k-1\}^c
+  \in\F_{k-1}$: predictable.
+\end{frame}
+
+\begin{frame}{Proof of the upcrossing inequality, step 2: pathwise bound}
+  \small
+  Write $U=U_n[0,b-a]$ for $Y$. Split $(H\cdot Y)_n$ along the intervals
+  $(\sigma_{2j-1},\sigma_{2j}]$:
+  \begin{itemize}
+    \item each \textbf{completed} upcrossing contributes $Y_{\sigma_{2j}}-Y_{\sigma_{2j-1}}\ge(b-a)-0$;
+    \item an \textbf{incomplete} last interval (started, not finished by $n$) contributes
+      $Y_n-Y_{\sigma_{2j-1}}=Y_n-0\ge0$ because $Y\ge0$.
+  \end{itemize}
+  Hence, pathwise,
+  \[
+    (H\cdot Y)_n\ \ge\ (b-a)\,U .
+  \]
+  This is where the reduction to $Y=(X-a)^+$ pays off: for $X$ itself an aborted attempt could
+  lose up to $(X_n-a)^-$, which is the extra term in SMIM's version.
+\end{frame}
+
+\begin{frame}{Proof of the upcrossing inequality, step 3: expectations}
+  \small
+  $K=1-H$ is predictable, $\{0,1\}$-valued, so $K\cdot Y$ is a submartingale (transform theorem)
+  and $\E(K\cdot Y)_n\ge0$. Since $(H\cdot Y)_n+(K\cdot Y)_n=Y_n-Y_0$,
+  \[
+    (b-a)\,\E U\ \le\ \E(H\cdot Y)_n\ =\ \E[Y_n-Y_0]-\E(K\cdot Y)_n\ \le\ \E Y_n-\E Y_0 .
+  \]
+  Substituting $Y=(X-a)^+$:
+  \[
+    (b-a)\,\E U_n[a,b]\le\E(X_n-a)^+-\E(X_0-a)^+ .\qquad\square
+  \]
+  \keyidea{The inequality is a statement about gambling: a strategy that harvests each
+  upcrossing cannot earn more, in expectation, than the total submartingale drift, which is
+  controlled by $\E(X_n-a)^+$.}
+\end{frame}
+
+\begin{frame}{Martingale convergence theorem}
+  \begin{block}{Theorem (Doob; SMIM Thm.~24.2, printed p.~289 [PDF p.~309]; Resnick Thm.~10.10.2,
+    printed p.~387 [PDF p.~399])}
+    If $(X_n)$ is a submartingale with $\sup_n\E X_n^+<\infty$, then $X_n\to X_\infty$ a.s.\ and
+    $X_\infty\in L^1$.
+  \end{block}
+  \small
+  \begin{itemize}
+    \item For a martingale, $\sup\E X_n^+<\infty\Leftrightarrow\sup\E|X_n|<\infty$, since
+      $\E|X_n|=2\E X_n^+-\E X_0$ (Resnick, remark after Thm.~10.10.2).
+    \item Resnick reaches the theorem by another route: Krickeberg decomposition into positive
+      super/martingales and Dubins' inequality (Prop.~10.8.4). We use upcrossings (SMIM, LG).
+    \item Conclusion is a.s.\ only. $L^1$ convergence needs UI (later in this class).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the convergence theorem}
+  \small
+  \textbf{Step 1 (finitely many upcrossings).} $U_n[a,b]\uparrow U_\infty[a,b]$. By MCT and the lemma,
+  \[
+    (b-a)\E U_\infty[a,b]\le\sup_n\E(X_n-a)^+\le\sup_n\E X_n^++|a|<\infty,
+  \]
+  so $U_\infty[a,b]<\infty$ a.s.
+
+  \textbf{Step 2 (countable union).}
+  $\{\liminf X_n<\limsup X_n\}=\bigcup_{a<b,\ a,b\in\mathbb{Q}}\{\liminf X_n<a<b<\limsup X_n\}
+  \subset\bigcup_{a<b\in\mathbb{Q}}\{U_\infty[a,b]=\infty\}$, a countable union of null sets.
+
+  \textbf{Step 3 (finite limit).} So $X_n\to X_\infty\in[-\infty,\infty]$ a.s. Fatou:
+  $\E|X_\infty|\le\liminf\E|X_n|\le\sup_n(2\E X_n^+-\E X_0)<\infty$ (using $\E X_n\ge\E X_0$).
+  Hence $X_\infty\in L^1$ and is finite a.s. \hfill$\square$
+  \pitfall{Step 2 is the countability trick of Class 01 (Jensen) again: rational $a<b$ only.}
+\end{frame}
+
+\begin{frame}{Corollaries}
+  \small
+  \begin{block}{Corollary (SMIM Cor.~24.3, printed p.~290 [PDF p.~310])}
+    $\lim_nX_n$ exists a.s.\ and is finite if (i) $X$ is a supermartingale with $\sup\E X_n^-<\infty$;
+    (ii) $X$ is a \textbf{nonnegative supermartingale}; (iii) $X$ is an $L^1$-bounded martingale.
+  \end{block}
+  \begin{itemize}
+    \item (ii) needs no moment condition: $\E X_n^-=0$. Product martingales, likelihood ratios and
+      $Z_n/m^n$ for branching processes all converge a.s.
+    \item A martingale bounded above or below is $L^1$-bounded (Resnick \S10.17, Ex.~29).
+    \item \textbf{Simple random walk does not converge}: $\E|S_n|\sim\sqrt{2n/\pi}$ is unbounded,
+      and indeed $S_n$ oscillates. Stopped at a level, it converges --- to the level.
+    \item $L^2$-bounded martingale: $\sum_k\E(\Delta M_k)^2<\infty$; then convergence holds a.s.\ and
+      in $L^2$ (SMIM Problem 24.8).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Maximal
+\section{Maximal inequalities}
+
+\begin{frame}{Doob's maximal inequality}
+  \begin{block}{Theorem (SMIM Lemma 25.11, printed p.~308 [PDF p.~328])}
+    Let $(X_n)$ be a submartingale, $\lambda>0$, $X^*_n=\max_{k\le n}X_k$. Then
+    \[
+      \lambda\,\P(X^*_n\ge\lambda)\ \le\ \E\bigl[X_n\1_{\{X^*_n\ge\lambda\}}\bigr]\ \le\ \E X_n^+ .
+    \]
+    For a martingale $M$ and $p\ge1$ with $M_n\in L^p$:
+    $\P(\max_{k\le n}|M_k|\ge\lambda)\le\lambda^{-p}\E|M_n|^p$.
+  \end{block}
+  \small
+  \begin{itemize}
+    \item Compare Markov/Chebyshev: those bound $\P(|M_n|\ge\lambda)$ at \emph{one} time. Doob bounds the
+      whole path up to $n$ at the same price.
+    \item The $L^p$ form applies the first inequality to the submartingale $|M_k|^p$.
+    \item Kolmogorov's inequality is the case $p=2$, $M=$ sum of independent centred variables.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the maximal inequality}
+  \small
+  \textbf{Step 1.} $\tau=\inf\{k\le n:X_k\ge\lambda\}\wedge n$ is a bounded stopping time, and
+  $A=\{X^*_n\ge\lambda\}=\{X_\tau\ge\lambda\}$.
+
+  \textbf{Step 2.} Bounded optional stopping with $\tau\le n$: $\E X_\tau\le\E X_n$.
+
+  \textbf{Step 3.} Split both sides on $A$ and $A^c$. On $A^c$ the walk never reached $\lambda$,
+  so $\tau=n$ and $X_\tau=X_n$. On $A$, $X_\tau\ge\lambda$. Hence
+  \[
+    \lambda\P(A)+\E[X_n\1_{A^c}]\ \le\ \E[X_\tau\1_A]+\E[X_\tau\1_{A^c}]=\E X_\tau\ \le\ \E X_n .
+  \]
+  Subtract $\E[X_n\1_{A^c}]$: $\lambda\P(A)\le\E[X_n\1_A]\le\E X_n^+$. \hfill$\square$
+
+  \keyidea{The event $A$ is decided by time $\tau$; on it we \emph{stop and keep} the value
+  $\ge\lambda$. This is the ``event in $\F_\tau$'' trick announced in Class 01.}
+\end{frame}
+
+\begin{frame}{Doob's $L^p$ inequality}
+  \begin{block}{Theorem (SMIM Thm.~25.12, printed p.~308 [PDF p.~328]; LG App.~A2, p.~264)}
+    Let $1<p<\infty$, $q=p/(p-1)$, $M$ a martingale (or $|M|$ a nonnegative submartingale), and
+    $M^*_n=\max_{k\le n}|M_k|$. Then
+    \[
+      \|M^*_n\|_p\ \le\ q\,\|M_n\|_p,\qquad\text{i.e.}\quad
+      \E\Bigl[\max_{k\le n}|M_k|^p\Bigr]\le\Bigl(\frac p{p-1}\Bigr)^p\E|M_n|^p .
+    \]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item $p=2$: $\E[\max_{k\le n}M_k^2]\le4\,\E M_n^2$ --- the inequality checked in the lab for
+      five martingales.
+    \item Letting $n\to\infty$ (MCT): $\|\sup_n|M_n|\|_p\le q\sup_n\|M_n\|_p$ (SMIM Cor.~25.13).
+    \item The constant $q$ is sharp (Burkholder); we do not prove sharpness.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Doob's $L^p$ inequality, step 1: layer cake}
+  \small
+  Fix $K>0$ and work with the truncation $M^*_n\wedge K$, which is bounded, so all quantities
+  below are finite (this replaces SMIM's assumption $\|M_n\|_p<\infty$ in the right place).
+
+  \textbf{Layer-cake formula} (Tonelli): for $Z\ge0$,
+  $\E Z^p=\int_0^\infty p\lambda^{p-1}\P(Z\ge\lambda)\,\dd\lambda$. With $Z=M^*_n\wedge K$:
+  \[
+    \E[(M^*_n\wedge K)^p]=\int_0^Kp\lambda^{p-1}\P(M^*_n\ge\lambda)\,\dd\lambda .
+  \]
+  \textbf{Maximal inequality} applied to the submartingale $|M_k|$:
+  $\P(M^*_n\ge\lambda)\le\lambda^{-1}\E\bigl[|M_n|\1_{\{M^*_n\ge\lambda\}}\bigr]$. Therefore
+  \[
+    \E[(M^*_n\wedge K)^p]\le\int_0^Kp\lambda^{p-2}\,\E\bigl[|M_n|\1_{\{M^*_n\ge\lambda\}}\bigr]\dd\lambda .
+  \]
+\end{frame}
+
+\begin{frame}{Proof of Doob's $L^p$ inequality, step 2: Tonelli and H\"older}
+  \small
+  \textbf{Tonelli} (everything nonnegative): swap $\E$ and $\int\dd\lambda$:
+  \[
+    \int_0^Kp\lambda^{p-2}\1_{\{M^*_n\ge\lambda\}}\dd\lambda=\frac p{p-1}(M^*_n\wedge K)^{p-1},
+  \]
+  so $\E[(M^*_n\wedge K)^p]\le q\,\E\bigl[|M_n|(M^*_n\wedge K)^{p-1}\bigr]$.
+
+  \textbf{H\"older} with exponents $p$ and $q$ (note $(p-1)q=p$):
+  \[
+    \E[(M^*_n\wedge K)^p]\le q\,\|M_n\|_p\,\bigl(\E[(M^*_n\wedge K)^p]\bigr)^{1/q}.
+  \]
+  \textbf{Divide} by the finite quantity $(\E[(M^*_n\wedge K)^p])^{1/q}$ (if it is $0$ there is
+  nothing to prove): $\|M^*_n\wedge K\|_p\le q\|M_n\|_p$. Let $K\uparrow\infty$ by MCT. \hfill$\square$
+  \pitfall{Without the truncation, dividing by $\|M^*_n\|_p^{p-1}$ would be dividing by a quantity
+  not yet known to be finite.}
+\end{frame}
+
+\begin{frame}{What fails at $p=1$}
+  \small
+  \begin{itemize}
+    \item The weak-type bound $\P(M^*\ge\lambda)\le\sup_n\E|M_n|/\lambda$ survives (SMIM (25.11)).
+    \item The strong-type bound $\E M^*\le C\sup_n\E|M_n|$ is false. Example: the doubling martingale
+      stopped at the first win, $X_{\tau\wedge n}$: $\E|X_{\tau\wedge n}|\le2$ for all $n$, while
+      \[
+        \E\sup_n|X_{\tau\wedge n}|\ \ge\ \sum_{k\ge1}2^{-k}(2^{k-1}-1)=\sum_{k\ge1}\bigl(\tfrac12-2^{-k}\bigr)=\infty,
+      \]
+      since on $\{\tau=k\}$ (probability $2^{-k}$) the path visits $-(2^{k-1}-1)$ before winning.
+    \item Doob's $L\log L$ inequality: $\E M^*_n\le\frac e{e-1}\bigl(1+\E[|M_n|\log^+|M_n|]\bigr)$
+      (not proved here).
+  \end{itemize}
+  \keyidea{$L^p$-boundedness with $p>1$ gives an integrable envelope $\sup|M_n|$ for free;
+  $L^1$-boundedness does not. This is why $L^1$ is the delicate case throughout the course.}
+\end{frame}
+
+% ---------------------------------------------------------------- UI and closure
+\section{Uniform integrability, closure, L\'evy}
+
+\begin{frame}{$L^p$ convergence for $p>1$}
+  \begin{block}{Theorem}
+    If $M$ is a martingale with $\sup_n\E|M_n|^p<\infty$ for some $p>1$, then $M_n\to M_\infty$
+    a.s.\ and in $L^p$, and $M_n=\E[M_\infty\mid\F_n]$.
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $L^p$-bounded $\Rightarrow$ $L^1$-bounded $\Rightarrow$ $M_n\to M_\infty$ a.s.
+    \item Doob $L^p$ + MCT: $\sup_n|M_n|\in L^p$. Then $|M_n-M_\infty|^p\le2^p\sup_k|M_k|^p\in L^1$;
+      DCT gives $L^p$ convergence.
+    \item For $A\in\F_n$ and $m>n$: $\E[M_n\1_A]=\E[M_m\1_A]\to\E[M_\infty\1_A]$ ($L^1$ convergence).
+      Hence $M_n=\E[M_\infty\mid\F_n]$. \hfill$\square$
+  \end{enumerate}
+  Example: P\'olya's urn ($0\le X_n\le1$): convergence in every $L^p$ (Resnick Ex.~17(b)).
+\end{frame}
+
+\begin{frame}{UI martingales: the characterisation}
+  \begin{block}{Theorem (Resnick Prop.~10.11.2, printed pp.~389--390 [PDF pp.~401--402];
+    LG App.~A2, p.~264; SMIM Thm.~24.6)}
+    For a martingale $(M_n)$ the following are equivalent:
+    \begin{enumerate}
+      \item[(a)] $M_n$ converges in $L^1$;
+      \item[(b)] $M$ is $L^1$-bounded and its a.s.\ limit closes it: $M_n=\E[M_\infty\mid\F_n]$;
+      \item[(c)] $M$ is closed: $M_n=\E[Z\mid\F_n]$ for some $Z\in L^1$;
+      \item[(d)] $(M_n)$ is uniformly integrable.
+    \end{enumerate}
+    Then $M_\infty=\E[Z\mid\F_\infty]$. Resnick calls such martingales \textbf{regular}.
+  \end{block}
+  \begin{center}
+    \begin{tikzpicture}[every node/.style={font=\scriptsize,draw,rounded corners,inner sep=3pt}]
+      \node (lp) at (0,0) {$L^p$-bdd, $p>1$};
+      \node (ui) at (3.3,0) {UI $\Leftrightarrow$ closed $\Leftrightarrow$ $L^1$-conv.};
+      \node (l1) at (7.2,0) {$L^1$-bounded};
+      \node (as) at (10.4,0) {a.s.\ convergent};
+      \draw[-Latex] (lp)--(ui); \draw[-Latex] (ui)--(l1); \draw[-Latex] (l1)--(as);
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Proof of the characterisation}
+  \small
+  \textbf{(a)$\Rightarrow$(b).} $L^1$-convergent sequences are $L^1$-bounded, so $M_n\to M_\infty$ a.s.;
+  the $L^1$ limit coincides with $M_\infty$ (a subsequence converges a.s.). For $A\in\F_n$, $m>n$:
+  $\E[M_n\1_A]=\E[M_m\1_A]\to\E[M_\infty\1_A]$.
+
+  \textbf{(b)$\Rightarrow$(c).} Take $Z=M_\infty$; $\E|M_\infty|\le\liminf\E|M_n|<\infty$ by Fatou.
+
+  \textbf{(c)$\Rightarrow$(d).} $\{\E[Z\mid\G]:\G\subset\F\}$ is UI (Class 01; Resnick
+  Prop.~10.11.1, printed p.~388 [PDF p.~400]).
+
+  \textbf{(d)$\Rightarrow$(a).} UI $\Rightarrow$ $L^1$-bounded $\Rightarrow$ a.s.\ convergence; UI $+$ a.s.\
+  convergence $\Rightarrow$ $L^1$ convergence (Vitali, Class 01).
+
+  \textbf{Identification.} By the next theorem (L\'evy upward),
+  $M_\infty=\lim\E[Z\mid\F_n]=\E[Z\mid\F_\infty]$. \hfill$\square$
+\end{frame}
+
+\begin{frame}{L\'evy's upward theorem}
+  \begin{block}{Theorem}
+    For $Z\in L^1$: $\E[Z\mid\F_n]\to\E[Z\mid\F_\infty]$ a.s.\ and in $L^1$.
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $M_n=\E[Z\mid\F_n]$ is a UI martingale, so $M_n\to M_\infty$ a.s.\ and in $L^1$;
+      $M_\infty:=\limsup M_n$ is $\F_\infty$-measurable.
+    \item For $A\in\F_k$ and $n\ge k$: $\E[Z\1_A]=\E[M_n\1_A]\to\E[M_\infty\1_A]$.
+    \item $\bigcup_k\F_k$ is a $\pi$-system generating $\F_\infty$, and
+      $\{A:\E[Z\1_A]=\E[M_\infty\1_A]\}$ is a $\lambda$-system (DCT). By $\pi$--$\lambda$ it contains
+      $\F_\infty$, so $M_\infty=\E[Z\mid\F_\infty]$. \hfill$\square$
+  \end{enumerate}
+  \begin{block}{Corollary (L\'evy's 0--1 law)}
+    For $A\in\F_\infty$: $\P(A\mid\F_n)\to\1_A$ a.s. Kolmogorov's 0--1 law follows: a tail event of
+    independent variables is independent of each $\F_n$, so $\P(A)=\1_A$ a.s.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- OST UI
+\section{Optional stopping: UI case}
+
+\begin{frame}{Optional stopping for UI martingales}
+  \begin{block}{Theorem (LG App.~A2, printed p.~265 [PDF p.~276]; Resnick Thm.~10.12.1,
+    printed p.~390 [PDF p.~402])}
+    Let $M$ be a UI martingale with limit $M_\infty$, and $\sigma\le\tau$ stopping times (possibly
+    infinite), with $M_\tau:=M_\infty$ on $\{\tau=\infty\}$. Then $M_\sigma,M_\tau\in L^1$ and
+    \[
+      M_\sigma=\E[M_\tau\mid\F_\sigma]\quad\text{a.s.};\qquad\text{in particular }\E M_\tau=\E M_0 .
+    \]
+  \end{block}
+  \small
+  \textbf{Plan.}
+  \begin{enumerate}
+    \item Show $M_\tau=\E[M_\infty\mid\F_\tau]$ for every stopping time $\tau$.
+    \item Integrability is then automatic (conditional expectations are $L^1$).
+    \item Tower property with $\F_\sigma\subset\F_\tau$.
+  \end{enumerate}
+  No boundedness of $\sigma,\tau$; UI does all the work.
+\end{frame}
+
+\begin{frame}{Proof of optional stopping (UI), step 1}
+  \small
+  \textbf{Claim.} $M_\tau=\E[M_\infty\mid\F_\tau]$ for every stopping time $\tau$.
+
+  \textbf{Measurability.} $M_\tau=\sum_{n\in\N_0}M_n\1_{\{\tau=n\}}+M_\infty\1_{\{\tau=\infty\}}$ is
+  $\F_\tau$-measurable (SMIM Lemma 23.6(iii); $M_\infty$ is $\F_\infty$-measurable).
+
+  \textbf{Integrability.} $|M_n|\1_{\{\tau=n\}}=|\E[M_\infty\mid\F_n]|\1_{\{\tau=n\}}\le
+  \E[|M_\infty|\1_{\{\tau=n\}}\mid\F_n]$ since $\{\tau=n\}\in\F_n$. Taking expectations and summing over
+  $n\in\N_0\cup\{\infty\}$: $\E|M_\tau|\le\E|M_\infty|<\infty$.
+
+  \textbf{Defining property.} For $A\in\F_\tau$, $A\cap\{\tau=n\}\in\F_n$, so by the closure
+  $M_n=\E[M_\infty\mid\F_n]$:
+  \[
+    \E\bigl[M_\tau\1_{A\cap\{\tau=n\}}\bigr]=\E\bigl[M_n\1_{A\cap\{\tau=n\}}\bigr]
+    =\E\bigl[M_\infty\1_{A\cap\{\tau=n\}}\bigr].
+  \]
+  Sum over $n\in\N_0\cup\{\infty\}$ (DCT: $|M_\tau|,|M_\infty|\in L^1$): $\E[M_\tau\1_A]=\E[M_\infty\1_A]$.
+\end{frame}
+
+\begin{frame}{Proof of optional stopping (UI), step 2, and a criterion}
+  \small
+  \textbf{Step 2.} $\sigma\le\tau\Rightarrow\F_\sigma\subset\F_\tau$. Tower property and Step 1 twice:
+  \[
+    \E[M_\tau\mid\F_\sigma]=\E\bigl[\E[M_\infty\mid\F_\tau]\bigm|\F_\sigma\bigr]
+    =\E[M_\infty\mid\F_\sigma]=M_\sigma .\qquad\square
+  \]
+  \textbf{When is the stopped martingale UI?} Resnick calls $\tau$ \emph{regular} for $M$ if
+  $(M_{\tau\wedge n})$ is UI. Criterion (Resnick Thm.~10.13.3, printed p.~395 [PDF p.~407]):
+  $\tau$ is regular iff
+  \[
+    \E\bigl[|M_\tau|\1_{\{\tau<\infty\}}\bigr]<\infty\quad\text{and}\quad
+    \{M_n\1_{\{\tau>n\}}\}_n\ \text{is UI}.
+  \]
+  \begin{itemize}
+    \item Gambler's ruin: $|M_{\tau\wedge n}|\le N$: regular.
+    \item Doubling strategy: $M_n\1_{\{\tau>n\}}=-(2^n-1)\1_{\{\tau>n\}}$ has expectation $\to-1$
+      on sets of probability $2^{-n}\to0$: not UI, not regular.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Backward
+\section{Backward martingales and the SLLN}
+
+\begin{frame}{Backward martingales}
+  \small
+  \textbf{Definition (LG App.~A2, p.~265; SMIM Def.~24.4).} A decreasing family
+  $\G_0\supset\G_1\supset\G_2\supset\cdots$, $\G_\infty=\bigcap_n\G_n$, and integrable $Y_n$,
+  $\G_n$-measurable, with $\E[Y_n\mid\G_{n+1}]=Y_{n+1}$. Equivalently $Y_n=\E[Y_0\mid\G_n]$.
+  \begin{block}{Theorem (Resnick Thm.~10.15.1 and Cor.~10.15.1, printed pp.~412--414
+    [PDF pp.~424--426]; L\'evy downward)}
+    For $X\in L^1$: $\E[X\mid\G_n]\to\E[X\mid\G_\infty]$ a.s.\ and in $L^1$.
+  \end{block}
+  \begin{center}
+    \begin{tikzpicture}[x=1.6cm,every node/.style={font=\scriptsize}]
+      \draw[-Latex] (0,0) -- (6.3,0);
+      \foreach \x/\l in {0/{\G_0},1.5/{\G_1},3/{\G_2},4.5/{\cdots}} \node[above] at (\x,0) {$\l$};
+      \node[above] at (6,0) {$\G_\infty$};
+      \node[below,accent] at (3,-0.1) {information decreases; limit always exists};
+    \end{tikzpicture}
+  \end{center}
+  Contrast with the forward case: \emph{no} boundedness hypothesis is needed --- the backward
+  martingale is closed by $Y_0$ automatically.
+\end{frame}
+
+\begin{frame}{Proof of the backward convergence theorem}
+  \small
+  \textbf{Step 1 (a.s.\ convergence).} For fixed $n$, $(Y_n,Y_{n-1},\dots,Y_0)$ with filtration
+  $(\G_n,\dots,\G_0)$ is a \emph{forward} martingale of length $n+1$. Its upcrossings of $[a,b]$
+  are the downcrossings $D_n[a,b]$ of $(Y_0,\dots,Y_n)$. Upcrossing inequality, with $Y_0$ as the
+  \emph{final} value:
+  \[
+    (b-a)\,\E\,D_n[a,b]\le\E(Y_0-a)^+\quad\text{uniformly in }n .
+  \]
+  MCT: $D_\infty[a,b]<\infty$ a.s.; an oscillating sequence has infinitely many downcrossings of some
+  rational $[a,b]$, so $Y_n$ converges a.s.\ in $[-\infty,\infty]$, and Fatou makes the limit finite
+  (SMIM Cor.~24.5).
+
+  \textbf{Step 2 ($L^1$).} $\{Y_n=\E[Y_0\mid\G_n]\}$ is UI (Class 01), so Vitali gives $L^1$ convergence.
+
+  \textbf{Step 3 (identify).} $Y_\infty:=\limsup Y_n$ is $\G_m$-measurable for every $m$, hence
+  $\G_\infty$-measurable. For $A\in\G_\infty\subset\G_n$: $\E[X\1_A]=\E[Y_n\1_A]\to\E[Y_\infty\1_A]$.
+  \hfill$\square$
+\end{frame}
+
+\begin{frame}{The strong law of large numbers via backward martingales}
+  \small
+  \textbf{Resnick \S10.15}, Example (printed p.~412 [PDF p.~424]). $\xi_k$ iid in $L^1$,
+  $S_n=\sum_{k\le n}\xi_k$, $\G_n=\sigma(S_n,S_{n+1},\dots)=\sigma(S_n,\xi_{n+1},\xi_{n+2},\dots)$.
+  \begin{enumerate}
+    \item \textbf{Symmetry.} $(\xi_k,S_n,\xi_{n+1},\dots)\overset d=(\xi_1,S_n,\xi_{n+1},\dots)$ for
+      $k\le n$, so $\E[\xi_k\mid\G_n]=\E[\xi_1\mid\G_n]$.
+    \item \textbf{Sum over $k$.} $S_n=\E[S_n\mid\G_n]=n\,\E[\xi_1\mid\G_n]$, i.e.\
+      $S_n/n=\E[\xi_1\mid\G_n]$: a backward martingale.
+    \item \textbf{Converge.} $S_n/n\to L$ a.s.\ and in $L^1$.
+    \item \textbf{Identify.} $L=\limsup S_n/n$ does not depend on $\xi_1,\dots,\xi_k$ for any $k$: it is
+      tail-measurable, hence a.s.\ constant (Kolmogorov 0--1). $L^1$ convergence gives
+      $L=\lim\E[S_n/n]=\E\xi_1$.
+  \end{enumerate}
+  \keyidea{No variance, no truncation, no Borel--Cantelli: UI comes free from the closed structure.}
+\end{frame}
+
+% ---------------------------------------------------------------- Concentration
+\section{Concentration and square functions}
+
+\begin{frame}{Azuma--Hoeffding inequality}
+  \begin{block}{Theorem (Azuma--Hoeffding)}
+    Let $M$ be a martingale with $|M_k-M_{k-1}|\le c_k$ a.s.\ for constants $c_k$. Then for $\lambda>0$
+    \[
+      \P(M_n-M_0\ge\lambda)\le\exp\Bigl(-\frac{\lambda^2}{2\sum_{k\le n}c_k^2}\Bigr),
+      \qquad
+      \P(|M_n-M_0|\ge\lambda)\le2\exp\Bigl(-\frac{\lambda^2}{2\sum_{k\le n}c_k^2}\Bigr).
+    \]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item None of the course books proves it; the model course is Princeton MAT 486 (Sep 18). The
+      proof below is self-contained.
+    \item Gaussian-type tail from bounded increments only: no independence, no identical
+      distribution.
+    \item The $c_k$ must be \emph{deterministic}: predictable random bounds need the
+      Freedman-type refinement.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Azuma--Hoeffding, step 1: Hoeffding's lemma}
+  \small
+  \textbf{Lemma.} If $\E[D\mid\G]=0$ and $|D|\le c$, then $\E[e^{\theta D}\mid\G]\le e^{\theta^2c^2/2}$
+  for all $\theta\in\R$.
+
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Convexity of $x\mapsto e^{\theta x}$ on $[-c,c]$ (chord above the graph):
+      \[
+        e^{\theta x}\le\frac{c-x}{2c}e^{-\theta c}+\frac{c+x}{2c}e^{\theta c},\qquad |x|\le c .
+      \]
+    \item Put $x=D$, take $\E[\cdot\mid\G]$ and use $\E[D\mid\G]=0$:
+      $\E[e^{\theta D}\mid\G]\le\cosh(\theta c)$.
+    \item Compare series: $\cosh y=\sum_k\frac{y^{2k}}{(2k)!}\le\sum_k\frac{y^{2k}}{2^kk!}=e^{y^2/2}$
+      because $(2k)!\ge2^kk!$. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of Azuma--Hoeffding, step 2: iterate and optimise}
+  \small
+  \textbf{Iterate.} With $D_k=M_k-M_{k-1}$, condition on $\F_{n-1}$ and take out what is known:
+  \[
+    \E e^{\theta(M_n-M_0)}=\E\Bigl[e^{\theta(M_{n-1}-M_0)}\,\E[e^{\theta D_n}\mid\F_{n-1}]\Bigr]
+    \le e^{\theta^2c_n^2/2}\,\E e^{\theta(M_{n-1}-M_0)}\le\dots\le e^{\theta^2\sum_kc_k^2/2}.
+  \]
+  \textbf{Chernoff.} Markov's inequality for $e^{\theta(M_n-M_0)}$, $\theta>0$:
+  \[
+    \P(M_n-M_0\ge\lambda)\le\exp\Bigl(-\theta\lambda+\tfrac{\theta^2}2\textstyle\sum_kc_k^2\Bigr).
+  \]
+  \textbf{Optimise.} $\theta=\lambda/\sum_kc_k^2$ gives $\exp(-\lambda^2/(2\sum_kc_k^2))$. Apply to $-M$ for
+  the lower tail. \hfill$\square$
+
+  \textbf{Example.} Simple random walk, $n=100$, threshold $\lambda=20.1$ (a grid point of the lab):
+  bound $e^{-\lambda^2/200}=0.133$; exact binomial tail $\P(S_{100}\ge20.1)=0.0176$ (\texttt{d02.py}).
+  Valid, not tight.
+\end{frame}
+
+\begin{frame}{Burkholder's square-function inequality (statement)}
+  \small
+  For a martingale with $M_0=0$ let the \textbf{square function} be
+  $[M]_n^{1/2}=\bigl(\sum_{k\le n}(\Delta M_k)^2\bigr)^{1/2}$.
+  \begin{block}{Theorem (Burkholder; statement only)}
+    For each $1<p<\infty$ there are constants $0<c_p\le C_p<\infty$, not depending on $M$ or $n$, with
+    \[
+      c_p\,\bigl\|[M]_n^{1/2}\bigr\|_p\ \le\ \|M_n\|_p\ \le\ C_p\,\bigl\|[M]_n^{1/2}\bigr\|_p .
+    \]
+  \end{block}
+  \begin{itemize}
+    \item $p=2$: equality with $c_2=C_2=1$ --- orthogonality of increments (proved above).
+    \item Combined with Doob $L^p$: the same two-sided bound for $\|\max_{k\le n}|M_k|\|_p$, the
+      Burkholder--Davis--Gundy form (SMIM \S28, (BDG), printed p.~387 [PDF p.~407], stated with a
+      reference to Rogers--Williams; Karatzas G4153 covers it in L6--L13).
+    \item Continuous-time BDG (Class 08) is the tool for $L^p$ estimates of stochastic integrals.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (Resnick 10.17 Ex.~17): P\'olya urn --- problem}
+  \small
+  \textbf{Source:} Resnick, \emph{A Probability Path}, \S10.17, Exercise 17, printed p.~431 [PDF
+  p.~443]; no answer in the book.
+
+  \textbf{Statement.} ``\textbf{Polya urn.} (a) An urn contains $b$ black and $r$ red balls. A ball
+  is drawn at random. It is replaced and moreover $c$ balls of the color drawn are added. Let
+  $X_0=b/(b+r)$ and let $X_n$ be the proportion of black balls attained at stage $n$; that is, just
+  after the $n$th draw and replacement. Show $\{X_n\}$ is a martingale.
+
+  (b) For this Polya urn model, show $X_n$ converges to a limit almost surely and in $L_p$ for
+  $p\ge1$.''
+
+  \textbf{Method.} (a) one-step conditional expectation; (b) bounded martingale $\Rightarrow$
+  convergence theorem $+$ bounded convergence. Extra: identify the limit law for $b=r=c=1$.
+\end{frame}
+
+\begin{frame}{Worked example 1: steps}
+  \small
+  \textbf{(a)} Let $B_n$ be the number of black balls and $T_n=b+r+nc$ the total after $n$ draws;
+  $X_n=B_n/T_n$, $\F_n=\sigma(\text{first }n\text{ draws})$. Given $\F_n$, the next draw is black
+  with probability $X_n$:
+  \[
+    \E[X_{n+1}\mid\F_n]=X_n\frac{B_n+c}{T_n+c}+(1-X_n)\frac{B_n}{T_n+c}
+    =\frac{B_n+cX_n}{T_n+c}=\frac{B_n(T_n+c)/T_n}{T_n+c}=X_n .
+  \]
+  $0\le X_n\le1$, so integrability is free.
+
+  \textbf{(b)} $X$ is a martingale bounded in $[0,1]$: $\sup\E|X_n|\le1$, so $X_n\to X_\infty$ a.s.
+  (convergence theorem). $|X_n-X_\infty|^p\le1$: bounded convergence gives $L^p$ convergence for every
+  $p\ge1$. In particular $\E X_\infty=X_0$ and $X_n=\E[X_\infty\mid\F_n]$.
+\end{frame}
+
+\begin{frame}{Worked example 1: the limit law ($b=r=c=1$)}
+  \small
+  \textbf{Claim.} $B_n-1$ is uniform on $\{0,1,\dots,n\}$, so $X_n=B_n/(n+2)$ is uniform on
+  $\{\tfrac1{n+2},\dots,\tfrac{n+1}{n+2}\}$ and $X_\infty\sim\mathrm{Unif}(0,1)$.
+
+  \textbf{Proof.} A given sequence with $k$ black and $n-k$ red draws has probability
+  \[
+    \frac{1\cdot2\cdots k\ \cdot\ 1\cdot2\cdots(n-k)}{2\cdot3\cdots(n+1)}=\frac{k!\,(n-k)!}{(n+1)!}
+  \]
+  (numerators: black and red counts at each draw; denominators: totals), independent of the
+  order. Multiply by $\binom nk$: $\P(B_n-1=k)=\frac1{n+1}$. Convergence in law of the discrete
+  uniforms gives $\mathrm{Unif}(0,1)$. \hfill$\square$
+
+  \textbf{Rate.} Orthogonal increments: $\E(X_\infty-X_n)^2=\E X_\infty^2-\E X_n^2
+  =\frac1{12}-\frac{n}{12(n+2)}=\frac1{6(n+2)}$.
+  For general $b,r,c$ the limit is $\mathrm{Beta}(b/c,r/c)$ (same computation; not in Resnick's
+  exercise; checked numerically for $b=2,r=c=1$).
+\end{frame}
+
+\begin{frame}{Worked example 1: numerical check and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d02.py}, $10^5$ urns, $n=10^4$ draws, as in Lab 02):
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{lcccc}
+      \toprule
+      urn & mean (exact) & KS $D$ & KS $p$ & variance\\
+      \midrule
+      $b=r=c=1$ vs Unif$(0,1)$ & 0.4998 (0.5), SE 0.0009 & 0.0023 & 0.680 & 0.08326\\
+      $b=2,r=c=1$ vs Beta$(2,1)$ & 0.6684 (0.6667), SE 0.0007 & 0.0049 & 0.018 & --\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Variance at $n=10^4$: exact $\frac{n}{12(n+2)}=0.08332$. The Beta$(2,1)$ urn sits 2.3 SE from its
+  exact mean and its KS $p=0.018$ only just passes $p>0.01$: one sample, two correlated statistics.
+
+  $L^2$ rate, exact joint law ($X_\infty=U$, $B_n-1\mid U\sim\mathrm{Bin}(n,U)$, $10^6$ draws):
+  $\|X_n-X_\infty\|_2=0.1665,\ 0.0502,\ 0.0128,\ 0.0064$ at $n=4,64,1024,4096$ vs exact
+  $0.1667,\ 0.0503,\ 0.0127,\ 0.0064$; LS slope in $\log n$: $-0.478$ (the exact formula on the same
+  grid also gives $-0.478$; asymptotically $-1/2$).
+
+  \textbf{Interpretation.} The limit is random: the urn ``remembers'' its early history. The
+  martingale theorem gave existence of the limit without its law.
+\end{frame}
+
+\begin{frame}{Worked example 2 (Resnick 10.17 Ex.~23): doubling --- problem}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 23, printed p.~433 [PDF p.~445]; no answer in the book.
+
+  \textbf{Statement.} ``Consider a game of repeatedly tossing a fair coin where the result $\xi_k$ at
+  round $k$ has $P[\xi_k=1]=P[\xi_k=-1]=1/2$. Suppose a player stakes one unit in the first round
+  and doubles the stake each time he loses and returns to the unit stake each time he wins.
+  Assume the player has unlimited funds. Let $X_n$ be the players net gain after the $n$th round.
+  Show $\{X_n\}$ is a martingale.''
+
+  \textbf{Method.} Write $X$ as a martingale transform with a predictable stake. Then add the
+  question the exercise invites: stop at the first win, $\tau$; compare $\E X_\tau$ with
+  $\E X_{\tau\wedge N}$ and locate the failing hypothesis.
+\end{frame}
+
+\begin{frame}{Worked example 2: steps}
+  \small
+  \textbf{Martingale.} The stake in round $k$ is $H_k=2^{L_{k-1}}$, where $L_{k-1}$ is the number of
+  consecutive losses just before round $k$: a function of $\xi_1,\dots,\xi_{k-1}$, so predictable,
+  and $H_k\le2^{k-1}$ is bounded. $X_n=\sum_{k\le n}H_k\xi_k=(H\cdot S)_n$ with $S$ the simple random
+  walk: a martingale by the transform theorem, $\E X_n=0$.
+
+  \textbf{Stop at the first win} $\tau=\inf\{k:\xi_k=1\}$, $\P(\tau=k)=2^{-k}$, $\E\tau=2$.
+  Before $\tau$ the stakes are $1,2,\dots,2^{\tau-2}$, all lost, then $2^{\tau-1}$ won:
+  \[
+    X_\tau=2^{\tau-1}-(2^{\tau-1}-1)=1\quad\text{a.s.},\qquad \E X_\tau=1\neq0=\E X_0 .
+  \]
+  \textbf{Truncated.} $X_{\tau\wedge N}=1$ with probability $1-2^{-N}$, $=-(2^N-1)$ with probability
+  $2^{-N}$: $\E X_{\tau\wedge N}=0$ exactly (bounded OST), and $\operatorname{Var}\approx2^N$.
+\end{frame}
+
+\begin{frame}{Worked example 2: numbers and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d02.py}, $10^6$ players; $\widehat{\E}\tau=2.0005$):
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{lcccccccc}
+      \toprule
+      $N$ & 1 & 2 & 5 & 10 & 15 & 20 & 25 & 40\\
+      \midrule
+      $\overline{X_{\tau\wedge N}}$ & 0.0000 & 0.0014 & $-0.0056$ & $-0.0373$ & $-0.0158$ & $-0.0486$ & 1.0000 & 1.0000\\
+      SE & 0.0010 & 0.0017 & 0.0056 & 0.0326 & 0.1824 & 1.0486 & 0.0000 & 0.0000\\
+      ruined & 500\,001 & 249\,655 & 31\,425 & 1013 & 31 & 1 & 0 & 0\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Every truncation $N\le20$ passes $|t|\le3$. At $N=25$ and $N=40$ no simulated player is
+      ruined: the sample mean is $1$ with SE $0$ and the test wrongly rejects. $\P(\text{no ruin in }10^6)$
+      is $0.385$ at $N=20$, $0.971$ at $N=25$, and $1-10^6\cdot2^{-40}\approx1$ at $N=40$.
+    \item Which hypothesis fails for $\tau$: $\E\tau<\infty$ holds, but increments are unbounded
+      (SMIM Remark 23.8(b)); $(X_{\tau\wedge n})$ is $L^1$-bounded ($\E|X_{\tau\wedge n}|\to2$) but not UI.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 3 (Resnick \S10.9.1 and Ex.~14): gambler's ruin --- problem}
+  \small
+  \textbf{Source:} Resnick, \S10.9.1 ``Gambler's Ruin'', printed p.~379 [PDF p.~391] (ruin probability
+  derived assuming optional stopping, ``to be verified later''), and \S10.17 Exercise 14, printed
+  p.~431 [PDF p.~443]; no answer for Ex.~14.
+
+  \textbf{Statement (Ex.~14).} ``Let $\{Y_n,n\ge0\}$ be iid, $E(Y_n)=0$, $E(Y_n^2)=\sigma^2<\infty$.
+  Set $X_0=0$ and show from first principles that
+  $X_n=(\sum_{i=1}^nY_k)^2-n\sigma^2$ is a martingale.''
+
+  \textbf{Problem.} Simple random walk from $j_0$, $0\le j_0\le N$,
+  $\nu=\inf\{n:X_n\in\{0,N\}\}$. Find $p=\P[X_\nu=0]$ and $\E\nu$, \emph{justifying} each use of
+  optional stopping.
+
+  \textbf{Method.} Two martingales: $X_n$ (gives $p$) and $X_n^2-n$ (Ex.~14 with $\sigma^2=1$; gives
+  $\E\nu$). Stop at $\nu\wedge n$ (bounded), then let $n\to\infty$ with DCT and MCT.
+\end{frame}
+
+\begin{frame}{Worked example 3: steps}
+  \small
+  \textbf{Ex.~14.} With $S_n=\sum_{k\le n}Y_k$: $\E[S_{n+1}^2-S_n^2\mid\F_n]=2S_n\E Y_{n+1}+\E Y_{n+1}^2
+  =\sigma^2$, so $S_n^2-n\sigma^2$ is a martingale ($S_n^2\in L^1$ since $\E S_n^2=n\sigma^2$).
+
+  \textbf{$\nu<\infty$ a.s.} In any block of $N$ steps, $N$ consecutive $+1$'s force an exit:
+  $\P(\nu>kN)\le(1-2^{-N})^k$, so $\E\nu<\infty$.
+
+  \textbf{Ruin probability.} Bounded OST: $\E X_{\nu\wedge n}=j_0$. $|X_{\nu\wedge n}|\le N$ and
+  $X_{\nu\wedge n}\to X_\nu$: DCT gives $j_0=\E X_\nu=N(1-p)$, so $p=1-j_0/N$.
+
+  \textbf{Expected duration.} Bounded OST for $X^2_n-n$: $\E X^2_{\nu\wedge n}=j_0^2+\E[\nu\wedge n]$.
+  Left side $\to\E X_\nu^2=N^2(1-p)$ (DCT), right side by MCT:
+  \[
+    \E\nu=N^2(1-p)-j_0^2=Nj_0-j_0^2=j_0(N-j_0).
+  \]
+\end{frame}
+
+\begin{frame}{Worked example 3: numbers and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d02.py}, $j_0=3$, $N=10$, $10^5$ walks):
+  \begin{center}
+    \begin{tabular}{lccc}
+      \toprule
+      quantity & exact & estimate & SE\\
+      \midrule
+      $\P[\text{ruin}]$ & 0.7 & 0.6992 & 0.0015\\
+      $\E\nu$ & 21 & 21.043 & 0.063\\
+      $\E[X_\nu^2-\nu]$ & $j_0^2=9$ & 9.040 & 0.139\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item All within 1 SE. The third line checks the OST identity itself, not just its consequence.
+    \item Contrast with example 2: here $|X_{\nu\wedge n}|\le N$ (dominated), there the stopped
+      process was only $L^1$-bounded.
+    \item Removing the upper barrier ($N=\infty$): $\nu_0<\infty$ a.s.\ but $\E X_{\nu_0}=0\ne j_0$.
+      The walk is recurrent, yet the stopped martingale is not UI.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 4 (Resnick 10.17 Ex.~28): products --- problem}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 28, printed p.~434 [PDF p.~446]; no answer in the book.
+
+  \textbf{Statement.} ``Suppose that $\{Y_n,n\ge1\}$ are independent, positive random variables with
+  $E(Y_n)=1$. Put $X_n=\prod_{i=1}^nY_i$.
+
+  (a) Show $\{X_n\}$ is an integrable martingale which converges a.s.\ to an integrable $X$.
+
+  (b) Suppose specifically that $Y_n$ assumes the values $1/2$ and $3/2$ with probability $1/2$
+  each. Show that $P[X=0]=1$. This gives an example where
+  $E\bigl(\prod_{i=1}^\infty Y_i\bigr)\neq\prod_{i=1}^\infty E(Y_i)$
+  for independent, positive random variables. Show, however, that
+  $E\bigl(\prod_{i=1}^\infty Y_i\bigr)\le\prod_{i=1}^\infty E(Y_i)$ always holds.''
+
+  \textbf{Method.} Nonnegative martingale $\Rightarrow$ a.s.\ convergence; SLLN on $\log X_n$;
+  Fatou for the inequality.
+\end{frame}
+
+\begin{frame}{Worked example 4: steps}
+  \small
+  \textbf{(a)} $\E X_n=\prod_{i\le n}\E Y_i=1$ (independence), and
+  $\E[X_{n+1}\mid\F_n]=X_n\E Y_{n+1}=X_n$. $X\ge0$ is a nonnegative (super)martingale: it converges
+  a.s.\ (SMIM Cor.~24.3(ii)); Fatou: $\E X\le\liminf\E X_n=1$, so $X\in L^1$.
+
+  \textbf{(b)} $\log X_n=\sum_{i\le n}\log Y_i$ with iid summands,
+  \[
+    \E\log Y_1=\tfrac12\bigl(\log\tfrac12+\log\tfrac32\bigr)=\tfrac12\log\tfrac34=-0.1438<0 .
+  \]
+  SLLN: $\frac1n\log X_n\to-0.1438$, so $\log X_n\to-\infty$ and $X=0$ a.s. Hence
+  $\E\prod_{i=1}^\infty Y_i=0\ne1=\prod_{i=1}^\infty\E Y_i$.
+
+  \textbf{Inequality in general.} $\prod_{i=1}^\infty Y_i=\lim X_n$ a.s.\ by (a); Fatou:
+  $\E\lim X_n\le\liminf\E X_n=\prod_{i=1}^\infty\E Y_i$.
+\end{frame}
+
+\begin{frame}{Worked example 4: numbers and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d02.py}, $10^6$ paths, $Y\in\{1/2,3/2\}$):
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      $n$ & $\overline{X_n}$ (exact $\E X_n=1$) & SE & median $X_n$ & $\widehat\P(X_n<0.01)$\\
+      \midrule
+      10 & 1.0031 & 0.0029 & $2.37\times10^{-1}$ & 0.0547\\
+      50 & 0.9566 & 0.0593 & $7.53\times10^{-4}$ & 0.7596\\
+      100 & 0.2901 & 0.0624 & $5.66\times10^{-7}$ & 0.9554\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item At $n=100$ the 3-SE test of the \emph{true} identity $\E X_{100}=1$ fails ($t=-11.4$): the
+      mean sits on paths too rare to be sampled, and the SE is estimated from the same unlucky sample.
+    \item This is the non-UI signature of Class 01 ($n\1_{(0,1/n)}$) appearing in a martingale: mass
+      escapes along events of vanishing probability.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Computation
+\section{Computation}
+
+\begin{frame}[fragile]{Code: the P\'olya urn and the KS test}
+  \small
+\begin{lstlisting}[language=Python]
+import numpy as np
+from scipy import stats
+def polya(b, r, c, n, m, g):
+    """Fraction of black balls after n draws, for m independent urns.
+    b, r: initial black/red; c: balls added of the drawn colour; g: numpy Generator."""
+    B = np.full(m, float(b)); T = float(b + r)
+    for _ in range(n):
+        B += c * (g.random(m) < B / T); T += c   # draw black w.p. B/T
+    return B / T
+g = np.random.default_rng([2026, 1])
+X = polya(1, 1, 1, 10**4, 10**5, g)
+print(X.mean(), stats.kstest(X, 'uniform'))      # H0: X_infty ~ Unif(0,1)
+\end{lstlisting}
+  \begin{itemize}
+    \item Vectorised over urns, sequential in time: the martingale structure is in the loop.
+    \item \textbf{Verify:} $\overline{X_n}$ within 3 SE of $X_0$ for every $n$ (martingale mean is
+      constant); KS $p>0.01$ (lab target (a)).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: Doob's $L^2$ ratio with a delta-method SE}
+  \small
+\begin{lstlisting}[language=Python]
+def ratio_se(A, B):
+    """mean(A)/mean(B) and its delta-method standard error (iid rows)."""
+    R = A.mean() / B.mean()
+    return R, np.std(A - R*B, ddof=1) / np.sqrt(len(A)) / B.mean()
+def doob_ratio(M):
+    """M: (paths, n) array of martingale paths. Estimate E[max_k M_k^2] / E[M_n^2]."""
+    return ratio_se((M**2).max(axis=1), M[:, -1]**2)
+g = np.random.default_rng([2026, 3])
+xi = g.choice([-1.0, 1.0], size=(10**5, 200)); S = np.cumsum(xi, 1)
+Sprev = np.hstack([np.zeros((10**5, 1)), S[:, :-1]])          # predictable: known at k-1
+H = np.cumsum(np.sign(Sprev) * xi, 1)                          # a martingale transform
+print(doob_ratio(S), doob_ratio(H))                            # both must be <= 4
+\end{lstlisting}
+  \begin{itemize}
+    \item The transform uses \texttt{Sprev}, not \texttt{S}: using $S_k$ in the stake at step $k$
+      would look ahead and destroy the martingale property.
+    \item Pass rule: $\hat R\le4+3\,\mathrm{SE}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: counting upcrossings, and the Azuma check}
+  \small
+\begin{lstlisting}[language=Python]
+def upcross(path, a, b):
+    """Completed upcrossings of [a,b] by each row of path (paths x time)."""
+    U = np.zeros(path.shape[0], int); below = path[:, 0] <= a
+    for j in range(1, path.shape[1]):
+        x = path[:, j]; up = below & (x >= b); U += up
+        below = np.where(up, False, below | (x <= a))   # wait for next visit below a
+    return U
+lams = np.linspace(1, 40, 50)                            # 50 thresholds
+emp = np.array([(S_end >= l).mean() for l in lams])     # S_end: 10**6 walks, n = 100
+bound = np.exp(-lams**2 / (2 * 100))                     # c_k = 1
+print((emp > bound).sum())                               # violations: must be 0
+\end{lstlisting}
+  \begin{itemize}
+    \item \textbf{Verify} \texttt{upcross} on hand-made paths first (e.g.\ $0,-2,2,-2,2$ on
+      $[-1,1]$ gives 2).
+    \item The upcrossing bound is checked against $\E(X_n-a)^+/(b-a)$ estimated on the same paths.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: what can be tested, and how}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.3\textwidth}p{0.33\textwidth}p{0.28\textwidth}}
+      \toprule
+      Theorem / property & Estimator & Test\\
+      \midrule
+      Martingale property & $\overline{X_n}$; $\overline{(X_{n+1}-X_n)Z}$, $Z$ $\F_n$-meas. & $|t|\le3$\\
+      Convergence, limit law & empirical law of $X_n$, large $n$ & KS $p>0.01$\\
+      Rate of $L^2$ convergence & $\|X_n-X_\infty\|_2$ (exact joint law) & LS slope in $\log n$\\
+      Doob $L^2$ & ratio of means, delta SE & $\hat R\le4+3\,$SE\\
+      Optional stopping & $\overline{X_{\tau\wedge N}}$ & $|t|\le3$ per $N$\\
+      Azuma & tail frequency on 50 thresholds & no exceedance\\
+      Upcrossing inequality & $\overline{U_n}$ vs $\overline{(X_n-a)^+}/(b-a)$ & $\overline{U_n}\le$ bound\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item An inequality is tested by its \emph{margin}: estimate both sides and their difference
+      with an SE; ``never exceeds'' is only meaningful relative to the noise.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results (1) --- Doob, maximal, Azuma}
+  \small
+  \textbf{Doob $L^2$} (Lab 02's five martingales, $10^5$ paths, $n=200$):
+  \begin{center}
+    \begin{tabular}{lccccc}
+      \toprule
+      martingale & SRW & Gaussian & $\operatorname{sgn}(S_{k-1})\cdot S$ & P\'olya$-\frac12$ & $e^{0.3S_k}/\cosh^k0.3-1$\\
+      \midrule
+      $\hat R=\widehat{\E}\max M_k^2/\widehat{\E}M_n^2$ & 1.748 & 1.728 & 1.729 & 1.518 & 4.911\\
+      SE & 0.004 & 0.004 & 0.004 & 0.002 & 2.828\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Four ratios far below 4. The exponential martingale's \emph{estimate exceeds 4} and passes the
+  ``$\le4+3$ SE'' rule only because its SE is huge: $\E M_n^2+1=(\cosh0.6/\cosh^20.3)^{200}\approx1.2\times10^7$
+  is carried by paths the sample does not contain.
+
+  \textbf{Maximal inequality}, SRW $n=200$: $\widehat\P(S^*\ge\lambda)=0.4812,\,0.1591,\,0.0345$ vs
+  $\widehat\E[S_n^+\1_{\{S^*\ge\lambda\}}]/\lambda=0.5307,\,0.1589,\,0.0345$ at $\lambda=10,20,30$. At $\lambda=20$
+  the estimate \emph{exceeds} the bound; the difference of $\lambda\times$ the two sides is $0.0036$, SE $0.0105$:
+  noise, because for a skip-free walk the inequality is nearly an equality.
+
+  \textbf{Azuma} ($10^6$ walks, $n=100$, 50 thresholds in $[1,40]$): 0 exceedances for the SRW and for
+  the transform with stakes in $\{\tfrac12,1\}$; largest ratio empirical/bound $0.469$ and $0.584$.
+\end{frame}
+
+\begin{frame}{Numerical verification: results (2) --- upcrossings and stopping}
+  \small
+  \textbf{Upcrossings} (SRW: $10^4$ paths, $[a,b]=[-2,2]$; P\'olya: $10^5$ urns, $[0.4,0.6]$):
+  \begin{center}
+    \begin{tabular}{lcccccc}
+      \toprule
+      & \multicolumn{3}{c}{SRW, $n=100,400,1600$} & & \multicolumn{2}{c}{P\'olya, $n=100,1000$}\\
+      \midrule
+      $\overline{U_n}$ & 0.751 & 1.770 & 3.740 & & 0.1874 & 0.1935\\
+      bound $\overline{(X_n-a)^+}/(b-a)$ & 1.258 & 2.240 & 4.233 & & 0.894 & 0.899\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  SEs of $\overline{U_n}$: $0.008$--$0.031$ (SRW), $0.0013$ (P\'olya). The SRW count grows roughly like
+  $\sqrt n$ (not $L^1$-bounded, no convergence); the P\'olya count stabilises (convergent).
+
+  \textbf{Optional stopping:} doubling truncations pass for $N\le20$ and spuriously fail at $N=25$
+  (example 2); gambler's ruin identities within 1 SE (example 3); the product martingale fails the
+  test of a true identity at $n=100$ (example 4).
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{Rare events carry the mean.} Doubling ($N=25$) and products ($n=100$): the sample
+      misses the paths that hold $\E X$; the SE, computed from the same sample, is too small. A 3-SE
+      test is then confidently wrong.
+    \item \textbf{Inequalities that are almost equalities.} Doob's maximal bound is nearly attained by
+      skip-free walks: estimate the margin with its SE, do not count raw exceedances.
+    \item \textbf{Finite horizon for limits.} The KS test compares $X_{10^4}$, a discrete variable on a
+      grid of mesh $1/10\,002$, with the limit law; with $10^5$ urns the 5\% KS critical value is about
+      $0.0043$, so the discretisation is invisible. Larger samples would eventually reject.
+    \item \textbf{Heavy tails pass by default.} A ratio estimate with SE $2.8$ (exponential martingale)
+      ``passes'' $\hat R\le4+3$ SE whatever its value: report the SE, not only the verdict.
+    \item \textbf{Multiple testing.} 50 Azuma thresholds, 7 truncation levels, 5 martingales: report the
+      count of exceedances and the expected count under the null.
+    \item \textbf{Look-ahead in code.} A stake computed from $S_k$ instead of $S_{k-1}$ makes the
+      ``martingale'' a submartingale; tests then fail for a coding reason, not a mathematical one.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: $L^1$-bounded is not UI}
+  \small
+  \begin{itemize}
+    \item $L^1$-boundedness gives a.s.\ convergence and nothing more. Product martingale (example 4):
+      $\E X_n=1$, $X_n\to0$ a.s.
+    \item Branching process with extinction probability $1$, normalised: $W_n=Z_n/m^n$, $\E W_n=1$,
+      $W_n\to0$ (Resnick \S10.11, Reminder 1, printed p.~388 [PDF p.~400]).
+    \item SMIM Problem 24.7: a positive martingale with $\int\xi_n\,\dd P=1$, $\xi_n\to0$ and
+      $\E\sup_n\xi_n=\infty$ (no integrable envelope).
+  \end{itemize}
+  \pitfall{``The martingale converges a.s.\ and $\E M_n=M_0$, so $\E M_\infty=M_0$'' is false without UI.
+  Check UI (or an $L^p$ bound, $p>1$, or domination) before passing to the limit.}
+\end{frame}
+
+\begin{frame}{Pitfall 2: optional stopping without hypotheses}
+  \small
+  \begin{itemize}
+    \item $\E M_\tau=\E M_0$ needs one of: $\tau$ bounded; $M^\tau$ UI (dominated, $L^p$-bounded);
+      $\E\tau<\infty$ with bounded increments.
+    \item Simple random walk from $0$, $\tau=\inf\{n:S_n=1\}$: $\tau<\infty$ a.s., $S_\tau=1$, so
+      $\E S_\tau=1\ne0$. Here $\E\tau=\infty$ (else Wald would give $\E S_\tau=0$).
+    \item ``$\tau<\infty$ a.s.'' is never enough on its own.
+  \end{itemize}
+  \pitfall{In continuous time the same error produces ``arbitrage'' from doubling strategies
+  (Class 16) and the failure of $\E M_t=M_0$ for strict local martingales (Class 06).}
+\end{frame}
+
+\begin{frame}{Pitfall 3: random times that peek into the future}
+  \small
+  \begin{itemize}
+    \item The time of the maximum of $S$ on $\{0,\dots,N\}$ is not a stopping time; stopping there would
+      give $\E S_\tau=\E\max_{k\le N}S_k>0$.
+    \item $\tau-1$ for a hitting time $\tau$ is not a stopping time; $\tau+1$ is.
+    \item $\F_\tau$ is not ``$\F_n$ with $n$ replaced by $\tau(\omega)$'' pointwise; it is the
+      $\sigma$-algebra defined by $A\cap\{\tau\le n\}\in\F_n$.
+  \end{itemize}
+  \pitfall{Simulation code is the most common place for look-ahead: an index off by one turns a
+  stopping rule into a prophet, and the backtest finds a free lunch.}
+\end{frame}
+
+\begin{frame}{Pitfall 4: the filtration is part of the definition}
+  \small
+  \begin{itemize}
+    \item A martingale for $(\F_n)$ is a martingale for any smaller filtration to which it is adapted
+      (tower property), but not for a larger one: $S_n$ is not a martingale w.r.t.\
+      $\G_n=\sigma(\xi_1,\dots,\xi_{n+1})$ (SMIM Problem 23.2).
+    \item A predictable martingale is constant (Resnick Ex.~15): if the increment is known in advance,
+      fairness forces it to be zero.
+    \item ``Martingale'' without a filtration means the natural one; state it whenever there is a choice.
+  \end{itemize}
+  \pitfall{Enlarging the filtration (insider information) can turn a martingale into a process with a
+  drift. Martingale-ness is a statement about information, not about the path alone.}
+\end{frame}
+
+\begin{frame}{Pitfall 5: Doob's inequalities at $p=1$ and with the wrong process}
+  \small
+  \begin{itemize}
+    \item $\E\sup_n|M_n|\le C\sup_n\E|M_n|$ is false (doubling martingale stopped at the first win).
+    \item Doob's $L^p$ inequality needs a martingale or a nonnegative submartingale: for a general
+      submartingale $X$, $\max_kX_k$ is not controlled from below.
+    \item Azuma needs deterministic bounds $c_k$; using the realised $\max_k|\Delta M_k|$ is not valid.
+  \end{itemize}
+  \pitfall{Stopping first does not help: for the SRW stopped at $\tau=\inf\{n:S_n=1\}$, $S_\tau=1$, but
+  $\sup_n\E S_{\tau\wedge n}^2=\sup_n\E[\tau\wedge n]=\E\tau=\infty$, so Doob's $L^2$ bound for $M^\tau$ is
+  empty. The right side is $\sup_n\|M_{\tau\wedge n}\|_p$, not $\|M_\tau\|_p$.}
+\end{frame}
+
+% ---------------------------------------------------------------- Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1 (Resnick 10.17 Ex.~15)}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 15, printed p.~431 [PDF p.~443]; no answer in the book.
+
+  \textbf{Statement.} ``Suppose $\{(X_n,\mathcal{B}_n),n\ge0\}$ is a martingale which is predictable.
+  Show $X_n=X_0$ almost surely.''
+  \pause
+  \begin{block}{Answer}
+    Predictable means $X_n\in\mathcal{B}_{n-1}$ for $n\ge1$. Then, by the martingale property and
+    measurability,
+    \[
+      X_{n-1}=E(X_n\mid\mathcal{B}_{n-1})=X_n\quad\text{a.s.}
+    \]
+    Induction gives $X_n=X_0$ a.s. This is the uniqueness half of the Doob decomposition.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2 (Resnick 10.17 Ex.~16)}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 16, printed p.~431 [PDF p.~443]; no answer in the book.
+
+  \textbf{Statement.} ``Suppose $\{(X_n,\mathcal{B}_n),n\ge0\}$ and $\{(Y_n,\mathcal{B}_n),n\ge0\}$
+  are submartingales. Show $\{(X_n\vee Y_n,\mathcal{B}_n),n\ge0\}$ is a submartingale and that
+  $\{(X_n+Y_n,\mathcal{B}_n),n\ge0\}$ is as well.''
+  \pause
+  \begin{block}{Answer}
+    Integrability: $|x\vee y|\le|x|+|y|$; adaptedness is clear. Monotonicity of conditional
+    expectation: $E(X_{n+1}\vee Y_{n+1}\mid\mathcal{B}_n)\ge E(X_{n+1}\mid\mathcal{B}_n)\ge X_n$ and
+    likewise $\ge Y_n$; hence $\ge X_n\vee Y_n$. The sum: linearity,
+    $E(X_{n+1}+Y_{n+1}\mid\mathcal{B}_n)\ge X_n+Y_n$. (The minimum $X_n\wedge Y_n$ of submartingales is
+    \emph{not} a submartingale in general.)
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3 (Resnick 10.17 Ex.~19)}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 19, printed p.~432 [PDF p.~444]; no answer in the book.
+
+  \textbf{Statement.} ``Supppose $\{(X_n,\mathcal{B}_n),n\ge0\}$ is a martingale such that for all
+  $n\ge0$ we have $X_{n+1}/X_n\in L_1$. Prove $E(X_{n+1}/X_n)=1$ and show for any $n\ge1$ that
+  $X_{n+1}/X_n$ and $X_n/X_{n-1}$ are uncorrelated.''
+  \pause
+  \begin{block}{Answer}
+    Let $R_{n+1}=X_{n+1}/X_n$ (so $X_n\ne0$ a.s.). On $\{|X_n|\ge1/k\}\in\mathcal{B}_n$ the factor $1/X_n$
+    is bounded: $E(R_{n+1}\1_{\{|X_n|\ge1/k\}}\mid\mathcal{B}_n)=\1_{\{|X_n|\ge1/k\}}X_n^{-1}E(X_{n+1}\mid
+    \mathcal{B}_n)=\1_{\{|X_n|\ge1/k\}}$; let $k\to\infty$ (conditional DCT): $E(R_{n+1}\mid\mathcal{B}_n)=1$,
+    so $ER_{n+1}=1$. If $R_{n+1}R_n\in L_1$ (needed for the covariance to exist):
+    $E(R_{n+1}R_n)=E\bigl(R_nE(R_{n+1}\mid\mathcal{B}_n)\bigr)=ER_n=1=ER_{n+1}\,ER_n$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4 (SMIM Problem 23.11)}
+  \small
+  \textbf{Source:} Schilling, \emph{Measures, Integrals and Martingales} (2nd ed.), Problem 23.11, printed
+  p.~287 [PDF p.~307]; no solution printed in the book.
+
+  \textbf{Statement.} ``Let $(\Omega,\mathcal{A},P)$ be a probability space and let $(\epsilon_n)_{n\in\N}$
+  be a sequence of independent identically Bernoulli $(p,1-p)$-distributed random variables with values
+  $\pm1$, i.e.\ such that $P(\epsilon_n=1)=p$ and $P(\epsilon_n=-1)=1-p$ -- this can be constructed as
+  in Scholium 23.4. Set
+  $S_n:=\epsilon_1+\dots+\epsilon_n$. Then $((1-p)/p)^{S_n}$ is a martingale w.r.t.\ the filtration given
+  by $\mathcal{A}_n:=\sigma(\epsilon_1,\dots,\epsilon_n)$.''
+  \pause
+  \begin{block}{Answer}
+    With $\rho=(1-p)/p$: $\E\rho^{\epsilon}=p\rho+(1-p)\rho^{-1}=(1-p)+p=1$. Bounded for each $n$
+    ($\rho^{-n}\wedge\rho^n\le\rho^{S_n}\le\rho^n\vee\rho^{-n}$), and
+    $\E[\rho^{S_{n+1}}\mid\mathcal{A}_n]=\rho^{S_n}\E\rho^{\epsilon_{n+1}}=\rho^{S_n}$. Application
+    (gambler's ruin, biased coin): stopping at the exit from $(0,N)$ gives
+    $\P(\text{ruin})=(\rho^{j_0}-\rho^N)/(1-\rho^N)$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 5 (Resnick 10.17 Ex.~43(b))}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 43(b), printed p.~437 [PDF p.~449]; no answer in the book.
+
+  \textbf{Statement.} ``(b) Define $\{X_n\}$ inductively as follows: $X_0=1$ and $X_n$ is uniformly
+  distributed on $(0,X_{n-1})$ for $n\ge1$. Show $\{2^nX_n,n\ge0\}$ is a martingale which is almost
+  surely convergent to $0$.''
+  \pause
+  \begin{block}{Answer}
+    Write $X_n=X_{n-1}U_n$ with $U_n$ iid $\mathrm{Unif}(0,1)$ independent of the past. Then
+    $\E[2^nX_n\mid\F_{n-1}]=2^nX_{n-1}\E U_n=2^{n-1}X_{n-1}$: a nonnegative martingale, so it converges
+    a.s. To identify the limit, $\log(2^nX_n)=\sum_{k\le n}(\log2+\log U_k)$ and
+    $\E[\log2+\log U]=\log2-1<0$; SLLN gives $\log(2^nX_n)\to-\infty$, i.e.\ $2^nX_n\to0$ a.s., while
+    $\E[2^nX_n]=1$: another martingale that is not UI.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{Lab 02}
+  \labbox{\texttt{Labs/lab-02-discrete-martingales/}\\[2pt]
+  \small
+  \begin{enumerate}
+    \item[(a)] P\'olya urn, $10^5$ urns, $n=10^4$ draws: KS test of $M_n$ vs Unif$[0,1]$ with $p>0.01$
+      (plus a chi-square test of the red count against the discrete uniform law).
+    \item[(b)] Doob $L^2$, $n=200$, $10^5$ paths, five martingales (SRW, Gaussian walk, the transform
+      $\operatorname{sgn}(S_{k-1})\cdot S$, urn $-\frac12$, exponential martingale $\theta=0.3$): ratio $\le4+3$ SE.
+    \item[(c)] Doubling strategy: $M_\tau\equiv1$, while $|\widehat\E M_{\tau\wedge N}|\le3$ SE for
+      $N\in\{5,10,20,40\}$.
+    \item[(d)] Azuma: empirical tail $\le$ bound at 50 thresholds.
+  \end{enumerate}}
+  \small
+  Python, NumPy/SciPy, seeded. Expect (c) to break at $N=40$ with $10^6$ paths (no ruined path is
+  sampled, SE $=0$; see worked example 2) and (b) to be uninformative for the exponential
+  martingale: report and explain these, do not tune them away.
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Resnick, \emph{A Probability Path}, \S10.4--10.15}{primary, PDF pp.~365--427}
+    \reading{\c{C}inlar, \emph{Probability and Stochastics}, V.1--V.4}{supporting}
+    \reading{Schilling, \emph{Measures, Integrals and Martingales} (2nd ed.), Ch.~23--25}{supporting}
+    \reading{Le Gall, Appendix A2 (Discrete Martingales)}{printed pp.~263--265 [PDF p.~274]}
+    \reading{Steele, \emph{Stochastic Calculus and Financial Applications}, Ch.~2, 4.1--4.3}{supporting}
+    \reading{Klebaner, \emph{Introduction to Stochastic Calculus with Applications}, 7.1--7.4}{supporting}
+  \end{itemize}
+  \small
+  Exercises: Resnick \S10.17, Exercises 14--17, 19, 23, 28, 29, 31, 43 (PDF pp.~443--449); Schilling MIM
+  Problems 23.7--23.11, 24.1, 24.3, 24.7, 24.8.
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Why is $H_k=\1_{\{\tau\ge k\}}$ predictable, while $\1_{\{\tau>k\}}$ is not?
+    \item In the upcrossing proof, where is the submartingale property used, and why does the
+      reduction to $(X-a)^+$ remove the $(X_n-a)^-$ term?
+    \item Why does the convergence proof need only rational $a<b$?
+    \item In Doob's $L^p$ proof, which step fails for $p=1$?
+    \item Give a martingale that is $L^1$-bounded but not UI, and say what its a.s.\ limit is.
+    \item For the doubling strategy, which hypothesis of each optional stopping theorem fails?
+    \item Why do backward martingales converge in $L^1$ without any boundedness assumption?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item Martingale transforms with predictable integrands preserve (sub)martingales: the discrete
+      stochastic integral. Stopped martingales are transforms.
+    \item Doob decomposition $X=X_0+M+A$; $\langle M\rangle$ compensates $M^2$; increments are orthogonal.
+    \item Bounded optional stopping; upcrossing inequality $\Rightarrow$ a.s.\ convergence of
+      $L^1$-bounded submartingales.
+    \item Doob: $\lambda\P(X^*_n\ge\lambda)\le\E X_n^+$ and $\|M^*_n\|_p\le\frac p{p-1}\|M_n\|_p$.
+    \item UI $\Leftrightarrow$ closed $\Leftrightarrow$ $L^1$-convergent; optional stopping for all stopping
+      times; L\'evy upward/downward; SLLN from a backward martingale.
+    \item Azuma--Hoeffding from bounded increments; Burkholder's square function for $1<p<\infty$.
+    \item Simulation tests can fail for true statements when the mean sits on rare events.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Class 03 --- Continuous-time martingales}
+  \begin{itemize}
+    \item usual conditions, progressive measurability, optional times and $\F_\tau$, hitting times;
+    \item c\`adl\`ag modifications (via upcrossings on dyadic rationals);
+    \item continuous-time convergence, optional sampling and Doob inequalities (from today's discrete
+      versions);
+    \item class (D), Doob--Meyer decomposition, compensators (Poisson).
+  \end{itemize}
+  \small
+  Today's tools that reappear: upcrossings (regularity of paths), Doob $L^p$ (uniform limits), UI
+  optional stopping (optional sampling), the Doob decomposition (Doob--Meyer).
+\end{frame}
+
+\end{document}

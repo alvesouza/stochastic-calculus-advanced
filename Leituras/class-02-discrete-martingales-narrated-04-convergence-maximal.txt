@@ -1,0 +1,173 @@
+Class 02, part 4 of 7: upcrossings, almost sure convergence and the maximal inequalities.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. Parts five and six of class 02 come next, the two great inequalities of Doob. A martingale is an adapted integrable sequence whose conditional expectation one step ahead is its present value; a submartingale drifts up on average, a supermartingale down. Part five counts upcrossings of an interval, bounds their expected number, and deduces that every submartingale bounded in L one converges almost surely. Part six bounds the whole running maximum of a submartingale by its endpoint, in probability and in L p. Both proofs use only the tools of parts three and four: predictable strategies and bounded optional stopping.
+
+Part five: upcrossings and almost sure convergence.
+
+Five point one, upcrossings. Definition, Le Gall appendix A2, printed page 264, PDF page 275. For a less than b, U n of a and b, the number of upcrossings of the interval from a to b up to time n, is the largest k for which there are times m 1 less than n 1 less than m 2 less than n 2 and so on up to m k less than n k, all at most n, with x at each m i at most a and x at each n i at least b.
+
+The key fact: a real sequence converges in the extended real line, from minus infinity to plus infinity, if and only if U infinity of a and b is finite for all rational a less than b. The reason: if the liminf of x n is less than a and a is less than b and b is less than the limsup, then the sequence crosses the interval from a to b upwards infinitely often.
+
+The picture: a path with a lower dashed line at a and an upper dashed line at b. It dips below a, rises above b, that is the first upcrossing; dips below a again, rises above b, the second; then dips below a and starts again but ends below b before time n: an aborted attempt. Compare Schilling figure 24.1.
+
+A deeper look at counting upcrossings, by hand. Two illustrations, not from the book.
+
+First, the sequence zero, minus 2, 2, minus 2, 2, and the interval from minus 1 to 1. At time 1 the value minus 2 is at or below minus 1: an upcrossing starts. At time 2 the value 2 is at or above 1: the first upcrossing is complete. Time 3 is below again, time 4 above again: the second is complete. The count is 2, and this is the hand-made test the deck asks you to run on the upcrossing counter before trusting it.
+
+Second, the sequence 3, zero, 4, 1, zero, 5, 2, and the interval from 1 to 4. The first value at or below 1 is the zero at time 1; the next value at or above 4 is the 4 at time 2: one upcrossing. The next value at or below 1 is the 1 at time 3; the next at or above 4 is the 5 at time 5: two upcrossings. Then 2 is not at or below 1, so nothing starts. The count is 2. Note that the zero at time 4 does not start a new upcrossing, because one has already started at time 3: the definition counts completed passages from the bottom to the top, and extra dips in between do not add anything.
+
+Five point two, Doob's upcrossing inequality. Lemma, Schilling lemma 24.1, printed page 289, PDF page 309, and Le Gall appendix A2. If X n is a submartingale and a is less than b, then for every n, b minus a times the expectation of U n of a and b is at most the expectation of X n minus a, positive part, minus the expectation of X zero minus a, positive part; and this is at most the expectation of X n minus a, positive part.
+
+For a supermartingale, Le Gall states: b minus a times the expectation of the number of upcrossings is at most the expectation of X n minus a, negative part. Same strategy, but now the expected gain of the strategy is at most zero, and the only possible pathwise loss is an aborted attempt, at most X n minus a, negative part.
+
+The strategy of proof, "buy low, sell high", in three steps. One: reduce to the nonnegative submartingale Y n equal to X n minus a, positive part, crossing the interval from zero to b minus a. Two: hold one unit while an upcrossing is in progress; that is a predictable zero-one strategy H. Three: pathwise, the gain is at least b minus a times the number of completed upcrossings; in expectation, the complementary strategy 1 minus H cannot lose on a submartingale.
+
+Proof, step one: the strategy. Y n, X n minus a positive part, is a submartingale, by the convex nondecreasing function. And the number of upcrossings of a to b by X equals the number of upcrossings of zero to b minus a by Y, because X at most a is the same as Y equal to zero, and X at least b is the same as Y at least b minus a.
+
+The stopping times. Sigma zero equals zero, and for j at least 1: sigma 2 j minus 1 is the first time k at or after sigma 2 j minus 2 at which Y k equals zero; sigma 2 j is the first time k at or after sigma 2 j minus 1 at which Y k is at least b minus a. Each is a stopping time, by induction, since a hitting time after a stopping time is a stopping time, Schilling problem 24.1.
+
+The strategy: H k equals the sum over j at least 1 of the indicator that sigma 2 j minus 1 is less than k and k is at most sigma 2 j, for k at least 1. In words: hold one unit from the time Y hits zero until it next reaches b minus a. H k takes the values zero and one, and each event "sigma 2 j minus 1 less than k at most sigma 2 j" equals the event sigma 2 j minus 1 at most k minus 1, intersected with the complement of sigma 2 j at most k minus 1, which is in script F k minus 1. So H is predictable.
+
+Proof, step two: the pathwise bound. Write U for the number of upcrossings of zero to b minus a by Y up to n. Split H dot Y at time n along the intervals from sigma 2 j minus 1 to sigma 2 j. Each completed upcrossing contributes Y at sigma 2 j minus Y at sigma 2 j minus 1, which is at least b minus a minus zero. An incomplete last interval, started but not finished by time n, contributes Y n minus Y at sigma 2 j minus 1, which is Y n minus zero, nonnegative because Y is nonnegative. Hence, pathwise, H dot Y at time n is at least b minus a times U.
+
+This is where the reduction to Y equal to X minus a positive part pays off: for X itself an aborted attempt could lose up to X n minus a, negative part, which is the extra term in Schilling's version.
+
+Proof, step three: expectations. K equals 1 minus H is predictable and zero-one valued, so K dot Y is a submartingale, by the transform theorem, and the expectation of K dot Y at time n is nonnegative. Since H dot Y plus K dot Y at time n equals Y n minus Y zero: b minus a times the expectation of U is at most the expectation of H dot Y at time n, which equals the expectation of Y n minus Y zero minus the expectation of K dot Y at time n, which is at most the expectation of Y n minus the expectation of Y zero. Substituting Y equal to X minus a positive part: b minus a times the expectation of U n of a and b is at most the expectation of X n minus a positive part, minus the expectation of X zero minus a positive part. End of proof.
+
+Key idea: the inequality is a statement about gambling. A strategy that harvests each upcrossing cannot earn more, in expectation, than the total submartingale drift, which is controlled by the expectation of X n minus a, positive part.
+
+The rule file writes the pathwise step for X itself: b minus a times the number of upcrossings is at most H dot X at time N plus X N minus a, positive part. The deck's version, through Y, is the one to learn.
+
+A deeper look at the upcrossing inequality: an exact check. An illustration, not from the book, computed by enumerating all 16 equally likely paths of the simple random walk over four steps, with the interval from minus 1 to 1. The expected number of completed upcrossings is one eighth: only the two paths that go down to minus 1 and then up to 1 within four steps complete one. The bound is the expectation of S 4 plus 1, positive part, minus the expectation of S zero plus 1, positive part, which is 1, all divided by b minus a, which is 2. The script gives seven thirty-seconds, about 0.219, against the actual one eighth, 0.125. The inequality holds with room to spare, and the gap is the aborted attempts and the drift that the harvesting strategy does not capture.
+
+Discussion. Why a submartingale. The proof uses the submartingale property once, in step three: the complementary strategy 1 minus H, which holds the unit outside the upcrossing intervals, cannot lose in expectation on a submartingale. For a supermartingale that strategy can lose, which is why Le Gall's supermartingale version has a different right side, the expected negative part at the end. Why the reduction to the positive part of X minus a. It makes every aborted attempt cost nothing, because the reduced process starts each attempt at zero and is never negative. The intuition: if the path crossed the interval upward many times, a trader buying at a and selling at b would collect b minus a each time; but in a submartingale world no trader can collect more, on average, than the total drift, and the drift is bounded by the expected positive part at the end. Many crossings would mean free money, so there cannot be many.
+
+Where it returns. Class 03 applies this inequality along the dyadic rationals to prove that a continuous-time submartingale has a modification with right-continuous paths with left limits, the càdlàg modification. The backward martingale theorem in part eight uses it with time reversed.
+
+Five point three, the martingale convergence theorem. Theorem, Doob; Schilling theorem 24.2, printed page 289, PDF page 309; Resnick theorem 10.10.2, printed page 387, PDF page 399. If X n is a submartingale with the supremum over n of the expectation of X n plus finite, then X n converges almost surely to a limit X infinity, and X infinity is integrable.
+
+Three remarks. For a martingale, the supremum of the expectation of X n plus is finite if and only if the supremum of the expectation of the absolute value of X n is finite, since the expectation of the absolute value of X n equals 2 times the expectation of X n plus, minus the expectation of X zero; Resnick, the remark after theorem 10.10.2. Resnick reaches the theorem by another route: the Krickeberg decomposition into positive supermartingales and martingales, and Dubins' inequality, proposition 10.8.4; we use upcrossings, as in Schilling and Le Gall. And the conclusion is almost sure only: L one convergence needs uniform integrability, later in this class.
+
+Proof. Step one, finitely many upcrossings. U n of a and b increases to U infinity of a and b. By monotone convergence and the lemma, b minus a times the expectation of U infinity of a and b is at most the supremum over n of the expectation of X n minus a positive part, which is at most the supremum of the expectation of X n plus, plus the absolute value of a, which is finite. So U infinity of a and b is finite almost surely.
+
+Step two, a countable union. The event that the liminf of X n is strictly less than the limsup is the union, over rational a less than b, of the events that the liminf is less than a and b is less than the limsup; and each such event is contained in the event that U infinity of a and b is infinite. That is a countable union of null sets.
+
+Step three, a finite limit. So X n converges almost surely to some X infinity in the extended real line. By Fatou, the expectation of the absolute value of X infinity is at most the liminf of the expectation of the absolute value of X n, which is at most the supremum over n of 2 times the expectation of X n plus minus the expectation of X zero, which is finite, using that the expectation of X n is at least the expectation of X zero. Hence X infinity is integrable and finite almost surely. End of proof.
+
+Pitfall: step two is the countability trick of class 01, from Jensen, again: rational a and b only.
+
+A deeper look at the convergence theorem: two cases that show what the hypothesis and the last step do.
+
+First, the product martingale of worked example four: nonnegative, mean 1, so bounded in L one. The theorem applies and gives an almost sure limit, which turns out to be zero. The expectation of the limit, zero, is not the common mean, 1. The theorem promises an integrable limit, never that the limit has the right mean. That second promise is part seven.
+
+Second, why the limit is finite. Step one alone gives convergence in the extended line, as the sequence n shows. Fatou then bounds the expectation of the absolute value of the limit by the liminf of the expectations of the absolute values, which is finite by the hypothesis, so the limit is finite almost surely.
+
+Discussion. Why the positive part only. For a submartingale the expectations of X n increase, so the expectation of the negative part is controlled by that of the positive part: the expectation of the absolute value is twice the expectation of the positive part minus the expectation of X n, which is at most twice the positive part minus the expectation of X zero. So bounding the positive part bounds everything. Why rational pairs: a countable union of null sets is null; over all real pairs the union would be uncountable. A common confusion is to think that the theorem needs uniform integrability. It does not; it needs only L one boundedness, and it gives only almost sure convergence.
+
+Five point four, corollaries. Corollary, Schilling corollary 24.3, printed page 290, PDF page 310. The limit of X n exists almost surely and is finite if: one, X is a supermartingale with the supremum of the expectation of X n minus finite; two, X is a nonnegative supermartingale; or three, X is an L one bounded martingale.
+
+Four remarks. Case two needs no moment condition, since the expectation of X n minus is zero. Product martingales, likelihood ratios, and Z n over m to the n for branching processes all converge almost surely. A martingale bounded above or below is L one bounded, Resnick 10.17 exercise 29. Simple random walk does not converge: the expectation of the absolute value of S n behaves like the square root of 2 n over pi, which is unbounded, and indeed S n oscillates; stopped at a level, it converges, to the level. And an L two bounded martingale has the sum over k of the expectation of the squared increments finite; then convergence holds almost surely and in L two, Schilling problem 24.8.
+
+A deeper look at the corollaries, with a classical application: list L 02, question 7, Resnick's exercise 31, printed page 435, PDF page 447, Kolmogorov's convergence criterion.
+
+The claim. If Y n are independent with mean zero and the sum of their variances is finite, then the series of the Y k converges almost surely; and the same holds for any square-integrable martingale difference sequence. The proof, as in the list. The partial sums X n form a martingale. Their increments are orthogonal: for j less than k, the expectation of Y j Y k is the expectation of Y j times the conditional expectation of Y k given the past, which is zero. So the expectation of X n squared is the sum of the variances up to n, bounded by the full sum C. Then X is bounded in L two, hence in L one, and the convergence theorem gives almost sure convergence; the tail sums of variances going to zero give L two convergence as well.
+
+The example. Random signs times one over k: the series of plus or minus one over k converges almost surely, although the harmonic series diverges. The variances are one over k squared, whose sum is pi squared over 6, about 1.6449, and that is the expected square of the limit.
+
+The five foundations of the martingale convergence theorem, said explicitly.
+
+One, the formal problem. Given a submartingale X, decide whether X n converges for almost every omega, and identify the integrability of the limit.
+
+Two, the defining conditions. Convergence in the extended line means finitely many upcrossings of every rational interval; convergence in the reals adds that the limit is finite.
+
+Three, the assumptions and what each buys. The submartingale property buys the upcrossing inequality, through the complementary strategy. The bound on the supremum of the expected positive part buys a finite expected number of upcrossings of each interval, and through Fatou, an integrable limit. Rationality of the intervals buys a countable union of null sets.
+
+Four, the formal statement. A submartingale with the supremum over n of the expectation of X n plus finite converges almost surely to an integrable limit X infinity. Nonnegative supermartingales and L one bounded martingales are special cases.
+
+Five, how it is tested. In the lab and in part eleven, the mean number of upcrossings is estimated on simulated paths and compared with its bound: for Pólya's urn the count stabilises as n grows, for the simple random walk it keeps growing. And the limit law of the urn is tested with a Kolmogorov-Smirnov test at large n.
+
+Checklist for part five. You should be able to define upcrossings and state the key fact about convergent sequences; prove the upcrossing inequality in three steps, with the stopping times, the predictable strategy, the pathwise bound, and the complementary strategy; prove the convergence theorem with the countable union over rational pairs; and list the corollaries, including that nonnegative supermartingales always converge.
+
+Think-aloud checks for part five.
+
+Check one. Why does the proof of the convergence theorem fail for the simple random walk, and at which step? Pause here and think it through before you go on.
+
+Answer, with the reasoning. At step one. The upcrossing inequality still holds at each n, but its right side, the expectation of S n minus a positive part over b minus a, grows without bound, so the expected number of upcrossings up to infinity is not shown to be finite. And in fact it is infinite: the walk is recurrent and crosses every interval infinitely often. The theorem's hypothesis is exactly what step one needs.
+
+Check two. A nonnegative supermartingale converges almost surely. Must its limit have the same mean as X zero? Must it be at most that mean? Pause here and think it through before you go on.
+
+Answer. It need not have the same mean: the product martingale is a nonnegative martingale with mean 1 and limit zero. But the expectation of the limit is at most the expectation of X zero. By Fatou, the expectation of the limit is at most the liminf of the expectations of X n, and for a supermartingale those expectations decrease from the expectation of X zero. Mass can be lost in the limit, never created.
+
+Part six: maximal inequalities.
+
+Six point one, Doob's maximal inequality. Theorem, Schilling lemma 25.11, printed page 308, PDF page 328. Let X n be a submartingale, lambda greater than zero, and X star n the maximum of X k over k up to n. Then lambda times the probability that X star n is at least lambda is at most the expectation of X n on the event that X star n is at least lambda, which is at most the expectation of X n plus. For a martingale M and p at least 1 with M n in L p: the probability that the maximum over k up to n of the absolute value of M k is at least lambda is at most lambda to the minus p times the expectation of the absolute value of M n to the power p.
+
+Three remarks. Compare Markov and Chebyshev: those bound the probability that the absolute value of M n is at least lambda at one time. Doob bounds the whole path up to n at the same price. The L p form applies the first inequality to the submartingale, the absolute value of M k to the power p. And Kolmogorov's inequality is the case p equal to 2, with M a sum of independent centred variables.
+
+Proof. Step one: tau, the first k at most n with X k at least lambda, capped at n, is a bounded stopping time, and the event A, that X star n is at least lambda, equals the event that X tau is at least lambda. Step two: bounded optional stopping with tau at most n gives the expectation of X tau at most the expectation of X n. Step three: split both sides on A and its complement. On the complement, the path never reached lambda, so tau equals n and X tau equals X n. On A, X tau is at least lambda. Hence lambda times the probability of A, plus the expectation of X n on the complement of A, is at most the expectation of X tau on A plus the expectation of X tau on the complement, which is the expectation of X tau, which is at most the expectation of X n. Subtract the expectation of X n on the complement of A: lambda times the probability of A is at most the expectation of X n on A, which is at most the expectation of X n plus. End of proof.
+
+Key idea: the event A is decided by time tau; on it we stop and keep the value, which is at least lambda. This is the "event in script F tau" trick announced in class 01.
+
+The rule file states the maximal inequality for a nonnegative submartingale; the deck states it for any submartingale, with the expectation of X n plus on the right. The deck's version contains the rule file's.
+
+A deeper look at the maximal inequality, with exact numbers. An illustration, not from the book, by enumerating the 16 paths of four steps of the simple random walk, with lambda equal to 2. The probability that the running maximum reaches 2 is three eighths, 6 paths out of 16. The middle term, the expectation of S 4 on that event divided by 2, is also three eighths, and the right side, the expectation of S 4 plus over 2, is again three eighths. For this skip-free walk at an integer level the inequality is an equality: on the event that the walk reached 2, stopping at the first passage and keeping the value 2 loses nothing, because a martingale stopped at 2 has the same conditional mean afterwards. Compare a bound at one time: the probability that S 4 itself is at least 2 is five sixteenths, smaller than the three eighths for the whole path. Doob bounds the larger, path-wide probability at the price of the endpoint.
+
+A second illustration, not from the book: Kolmogorov's inequality on one hundred steps. With lambda equal to 30, the inequality bounds the probability that the absolute value of the walk reaches 30 at some time up to 100 by the variance over lambda squared, 100 over 900, about 0.1111. The exact probability, computed in the script by a recursion that absorbs the walk at plus or minus 30, is 0.00531. The bound is valid and loose, because it uses only the second moment; Azuma, in part eight, uses all moments and does much better.
+
+Discussion. Why stop at the first passage. It converts a statement about the maximum, which is not a value of the process at any fixed time, into a statement about the value at a stopping time, where bounded optional stopping applies. Why a submartingale. The comparison of X tau with X n in step two is the submartingale inequality between two bounded stopping times. For a supermartingale it reverses, and one gets a bound for the running minimum instead. A common confusion is to apply the inequality to the running maximum of the absolute value of a submartingale; that needs the absolute value to be a submartingale, which holds for martingales but not for every submartingale.
+
+Where it returns. The maximal inequality, applied to stochastic integrals, is what makes the Itô integral a continuous process in class 07; and its continuous-time form, class 03, is the first step in every estimate of a supremum over time.
+
+Six point two, Doob's L p inequality. Theorem, Schilling theorem 25.12, printed page 308, PDF page 328, and Le Gall appendix A2, page 264. Let p be strictly between 1 and infinity, q equal to p over p minus 1, M a martingale, or more generally the absolute value of M a nonnegative submartingale, and M star n the maximum over k up to n of the absolute value of M k. Then the L p norm of M star n is at most q times the L p norm of M n. That is: the expectation of the maximum over k up to n of the absolute value of M k to the power p is at most p over p minus 1, to the power p, times the expectation of the absolute value of M n to the power p.
+
+Three remarks. For p equal to 2: the expectation of the maximum over k up to n of M k squared is at most 4 times the expectation of M n squared; this is the inequality checked in the lab for five martingales. Letting n tend to infinity, by monotone convergence: the L p norm of the supremum over n of the absolute value of M n is at most q times the supremum over n of the L p norm of M n, Schilling corollary 25.13. And the constant q is sharp, by Burkholder; we do not prove sharpness.
+
+Proof, step one: layer cake. Fix K greater than zero and work with the truncation, M star n minimum K, which is bounded, so all quantities below are finite. This replaces Schilling's assumption that the L p norm of M n is finite, in the right place. The layer-cake formula, from Tonelli: for nonnegative Z, the expectation of Z to the p equals the integral from zero to infinity of p lambda to the p minus 1 times the probability that Z is at least lambda, d lambda. With Z equal to M star n minimum K, the expectation of Z to the p equals the integral from zero to K of p lambda to the p minus 1 times the probability that M star n is at least lambda, d lambda. Now apply the maximal inequality to the submartingale, the absolute value of M k: the probability that M star n is at least lambda is at most one over lambda times the expectation of the absolute value of M n on the event that M star n is at least lambda. Therefore the expectation of the truncated maximum to the p is at most the integral from zero to K of p lambda to the p minus 2 times the expectation of the absolute value of M n on the event that M star n is at least lambda, d lambda.
+
+Proof, step two: Tonelli and Hölder. Everything is nonnegative, so swap the expectation and the integral in lambda. The integral from zero to K of p lambda to the p minus 2 times the indicator that M star n is at least lambda, d lambda, equals p over p minus 1 times the truncated maximum to the power p minus 1. So the expectation of the truncated maximum to the p is at most q times the expectation of the absolute value of M n times the truncated maximum to the power p minus 1. Hölder with exponents p and q, noting that p minus 1 times q equals p: this is at most q times the L p norm of M n times the expectation of the truncated maximum to the p, to the power one over q. Divide by that finite quantity; if it is zero there is nothing to prove. The result: the L p norm of the truncated maximum is at most q times the L p norm of M n. Let K increase to infinity, by monotone convergence. End of proof.
+
+Pitfall: without the truncation, dividing by the L p norm of M star n to the power p minus 1 would be dividing by a quantity not yet known to be finite.
+
+A deeper look at Doob's L two inequality, with exact numbers. An illustration, not from the book. For four steps of the simple random walk, the expectation of the maximum of S k squared over k up to 4 is 5.375, computed exactly by enumeration, while 4 times the expectation of S 4 squared is 16. The ratio of the left side to the expectation of S 4 squared is 1.3438, far below 4. For two hundred steps, the same ratio computed exactly in the script by a recursion over the position and the running maximum is 1.7464. The lab's simulated estimate for this walk, quoted in part eleven, is 1.748 with standard error 0.004: the exact value is inside half a standard error of it. The constant 4 is a worst case over all martingales; a simple walk uses less than half of it.
+
+Discussion. Why p greater than 1. The constant q, p over p minus 1, tends to infinity as p tends to 1. Hölder with the conjugate exponent is the step that needs p greater than 1. Why the truncation: without it, the last step divides by a norm not yet known to be finite; truncating at K makes everything bounded, and monotone convergence removes K at the end.
+
+Where it returns. Doob's L two inequality is the reason the space of square-integrable continuous martingales, with the norm of the terminal value, is complete, which classes 06 and 07 use to build the stochastic integral: L two convergence of terminal values controls uniform convergence of paths.
+
+Six point three, what fails at p equal to 1. The weak-type bound survives: the probability that M star is at least lambda is at most the supremum over n of the expectation of the absolute value of M n, over lambda, Schilling formula 25.11. The strong-type bound, the expectation of M star at most a constant times the supremum of the expectation of the absolute value of M n, is false.
+
+The example: the doubling martingale stopped at the first win, X at tau minimum n. The expectation of its absolute value is at most 2 for all n, while the expectation of its supremum over n is at least the sum over k at least 1 of 2 to the minus k times the quantity 2 to the power k minus 1, minus 1, which is the sum over k of one half minus 2 to the minus k, which is infinite. The reason: on the event tau equals k, of probability 2 to the minus k, the path visits its lowest level, minus the quantity 2 to the power k minus 1, minus 1, just before winning; for k equal to 3, that level is minus 3.
+
+Doob's L log L inequality: the expectation of M star n is at most e over e minus 1 times 1 plus the expectation of the absolute value of M n times the positive part of the log of the absolute value of M n. It is not proved here.
+
+Key idea: L p boundedness with p greater than 1 gives an integrable envelope, the supremum of the absolute value of M n, for free; L one boundedness does not. This is why L one is the delicate case throughout the course.
+
+A deeper look at the failure at p equal to 1, with numbers. The doubling martingale stopped at its first win, from the deck. The expectation of its absolute value at time n is 1 times the probability of having won, 1 minus 2 to the minus n, plus 2 to the n minus 1 times the probability of not having won, 2 to the minus n. That is 2 minus 2 to the power 1 minus n: 1 at n equal to 1, 1.5 at n equal to 2, 1.998 at n equal to 10. Bounded by 2. Meanwhile the lower bound for the expected supremum, the sum over k of one half minus 2 to the minus k, is about 4.000977 after 10 terms and about 9.000001 after 20: it grows by one half per term and diverges.
+
+The L log L condition on the same example. The expectation of the absolute value of M n times the positive part of its natural log, at n equal to 10, is 2 to the minus 10 times 1023 times the log of 1023, about 6.9237, and it grows like n times the log of 2, which is 6.9315 at n equal to 10. So the L log L quantity is unbounded, and Doob's L log L inequality, consistently, gives no bound on the expected supremum. The two failures go together.
+
+The five foundations of Doob's inequalities, said explicitly.
+
+One, the formal problem. Bound the running maximum of a submartingale, or of the absolute value of a martingale, over times up to n, in probability and in L p, using only the value at time n.
+
+Two, the defining conditions. The running maximum X star n is the maximum of X k over k up to n; the event that it reaches lambda is decided at the first passage time, a bounded stopping time.
+
+Three, the assumptions and what each buys. The submartingale property buys the comparison at the stopping time with the endpoint. Nonnegativity, or a martingale's absolute value, buys the control of the absolute maximum. The exponent p greater than 1 buys Hölder with a finite conjugate, hence the L p bound; at p equal to 1 only the weak-type bound survives.
+
+Four, the formal statements. Lambda times the probability that X star n is at least lambda is at most the expectation of X n on that event, hence at most the expectation of X n plus. For p strictly between 1 and infinity, the L p norm of the maximum of the absolute values up to n is at most p over p minus 1 times the L p norm of M n.
+
+Five, how it is tested. The lab estimates the ratio of the expected maximal square to the expected final square for five martingales, with a delta-method standard error, and requires it to be at most 4 plus 3 standard errors; and part eleven compares both sides of the maximal inequality, path-wide probability against the endpoint term, by their margin with its standard error.
+
+Checklist for part six. You should be able to state and prove Doob's maximal inequality by stopping at the first passage above lambda; prove Doob's L p inequality through the truncation, the layer-cake formula, Tonelli and Hölder; state the constant 4 for p equal to 2; and give the counterexample at p equal to 1.
+
+Think-aloud checks for part six.
+
+Check one. A martingale has the expectation of M n squared equal to 1 for every n up to 100. Give a bound on the probability that the absolute value of M exceeds 10 at some time up to 100, and a bound on the expected maximal square. Pause here and think it through before you go on.
+
+Answer, with the reasoning. The maximal inequality with p equal to 2, applied to the submartingale M squared, gives the probability that the maximum of the absolute values is at least 10 as at most 1 over 100, which is 0.01. Doob's L two inequality gives the expectation of the maximal square as at most 4 times 1, which is 4. Both use only the variance at time 100; neither needs independent increments.
+
+Check two. In the proof of the L p inequality, which single step forbids p equal to 1? Pause here and think it through before you go on.
+
+Answer. The integration in lambda. The integral of p lambda to the p minus 2, from zero to the maximum, is p over p minus 1 times the maximum to the power p minus 1, and at p equal to 1 the integrand is one over lambda, whose integral from zero diverges. Hölder with conjugate exponent then has nothing to work on. That is why the constant p over p minus 1 blows up, and why the L log L correction appears: the integral of one over lambda from 1 upwards produces a logarithm.

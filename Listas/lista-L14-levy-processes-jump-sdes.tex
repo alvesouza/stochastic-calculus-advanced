@@ -1,0 +1,721 @@
+% L14 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L14-levy-processes-jump-sdes.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L14-levy-processes-jump-sdes-gabarito "\def\buildkey{}\input{lista-L14-levy-processes-jump-sdes.tex}"   (twice)
+% Numbers: python check/L14-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L14}
+\newcommand{\listatema}{L14 --- L\'evy processes, Poisson random measures and SDEs with jumps}
+\newcommand{\Nt}{\widetilde N}
+\newcommand{\Exp}{\mathcal E}
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 14 (\texttt{rules/14\_levy-processes-jump-sdes.md}, deck
+\texttt{Aula/class-14}). Ten questions. Eight are book exercises (Çinlar, Applebaum 1st ed., Karatzas--Shreve 2nd ed.,
+Klebaner 3rd ed.), reproduced verbatim and opened by a source line; whatever a statement refers to (a definition, a theorem,
+a numbered equation, an earlier example) follows it in a \emph{Referenced material} block. Two are original exercises
+(variance gamma and NIG by subordination; the Esscher transform and singularity for different $\sigma$), marked \emph{Origin}.
+\textbf{Conventions.} Lévy--Khintchine with the truncation $\1_{\{|y|<1\}}$ (Applebaum's $\chi_{\hat B}$), so a triplet $(b,A,\nu)$
+always refers to that cut-off unless said otherwise; $N$ is a Poisson random measure (PRM), $\Nt$ its compensated version;
+$\Exp(Y)$ or $\Exp_Y$ is the Doléans-Dade exponential. Çinlar writes $\nu f=\int f\,d\nu$ and $Nf=\int f\,dN$, and his ``gamma
+distribution with shape index $a$ and scale parameter $c$'' has density $c^ax^{a-1}e^{-cx}/\Gamma(a)$ ($c$ is a rate).
+Difficulty: Questions 1, 7, 9 basic; 2, 4, 5, 6, 8 medium; 3 and 10 hard. Every number in the solutions is reproduced by
+\texttt{Listas/check/L14-check.py}. Write complete proofs.\par}
+
+% =============================================================================
+\bloco{1}{Poisson random measures and the Lévy--Itô decomposition}{Çinlar VI.2--4, Applebaum \S2.3--2.4 \,\textbullet\, Questions 1--3}
+
+% ---------------------------------------------------------------- Q1
+\questao{Second moments of a Poisson random measure.}
+\fonte{E. Çinlar, \textit{Probability and Stochastics} (Springer, GTM 261, 2011), ch.~VI, Exercise 2.20, printed p.~258
+[PDF p.~273]; no answer given.}
+
+\textbf{2.20} \textit{Covariances.} Let $N$ be a Poisson random measure with mean $\nu$ on some measurable space $(E,\mathcal E)$.
+Show that $\E\,N(A)N(B)=\nu(A\cap B)+\nu(A)\nu(B)$ for arbitrary $A$ and $B$ in $\mathcal E$; thus, when it exists, covariance of
+$N(A)$ and $N(B)$ is $\nu(A\cap B)$. Extend these to functions $f$ and $g$ in $\mathcal E_+$:
+\[\E\,Nf\,Ng=\nu(fg)+\nu f\,\nu g.\]
+
+\begin{refmaterial}
+Çinlar VI.2, printed pp.~248--249. A random variable $X$ with values in $\overline{\N}=\{0,1,\dots,\infty\}$ has the Poisson distribution
+with mean $c\in(0,\infty)$ if $\PP\{X=k\}=e^{-c}c^k/k!$, $k\in\N$ (2.1), and ``$c=0\Rightarrow X=0$ almost surely, $c=+\infty\Rightarrow X=+\infty$
+almost surely'' (2.2). \textbf{2.3 Definition.} \emph{Let $(E,\mathcal E)$ be a measurable space and let $\nu$ be a measure on it. A random
+measure $N$ on $(E,\mathcal E)$ is said to be Poisson with mean $\nu$ if a) for every $A$ in $\mathcal E$, the random variable $N(A)$ has
+the Poisson distribution with mean $\nu(A)$, and b) whenever $A_1,\dots,A_n$ are in $\mathcal E$ and disjoint, the random variables
+$N(A_1),\dots,N(A_n)$ are independent, this being true for every $n\ge2$.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $N(\omega,\cdot)$ is a measure for every $\omega$ and $\omega\mapsto N(\omega,A)$ is measurable (Çinlar's random measure);
+products in $[0,\infty]$ use $0\cdot\infty=0$.
+\end{notacao}
+
+\passo{1 (one set)}{If $\nu(C)<\infty$, $N(C)$ is Poisson with mean $\nu(C)$, so $\E N(C)=\nu(C)$ and $\E N(C)^2=\operatorname{Var}N(C)+(\E N(C))^2
+=\nu(C)+\nu(C)^2$. If $\nu(C)=\infty$, $N(C)=\infty$ a.s.\ and both sides of $\E N(C)^2=\nu(C)+\nu(C)^2$ are $+\infty$.}
+
+\passo{2 (two sets)}{Put $C_1=A\setminus B$, $C_2=A\cap B$, $C_3=B\setminus A$, disjoint, so $N(C_1),N(C_2),N(C_3)$ are independent and
+$N(A)=N(C_1)+N(C_2)$, $N(B)=N(C_2)+N(C_3)$. Expanding the product of nonnegative variables (Tonelli for the sum, independence for the
+cross terms, which is valid in $[0,\infty]$ for nonnegative independent variables),
+\begin{align*}
+\E N(A)N(B)&=\E N(C_1)\,\E N(C_2)+\E N(C_1)\,\E N(C_3)+\E N(C_2)^2+\E N(C_2)\,\E N(C_3)\\
+&=\nu(C_1)\nu(C_2)+\nu(C_1)\nu(C_3)+\nu(C_2)+\nu(C_2)^2+\nu(C_2)\nu(C_3)\\
+&=\nu(A\cap B)+\nu(A)\nu(B),
+\end{align*}
+because $\nu(A)\nu(B)=(\nu(C_1)+\nu(C_2))(\nu(C_2)+\nu(C_3))$. The infinite cases are included: e.g.\ if $\nu(A)=\infty$ and $\nu(B)=0$ then
+$N(B)=0$ a.s.\ and both sides vanish; if $\nu(A)=\infty$, $\nu(B)>0$, both sides are $+\infty$. When $\nu(A),\nu(B)<\infty$, all moments are finite
+and $\operatorname{Cov}(N(A),N(B))=\E N(A)N(B)-\nu(A)\nu(B)=\nu(A\cap B)$.}
+
+\passo{3 (simple functions)}{For $f=\sum_ia_i\1_{A_i}$, $g=\sum_jb_j\1_{B_j}$ with $a_i,b_j\ge0$: $Nf=\sum_ia_iN(A_i)$, $Ng=\sum_jb_jN(B_j)$, and by Step 2
+and bilinearity (all terms nonnegative)
+\[\E\,Nf\,Ng=\sum_{i,j}a_ib_j\bigl[\nu(A_i\cap B_j)+\nu(A_i)\nu(B_j)\bigr]=\nu\Bigl(\sum_{i,j}a_ib_j\1_{A_i\cap B_j}\Bigr)+\nu f\,\nu g=\nu(fg)+\nu f\,\nu g .\]}
+
+\passo{4 (monotone limits)}{For $f,g\in\mathcal E_+$ take simple $0\le f_n\uparrow f$, $0\le g_n\uparrow g$. For each $\omega$, monotone convergence for the
+measure $N(\omega,\cdot)$ gives $Nf_n\uparrow Nf$, $Ng_n\uparrow Ng$, hence $Nf_nNg_n\uparrow Nf\,Ng$ and, by monotone convergence under $\PP$,
+$\E Nf_nNg_n\uparrow\E NfNg$. On the right, $f_ng_n\uparrow fg$, so $\nu(f_ng_n)\uparrow\nu(fg)$ and $\nu f_n\nu g_n\uparrow\nu f\nu g$. The identity
+passes to the limit. When $\nu f,\nu g,\nu(f^2),\nu(g^2)$ are finite, $\operatorname{Cov}(Nf,Ng)=\nu(fg)$ (with $f=g$: $\operatorname{Var}Nf=\nu(f^2)$, Çinlar's (2.8)).}
+
+\passo{5 (numerical check)}{With $\nu=5\,\mathrm{Leb}$ on $[0,1]$: $A=[0,0.6]$, $B=[0.4,1]$ give $\E N(A)N(B)=5\cdot0.2+3\cdot3=10$; $f(x)=x$, $g(x)=x^2$ give
+$\nu(fg)+\nu f\,\nu g=\tfrac54+\tfrac52\cdot\tfrac53=5.416667$. Simulation ($2\times10^5$ draws, seed 1401): $10.022$ (s.e.\ $0.022$) and $5.420$ (s.e.\ $0.013$).}
+
+\par\smallskip\noindent\textbf{Answer.} $\E N(A)N(B)=\nu(A\cap B)+\nu(A)\nu(B)$, $\operatorname{Cov}(N(A),N(B))=\nu(A\cap B)$; $\E\,Nf\,Ng=\nu(fg)+\nu f\,\nu g$ for all
+$f,g\in\mathcal E_+$. Disjoint sets give uncorrelated (indeed independent) counts: this is what makes the compensated integral an isometry
+(rules/14, ``Poisson random measures'').
+\refbib{rules/14 ``Poisson random measures''; deck, ``Compensated integrals and the $L^2$ isometry''; Çinlar VI.2 (2.8); AP Thm.~2.3.8(3).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{The gamma law from a Poisson random measure.}
+\fonte{E. Çinlar, \textit{Probability and Stochastics} (Springer, GTM 261, 2011), ch.~VI, Exercise 4.29, printed p.~287
+[PDF p.~302]; no answer given.}
+
+\textbf{4.29} \textit{Gamma distribution.} Let $(U_i)$ form a Poisson random measure on $\R_+$ with mean $a\,\mathrm{Leb}$; see 1.10 \textit{et seq.}
+for the terms. Let $(V_i)$ be independent of $(U_i)$ and be an independency of exponential variables with parameter $c$. Show that
+\[X=\sum_ie^{-U_i}V_i\]
+has the gamma distribution with shape index $a$ and scale parameter $c$. Hint: Let $N$ be the Poisson random measure formed by the
+pairs $(U_i,V_i)$, and note that $X=Nf$ with $f(u,v)=e^{-u}v$ to compute the Laplace transform of $X$.
+
+\begin{refmaterial}
+Çinlar VI.1, printed p.~246: ``Let $X=(X_i)$ be a countable collection of random variables taking values in $(\bar E,\bar{\mathcal E})$. Define
+$Mf(\omega)=\sum_if\circ X_i(\omega)$, $\omega\in\Omega$, $f\in\mathcal E_+$ (1.10) [\dots] This defines a random measure $M$ on $(E,\mathcal E)$. To indicate
+it, we say that $X$ forms $M$ on $(E,\mathcal E)$ and, conversely, call the $X_i$ atoms of $M$.'' Poisson random measure: Definition VI.2.3 (in Question~1).
+\textbf{2.9 Theorem} (printed p.~252). \emph{Let $N$ be a random measure on a measurable space $(E,\mathcal E)$. It is Poisson with mean $\nu$ if and
+only if} $\E\,e^{-Nf}=e^{-\nu(1-e^{-f})}$, $f\in\mathcal E_+$ (2.10). \textbf{3.5 Corollary} (printed p.~265). \emph{Suppose that $X$ forms a Poisson
+random measure on $(E,\mathcal E)$ with mean $\nu$, and that $Y$ is independent of $X$ and is an independency of variables with distribution $\pi$
+on $(F,\mathcal F)$. Then, $(X,Y)$ forms a Poisson random measure on $(E\times F,\mathcal E\otimes\mathcal F)$ with mean $\nu\times\pi$.} Çinlar II.1.12--1.13
+(printed p.~54): the exponential distribution with scale parameter $c$ is $\mu(dx)=dx\,ce^{-cx}$, $x\in\R_+$; the gamma distribution with shape index
+$a$ and scale parameter $c$ is $\mu(dx)=dx\,c^ax^{a-1}e^{-cx}/\Gamma(a)$, $x\in\R_+$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\pi(dv)=ce^{-cv}dv$ on $\R_+$; $N$ the random measure on $\R_+\times\R_+$ formed by the pairs $(U_i,V_i)$; $f(u,v)=e^{-u}v\ge0$.
+\end{notacao}
+
+\passo{1 (marking)}{By Corollary 3.5 (with $X=(U_i)$, $Y=(V_i)$, $\nu=a\,\mathrm{Leb}$, $\pi$ as above), $N$ is Poisson on $\R_+^2$ with mean $\mu=a\,\mathrm{Leb}\times\pi$.
+By (1.10), $Nf=\sum_if(U_i,V_i)=X$, a $[0,\infty]$-valued random variable.}
+
+\passo{2 (finiteness)}{$\E X=\E Nf=\mu f=a\int_0^\infty e^{-u}du\int_0^\infty v\,\pi(dv)=a/c<\infty$ (first moment of a PRM integral: Çinlar (2.8), or monotone
+limits of simple $f$), so $X<\infty$ a.s.}
+
+\passo{3 (Laplace transform)}{For $r\ge0$ apply Theorem 2.9 to $rf\in\mathcal E_+$: $\E e^{-rX}=\exp\{-\mu(1-e^{-rf})\}$. The inner integral is
+$\int_0^\infty ce^{-cv}(1-e^{-rwv})dv=1-\frac{c}{c+rw}=\frac{rw}{c+rw}$ with $w=e^{-u}$; then, substituting $w=e^{-u}$ ($du=-dw/w$),
+\[\mu(1-e^{-rf})=a\int_0^\infty\frac{re^{-u}}{c+re^{-u}}\,du=a\int_0^1\frac{r\,dw}{c+rw}=a\log\frac{c+r}{c},\qquad
+\E e^{-rX}=\Bigl(\frac{c}{c+r}\Bigr)^a .\]}
+
+\passo{4 (identification)}{The gamma law of shape index $a$ and scale $c$ has Laplace transform $\int_0^\infty e^{-rx}c^ax^{a-1}e^{-cx}dx/\Gamma(a)=c^a/(c+r)^a$.
+Laplace transforms on $r\ge0$ determine probability laws on $\R_+$, so $X$ is gamma$(a,c)$.}
+
+\passo{5 (interpretation and check)}{The image of $\mu$ under $j(u,v)=e^{-u}v$ is the gamma Lévy measure: $\mu\{j>z\}=a\int_0^\infty e^{-cze^u}du
+=a\int_1^\infty e^{-czw}\frac{dw}w=\int_z^\infty a\frac{e^{-cy}}{y}dy$. So $X=\int y\,(N\circ j^{-1})(dy)$ is the sum of the atoms of a PRM with mean
+$ae^{-cy}y^{-1}dy$ --- the value at time 1 of a gamma subordinator through its Lévy--Itô representation (cf.\ Çinlar Example VI.4.20). Simulation
+($a=2$, $c=3$, $10^5$ draws, seed 1402, atoms with $U_i>40$ dropped): mean $0.6660$ (theory $a/c=0.6667$), variance $0.2208$ ($a/c^2=0.2222$),
+Kolmogorov--Smirnov $p$-value $0.77$ against gamma$(2,3)$.}
+
+\par\smallskip\noindent\textbf{Answer.} $\E e^{-rX}=\exp\{-a\int_0^\infty\frac{re^{-u}}{c+re^{-u}}du\}=(c/(c+r))^a$, so $X\sim$ gamma (shape $a$, scale $c$), with
+$\E X=a/c$.
+\refbib{rules/14 ``Poisson random measures'' (Campbell/exponential formula), ``Subordinators'' (gamma process); deck, ``Poisson integrals
+(AP Thm.~2.3.8) and Campbell's formula''; Çinlar VI.2--VI.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Lévy--Itô decompositions of stable, subordinator and subordinated processes.}
+\fonte{D. Applebaum, \textit{Lévy Processes and Stochastic Calculus}, 1st ed.\ (Cambridge University Press, 2004), ch.~2,
+Exercise 2.4.17, printed p.~109 [PDF p.~133]; no answer given (the book has no solutions).}
+
+\textbf{Exercise 2.4.17} Write down the Lévy--Itô decompositions for the cases where $X$ is (a) $\alpha$-stable, (b) a subordinator,
+(c) a subordinated process.
+
+\begin{refmaterial}
+\textbf{Theorem 2.4.16 (The Lévy--Itô decomposition)} (AP p.~108) \emph{If $X$ is a Lévy process, then there exists $b\in\R^d$, a Brownian motion
+$B_A$ with covariance matrix $A$ and an independent Poisson random measure $N$ on $\R^+\times(\R^d-\{0\})$ such that, for each $t\ge0$,}
+\[X(t)=bt+B_A(t)+\int_{|x|<1}x\,\Nt(t,dx)+\int_{|x|\ge1}x\,N(t,dx).\tag{2.25}\]
+\textbf{Theorem 1.2.14 (Lévy--Khintchine)} (p.~28) \emph{$\mu\in\mathcal M_1(\R^d)$ is infinitely divisible if there exists a vector $b\in\R^d$, a positive
+definite symmetric $d\times d$ matrix $A$ and a Lévy measure $\nu$ on $\R^d-\{0\}$ such that, for all $u\in\R^d$,}
+$\phi_\mu(u)=\exp\{i(b,u)-\frac12(u,Au)+\int_{\R^d-\{0\}}[e^{i(u,y)}-1-i(u,y)\chi_{\hat B}(y)]\nu(dy)\}$ (1.11), \emph{where $\hat B=B_1(0)$.} A Lévy
+measure satisfies $\int(|y|^2\wedge1)\nu(dy)<\infty$ (1.9); the Lévy symbol $\eta$ of a Lévy process is that of $X(1)$, $\E e^{i(u,X(t))}=e^{t\eta(u)}$, and $(b,A,\nu)$
+are its characteristics. \textbf{Example 1.3.14} (p.~48): ``A stable Lévy process is a Lévy process $X$ in which each $X(t)$ is a stable random
+variable.'' \textbf{Theorem 1.2.20} (p.~32) \emph{If $X$ is a stable real-valued random variable, then its characteristics must take one of the two
+following forms: (1) when $\alpha=2$, $\nu=0$, so $X\sim N(b,A)$; (2) when $\alpha\ne2$, $A=0$ and
+$\nu(dx)=\frac{c_1}{x^{1+\alpha}}\chi_{(0,\infty)}(x)dx+\frac{c_2}{|x|^{1+\alpha}}\chi_{(-\infty,0)}(x)dx$, where $c_1\ge0$, $c_2\ge0$ and $c_1+c_2>0$.}
+\S1.3.2 (p.~49): ``A subordinator is a one-dimensional Lévy process that is non-decreasing (a.s.).'' \textbf{Theorem 1.3.15} \emph{If $T$ is a
+subordinator, then its Lévy symbol takes the form $\eta(u)=ibu+\int_0^\infty(e^{iuy}-1)\lambda(dy)$ (1.22), where $b\ge0$ and the Lévy measure $\lambda$
+satisfies the additional requirements $\lambda(-\infty,0)=0$ and $\int_0^\infty(y\wedge1)\lambda(dy)<\infty$.} We call $(b,\lambda)$ the characteristics of $T$;
+$\E(e^{-uT(t)})=e^{-t\psi(u)}$ with $\psi(u)=-\eta(iu)=bu+\int_0^\infty(1-e^{-uy})\lambda(dy)$ (1.23). P.~53: ``Let $X$ be an arbitrary Lévy process and
+let $T$ be a subordinator defined on the same probability space as $X$ such that $X$ and $T$ are independent. We define a new stochastic
+process $Z=(Z(t),t\ge0)$ by the prescription $Z(t)=X(T(t))$''; \textbf{Theorem 1.3.25} \emph{$Z$ is a Lévy process.} \textbf{Proposition 1.3.27}
+(p.~55) $\eta_Z=-\psi_T\circ(-\eta_X)$; ``The penultimate step in the above proof necessitates analytic continuation of the map
+$u\mapsto\E(e^{iuT(t)})$ to the region $\mathrm{Ran}(-\eta_X)$.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item For a Lévy process, $N$ is its jump measure ($N(t,A)=\#\{s\le t:\Delta X(s)\in A\}$, a PRM with intensity $dt\otimes\nu$); in (2.25) $b$ is the
+first characteristic for the cut-off $\chi_{\hat B}$, by Corollary 2.4.20, and $(b,A,\nu)$ are unique (uniqueness in the Lévy--Khintchine formula).
+\item $\mu_s=p_{X(s)}$ is the law of $X(s)$; $\rho$ the Lévy measure and $\beta\ge0$ the drift of the subordinator in (c).
+\end{notacao}
+
+\passo{1 ((a) $\alpha$-stable, $d=1$)}{$X(1)$ is stable, so Theorem 1.2.20 fixes its characteristics. \emph{Case $\alpha=2$:} $\nu=0$, both integrals in
+(2.25) vanish and $X(t)=bt+B_A(t)$, a Brownian motion with drift. \emph{Case $0<\alpha<2$:} $A=0$ and, with $N$ a PRM of intensity
+$dt\otimes\nu$, $\nu(dx)=(c_1\1_{x>0}+c_2\1_{x<0})|x|^{-1-\alpha}dx$,
+\[X(t)=bt+\int_{|x|<1}x\,\Nt(t,dx)+\int_{|x|\ge1}x\,N(t,dx).\]
+The two integrals can be merged according to $\alpha$: (i) if $0<\alpha<1$, $\int_{|x|<1}|x|\nu(dx)=\frac{c_1+c_2}{1-\alpha}<\infty$, so the small-jump integral is
+an absolutely convergent Poisson integral minus its (finite) compensator and $X(t)=b_0t+\int_{\R\setminus\{0\}}x\,N(t,dx)$ with
+$b_0=b-\frac{c_1-c_2}{1-\alpha}$: a pure-jump process of finite variation; (ii) if $1<\alpha<2$, $\int_{|x|\ge1}|x|\nu(dx)=\frac{c_1+c_2}{\alpha-1}<\infty$, the big
+jumps are integrable and $X(t)=mt+\int x\,\Nt(t,dx)$ with $m=b+\frac{c_1-c_2}{\alpha-1}=\E X(1)$; (iii) if $\alpha=1$ neither merge is possible. In all
+cases $\nu(\R)=\infty$ (infinite activity), and the variation is infinite iff $\alpha\ge1$ ($\int_{|x|<1}|x|\nu=\infty$). (The identification
+$\int_{\epsilon\le|x|<1}x\Nt=\int_{\epsilon\le|x|<1}xN-t\int_{\epsilon\le|x|<1}x\nu$ with an $L^2$ limit on the left and an a.s.\ limit on the right is
+exactly as in Step~2.)}
+
+\passo{2 ((b) subordinator)}{By Theorem 1.3.15, $\eta_T(u)=i\beta u+\int_0^\infty(e^{iuy}-1)\rho(dy)$, $\beta\ge0$, $\int(y\wedge1)\rho<\infty$. Rewriting with the cut-off,
+$\eta_T(u)=i\bigl(\beta+\int_{(0,1)}y\rho(dy)\bigr)u+\int_0^\infty(e^{iuy}-1-iuy\chi_{\hat B}(y))\rho(dy)$, so by uniqueness the characteristics are
+$(\beta+\int_{(0,1)}y\rho(dy),\,0,\,\rho)$: no Brownian part, jumps only upwards. (2.25) reads $T(t)=(\beta+\int_{(0,1)}y\rho)t+\int_{(0,1)}x\Nt(t,dx)+\int_{[1,\infty)}xN(t,dx)$.
+For $\epsilon\downarrow0$, $\int_{[\epsilon,1)}x\Nt(t,dx)=\int_{[\epsilon,1)}xN(t,dx)-t\int_{[\epsilon,1)}x\rho(dx)$; the left side converges in $L^2$ (this is how the
+compensated integral in (2.25) is defined), the right side converges a.s.\ by monotone convergence, to a finite limit because
+$\E\int_{(0,1)}xN(t,dx)=t\int_{(0,1)}x\rho(dx)<\infty$. The two limits agree a.s.\ (a subsequence of the $L^2$ limit converges a.s.), so
+\[T(t)=\beta t+\int_{(0,\infty)}x\,N(t,dx)=\beta t+\sum_{0<s\le t}\Delta T(s):\]
+drift plus the sum of the jumps, a finite-variation decomposition (AP Exercise 2.3.17). $T$ has infinite activity iff $\rho(0,\infty)=\infty$.}
+
+\passo{3 ((c) subordinated process: exponent)}{Let $X$ in $\R^d$ have characteristics $(b_X,A_X,\nu_X)$, $T$ independent with characteristics $(\beta,\rho)$, and
+$Z(t)=X(T(t))$, a Lévy process by Theorem 1.3.25. For $\Re w\ge0$ put $\psi_T(w)=\beta w+\int_0^\infty(1-e^{-ws})\rho(ds)$; the integral converges since
+$|1-e^{-ws}|\le\min(2,|w|s)$. Both $w\mapsto e^{-t\psi_T(w)}$ and $w\mapsto\E e^{-wT(t)}$ are continuous on $\{\Re w\ge0\}$ and analytic inside (dominated
+convergence, $|e^{-wT(t)}|\le1$); they agree on $(0,\infty)$ by (1.23), hence on $\{\Re w\ge0\}$ by the identity theorem and continuity. Since $|e^{\eta_X(u)}|\le1$,
+$\Re(-\eta_X(u))\ge0$ and Proposition 1.3.27 gives
+\begin{equation}\eta_Z(u)=-\psi_T(-\eta_X(u))=\beta\,\eta_X(u)+\int_0^\infty\bigl(e^{s\eta_X(u)}-1\bigr)\rho(ds).\label{q3:etaZ}\end{equation}}
+
+\passo{4 (two small-time estimates)}{\emph{Claim:} there is $C$ (depending on $\eta_X$) with $\int(1\wedge|x|^2)\mu_s(dx)\le C\min(s,1)$ and $|m_s|\le C\min(s,1)$, where
+$m_s=\int_{\hat B}x\,\mu_s(dx)$. For $s\ge1$ both are $\le1$. Let $Q=[-1,1]^d$ and $I(x)=2^{-d}\int_Q(1-\cos(u,x))du=1-\prod_j\frac{\sin x_j}{x_j}$. $I$ is continuous,
+$I(x)>0$ for $x\ne0$, $I(x)=|x|^2/6+O(|x|^4)$ at $0$, and $I(x)\to1$ as $|x|\to\infty$ (some $|x_j|\ge|x|/\sqrt d$ and $|\sin x_j/x_j|\le\sqrt d/|x|$); hence
+$c_0:=\inf_{x\ne0}I(x)/(1\wedge|x|^2)>0$. Using $\E\cos(u,X(s))=\Re e^{s\eta_X(u)}$ and $|1-e^z|=|\int_0^1ze^{\theta z}d\theta|\le|z|$ for $\Re z\le0$:
+\[\int(1\wedge|x|^2)\mu_s(dx)\le\frac1{c_0}\int I\,d\mu_s=\frac{2^{-d}}{c_0}\int_Q\bigl(1-\Re e^{s\eta_X(u)}\bigr)du\le\frac{s}{c_0}\sup_Q|\eta_X| .\]
+For $m_s$: $|x_j\chi_{\hat B}(x)-\sin x_j|\le1\wedge|x|^2$ (for $|x|<1$ it is $\le|x_j|^3/6$; for $|x|\ge1$ it is $|\sin x_j|\le1$), so
+$|m_s^j|\le|\E\sin X_j(s)|+\int(1\wedge|x|^2)d\mu_s\le|e^{s\eta_X(e_j)}-1|+Cs\le s|\eta_X(e_j)|+Cs$.}
+
+\passo{5 ((c) characteristics)}{For each $s$, $e^{s\eta_X(u)}-1=\int(e^{i(u,x)}-1)\mu_s(dx)=\int(e^{i(u,x)}-1-i(u,x)\chi_{\hat B}(x))\mu_s(dx)+i(u,m_s)$, and
+$|e^{i(u,x)}-1-i(u,x)\chi_{\hat B}(x)|\le C_u(1\wedge|x|^2)$. By Step 4 and $\int(1\wedge s)\rho(ds)<\infty$, Fubini applies in \eqref{q3:etaZ}; the integrand vanishes at $x=0$,
+so the atom of $\mu_s$ at the origin is irrelevant. Adding $\beta\eta_X(u)$ written by (1.11),
+\[\eta_Z(u)=i(b_Z,u)-\tfrac12(u,A_Zu)+\int\bigl(e^{i(u,x)}-1-i(u,x)\chi_{\hat B}(x)\bigr)\nu_Z(dx),\]
+\begin{gather*}A_Z=\beta A_X,\qquad\nu_Z(dx)=\beta\,\nu_X(dx)+\int_0^\infty\mu_s(dx)\big|_{\R^d\setminus\{0\}}\,\rho(ds),\\
+b_Z=\beta\,b_X+\int_0^\infty\E\bigl[X(s)\chi_{\hat B}(X(s))\bigr]\rho(ds),\end{gather*}
+and $\nu_Z$ is a Lévy measure since $\int(1\wedge|x|^2)\nu_Z\le\beta\int(1\wedge|x|^2)\nu_X+C\int(1\wedge s)\rho(ds)<\infty$. By uniqueness these are the characteristics of $Z$, and
+(2.25) applied to $Z$ gives
+\[Z(t)=b_Zt+B_{\beta A_X}(t)+\int_{|x|<1}x\,\Nt_Z(t,dx)+\int_{|x|\ge1}x\,N_Z(t,dx),\]
+with $N_Z$ the jump measure of $Z$ (intensity $dt\otimes\nu_Z$) and $B_{\beta A_X}$ an independent BM with covariance $\beta A_X$.}
+
+\passo{6 (example and check)}{$X(t)=\theta t+\sigma W(t)$ and $T$ a gamma subordinator with $\beta=0$, $\rho(ds)=\kappa^{-1}e^{-s/\kappa}s^{-1}ds$ (variance gamma, Question~6):
+the Gaussian part disappears ($A_Z=0$) although $X$ is Brownian, and $\nu_Z(dx)=\int_0^\infty\varphi_{\theta s,\sigma^2s}(x)\rho(ds)\,dx$. The check script evaluates this integral at
+five points for $(\theta,\sigma,\kappa)=(-0.15,0.25,0.3)$ and recovers the two-sided gamma density of Question~6 to relative error $<10^{-6}$; $b_Z$ from the formula above equals
+$\int_{|x|<1}x\,\nu_Z(dx)=-0.149889$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $\alpha=2$: $X(t)=bt+B_A(t)$; $0<\alpha<2$: $X(t)=bt+\int_{|x|<1}x\Nt(t,dx)+\int_{|x|\ge1}xN(t,dx)$ with
+$\nu=(c_1\1_{x>0}+c_2\1_{x<0})|x|^{-1-\alpha}dx$, $=b_0t+\int xN(t,dx)$ if $\alpha<1$, $=\E X(1)\,t+\int x\Nt(t,dx)$ if $\alpha>1$.
+(b) $T(t)=\beta t+\int_{(0,\infty)}xN(t,dx)$. (c) $Z(t)=b_Zt+B_{\beta A_X}(t)+\int_{|x|<1}x\Nt_Z+\int_{|x|\ge1}xN_Z$ with $(b_Z,\beta A_X,\nu_Z)$ as in Step~5.
+\refbib{rules/14 ``Lévy--Itô decomposition'', ``Path classes'', ``Subordinators and subordination''; deck, ``Path classes read off the triplet'',
+``Subordination (AP Thm.~1.3.25, Prop.~1.3.27)''; Sato (1999) Thm.~30.1 for (c).}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Subordinators, stable processes and subordination}{KS \S6.2.C, Çinlar VII.1, VII.6, Applebaum \S1.3.2 \,\textbullet\, Questions 4--6}
+
+% ---------------------------------------------------------------- Q4
+\questao{One-sided stable processes: self-similarity forces $\psi(\alpha)=r\alpha^\varepsilon$.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~6, Problem 2.16 and
+the text completing it, printed pp.~410--411 [PDF pp.~433--434]; solution in the book's ``Solutions to Selected Problems'', \S6.6, printed p.~443
+[PDF p.~466].}
+
+\textbf{2.16 Problem.} Show that the function $\beta(\alpha)$ of the preceding definition is continuous for $0\le\alpha<\infty$ and satisfies
+\[\beta(\alpha\gamma)=\beta(\alpha)\beta(\gamma);\quad\alpha\ge0,\ \gamma\ge0\tag{2.32}\]
+as well as
+\[\psi(\alpha)=r\beta(\alpha);\quad\alpha\ge0,\tag{2.33}\]
+where $r=\psi(1)$ is positive and $\psi$ is given by (2.17), or equivalently, (2.24). The unique solution to equation (2.32) is $\beta(\alpha)=\alpha^\varepsilon$,
+and from (2.33) we see that for a one-sided stable process $N$,
+\[Ee^{-\alpha N_t}=\exp\{-t\psi(\alpha)\}=\exp\{-tr\alpha^\varepsilon\};\quad0<\alpha<\infty.\tag{2.34}\]
+The constants $r$, $\varepsilon$ are called the \emph{rate} and the \emph{exponent}, respectively, of the process. Because $\psi$ is increasing and concave (cf.\
+(2.21)), we have necessarily $0<\varepsilon\le1$. The choice $\varepsilon=1$ leads to $m=r$, $\mu=0$ in (2.14). For $0<\varepsilon<1$, we have
+\[m=0,\quad\mu(d\ell)=\frac{r\varepsilon}{\Gamma(1-\varepsilon)}\,\frac{d\ell}{\ell^{1+\varepsilon}};\quad\ell>0.\tag{2.35}\]
+
+\begin{refmaterial}
+KS \S6.2.C. \textbf{2.6 Definition.} \emph{A real-valued process $N=\{N_t;0\le t<\infty\}$ on a probability space $(\Omega,\mathcal F,P)$ is called a
+subordinator if it has stationary, independent increments, and if almost every path of $N$ is nondecreasing, is right-continuous, and satisfies
+$N_0=0$.} \textbf{2.7 Theorem.} \emph{The moment generating function of a subordinator $N$ [\dots] is given by}
+$Ee^{-\alpha N_t}=\exp[-t\{m\alpha+\int_{(0,\infty)}(1-e^{-\alpha\ell})\mu(d\ell)\}]$; $t\ge0$, $\alpha\ge0$ (2.14), \emph{for a constant $m\ge0$ and a $\sigma$-finite measure
+$\mu$ on $(0,\infty)$ for which the integral in (2.14) is finite.} In the proof: $Ee^{-\alpha N_t}=e^{-t\psi(\alpha)}$; $t\ge0$, $\alpha\ge0$ (2.17) ``holds for some
+continuous, nondecreasing function $\psi:[0,\infty)\to[0,\infty)$ with $\psi(0)=0$''; (2.21) shows that $\psi'$ is continuous and decreasing on $(0,\infty)$;
+$\psi(\alpha)=m\alpha+\int_{(0,\infty)}(1-e^{-\alpha\ell})\mu(d\ell)<\infty$ (2.24). \textbf{2.14 Corollary.} \emph{Let $N$ be a subordinator. Then the constant
+$m\ge0$ and the $\sigma$-finite Lévy measure $\mu$ which appear in (2.14) are uniquely determined.} \textbf{2.15 Definition.} \emph{A subordinator $N$ is
+called a one-sided stable process if it is not almost surely identically zero and, to each $\alpha\ge0$, there corresponds a constant $\beta(\alpha)\ge0$
+such that $\{\alpha N_t;0\le t<\infty\}$ and $\{N_{t\beta(\alpha)};0\le t<\infty\}$ have the same law.} \textbf{2.2 Problem} (p.~403). \emph{Let $I=[0,\infty)$ or
+$I=\R$. Show that if $G:I\to(0,\infty)$ is monotone and $G(b+c)=G(b)G(c)$; $b,c\in I$ (2.13), then $G$ is of the form $G(b)=e^{-\lambda b}$; $b\in I$, for some
+constant $\lambda\in\R$.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $N$ a one-sided stable process; $\psi$ its Laplace exponent (2.17); $r=\psi(1)$.
+\end{notacao}
+
+\passo{1 ($r>0$ and (2.33))}{If $r=\psi(1)=0$, then $Ee^{-N_t}=1$, so $N_t=0$ a.s.\ for each $t$, hence (right-continuity, rational $t$) $N\equiv0$ a.s., which Definition 2.15
+excludes. So $r>0$. For $\alpha\ge0$, the one-dimensional marginals in Definition 2.15 give $Ee^{-\alpha N_t}=Ee^{-N_{t\beta(\alpha)}}=e^{-t\beta(\alpha)r}$, while $Ee^{-\alpha N_t}=e^{-t\psi(\alpha)}$;
+hence $\psi(\alpha)=r\beta(\alpha)$, which is (2.33). In particular $\beta=\psi/r$ is determined by $N$, continuous and nondecreasing (as $\psi$ is), and $\beta(1)=1$.}
+
+\passo{2 ((2.32))}{For $\alpha,\gamma\ge0$: $Ee^{-\alpha\gamma N_t}=Ee^{-\gamma(\alpha N_t)}=Ee^{-\gamma N_{t\beta(\alpha)}}$, because $\alpha N_t$ and $N_{t\beta(\alpha)}$ have the same law
+(Definition 2.15), and $Ee^{-\gamma N_s}=e^{-s\psi(\gamma)}$ with $s=t\beta(\alpha)$. So $e^{-t\psi(\alpha\gamma)}=e^{-t\beta(\alpha)\psi(\gamma)}$, i.e.\ $r\beta(\alpha\gamma)=\beta(\alpha)\,r\beta(\gamma)$; divide by $r>0$.}
+
+\passo{3 ($\beta(\alpha)=\alpha^\varepsilon$)}{$\beta(\alpha)>0$ for $\alpha>0$: otherwise $\psi(\alpha)=0$, $\alpha N_t=0$ a.s.\ and $N\equiv0$. Let $G(x)=\beta(e^x)$, $x\in\R$: $G$ is positive, monotone and
+$G(x+y)=G(x)G(y)$ by (2.32). Problem 2.2 gives $G(x)=e^{-\lambda x}$; write $\varepsilon=-\lambda$, so $\beta(\alpha)=\alpha^\varepsilon$ for $\alpha>0$. Then (2.33) gives (2.34).}
+
+\passo{4 ($0<\varepsilon\le1$)}{$\psi$ nondecreasing gives $\varepsilon\ge0$; $\varepsilon=0$ would give $\psi\equiv r$ on $(0,\infty)$, contradicting the continuity of $\psi$ at $0$ with $\psi(0)=0$. By (2.24),
+$\psi''(\alpha)=-\int\ell^2e^{-\alpha\ell}\mu(d\ell)\le0$ (differentiation under the integral is legitimate for $\alpha>0$ since $\ell^ke^{-\alpha\ell}\le C_{k,\alpha}(1\wedge\ell)$), so $\psi=r\alpha^\varepsilon$
+is concave, which forces $\varepsilon\le1$ ($\varepsilon(\varepsilon-1)r\alpha^{\varepsilon-2}\le0$).}
+
+\passo{5 (the Lévy measure)}{$\varepsilon=1$: $\psi(\alpha)=r\alpha$ is (2.24) with $m=r$, $\mu=0$, and by Corollary 2.14 these are the parameters. $0<\varepsilon<1$: integrate by parts,
+\[\int_0^\infty(1-e^{-\alpha\ell})\ell^{-1-\varepsilon}d\ell=\Bigl[-\frac{(1-e^{-\alpha\ell})\ell^{-\varepsilon}}{\varepsilon}\Bigr]_0^\infty+\frac\alpha\varepsilon\int_0^\infty e^{-\alpha\ell}\ell^{-\varepsilon}d\ell
+=\frac{\alpha}{\varepsilon}\,\Gamma(1-\varepsilon)\,\alpha^{\varepsilon-1}=\frac{\Gamma(1-\varepsilon)}{\varepsilon}\alpha^\varepsilon,\]
+the boundary terms vanishing because $(1-e^{-\alpha\ell})\ell^{-\varepsilon}\sim\alpha\ell^{1-\varepsilon}\to0$ at $0$ and $\le\ell^{-\varepsilon}\to0$ at $\infty$. So $m=0$ and $\mu$ of (2.35)
+reproduce $\psi(\alpha)=r\alpha^\varepsilon$ in (2.24), and Corollary 2.14 says they are the only such pair. (The check script confirms the integral for $\varepsilon\in\{0.3,0.5,0.8\}$.)
+For KS's first-passage process $S$ ($\varepsilon=\frac12$, $r=\sqrt2$): $r\varepsilon/\Gamma(\frac12)=1/\sqrt{2\pi}$, i.e.\ $\mu(d\ell)=d\ell/\sqrt{2\pi\ell^3}$. My argument agrees with the book's solution.}
+
+\passo{6 (self-similarity)}{Definition 2.15 with $\beta(\alpha)=\alpha^\varepsilon$ says $\{N_{ct}\}\overset{d}=\{c^{1/\varepsilon}N_t\}$ ($c=\alpha^\varepsilon$): a one-sided stable process is self-similar
+with Hurst index $1/\varepsilon\ge1$, the subordinator case of AP Example 1.3.14 ($\alpha$-stable subordinators exist only for index $\varepsilon\in(0,1]$).}
+
+\par\smallskip\noindent\textbf{Answer.} $\beta=\psi/r$ is continuous, multiplicative, hence $\beta(\alpha)=\alpha^\varepsilon$ with $0<\varepsilon\le1$; $Ee^{-\alpha N_t}=e^{-tr\alpha^\varepsilon}$; $\varepsilon=1$: pure drift
+$N_t=rt$; $0<\varepsilon<1$: $m=0$, $\mu(d\ell)=\frac{r\varepsilon}{\Gamma(1-\varepsilon)}\ell^{-1-\varepsilon}d\ell$.
+\refbib{rules/14 ``Subordinators and subordination'', ``Stable processes''; deck, ``Subordinators (AP \S1.3.2, Thm.~1.3.15)''; AP Example 1.3.18.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{Two-sided gamma processes.}
+\fonte{E. Çinlar, \textit{Probability and Stochastics} (Springer, GTM 261, 2011), ch.~VII, Exercise 1.48, printed p.~327 [PDF p.~342];
+no answer given.}
+
+\textbf{1.48} \textit{Two-sided gamma processes.} As in Example 1.21, let $X^+$ and $X^-$ be independent gamma processes and define $X=X^+-X^-$.
+Suppose that $X^+$ and $X^-$ have the same scale parameter $c$, and respective shape rates $a$ and $b$. Let $V=X^++X^-$.
+\begin{enumerate}[label=\alph*)]
+\item Compute the Lévy measures of $X$ and $V$.
+\item Show that the distribution $\pi_t$ of $X_t$ is given by
+\[\pi_tf=\int_{\R_+}dx\,\frac{e^{-cx}c^{at}x^{at-1}}{\Gamma(at)}\int_{\R_+}dx\,\frac{e^{-cx}c^{bt}x^{bt-1}}{\Gamma(bt)}f(x-y),\quad f\in\mathcal B(\R).\]
+\item For fixed t, show that $X^+_t/V_t$ and $V_t$ are independent. What are their distributions?
+\end{enumerate}
+
+\begin{refmaterial}
+\textbf{1.21 Example} (Çinlar VII, printed p.~319). \emph{Gamma, two-sided and symmetric.} ``Recall Example VI.4.6, the gamma process with shape
+rate $a$ and scale parameter $c$. It is an increasing pure-jump Lévy process in $\R_+$. Its Lévy measure has the density $ae^{-cx}/x$ for $x$ in
+$(0,\infty)$ and puts no mass elsewhere. Its value at $t$ has the gamma distribution with shape index $at$ and scale $c$. Let $X^+$ and $X^-$ be
+independent gamma processes. Then, $X=X^+-X^-$ is a pure-jump Lévy process in $\R$; the distribution of $X_t$ is not gamma; nevertheless, $X$ may
+be called a two-sided gamma process.'' Gamma distribution: see the Instructions.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\gamma_{k,c}(dx)=c^kx^{k-1}e^{-cx}\Gamma(k)^{-1}dx$ on $\R_+$; characteristic exponent $\eta$ with $\E e^{irX_t}=e^{t\eta(r)}$.
+\end{notacao}
+
+\passo{1 (exponents)}{For a gamma process $Y$ with shape rate $a$ and scale $c$, $\E e^{irY_t}=(c/(c-ir))^{at}$ and
+$\eta_Y(r)=-a\log(1-ir/c)=\int_0^\infty(e^{irx}-1)ae^{-cx}x^{-1}dx$ (Frullani's integral, continued analytically from $r=is$, $s>0$). For independent Lévy
+processes the exponents add, and $\eta_{-Y}(r)=\eta_Y(-r)$ is the exponent with the reflected Lévy measure.}
+
+\passo{2 ((a))}{$\eta_X(r)=\int_0^\infty(e^{irx}-1)\frac{ae^{-cx}}xdx+\int_{-\infty}^0(e^{irx}-1)\frac{be^{-c|x|}}{|x|}dx$, a Lévy--Khintchine exponent of pure-jump form ($\int(1\wedge|x|)\lambda<\infty$),
+so by uniqueness
+\[\lambda_X(dx)=\Bigl(\frac{a\,e^{-cx}}{x}\1_{x>0}+\frac{b\,e^{-c|x|}}{|x|}\1_{x<0}\Bigr)dx,\qquad\lambda_V(dx)=\frac{(a+b)e^{-cx}}{x}\1_{x>0}\,dx .\]
+$V$ is a gamma process with shape rate $a+b$ and scale $c$. Pathwise: $X^+$ and $X^-$ have no common jump times a.s.\ (for each fixed $s$, $P(\Delta X^+_s\ne0)=0$ by AP Lemma 2.3.2; the jump
+times of $X^-$ are countably many random times independent of $X^+$, so Fubini gives $P(\Delta X^+_\tau\ne0$ for some jump time $\tau$ of $X^-)=0$), so the jumps of $X$ are those of $X^+$ and the negatives of those of $X^-$, and the jump measure of $X$ is the sum of two
+independent PRMs.}
+
+\passo{3 ((b))}{By independence $\pi_tf=\E f(X^+_t-X^-_t)=\int\gamma_{at,c}(dx)\int\gamma_{bt,c}(dy)f(x-y)$ for $f\in\mathcal B(\R)$ bounded or nonnegative (Fubini). This is the
+displayed formula with the second integration variable named $y$: as printed, the inner integral uses $dx\,\dots x^{bt-1}$ while the integrand
+is $f(x-y)$ --- a typo in the book.}
+
+\passo{4 ((c))}{For $t>0$, $(X^+_t,X^-_t)$ has density $\frac{c^{(a+b)t}}{\Gamma(at)\Gamma(bt)}x^{at-1}y^{bt-1}e^{-c(x+y)}$ on $(0,\infty)^2$. The map $(x,y)\mapsto(v,p)=(x+y,x/(x+y))$ is a
+$C^1$ bijection onto $(0,\infty)\times(0,1)$ with inverse $x=pv$, $y=(1-p)v$ and Jacobian $v$, so $(V_t,P_t)$, $P_t=X^+_t/V_t$, has density
+\[\frac{c^{(a+b)t}v^{(a+b)t-1}e^{-cv}}{\Gamma((a+b)t)}\cdot\frac{\Gamma((a+b)t)}{\Gamma(at)\Gamma(bt)}\,p^{at-1}(1-p)^{bt-1},\]
+a product: $V_t\sim\gamma_{(a+b)t,c}$ and $P_t\sim\mathrm{Beta}(at,bt)$, independent. Simulation ($a=1.5$, $b=0.5$, $c=2$, $t=1$, $4\times10^5$ draws, seed 1405): $\E P_t=0.7501$
+($0.75$), $\E V_t=1.0011$ ($1$), sample correlation $0.0013$; the empirical characteristic function of $X_1$ matches $(c/(c-ir))^{at}(c/(c+ir))^{bt}$ at $r=1.3$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $\lambda_X=ae^{-cx}x^{-1}\1_{x>0}dx+be^{-c|x|}|x|^{-1}\1_{x<0}dx$, $\lambda_V=(a+b)e^{-cx}x^{-1}\1_{x>0}dx$ (gamma, shape rate $a+b$). (b) $\pi_t=\gamma_{at,c}*\check\gamma_{bt,c}$
+(inner variable $y$; typo in the book). (c) $X^+_t/V_t\sim\mathrm{Beta}(at,bt)$ independent of $V_t\sim$ gamma$((a+b)t,c)$. With $a=b$ and $c$ replaced by two different scales
+one gets the variance gamma process of Question~6.
+\refbib{rules/14 ``Subordinators and subordination'' (variance gamma); deck, ``Variance gamma and NIG (AP Examples 1.3.31--1.3.32)''; Çinlar VII.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Variance gamma and NIG by subordination; truncation and an ECF check.}
+\origem{original exercise on subordination, the variance gamma and NIG processes, truncation dependence of the drift and simulation checks of
+characteristic functions, built on rules/14\_levy-processes-jump-sdes.md (``Subordinators and subordination'', ``Lévy processes'', ``Code
+patterns''); deck, ``Variance gamma and NIG'', ``Code 1''; AP \S1.3.2, Examples 1.3.21 and 1.3.31--1.3.32 (printed pp.~49--57).}
+
+Let $W$ be a BM, $\theta\in\R$, $\sigma>0$, and let $G$ be a gamma subordinator independent of $W$ with $\E G_t=t$, $\operatorname{Var}G_t=\kappa t$, i.e.\ $\E e^{-wG_t}=(1+\kappa w)^{-t/\kappa}$.
+Put $X_t=\theta G_t+\sigma W_{G_t}$ (variance gamma, VG). Numbers: $\theta=-0.15$, $\sigma=0.25$, $\kappa=0.3$.
+\begin{enumerate}[label=(\alph*)]
+\item Using AP Proposition 1.3.27 (Question~3), show $\E e^{iuX_t}=(1-iu\theta\kappa+\frac12\sigma^2\kappa u^2)^{-t/\kappa}$.
+\item Show that $X\overset d=X^+-X^-$ with $X^\pm$ independent gamma processes of shape rate $1/\kappa$ and scales $\eta_\pm$; find $\eta_\pm$ and the Lévy measure of $X$.
+\item Classify the paths (activity, variation). Give $\E X_1$, $\operatorname{Var}X_1$ and the fourth cumulant, and the first characteristic $b$ for the cut-offs $\1_{\{|y|<1\}}$,
+$\1_{\{|y|<0.1\}}$ and for no cut-off. Write the generator on $C^2_c$.
+\item Let $T$ be an inverse Gaussian subordinator, $\E e^{-wT_t}=\exp\{-t\delta(\sqrt{2w+\gamma^2}-\gamma)\}$ (AP (1.25)), independent of $W$, and $Y_t=\theta T_t+\sigma W_{T_t}$ (NIG).
+Find $\E e^{iuY_t}$, $\E Y_1$, $\operatorname{Var}Y_1$, and choose $(\delta,\gamma)$ so that $T$ and $G$ share mean and variance.
+\item Simulate $X_1$ and $Y_1$ exactly ($4\times10^5$ draws each, seed 41) and compare the empirical characteristic function with (a) and (d) at $u\in\{-10,-9,\dots,10\}$.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\eta$: Lévy symbol, $\E e^{iuX_t}=e^{t\eta(u)}$; $\psi_G(w)=\kappa^{-1}\log(1+\kappa w)$, $\Re w\ge0$; principal branches of $\log$ and $\sqrt{\ }$ throughout.
+\end{notacao}
+
+\passo{1 ((a))}{$B_t=\theta t+\sigma W_t$ is Lévy with $\eta_B(u)=i\theta u-\frac12\sigma^2u^2$, and $X=B\circ G$. By Proposition 1.3.27 (with the continuation of Question~3, Step~3;
+$\Re(-\eta_B(u))=\frac12\sigma^2u^2\ge0$), $\eta_X(u)=-\psi_G(-\eta_B(u))=-\kappa^{-1}\log(1-i\theta\kappa u+\frac12\sigma^2\kappa u^2)$; exponentiate.}
+
+\passo{2 ((b))}{Factor $1-i\theta\kappa u+\frac12\sigma^2\kappa u^2=(1-iu/\eta_+)(1+iu/\eta_-)$: this needs $\eta_+^{-1}-\eta_-^{-1}=\theta\kappa$ and $(\eta_+\eta_-)^{-1}=\frac12\sigma^2\kappa$, so
+$\eta_\pm^{-1}=\frac12\bigl(\pm\theta\kappa+\sqrt{\theta^2\kappa^2+2\sigma^2\kappa}\bigr)>0$. A gamma process of shape rate $1/\kappa$ and scale $\eta$ has $\E e^{iuX_t}=(1-iu/\eta)^{-t/\kappa}$, so
+$\eta_X=\eta_{X^+}+\eta_{-X^-}$ and, by Question~5(a) (shape rates $1/\kappa$, scales $\eta_\pm$, the computation there holds verbatim with two scales),
+\[\nu(dy)=\frac1\kappa\Bigl(\frac{e^{-\eta_+y}}{y}\1_{y>0}+\frac{e^{-\eta_-|y|}}{|y|}\1_{y<0}\Bigr)dy,\qquad \eta_+=13.003144,\ \eta_-=8.203144 .\]
+Since $\theta<0$, $\eta_+>\eta_-$: negative jumps have the heavier tail. Equality of the exponents gives equality of all finite-dimensional laws. (Question~3 computes the same
+$\nu$ from $\int\varphi_{\theta s,\sigma^2s}\rho(ds)$.)}
+
+\passo{3 ((c))}{$\nu(\R)=\infty$ (the density behaves like $1/(\kappa|y|)$ at $0$): infinite activity. $\sigma_X=0$ and $\int(1\wedge|y|)\nu<\infty$: finite variation, and $X_t=\sum_{s\le t}\Delta X_s$
+(drift $0$ without cut-off). Cumulants are moments of $\nu$: $\E X_1=\int y\nu=\kappa^{-1}(\eta_+^{-1}-\eta_-^{-1})=\theta=-0.15$, $\operatorname{Var}X_1=\int y^2\nu=\sigma^2+\theta^2\kappa=0.06925$,
+$c_4=\int y^4\nu=6\kappa^{-1}(\eta_+^{-4}+\eta_-^{-4})=3\sigma^4\kappa+12\sigma^2\theta^2\kappa^2+6\theta^4\kappa^3=0.005116$. With cut-off $h_\epsilon=\1_{\{|y|<\epsilon\}}$ the first characteristic is
+$b_\epsilon=\int y\1_{\{|y|<\epsilon\}}\nu(dy)=\kappa^{-1}\bigl[\eta_+^{-1}(1-e^{-\epsilon\eta_+})-\eta_-^{-1}(1-e^{-\epsilon\eta_-})\bigr]$: $b_1=-0.149889$, $b_{0.1}=-0.040929$, $b=0$ without cut-off (same process,
+three ``drifts''; rules/14 pitfall). Generator (Lévy, finite variation): for $f\in C^2_c$,
+$Af(x)=\int(f(x+y)-f(x))\nu(dy)=b_1f'(x)+\int\bigl(f(x+y)-f(x)-yf'(x)\1_{\{|y|<1\}}\bigr)\nu(dy)$, and $A$ acts on $e_u(x)=e^{iux}$ by $Ae_u=\eta_X(u)e_u$.}
+
+\passo{4 ((d))}{Same argument with $\psi_T(w)=\delta(\sqrt{2w+\gamma^2}-\gamma)$:
+\[\E e^{iuY_t}=\exp\bigl\{-t\delta\bigl(\sqrt{\gamma^2-2i\theta u+\sigma^2u^2}-\gamma\bigr)\bigr\}.\]
+From $\E T_1=\delta/\gamma$,
+$\operatorname{Var}T_1=\delta/\gamma^3$ and the conditional Gaussian structure, $\E Y_1=\theta\delta/\gamma$, $\operatorname{Var}Y_1=\sigma^2\delta/\gamma+\theta^2\delta/\gamma^3$. Matching $\delta/\gamma=1$, $\delta/\gamma^3=\kappa$
+gives $\gamma=\delta=\kappa^{-1/2}=1.825742$, and then $Y_1$ has the same mean $-0.15$ and variance $0.06925$ as $X_1$ (the two laws differ from the fourth cumulant on). (These cumulants
+are also checked by numerical differentiation of $\log\E e^{iuY_1}$.)}
+
+\passo{5 ((e))}{Exact sampling: $G_1\sim$ gamma(shape $1/\kappa$, mean $1$), $T_1\sim$ IG with mean $\delta/\gamma$ and shape $\delta^2$ (numpy's \texttt{wald}; its Laplace transform is
+$\exp\{\frac{\delta^2}{\delta/\gamma}(1-\sqrt{1+2(\delta/\gamma)^2w/\delta^2})\}=e^{-\delta(\sqrt{2w+\gamma^2}-\gamma)}$), then $X_1=\theta G_1+\sigma\sqrt{G_1}Z$. With the per-point scale
+$\mathrm{se}(u)=\sqrt{(1-|\phi(u)|^2)/P}$, the largest standardised error $|\widehat\phi(u)-\phi(u)|/\mathrm{se}(u)$ over the 21 points and both laws is $0.79$, well inside the band
+$3\sqrt2$ of rules/14's code pattern (the errors at $\pm u$ are complex conjugates, so only 10 points are distinct, and neighbours are strongly correlated).}
+
+\par\smallskip\noindent\textbf{Answer.} $\E e^{iuX_t}=(1-iu\theta\kappa+\frac12\sigma^2\kappa u^2)^{-t/\kappa}$; $X=X^+-X^-$ with $\eta_+=13.003144$, $\eta_-=8.203144$; infinite activity, finite variation;
+$b=-0.149889$ ($|y|<1$), $-0.040929$ ($|y|<0.1$), $0$ (no cut-off); NIG: $\E e^{iuY_t}=e^{-t\delta(\sqrt{\gamma^2-2i\theta u+\sigma^2u^2}-\gamma)}$, matched with $\gamma=\delta=1.825742$;
+ECF agrees (max standardised error $0.79$).
+\refbib{rules/14 ``Subordinators and subordination'', ``Common pitfalls'', ``Code patterns''; deck, Worked example 2 and Code~1.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Itô's formula with jumps, stochastic exponentials, SDEs, change of measure}{AP \S4.4, 5.1--5.2, 6.2, Klebaner \S8.8--8.11, 10 \,\textbullet\, Questions 7--10}
+
+\noindent{\small\textbf{Referenced material shared by Questions 7 and 8} (F.\,C. Klebaner, \textit{Introduction to Stochastic Calculus with Applications},
+3rd ed., \S8.11, printed p.~238). \textbf{Theorem 8.33:} \emph{Let $X$ be a semimartingale. Then the stochastic equation
+$U(t)=1+\int_0^tU(s-)dX(s)$ (8.61) has a unique solution, called the stochastic exponential of $X$, and this solution is given by}
+$U(t)=\mathcal E(X)(t)=e^{X(t)-X(0)-\frac12\langle X,X\rangle^c(t)}\prod_{s\le t}(1+\Delta X(s))e^{-\Delta X(s)}$ (8.62). \textbf{Example 8.23:} ``The stochastic exponential (8.62) of a
+Poisson process is easily seen to be $\mathcal E(N)(t)=2^{N(t)}$.''\par}
+
+% ---------------------------------------------------------------- Q7
+\questao{A jump SDE and its martingale condition.}
+\fonte{F.\,C. Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed.\ (Imperial College Press, 2012), ch.~8, Exercise 8.12,
+printed p.~250 [PDF p.~265]; answer in the book's ``Solutions to Selected Exercises'', printed p.~421 [PDF p.~436].}
+
+\textbf{Exercise 8.12:} $X(t)$ solves the SDE $dX(t)=\mu X(t)dt+aX(t-)dN(t)+\sigma X(t)dB(t)$. Find the condition for $X(t)$ to be a martingale.
+
+\begin{refmaterial}
+In the neighbouring Exercise 8.11 (same page) $B$ and $N$ are ``respectively a Brownian motion and a Poisson process on the same space''; the book's
+solution of 8.12 compensates with $\lambda\,dt$, i.e.\ $N$ is a Poisson process of rate $\lambda$. Below $B$ and $N$ are independent, the filtration is generated by
+$X(0)$, $B$, $N$ (augmented), $X(0)$ is integrable and independent of $(B,N)$. Theorem 8.33: shared block above.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $Y(t)=\mu t+aN(t)+\sigma B(t)$, so the SDE is $dX=X(t-)dY$; $\Nt(t)=N(t)-\lambda t$; $\tau_1<\tau_2<\dots$ the jump times of $N$.
+\end{notacao}
+
+\passo{1 (integrands)}{$X(t)$ and $X(t-)$ differ only at the countably many jump times, so $\int_0^t(X(s)-X(s-))^2ds=0$ a.s.: the $dt$ and $dB$ integrals are the same with
+$X(s)$ or with the predictable $X(s-)$, and the equation is $X=X(0)+\int X(s-)dY(s)$, i.e.\ $X=X(0)\,\mathcal E(Y)$ (Theorem 8.33, linearity in $X(0)$).}
+
+\passo{2 (solution by interlacing, checked against (8.62))}{On $[\tau_k,\tau_{k+1})$ there are no jumps and the equation is the GBM equation, solved by
+$X(t)=X(\tau_k)\exp\{(\mu-\frac12\sigma^2)(t-\tau_k)+\sigma(B(t)-B(\tau_k))\}$; at $\tau_k$, $\Delta X=aX(\tau_k-)$, i.e.\ $X(\tau_k)=(1+a)X(\tau_k-)$. Gluing,
+\[X(t)=X(0)\exp\{(\mu-\tfrac12\sigma^2)t+\sigma B(t)\}\,(1+a)^{N(t)},\]
+which is (8.62) with $\langle Y,Y\rangle^c=\sigma^2t$, $\Delta Y=a$ at each jump: $e^{Y(t)-\frac12\sigma^2t}\prod(1+a)e^{-a}=e^{\mu t+\sigma B-\frac12\sigma^2t}(1+a)^{N(t)}$ (the factors $e^{aN(t)}$ and
+$e^{-aN(t)}$ cancel). $X$ stays positive iff $a>-1$ (if $a=-1$ it is killed at $\tau_1$).}
+
+\passo{3 (conditional mean)}{For $s<t$, $X(t)=X(s)\,e^{(\mu-\frac12\sigma^2)(t-s)+\sigma(B(t)-B(s))}(1+a)^{N(t)-N(s)}$, the last two factors being independent of $\mathcal F_s$ and of each other.
+With $\E(1+a)^{N(t)-N(s)}=\exp\{\lambda(t-s)((1+a)-1)\}=e^{a\lambda(t-s)}$ (probability generating function, valid for every real $a$),
+\[\E[X(t)\mid\mathcal F_s]=X(s)\,e^{(\mu+a\lambda)(t-s)},\]
+and $\E|X(t)|=\E|X(0)|\,e^{\mu t}\E|1+a|^{N(t)}<\infty$. Hence $X$ is a martingale if $\mu+a\lambda=0$; conversely, if $X$ is a martingale and $P(X(0)\ne0)>0$, then
+$X(0)=\E[X(t)\mid\mathcal F_0]=X(0)e^{(\mu+a\lambda)t}$ forces $\mu+a\lambda=0$.}
+
+\passo{4 (the same through the decomposition)}{$dX=X(t-)[(\mu+a\lambda)dt+a\,d\Nt(t)+\sigma dB(t)]$. The integrals against $\Nt$ and $B$ have predictable integrand $X(t-)$ with
+$\E\int_0^TX(s-)^2(a^2\lambda+\sigma^2)ds<\infty$ (if $\E X(0)^2<\infty$; $\E X(s)^2=\E X(0)^2e^{(2\mu+\sigma^2+\lambda(2a+a^2))s}$), so they are $L^2$ martingales and $X$ is a martingale iff the $dt$
+term vanishes --- the book's argument; Step~3 does not even need $\E X(0)^2<\infty$. Monte Carlo ($\lambda=2$, $a=0.5$, $\mu=-1$, $\sigma=0.3$, $X(0)=1$, $10^6$ draws, seed 1407):
+$\E X(1)=0.9999$ (s.e.\ $0.0009$).}
+
+\par\smallskip\noindent\textbf{Answer.} $X(t)=X(0)e^{(\mu-\sigma^2/2)t+\sigma B(t)}(1+a)^{N(t)}$ and $\E[X(t)\mid\mathcal F_s]=X(s)e^{(\mu+a\lambda)(t-s)}$: $X$ is a martingale iff $\boxed{\mu=-a\lambda}$
+(for $X(0)\not\equiv0$), in agreement with the book's answer (its $\lambda=1$ convention gives $\mu=-a$).
+\refbib{rules/14 ``Doléans-Dade exponential'', ``SDEs with jumps'' (interlacing); deck, Worked examples 3 and 5; AP Exercise 5.1.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{The stochastic exponential of $\int H\,d\Nt$.}
+\fonte{F.\,C. Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed.\ (Imperial College Press, 2012), ch.~10, Exercise 10.8,
+printed p.~288 [PDF p.~303]; no answer given.}
+
+\textbf{Exercise 10.8:} Let $N(t)$ be a Poisson process with rate 1 and $\bar N(t)=N(t)-t$. Show that for an adapted, continuous, and bounded process
+$H(t)$, the process $M(t)=\int_0^tH(s)d\bar N(s)$ is a martingale for $0\le t\le T$. Show that
+\[\mathcal E(M)(t)=e^{-\int_0^tH(s)ds+\int_0^t\ln(1+H(s))dN(s)}.\]
+
+\begin{refmaterial}
+Theorem 8.33 and Example 8.23: shared block above. Klebaner Exercise 10.12 (same page): ``Let $B$ and $N$ be respectively a Brownian motion and a
+Poisson process on the same space $(\Omega,\mathcal F,\mathbb F,\mathrm P)$, $0\le t\le T$. Define $\Lambda(t)=e^{(\ln2)N(t)-t}$ and $d\mathrm Q=\Lambda(T)d\mathrm P$. Show that $B$ is a
+Brownian motion under Q.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\tau_1<\tau_2<\dots$ the jump times of $N$; $\|H\|_\infty\le K$; $(\mathcal F_t)$ a filtration for which $N$ is Poisson (increments independent of the past).
+\end{notacao}
+
+\passo{1 ($M$ is a square-integrable martingale)}{$H$ is adapted and continuous, so $H(s)=H(s-)$ and $H$ is predictable. Since $|H|\le K$,
+$\E\int_0^TH(s)^2d\langle\bar N\rangle_s=\E\int_0^TH(s)^2ds\le K^2T<\infty$, so $M=\int H\,d\bar N$ is an $L^2$ martingale on $[0,T]$ (Itô isometry for the compensated Poisson
+integral, AP Thm.~4.2.3; Klebaner Exercise 8.4 with $[\bar N,\bar N]=N$, $\E\int_0^TH^2dN=\E\int_0^TH^2ds$). As $\bar N$ has finite variation and $H$ is bounded and left-continuous, the integral is
+also the pathwise Stieltjes integral: $M(t)=\sum_{\tau_i\le t}H(\tau_i)-\int_0^tH(s)ds$. In particular $M$ is continuous between the $\tau_i$, $\Delta M(\tau_i)=H(\tau_i)$, $M^c=0$.}
+
+\passo{2 (formula (8.62))}{With $\langle M,M\rangle^c=0$,
+\[\mathcal E(M)(t)=e^{M(t)}\prod_{\tau_i\le t}(1+H(\tau_i))e^{-H(\tau_i)}=e^{-\int_0^tH(s)ds}\prod_{\tau_i\le t}\bigl(1+H(\tau_i)\bigr).\]
+If $H>-1$ the product equals $\exp\sum_{\tau_i\le t}\ln(1+H(\tau_i))=\exp\int_0^t\ln(1+H(s))dN(s)$, which is the book's formula. \emph{Caveat:} the stated hypotheses (adapted,
+continuous, bounded) do not exclude $H\le-1$, where $\ln(1+H)$ is undefined; the product form above is the correct statement in general ($\mathcal E(M)$ vanishes from the first
+jump with $H(\tau_i)=-1$ on, and changes sign at jumps with $H(\tau_i)<-1$).}
+
+\passo{3 (direct verification of (8.61))}{Let $U(t)=e^{-\int_0^tH}\prod_{\tau_i\le t}(1+H(\tau_i))$. Between jumps $U'(t)=-H(t)U(t)$; at $\tau_i$, $\Delta U=U(\tau_i-)H(\tau_i)=U(\tau_i-)\Delta M(\tau_i)$. Hence
+$U(t)=1-\int_0^tU(s-)H(s)ds+\sum_{\tau_i\le t}U(\tau_i-)H(\tau_i)=1+\int_0^tU(s-)dM(s)$, and uniqueness in Theorem 8.33 gives $U=\mathcal E(M)$.}
+
+\passo{4 ($\mathcal E(M)$ is a martingale)}{$|U(t)|\le e^{Kt}(1+K)^{N(t)}$, and $\E(1+K)^{2N(t)}=e^{t((1+K)^2-1)}<\infty$; so the predictable integrand $U(s-)H(s)$ of $U=1+\int U(s-)H(s)d\bar N(s)$ satisfies
+$\E\int_0^TU(s-)^2H(s)^2ds<\infty$ and $U$ is an $L^2$ martingale with $\E\,\mathcal E(M)(t)=1$.}
+
+\passo{5 (special cases and checks)}{$H\equiv1$: $\mathcal E(\bar N)(t)=2^{N(t)}e^{-t}=e^{(\ln2)N(t)-t}$, the density $\Lambda$ of Exercise 10.12 (compare Example 8.23: $\mathcal E(N)=2^N$ and
+$\mathcal E(\bar N)=\mathcal E(N)e^{-t}$ by Theorem 8.13(1), since $[N,-t]=0$). Then $\E\,2^{N(t)}e^{-t}=e^{t(2-1)}e^{-t}=1$ and $\E\,\mathcal E(\bar N)(t)^2=e^{t(4-1)}e^{-2t}=e^t$. $H\equiv\vartheta>-1$:
+$(1+\vartheta)^{N(t)}e^{-\vartheta t}$, the density that turns rate $1$ into rate $1+\vartheta$. Monte Carlo ($4\times10^5$ draws, seed 1408, $t=1$): $\E\,\mathcal E(\bar N)(1)=1.0025$, $\E\,\mathcal E(\bar N)(1)^2=2.755$
+($e=2.718282$; the estimate is noisy because the variable is heavy-tailed), and for the deterministic $H(s)=0.8\sin2\pi s$ (jump times given $N(1)$ are uniform): $\E\,\mathcal E(M)(1)=0.9997$
+(s.e.\ $0.0010$).}
+
+\par\smallskip\noindent\textbf{Answer.} $M$ is an $L^2$ martingale; $\mathcal E(M)(t)=e^{-\int_0^tH(s)ds}\prod_{\tau_i\le t}(1+H(\tau_i))=e^{-\int_0^tH\,ds+\int_0^t\ln(1+H)\,dN}$ when $H>-1$ (the book's formula needs this
+proviso); $\mathcal E(\bar N)(t)=2^{N(t)}e^{-t}$.
+\refbib{rules/14 ``Doléans-Dade exponential'', self-check question 6; deck, Worked example 4; AP \S5.1, Exercise 5.1.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{When Lipschitz implies growth for SDEs with jumps.}
+\fonte{D. Applebaum, \textit{Lévy Processes and Stochastic Calculus}, 1st ed.\ (Cambridge University Press, 2004), ch.~6, Exercise 6.2.2, printed
+p.~304 [PDF p.~328]; no answer given.}
+
+\textbf{Exercise 6.2.2}
+\begin{enumerate}[label=(\arabic*)]
+\item Show that if $\nu$ is finite, then the growth condition is a consequence of the Lipschitz condition.
+\item Show that if $F(y,x)=H(y)f(x)$ for all $y\in\R^d$, $|x|\le c$, where $H$ is Lipschitz continuous and $\int_{|x|\le c}|f(x)|^2\nu(dx)<\infty$, then the growth condition is a
+consequence of the Lipschitz condition.
+\end{enumerate}
+
+\begin{refmaterial}
+AP \S6.2, printed pp.~302--304. The modified SDE is
+$dZ(t)=b(Z(t-))dt+\sigma(Z(t-))dB(t)+\int_{|x|<c}F(Z(t-),x)\Nt(dt,dx)$ (6.15) with initial condition $Z(0)=Z_0$. ``For each $x,y\in\R^d$ we introduce the $d\times d$
+matrix $a(x,y)=\sigma(x)\sigma(y)^{\mathrm T}$ [\dots] We will have need of the matrix seminorm on $d\times d$ matrices, given by $\|a\|=\sum_{i=1}^d|a^i_i|$.''
+\textbf{(C1) Lipschitz condition} \emph{There exists $K_1>0$ such that, for all $y_1,y_2\in\R^d$,}
+\[|b(y_1)-b(y_2)|^2+\|a(y_1,y_1)-2a(y_1,y_2)+a(y_2,y_2)\|+\int_{|x|<c}|F(y_1,x)-F(y_2,x)|^2\nu(dx)\le K_1|y_1-y_2|^2.\tag{6.16}\]
+\textbf{(C2) Growth condition} \emph{There exists $K_2>0$ such that, for all $y\in\R^d$,}
+\[|b(y)|^2+\|a(y,y)\|+\int_{|x|<c}|F(y,x)|^2\nu(dx)\le K_2(1+|y|^2).\tag{6.17}\]
+``A straightforward calculation yields $\|a(y_1,y_1)-2a(y_1,y_2)+a(y_2,y_2)\|=\sum_{i=1}^d\sum_{j=1}^r[\sigma^i_j(y_1)-\sigma^i_j(y_2)]^2$.'' P.~304: ``if you take $F=0$, it follows from
+Exercises 6.1.2 and 6.2.1 that the growth condition (C2) is a consequence of the Lipschitz condition (C1). Hence in the case of non-zero $F$, in the presence of (C1), (C2) is
+equivalent to the requirement that there exists $M>0$ such that, for all $y\in\R^d$, $\int_{|x|<c}|F(y,x)|^2\nu(dx)\le M(1+|y|^2)$.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\|\sigma\|_{\mathrm{HS}}^2=\sum_{i,j}(\sigma^i_j)^2=\|a(y,y)\|$; $D=\{|x|<c\}$; $C_F:=\int_D|F(0,x)|^2\nu(dx)\in[0,\infty]$; $|H(y)|$ is the operator norm if $H$ is matrix-valued.
+\end{notacao}
+
+\passo{1 (the $b$ and $a$ terms)}{Each of the three nonnegative terms in (6.16) is at most $K_1|y_1-y_2|^2$. With $y_2=0$ and $(p+q)^2\le2p^2+2q^2$:
+$|b(y)|^2\le2|b(0)|^2+2K_1|y|^2$ and $\|a(y,y)\|=\sum_{i,j}\sigma^i_j(y)^2\le2\sum_{i,j}\sigma^i_j(0)^2+2\sum_{i,j}(\sigma^i_j(y)-\sigma^i_j(0))^2\le2\|a(0,0)\|+2K_1|y|^2$, by AP's identity for the bi-Lipschitz
+term. This is the content of Exercises 6.1.2 and 6.2.1 and needs nothing about $\nu$.}
+
+\passo{2 (the jump term: what is really needed)}{In the same way, by Minkowski in $L^2(D,\nu)$, $\int_D|F(y,x)|^2\nu(dx)\le2C_F+2K_1|y|^2$. Hence (C1) implies (C2), with $K_2=2\max\{|b(0)|^2+\|a(0,0)\|+C_F,\,K_1\}$,
+\emph{as soon as $C_F<\infty$} (equivalently $F(y_0,\cdot)\in L^2(D,\nu)$ for one $y_0$), whatever $\nu$ is. Conversely (C2) at $y=0$ requires $C_F<\infty$.}
+
+\passo{3 (part (1): the role of $\nu$ finite, and a gap)}{If $\nu$ is finite and $F(0,\cdot)$ is bounded on $D$, say by $L_0$, then $C_F\le L_0^2\nu(D)<\infty$ and Step~2 applies. Without some such
+hypothesis on $F(0,\cdot)$ the statement fails: $d=1$, $c=1$, $\nu(dx)=\1_{(0,1)}(x)dx$ (finite), $b=\sigma=0$, $F(y,x)=x^{-1/2}$. The left side of (6.16) is $0$, so (C1) holds, but
+$\int_D|F(y,x)|^2\nu(dx)=\int_0^1x^{-1}dx=\infty$ and (C2) fails. So (1) should be read with ``$F(y,\cdot)$ bounded'' (or, better, ``$F(y_0,\cdot)\in L^2(\nu)$'', in which case finiteness of $\nu$
+is not needed at all). AP never states such a hypothesis explicitly; it is implicit in (6.15), whose small-jump integral requires $\int_D|F(Z(s-),x)|^2\nu(dx)<\infty$.}
+
+\passo{4 (part (2))}{Here $\int_{|x|\le c}|F(y,x)|^2\nu(dx)\le|H(y)|^2\int_{|x|\le c}|f|^2d\nu$ and $|H(y)|^2\le2|H(0)|^2+2L_H^2|y|^2$ ($L_H$ the Lipschitz constant), so the $F$-part of (C2) holds with
+constant $2\max(|H(0)|^2,L_H^2)\|f\|^2_{L^2(\nu)}$; together with Step~1, (C1) gives (C2), with no finiteness of $\nu$ and no extra condition, because now
+$C_F\le|H(0)|^2\|f\|^2_{L^2(\nu)}<\infty$ by assumption and Step~2 applies. (AP integrates over $|x|\le c$ here and over $|x|<c$ in (6.16)--(6.17); the larger set only helps.) (If $H$ is scalar and $\|f\|_{L^2}>0$, the Lipschitz property of $H$ is itself implied by (C1): $|H(y_1)-H(y_2)|^2\|f\|^2\le K_1|y_1-y_2|^2$.)}
+
+\passo{5 (why it matters)}{(C1)--(C2) feed the Picard iteration of AP Thm.~6.2.3 (the $\Nt$-isometry adds $\int|F(Z_n)-F(Z_{n-1})|^2d\nu$ to the Itô isometry), and the large jumps are added by
+interlacing (Thm.~6.2.9), for which $G$ needs only measurability and continuity in $y$ (Assumption 6.2.8): no growth condition on $G$ at all.}
+
+\par\smallskip\noindent\textbf{Answer.} (C1) always gives the growth of $b$ and $a$; it gives the growth of the jump term iff $\int_{|x|<c}|F(0,x)|^2\nu(dx)<\infty$. (1) holds when $\nu$ is finite and
+$F(0,\cdot)$ is bounded (counterexample $F=x^{-1/2}$, $\nu=\mathrm{Leb}|_{(0,1)}$ otherwise); (2) holds as stated, with $K_2=2\max\{|b(0)|^2+\|a(0,0)\|+|H(0)|^2\|f\|^2_{L^2(\nu)},\,K_1\}$.
+\refbib{rules/14 ``SDEs with jumps (AP 6.2)''; deck, ``SDEs with jumps (AP \S6.2)''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Esscher transform of a jump-diffusion, and singularity for different $\sigma$.}
+\origem{original exercise on exponential martingales, the Esscher transform and the mutual singularity of Lévy laws with different Gaussian
+coefficients, built on rules/14\_levy-processes-jump-sdes.md (``Change of measure (AP 5.2)'', ``Doléans-Dade exponential'', self-check question 7);
+deck, ``Esscher transform'', ``Equivalence and singularity of Lévy laws''; AP \S5.2 and \S5.4 ``The Esscher transform'' (printed pp.~251--281),
+Thm.~4.4.17 (printed p.~232).}
+
+Let $X_t=\mu t+\sigma W_t+\sum_{i=1}^{N_t}Y_i$ (Merton), with $W$ a BM, $N$ Poisson of rate $\lambda$, $Y_i$ i.i.d.\ $N(m,s^2)$, all independent, $(\mathcal F_t)$ the augmented
+natural filtration, $T>0$ fixed. Numbers: $\mu=0.05$, $\sigma=0.2$, $\lambda=1$, $m=-0.1$, $s=0.15$, $r=0.03$, $T=1$.
+\begin{enumerate}[label=(\alph*)]
+\item Give the triplet of $X$ and show $\E e^{zX_t}=e^{t\kappa(z)}$ for all $z\in\mathbb C$, $\kappa(z)=\mu z+\frac12\sigma^2z^2+\lambda(e^{zm+z^2s^2/2}-1)$.
+\item For $\theta\in\R$ show that $M_t=e^{\theta X_t-t\kappa(\theta)}$ is a positive martingale and that $M=\Exp(Y)$ with $Y_t=\theta\sigma W_t+\int_0^t\!\int(e^{\theta y}-1)\Nt(ds,dy)$.
+\item Let $d\QQ=M_T\,d\PP$ on $\mathcal F_T$. Show that under $\QQ$, $(X_t)_{t\le T}$ is a Lévy process with Lévy measure $e^{\theta y}\nu(dy)$; identify $\lambda_\QQ$, the $\QQ$-law of the jumps,
+the $\QQ$-drift and the $\QQ$-Brownian motion, and give the $\QQ$-triplet.
+\item Find the unique $\theta^*$ for which $(e^{X_t-rt})_{t\le T}$ is a $\QQ$-martingale, and the corresponding $\QQ$-parameters. Check by Monte Carlo under $\PP$.
+\item Let $\PP^{(1)},\PP^{(2)}$ be the laws on $D[0,T]$ of two such processes with $\sigma_1\ne\sigma_2$ (other parameters arbitrary). Show $\PP^{(1)}|_{\mathcal F_t}\perp\PP^{(2)}|_{\mathcal F_t}$ for
+every $t\in(0,T]$, and explain why no equivalent change of measure can alter $\sigma$. Illustrate numerically.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\nu(dy)=\lambda\varphi_{m,s^2}(y)dy$ (finite); $N_X(dt,dy)$ the jump measure of $X$, $\Nt=N_X-dt\,\nu(dy)$; $[X]$ the quadratic variation (AP (4.14)).
+\end{notacao}
+
+\passo{1 ((a))}{$X_t=\mu t+\sigma W_t+\int_0^t\!\int yN_X(ds,dy)$ with $N_X$ a PRM of intensity $dt\otimes\nu$ (marking theorem, Çinlar VI.3.5). With the cut-off $\1_{\{|y|<1\}}$, the triplet is
+$(b,\sigma^2,\nu)$, $b=\mu+\int_{|y|<1}y\,\nu(dy)$. For $z\in\mathbb C$: $\E e^{z\sigma W_t}=e^{z^2\sigma^2t/2}$ (entire in $z$); given $N_t=n$, $\E e^{z\sum_{i\le n}Y_i}=e^{n(zm+z^2s^2/2)}$; and
+$\E w^{N_t}=e^{\lambda t(w-1)}$ for every $w\in\mathbb C$ (absolutely convergent series). Independence gives $\E e^{zX_t}=e^{t\kappa(z)}$, all moments being finite.}
+
+\passo{2 ((b))}{For $s<t$, $M_t/M_s=e^{\theta(X_t-X_s)-(t-s)\kappa(\theta)}$ is independent of $\mathcal F_s$ with mean $1$ by (a) and stationarity, so $\E[M_t\mid\mathcal F_s]=M_s$; $M>0$.
+By construction $Y_t=\theta\sigma W_t+\sum_{i\le N_t}(e^{\theta Y_i}-1)-\lambda t(e^{\theta m+\theta^2s^2/2}-1)$, $[Y]^c_t=\theta^2\sigma^2t$, $\Delta Y=e^{\theta\Delta X}-1>-1$, so AP (5.1) gives
+\[\Exp(Y)_t=e^{Y_t-\frac12\theta^2\sigma^2t}\prod_{i\le N_t}e^{\theta Y_i}e^{-(e^{\theta Y_i}-1)}=\exp\Bigl\{\theta\sigma W_t+\theta\sum_{i\le N_t}Y_i-\tfrac12\theta^2\sigma^2t-\lambda t\bigl(e^{\theta m+\theta^2s^2/2}-1\bigr)\Bigr\}=M_t .\]
+Equivalently (Itô's formula with jumps, AP Thm.~4.4.7, for $f=\exp$ and the finite-activity integral $\theta X_t-t\kappa(\theta)$): the $dt$ terms add up to
+$M_{t-}[\theta\mu-\kappa(\theta)+\frac12\theta^2\sigma^2+\lambda(\E e^{\theta Y}-1)]=0$, leaving $dM_t=M_{t-}dY_t$ --- AP Cor.~5.2.2's condition.}
+
+\passo{3 ((c))}{$\QQ$ is a probability on $\mathcal F_T$ ($M_T>0$, $\E M_T=1$) and $\QQ\sim\PP$. For $0\le s<t\le T$, $u\in\R$ and bounded $\mathcal F_s$-measurable $\xi$, using the martingale
+property and the independence of $X_t-X_s$ from $\mathcal F_s$,
+\[\E_\QQ\bigl[\xi e^{iu(X_t-X_s)}\bigr]=\E\bigl[\xi M_s\bigr]\,\E\bigl[e^{(\theta+iu)(X_t-X_s)}\bigr]e^{-(t-s)\kappa(\theta)}=\E_\QQ[\xi]\,e^{(t-s)[\kappa(\theta+iu)-\kappa(\theta)]}.\]
+So under $\QQ$ the increments are independent of the past and stationary, the paths are still càdlàg with $X_0=0$: $X$ is a $\QQ$-Lévy process with exponent
+\[\kappa(\theta+iu)-\kappa(\theta)=iu(\mu+\theta\sigma^2)-\tfrac12\sigma^2u^2+\lambda e^{\theta m+\theta^2s^2/2}\bigl(e^{iu(m+\theta s^2)-u^2s^2/2}-1\bigr),\]
+by $(\theta+iu)m+\frac12(\theta+iu)^2s^2=\theta m+\frac12\theta^2s^2+iu(m+\theta s^2)-\frac12u^2s^2$. This is a Merton exponent with drift $\mu_\QQ=\mu+\theta\sigma^2$, the same $\sigma$, jump rate
+$\lambda_\QQ=\lambda e^{\theta m+\theta^2s^2/2}$ and jump law $N(m+\theta s^2,s^2)$; i.e.\ $\nu_\QQ(dy)=\lambda_\QQ\varphi_{m+\theta s^2,s^2}(y)dy=e^{\theta y}\nu(dy)$ (complete the square). By the Lévy--Itô decomposition
+under $\QQ$, $N_X$ is a $\QQ$-PRM with intensity $dt\otimes\nu_\QQ$ and the continuous part $X^c_t=\mu t+\sigma W_t$ is a $\QQ$-BM with drift $\mu_\QQ$ and variance $\sigma^2$, i.e.\
+$W^\QQ_t=W_t-\theta\sigma t$ is a $\QQ$-BM (Girsanov). $\QQ$-triplet: $\bigl(b+\theta\sigma^2+\int_{|y|<1}y(e^{\theta y}-1)\nu(dy),\ \sigma^2,\ e^{\theta y}\nu(dy)\bigr)$.}
+
+\passo{4 ((d))}{By (c), $\E_\QQ e^{zX_t}=e^{t[\kappa(z+\theta)-\kappa(\theta)]}$, and with independent stationary increments $e^{X_t-rt}$ is a $\QQ$-martingale iff $\E_\QQ e^{X_1}=e^r$, i.e.\
+$g(\theta):=\kappa(\theta+1)-\kappa(\theta)=r$. On $\R$, $\kappa''(q)=\sigma^2+\lambda\E[Y^2e^{qY}]>0$, so $g'(\theta)=\int_\theta^{\theta+1}\kappa''>0$. Moreover $g(\theta)=\mu+\frac12\sigma^2(2\theta+1)+\lambda e^{\theta m+\theta^2s^2/2}\bigl(e^{m+s^2(2\theta+1)/2}-1\bigr)$, whose jump term is
+$\ge0$ when $m+s^2(2\theta+1)/2\ge0$ and $\le0$ otherwise; so $g(\theta)\ge\mu+\frac12\sigma^2(2\theta+1)\to\infty$ as $\theta\to\infty$ and $g(\theta)\le\mu+\frac12\sigma^2(2\theta+1)\to-\infty$ as
+$\theta\to-\infty$. Hence a unique root:
+\begin{gather*}\theta^*=0.669386,\qquad\kappa(1)=-0.014926\ (<r),\\
+\lambda_\QQ=0.939979,\qquad m_\QQ=m+\theta^*s^2=-0.084939,\qquad\mu_\QQ=\mu+\theta^*\sigma^2=0.076775,\end{gather*}
+and indeed $\mu_\QQ+\frac12\sigma^2+\lambda_\QQ(e^{m_\QQ+s^2/2}-1)=0.03=r$. Monte Carlo under $\PP$ ($10^6$ draws of $X_1$, seed 1410): $\E M_1=1.0000$, $\E[M_1e^{X_1}]=1.0304$ (target
+$e^{0.03}=1.030455$), $\E[M_1N_1]=0.9405$ (target $\lambda_\QQ=0.939979$).}
+
+\passo{5 ((e) singularity)}{$X$ is a Lévy-type stochastic integral, so by AP Thm.~4.4.17, along the dyadic partitions $\{kt2^{-n}\}$ of $[0,t]$,
+$RV_n:=\sum_k(X_{(k+1)t2^{-n}}-X_{kt2^{-n}})^2\to[X]_t=\sigma^2t+\sum_{s\le t}(\Delta X_s)^2$ in probability (AP (4.14)), under $\PP^{(1)}$ and under $\PP^{(2)}$ with the respective $\sigma_i$. Choose a subsequence
+$n_k$ along which the convergence is a.s.\ under $\PP^{(1)}$, and a further subsequence along which it is a.s.\ also under $\PP^{(2)}$. On $D[0,T]$ define
+$\Phi(w)=\limsup_kRV_{n_k}(w)-\sum_{s\le t}(\Delta w(s))^2$ (where the difference is defined); $\Phi$ is $\mathcal F_t$-measurable (the jump sum is the integral of $x^2$ against the jump counting
+measure, measurable as in KS Problem 6.2.12). Then $\PP^{(i)}\{\Phi=\sigma_i^2t\}=1$, and the two events $\{\Phi=\sigma_1^2t\}$, $\{\Phi=\sigma_2^2t\}$ are disjoint: the restrictions to $\mathcal F_t$ are mutually
+singular. Every $\QQ\sim\PP$ has the same null sets, hence the same a.s.\ value of $\Phi$: an equivalent change of measure (Esscher, Girsanov) can tilt the drift and the jump intensities
+(as in (c)), never $\sigma$. Simulation ($2^{14}$ steps on $[0,1]$, 100 paths each, seed 1411): $RV-\sum(\Delta X)^2$ has mean $0.03991$, range $[0.03787,0.04174]$ for $\sigma=0.20$, and mean $0.06258$,
+range $[0.06009,0.06522]$ for $\sigma=0.25$: the samples are disjoint, path by path.}
+
+\par\smallskip\noindent\textbf{Answer.} $\kappa(z)=\mu z+\frac12\sigma^2z^2+\lambda(e^{zm+z^2s^2/2}-1)$; $M=e^{\theta X-t\kappa(\theta)}=\Exp(Y)$ is a martingale; under $\QQ$: drift $\mu+\theta\sigma^2$, same $\sigma$,
+$\nu_\QQ=e^{\theta y}\nu$ (rate $\lambda e^{\theta m+\theta^2s^2/2}$, jumps $N(m+\theta s^2,s^2)$); $\theta^*=0.669386$, $\lambda_\QQ=0.939979$, $m_\QQ=-0.084939$, $\mu_\QQ=0.076775$; different $\sigma$ give singular laws on
+every $\mathcal F_t$, $t>0$.
+\refbib{rules/14 ``Change of measure (AP 5.2)'', ``Common pitfalls''; deck, ``When is $e^Y$ a martingale?'', ``Esscher transform'', ``Equivalence and singularity of Lévy laws''.}
+\end{sol}
+
+\end{document}

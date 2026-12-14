@@ -1,0 +1,149 @@
+Class 02, part 3 of 7: martingale transforms, the Doob decomposition and bounded optional stopping.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. Parts three and four of class 02 come next. Part two set up filtrations, martingales, stopping times and the sigma-algebra at a stopping time. Part three builds the discrete stochastic integral, the martingale transform, shows that a stopped process is one, and splits any adapted process into a martingale plus a predictable drift, the Doob decomposition. Part four proves the first optional stopping theorem, for bounded stopping times, with the transform as its engine, and then asks how far beyond bounded times it can be pushed.
+
+Part three: martingale transforms and the Doob decomposition.
+
+Three point one, the martingale transform, a discrete stochastic integral. Definition: for adapted X and predictable H, H dot X at time zero is zero, and H dot X at time n is the sum over k from 1 to n of H k times X k minus X k minus 1. Interpretation: H k is the stake, the number of shares held during the period from k minus 1 to k, chosen with the information script F k minus 1; and H dot X at time n is the cumulative gain.
+
+Theorem, Schilling problem 23.7 and Çinlar chapter five, section 3. Part a: if X is a martingale and H is predictable with each H k bounded, then H dot X is a martingale. Part b: if X is a submartingale and H is predictable, bounded and nonnegative, then H dot X is a submartingale. In words: you cannot beat a fair game with a predictable strategy, at fixed times.
+
+Proof. Step one, integrability: if the absolute value of H k is at most c k, the expectation of the absolute value of H dot X at time n is at most the sum over k up to n of c k times the expectation of the absolute value of X k plus the expectation of the absolute value of X k minus 1, which is finite; and H dot X at time n is script F n measurable. Step two, the one-step increment: taking out what is known, since H n plus 1 is script F n measurable and bounded, the conditional expectation of the increment of H dot X from n to n plus 1, given script F n, equals H n plus 1 times the conditional expectation of X n plus 1 minus X n given script F n. Step three: for a martingale, that conditional expectation is zero; for a submartingale it is nonnegative and H n plus 1 is nonnegative. End of proof.
+
+Two remarks. Boundedness of H k is used only for integrability. It can be relaxed: if X k and H k are both square-integrable, Cauchy-Schwarz makes each product H k times the increment of X integrable, and the same proof goes through. What fails in general is an H k that is merely integrable, or unbounded against an X that is merely integrable: then H k times the increment of X need not be integrable, and the transform need not even have a mean. And the square-integrable case: if X is a square-integrable martingale and H is bounded, the expectation of the square of H dot X at time n equals the sum over k up to n of the expectation of H k squared times the squared increment of X; the cross terms vanish by step two.
+
+A deeper look at the transform, on two tosses. An illustration, not from the book. Take the simple random walk and the two-round doubling stake: H 1 equal to 1, and H 2 equal to 2 if the first toss was lost and 1 if it was won. H 2 depends only on the first toss, so H is predictable. The gain H dot S at time 2 is the first toss plus H 2 times the second. On H H it is 1 plus 1, which is 2. On H T it is 1 minus 1, zero. On T H it is minus 1 plus 2, which is 1. On T T it is minus 1 minus 2, minus 3. The mean is 2 plus zero plus 1 minus 3, over 4, which is zero, as the theorem says.
+
+The square-integrable identity on the same example. The expectation of the squared gain is 4 plus zero plus 1 plus 9, over 4, which is 3.5. The right side of the identity is the expectation of H 1 squared, which is 1, plus the expectation of H 2 squared, which is the average of 1 and 4, that is 2.5, each times the squared increment, which is always 1. The total is 3.5. The cross term, 2 times H 1 times the first increment times H 2 times the second increment, has mean zero because, given the first toss, the second increment has mean zero.
+
+Now cheat. Let the stake in round 2 be the outcome of round 2 itself: H 2 equal to xi 2. That stake is adapted, not predictable. The gain is xi 1 plus xi 2 squared, which is xi 1 plus 1, with mean 1. One index of look-ahead turned a fair game into a sure profit of 1 per game, and that is the coding trap in routine two of part ten.
+
+What breaks without integrability. An illustration, not from the book. Let Z be a symmetric random variable with a finite mean but an infinite second moment; a symmetric Pareto-type law with tail exponent one and a half will do. Put X zero equal to zero, X 1 equal to Z, and X 2 equal to Z plus Z times an independent fair sign epsilon. X is integrable, and given script F 1 the increment Z epsilon has mean zero, so X is a martingale. Now take the predictable stake H 2 equal to Z, which is integrable and known at time 1. The transform at time 2 includes Z squared times epsilon, whose absolute value has infinite mean. So H dot X is not integrable, and it is not a martingale in the sense of the definition. It is still "conditionally fair", and that kind of object, a martingale only after localisation, is the discrete prototype of the local martingales of class 06.
+
+Discussion. Why predictable and not merely adapted: the cheating stake shows it. Why boundedness: only for integrability, and the counterexample shows it can matter. The intuition: a stake decided in advance, times a fair increment, is fair; the sum of fair bets is fair. The variation: for a submartingale, the stake must also be nonnegative, because betting negatively on a favourable game is betting on an unfavourable one. Where it returns: the Itô integral of class 07 is the limit of exactly these sums, with the isometry above as its definition of the L two norm.
+
+Three point two, stopped processes are transforms. For a stopping time tau, put H k equal to the indicator that tau is at least k, which equals 1 minus the indicator that tau is at most k minus 1; it is predictable. Then X at tau minimum n equals X zero plus the sum over k from 1 to n of the indicator that tau is at least k times X k minus X k minus 1, which is X zero plus H dot X at time n.
+
+Corollary: if X is a martingale or submartingale and tau a stopping time, the stopped process, X tau at time n equal to X at tau minimum n, is a martingale or submartingale. In particular, for a martingale, the expectation of X at tau minimum n equals the expectation of X zero.
+
+The picture: a path wandering up and down, with tau the first hitting time of a level b; the stopped path follows the original until tau and then stays frozen at b.
+
+Three point three, the Doob decomposition. Theorem, Resnick theorem 10.6.1, printed page 360, PDF page 372. Every adapted integrable sequence X n can be written uniquely as X n equals X zero plus M n plus A n, with M zero and A zero equal to zero, M a martingale and A predictable. X is a submartingale if and only if A is nondecreasing, an increasing process.
+
+A is called the compensator: the predictable drift that must be removed to leave a fair game. The continuous-time analogue is Doob-Meyer, in class 03, which needs class D and much more work, because "predictable" is no longer "measurable one step earlier".
+
+Proof. Existence: define the predictable increments, A n equals the sum over k from 1 to n of the conditional expectation of X k minus X k minus 1 given script F k minus 1, and M n equals X n minus X zero minus A n. A n is script F n minus 1 measurable. The increment M n plus 1 minus M n equals X n plus 1 minus X n, minus its conditional expectation given script F n, which has zero conditional mean; so M is a martingale.
+
+Uniqueness: if X zero plus M n plus A n equals X zero plus M prime n plus A prime n, then N equals M minus M prime, which equals A prime minus A, is a martingale that is predictable with N zero equal to zero. A predictable martingale is constant: N n equals its conditional expectation given script F n minus 1, because it is predictable, and that equals N n minus 1 by the martingale property; iterating down, N n equals N zero, which is zero. This is Resnick 10.17 exercise 15, in-class exercise one.
+
+Submartingale if and only if increasing: A n plus 1 minus A n equals the conditional expectation of X n plus 1 minus X n given script F n, which is nonnegative if and only if the submartingale inequality holds. End of proof.
+
+A deeper look at the Doob decomposition, three computed compensators.
+
+First, X n equal to S n squared for the simple random walk. The conditional expectation of the increment is 2 S n times the mean step, zero, plus the mean squared step, 1. So A n equals n and M n equals S n squared minus n.
+
+Second, X n equal to the absolute value of S n, an illustration, not from the book, and the rule file's self-check question one asks for it. If S n is not zero, the walk moves one step away from zero or towards it with equal probability, so the absolute value goes up or down by 1 with equal probability: the conditional mean increment is zero. If S n is zero, the next absolute value is 1 for sure: the increment is 1. So A n is the number of visits of the walk to zero at the times zero up to n minus 1. Check at n equal to 2: the expectation of the absolute value of S 2 is 1, since it is 2 with probability one half and zero otherwise; and the expected number of visits to zero at times zero and 1 is 1 plus zero, which is 1. At n equal to 100 the script gives 7.9589 for both sides. This compensator is the discrete local time at zero, and the identity "absolute value of S equals a martingale plus the local time" is Tanaka's formula, which class 13 proves for Brownian motion.
+
+Third, list L 02, question 2, Resnick's exercise 46, printed page 438, PDF page 450. For events B n in script B n, the count X n of how many of B zero up to B n occurred has compensator A n equal to the sum, for i from 1 to n, of the conditional probability of B i given script B i minus 1. The predictable part of a counting process is the running sum of its one-step-ahead conditional probabilities. In Pólya's urn, with B i the event that draw i is black, that compensator is the sum of the black fractions before each draw, and since each fraction has mean one half when the urn starts with one ball of each colour, the expected compensator after n draws is n over 2. The continuous-time version, a counting process minus the integral of its intensity, is the Poisson example of class 03.
+
+Discussion. Why A must be predictable. Without it the decomposition is not unique: S n equals zero plus S n, with M equal to S and A equal to zero, but also equals zero plus zero plus S n, with A equal to S, which is adapted, increasing in no sense, and not predictable. Predictability is what pins the drift to "the part known in advance". Why X must be integrable: the conditional expectations of the increments must exist. The intuition: A collects, step by step, the expected change; what is left, M, is the surprise, and surprises have mean zero. A variation: if X is a supermartingale, A is nonincreasing. Where it is used later: Doob-Meyer in class 03, and the bracket of a continuous martingale in class 06.
+
+Three point four, the predictable quadratic variation. Let M be a square-integrable martingale with M zero equal to zero. M squared is a submartingale, and its Doob decomposition is M n squared equals N n plus the angle bracket of M at time n, where the angle bracket of M at time n is the sum over k from 1 to n of the conditional expectation of the squared increment of M at step k, given script F k minus 1. This is because the conditional expectation of M k squared minus M k minus 1 squared given script F k minus 1 equals the conditional expectation of the squared increment, since the cross term, 2 M k minus 1 times the conditional expectation of the increment, is zero.
+
+Three remarks. There are two brackets: the predictable bracket, angle M, and the optional bracket, square bracket M, the sum of the squared increments up to n. Both make M squared minus the bracket a martingale. For iid steps with variance sigma squared, angle S at time n is n sigma squared, recovering Resnick exercise 14: S n squared minus n sigma squared is a martingale. Orthogonality of increments: the expectation of M n squared equals the sum over k up to n of the expectation of the squared increment, which equals the expectation of the angle bracket at time n.
+
+Key idea: in class 04, for Brownian motion, the bracket of W at time t equals t, and that is exactly this compensator in continuous time.
+
+A deeper look at the two brackets. An illustration, not from the book. Let the increments of M be xi k times Z k, where xi k is a fair sign and Z k is independent of everything else, equal to 1 or 3 with probability one half each. After one step, the square bracket, the realised squared increment, is 1 or 9. The angle bracket, the conditional expectation of the squared increment given the past, is the average of 1 and 9, which is 5, known in advance. Both have mean 5, and M 1 squared minus either one has mean zero. They differ path by path, and only the angle bracket is predictable. For the simple random walk the two coincide, because every squared increment is 1.
+
+Why it matters. The angle bracket is the compensator, unique and predictable; the square bracket is observable from the path. In continuous time, class 06, the two coincide for continuous martingales, and the bracket can be computed from the path as a limit of sums of squared increments. For martingales with jumps, class 14, they differ again, exactly as here.
+
+The five foundations of the martingale transform and the Doob decomposition, said explicitly.
+
+One, the formal problem. Given an adapted integrable process X on a filtered probability space and a predictable stake H, describe the cumulative gain H dot X, and split X into a fair part and a drift.
+
+Two, the defining conditions. The transform is the sum of stakes times increments. The fair part M must satisfy the martingale property, the conditional expectation of the next value equal to the present one; the drift A must be predictable and start at zero.
+
+Three, the assumptions and what each buys. Predictability of H buys "taking out what is known" at each step, which is the whole proof. Boundedness of H, or square integrability of both, buys integrability of the gain. Integrability of X buys the existence of the conditional increments that define A. Predictability of A buys uniqueness.
+
+Four, the formal statements. If X is a martingale and H predictable and bounded, H dot X is a martingale; for a submartingale with nonnegative bounded H, a submartingale. Every adapted integrable X is uniquely X zero plus M plus A, and X is a submartingale exactly when A is nondecreasing. For a square-integrable martingale, the expected square of the transform is the expected sum of squared stakes times squared increments.
+
+Five, how it is tested. In the lab, a martingale transform with stake the sign of the previous walk value is simulated, and the martingale property is checked by the sample mean of the increment times any script F n measurable variable, which must be within 3 standard errors of zero. A look-ahead stake fails this test, which is how a coding error is detected.
+
+Checklist for part three. You should be able to define the martingale transform, prove that it preserves the martingale and submartingale properties, write a stopped process as a transform, prove existence and uniqueness of the Doob decomposition, and derive the predictable quadratic variation of a square-integrable martingale.
+
+Think-aloud checks for part three.
+
+Check one. A gambler bets on a fair coin and stakes, at each round, the number of heads seen so far. Is the gain a martingale? What if the stake is the number of heads including the current round? Pause here and think it through before you go on.
+
+Answer, with the reasoning. In the first case the stake at round k is the head count after k minus 1 rounds, which is script F k minus 1 measurable, so predictable; it is bounded by k minus 1; the transform theorem makes the gain a martingale with mean zero. In the second case the stake includes the outcome of the round it multiplies: when the round is a head, the stake is one higher. The gain then has a positive drift, one half per round on average from the extra unit staked on heads, so it is a submartingale, not a martingale. One index decides.
+
+Check two. What is the Doob decomposition of a martingale? And of a predictable process? Pause here and think it through before you go on.
+
+Answer. For a martingale X, the conditional increments are zero, so A is zero and M is X minus X zero. For a predictable integrable process X, each increment is known one step ahead, so its conditional expectation is itself; A n is X n minus X zero and M is zero. Uniqueness then says something strong: a process that is both a martingale and predictable has both decompositions, so it must be constant, which is in-class exercise one.
+
+Part four: optional stopping, the bounded case.
+
+Theorem, Schilling theorem 23.7, printed page 284, PDF page 304, and Le Gall appendix A2, page 265. Let X be a submartingale and sigma at most tau at most N bounded stopping times. Then X sigma and X tau are integrable, and X sigma is at most the conditional expectation of X tau given script F sigma, almost surely; with equality for a martingale. In particular, for a martingale, the expectation of X tau equals the expectation of X zero.
+
+Schilling proves the converse too: an adapted integrable X is a submartingale if and only if the expectation of X sigma is at most the expectation of X tau for all bounded stopping times sigma at most tau.
+
+The plan: one, integrability; two, the increment X tau minus X sigma is a transform with a predictable zero-one integrand; three, localise the integrand to a set A in script F sigma.
+
+Step one, integrability. The absolute value of X tau equals the sum over k from zero to N of the absolute value of X k times the indicator that tau equals k, which is at most the sum of the absolute values of X k for k up to N, an integrable variable; likewise for X sigma. By Schilling lemma 23.6, part three, X sigma is script F sigma measurable.
+
+Step two, the increment as a transform. Put H k equal to the indicator that sigma is less than k and k is at most tau; equivalently, the indicator that sigma is at most k minus 1, minus the indicator that tau is at most k minus 1, for k at least 1. This is predictable and takes the values zero and one, and X tau minus X sigma equals the sum over k from 1 to N of H k times X k minus X k minus 1, which is H dot X at time N. By the transform theorem, the expectation of X tau minus X sigma equals the expectation of H dot X at time N, which is at least H dot X at time zero, which is zero; with equality for a martingale.
+
+Step three, localise. Fix A in script F sigma and set H A k equal to the indicator of A times the indicator that sigma is less than k and k is at most tau. It is still predictable: A intersected with sigma at most k minus 1 is in script F k minus 1 by the definition of script F sigma, and the complement of tau at most k minus 1 is in script F k minus 1. Hence the expectation of X tau minus X sigma on A equals the expectation of H A dot X at time N, which is nonnegative.
+
+Step four, conclude. X sigma is script F sigma measurable and integrable, and the expectation of X sigma on A is at most the expectation of X tau on A, which equals the expectation of the conditional expectation of X tau given script F sigma, on A, for every A in script F sigma. Taking A to be the event that X sigma exceeds that conditional expectation, which is in script F sigma, forces the probability of A to be zero. End of proof.
+
+Key idea: the same pattern as the uniqueness proof of class 01. An inequality of integrals over every A in a sigma-algebra becomes an almost sure inequality between measurable versions.
+
+A deeper look at bounded optional stopping, by hand. An illustration, not from the book. Simple random walk, tau the first time it reaches 1, capped at 2, so tau is a bounded stopping time; sigma equal to 1. The theorem says that S sigma, which is S 1, equals the conditional expectation of S tau given script F 1. Check it on the two atoms of script F 1. On "first step up", tau is 1 and S tau is 1, which is S 1. On "first step down", tau is 2, and S tau is zero or minus 2 with equal probability, whose average is minus 1, which is S 1. The identity holds atom by atom.
+
+The submartingale version with the same tau. S n squared is a submartingale, and S n squared minus n is a martingale. The stopped square takes the values 1, 1, zero and 4 on the four paths, with mean 1.5. The stopped time tau takes the value 1 with probability one half and 2 with probability one half, with mean 1.5. So the expectation of S tau squared minus tau is zero, the starting value of the martingale S n squared minus n, and the expectation of S tau squared, 1.5, is at least the starting value zero, as the submartingale version says.
+
+Discussion. Why the proof needs each piece. Step one, integrability, uses boundedness by N: the stopped value is one of finitely many integrable variables. Step two turns the increment from sigma to tau into a transform with the stake "between sigma and tau", which is predictable because both are stopping times. Step three uses that A is in script F sigma to keep the localised stake predictable. Step four is the class 01 trick. The common confusion is to think that the theorem is about a fixed time; it is not, and its strength is that tau can depend on the path in any non-anticipating way. The variation: Schilling's converse says that an adapted integrable process with E X sigma at most E X tau for every pair of bounded stopping times is a submartingale; testing on stopping times is as strong as testing on events.
+
+Where it returns. Doob's maximal inequality in part six is bounded optional stopping applied to the first passage above lambda. In class 03, optional sampling for continuous martingales is proved by applying this discrete theorem along dyadic times.
+
+Four point two, beyond bounded stopping times. Schilling remark 23.8, printed page 285, PDF page 305. For a martingale and stopping times sigma at most tau, the expectation of X sigma equals the expectation of X tau still holds if either a, tau is finite almost surely and the absolute value of X n is at most w for some integrable w; or b, the expectation of tau is finite and the increments are bounded, the absolute value of X n minus X n minus 1 at most K.
+
+Proof of b. The absolute value of X at tau minimum n minus X zero is at most the sum over k up to tau of the absolute increments, which is at most K tau, an integrable variable. Apply bounded optional stopping to tau minimum n, then dominated convergence as n tends to infinity. End of proof.
+
+Two remarks. Wald's identity, Resnick proposition 10.14.4, printed page 405, PDF page 417: for iid steps and the expectation of tau finite, the expectation of S tau equals the expectation of tau times the expectation of xi 1. And the doubling strategy has the expectation of tau equal to 2, finite, but unbounded increments: condition b fails, and so does the conclusion.
+
+A deeper look at the extensions, with two computed examples.
+
+First, Wald's identity in action, an illustration, not from the book. Let the steps be plus 1 with probability 0.6 and minus 1 with probability 0.4, and tau the first time the walk reaches 1. The mean step is 0.2, and the expected first passage time is 1 over 0.2, which is 5, finite. Wald then gives the expectation of S tau as 5 times 0.2, which is 1, and indeed S tau is 1 by definition. The steps are bounded and the expected time is finite, so condition b holds for the martingale S n minus 0.2 n.
+
+Second, Lundberg's bound, list L 02, question 8, Klebaner's exercises 7.9 and 7.10, printed page 212, PDF page 227. An insurer's surplus is U n, the initial capital x plus n years of premium c minus the claims. If R is a positive number with the expectation of e to the minus R times c minus the claim equal to 1, then e to the minus R U n is a product martingale. Stop it at the ruin time T minimum n, a bounded time. On "ruin by n" the stopped value exceeds 1, because the surplus is negative there; and it is nonnegative everywhere. So the probability of ruin by n is at most the expectation of the stopped martingale, which is e to the minus R x. Letting n grow, the ruin probability is at most e to the minus R x. For normal claims with mean 1 and standard deviation 1 and premium 1.2, R is 0.4; with x equal to 2 the bound is 0.44933, and capital of 11.5129 keeps the ruin probability below one per cent. The lesson: this argument uses optional stopping only at bounded times and takes a monotone limit of probabilities. No uniform integrability is needed, because no expectation is passed to the limit.
+
+Discussion. Which hypothesis does what in Schilling's remark 23.8. In case a, domination by an integrable w lets dominated convergence carry the stopped means to the limit. In case b, bounded increments and an integrable tau build that dominating variable, K times tau. The doubling strategy has an integrable tau but unbounded increments; the walk hitting 1 has bounded increments but tau with infinite mean; in both, the conclusion fails.
+
+The five foundations of optional stopping, said explicitly.
+
+One, the formal problem. Given a martingale or submartingale X and stopping times sigma at most tau, compare X sigma with the conditional expectation of X tau given script F sigma; in particular, decide when the expectation of X tau equals that of X zero.
+
+Two, the defining conditions. Sigma and tau are stopping times, so the stopping decisions use only the past; X is adapted, integrable and satisfies the martingale or submartingale inequality.
+
+Three, the assumptions and what each buys. Boundedness of tau buys integrability of X tau and makes the increment from sigma to tau a finite transform. Uniform integrability of the stopped process, in part seven, or domination, or an integrable tau with bounded increments, buys the passage from tau minimum n to tau. The stopping-time property buys the predictability of the stake "between sigma and tau".
+
+Four, the formal statement. For a submartingale and bounded stopping times sigma at most tau, X sigma is at most the conditional expectation of X tau given script F sigma, almost surely, with equality for a martingale.
+
+Five, how it is tested. In the lab, the doubling strategy truncated at N is simulated, and the sample mean of X at tau minimum N must be within 3 standard errors of zero for each N; the gambler's ruin identities, the ruin probability, the expected duration and the mean of X nu squared minus nu, are each compared with their exact values. Part eleven shows when such a test misleads.
+
+Checklist for part four. You should be able to state bounded optional stopping, prove it in four steps, including the predictable integrand that equals one between sigma and tau and the localisation to A in script F sigma; state the two extensions of Schilling remark 23.8 and prove the bounded-increment one; and explain why the doubling strategy escapes them.
+
+Think-aloud checks for part four.
+
+Check one. Bounded optional stopping says the expectation of X tau equals the expectation of X zero for a martingale and a bounded tau. Where exactly does the proof use that tau is bounded? Pause here and think it through before you go on.
+
+Answer, with the reasoning. Twice. In step one, the absolute value of X tau is at most the sum of the absolute values of X zero up to X N, a finite sum of integrable variables. And in step two, the increment X tau minus X sigma is the transform evaluated at the fixed time N, so the transform theorem, which is a statement at fixed times, applies. With an unbounded tau there is no fixed N at which to evaluate the transform, and the doubling strategy shows the conclusion can fail.
+
+Check two. A symmetric walk starts at 5 and stops when it hits zero or 10. What is the probability of hitting 10 first, and which theorem justifies it? Pause here and think it through before you go on.
+
+Answer. One half. The walk is a martingale; stopped at the exit time nu, it stays between zero and 10, so the stopped process is bounded and dominated convergence carries bounded optional stopping at nu minimum n to the limit. The expectation of X nu is then 5, which is 10 times the probability of hitting 10. So that probability is 5 over 10. The expected duration is 5 times 5, which is 25, by the second martingale, X n squared minus n.

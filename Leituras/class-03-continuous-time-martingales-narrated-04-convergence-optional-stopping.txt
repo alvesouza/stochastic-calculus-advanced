@@ -1,0 +1,121 @@
+Class 03, part 4 of 7: convergence, closure, optional stopping and nonnegative supermartingales.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. This is part four of the deep narration of class 03. Part three gave every martingale a càdlàg version, so from now on all martingales and supermartingales are right-continuous. This part proves what right-continuity buys: almost sure convergence of supermartingales bounded in L one, the equivalence of closure, uniform integrability and L one convergence, the optional stopping theorem with its corollaries for bounded times and stopped martingales, and the inequality for nonnegative supermartingales, which needs no uniform integrability at all. The numbering continues the deck's section three.
+
+Deck section three, continued: convergence, closure and optional stopping.
+
+Three point eight, convergence and closure. Theorem, Le Gall theorem 3.19, Karatzas and Shreve theorem 1.3.15. A right-continuous supermartingale bounded in L one converges almost surely to some X infinity, which is integrable.
+
+Proof. The expected number of upcrossings over D is at most the supremum over t of the expectation of X t minus a, negative part, over b minus a, which is finite, for all rational a less than b. So almost surely there are finitely many upcrossings, which gives a limit along D. Fatou gives that X infinity is integrable. And right-continuity removes the words "along D".
+
+The rule file states this for submartingales: a right-continuous submartingale with the supremum over t of the expectation of X t positive part finite converges almost surely. Same theorem, after a change of sign.
+
+A deeper look at the convergence theorem, with a Brownian example. An illustration, not from the book, computed from the normal distribution. Let X t equal the exponential of B t minus t over 2, the exponential martingale with theta equal to 1. It is positive with mean 1, so it is bounded in L one, and the theorem says it converges almost surely. To what? The logarithm, B t minus t over 2, is normal with mean minus t over 2 and variance t, so it tends to minus infinity, and X t tends to zero. The probability that X t is below 0.01 is about 2 in a hundred thousand at t equal to 1, 0.55 at t equal to 10, and 0.998 at t equal to 50. The almost sure limit is zero, while every mean is 1. So convergence in L one fails, and the family is not uniformly integrable: bounded in L one is not enough for closure. This is the continuous twin of worked example four, part six.
+
+Why "bounded in L one". The upcrossing bound for the whole half-line is the supremum over t of the expectation of the negative part of X t minus a, over b minus a. It is finite exactly when the negative parts stay bounded in expectation, and for a supermartingale that is equivalent to boundedness in L one. Without it, Brownian motion itself is the counterexample: it is a martingale, the expectation of its absolute value at time t is the square root of 2 t over pi, 0.7979 at t equal to 1 and 7.979 at t equal to 100, unbounded, and its paths oscillate between plus and minus infinity without converging.
+
+Theorem, Le Gall theorem 3.21, Karatzas and Shreve problem 1.3.20. For a right-continuous martingale X the following are equivalent. One, X is closed: X t equals the conditional expectation of Z given script F t for some integrable Z. Two, the family X t, t at least zero, is uniformly integrable. Three, X t converges almost surely and in L one. Then X t equals the conditional expectation of X infinity given script F t.
+
+Proof. One implies two is class 01: the family of conditional expectations of one integrable variable is uniformly integrable. Two implies three: theorem 3.19 gives the almost sure limit, and Vitali upgrades it to L one. Three implies one: pass to the limit in X s equal to the conditional expectation of X t given script F s, in L one, as t tends to infinity.
+
+A deeper look at closure. An illustration, not from the book. Let Z equal B at time 1, and X t the conditional expectation of Z given script F t. For t at most 1 this is B t; for t at least 1 it is B 1. So X is Brownian motion stopped at time 1: closed by Z, uniformly integrable, and its limit at infinity is B 1. Every martingale stopped at a fixed time is closed in this way, by its value at that time. That is the reason Le Gall's corollary 3.23 on bounded stopping times, later in this part, reduces to the theorem.
+
+The three-way equivalence in one sentence: a right-continuous martingale is a family of conditional expectations of one variable, if and only if it is uniformly integrable, if and only if it converges in L one; and then the variable can be taken to be its limit. Each arrow uses one tool: uniform integrability of conditional expectations, Vitali, and the L one continuity of conditional expectation.
+
+A common confusion. "Closed" does not mean "converges almost surely". The exponential martingale above converges almost surely, to zero, and is not closed: if it were, it would equal the conditional expectations of its limit, zero, and would be identically zero.
+
+Three point nine, the optional stopping theorem. Theorem, Le Gall theorem 3.22, Karatzas and Shreve theorem 1.3.22. Let X be a uniformly integrable martingale with right-continuous paths, and S at most T two stopping times. Then X S and X T are integrable, and X S equals the conditional expectation of X T given script F S, where X T is defined to be X infinity on the event T equals infinity. In particular, the expectation of X T equals the expectation of X infinity, which equals the expectation of X zero.
+
+The rule file states optional sampling for a right-continuous submartingale with a last element X infinity, for example a uniformly integrable one: for sigma at most tau stopping times, the conditional expectation of X tau given script F sigma is at least X sigma. Its proof sketch is the same: apply the discrete theorem to sigma n at most tau n on the dyadic grid, then let n tend to infinity using right-continuity and the uniform integrability of the backward martingale X at tau n.
+
+The plan of the proof. One, discretise S and T on dyadic grids. Two, apply the discrete uniformly integrable optional stopping theorem from class 02. Three, pass to the limit, using right-continuity for almost sure convergence and a backward-martingale argument for uniform integrability.
+
+Step one. Let S n and T n be the dyadic upper approximations, Le Gall proposition 3.8. They are stopping times, S n is at most T n, S n decreases to S, and T n decreases to T.
+
+Step two. Fix n. The sequence Y n k equal to X at k times 2 to the minus n is a discrete uniformly integrable martingale for the filtration script H n k equal to script F at k times 2 to the minus n, closed by X infinity; and 2 to the n times S n, at most 2 to the n times T n, are discrete stopping times. The discrete theorem gives two identities: X at S n equals the conditional expectation of X at T n given script F at S n; and X at S n equals the conditional expectation of X infinity given script F at S n. One checks that the discrete sigma-algebra script H n at the discrete time 2 to the n S n is script F at S n.
+
+The consequence. For A in script F S, which is contained in script F at S n because S is at most S n, the expectation of the indicator of A times X at S n equals the expectation of the indicator of A times X at T n. Call this identity star.
+
+Step three a, almost sure convergence. By right-continuity, X at S n converges to X S and X at T n converges to X T, almost surely. On the event S equals infinity, S n is infinite too, and both sides equal X infinity.
+
+Step three b, uniform integrability. X at S n equals the conditional expectation of X infinity given script F at S n: these are conditional expectations of one integrable variable, hence a uniformly integrable family, by class 01. The same holds for X at T n.
+
+Step three c, the limit. By Vitali, X at S n converges to X S and X at T n converges to X T in L one. So X S and X T are integrable, and identity star passes to the limit: the expectation of the indicator of A times X S equals the expectation of the indicator of A times X T, for all A in script F S.
+
+Step three d. X S is script F S measurable: X is progressive, so Le Gall theorem 3.7 applies on the event S finite, and on the event S infinite the value is X infinity times that indicator. Hence X S equals the conditional expectation of X T given script F S. End of proof.
+
+Key idea: right-continuity gives the almost sure limit; closure gives uniform integrability; Vitali converts one into the other. No step uses anything beyond classes 01 and 02.
+
+A deeper look at optional stopping.
+
+First, a characterisation that follows from optional stopping, list L-03, exercise 5. It reproduces Karatzas and Shreve problems 1.3.25 and 1.3.26, printed page 20, PDF page 43, and the solution of 1.3.26 is in the book, printed page 42, PDF page 65. The statement of 1.3.26: a right-continuous adapted integrable process is a submartingale if and only if, for every pair S at most T of bounded stopping times, the expectation of X T is at least the expectation of X S.
+
+The list's solution, in words. Necessity: optional sampling for bounded times gives the conditional inequality, and taking expectations gives the inequality of means. Right-continuity is used here, through the dyadic approximation. Sufficiency: fix s less than t and an event A in script F s, and define the two-valued time T A equal to t on A and s off A. It is a stopping time: the event "T A at most u" is empty before s, equals the complement of A between s and t, which is in script F s, and is everything from t on. Applying the inequality of means to the pair s and T A gives: the expectation of X t on A, plus the expectation of X s off A, is at least the expectation of X s. Cancel the part off A: the expectation of X t on A is at least the expectation of X s on A, for every A in script F s, which is the submartingale property. Sufficiency uses only deterministic and two-valued times, and no right-continuity. Applied to X and to minus X: an adapted, integrable, right-continuous process is a martingale if and only if the expectation of X T equals the expectation of X zero for every bounded stopping time T. And problem 1.3.25 in one line: a submartingale with constant mean is a martingale, because the expectation of X t minus X s is zero on A and off A, and both pieces are nonnegative.
+
+The five foundations of optional stopping, said explicitly.
+
+Foundation one, the formal problem. Given a right-continuous martingale X and two stopping times S at most T, possibly infinite, decide when X S equals the conditional expectation of X T given script F S, and in particular when the expectation of X T equals the expectation of X zero: when a gambler cannot improve a fair game by a choice of quitting time.
+
+Foundation two, the defining conditions. X S and X T must be random variables, measurable with respect to script F S and script F T, which needs progressive measurability; they must be integrable; X T needs a value on the event T infinite, X infinity; and the identity must hold when integrated over every event of script F S.
+
+Foundation three, the assumptions and what each buys. Right-continuity buys that X at the rounded-up times converges almost surely to X at the true times. Uniform integrability, through closure by X infinity, buys that the values at the rounded-up times are conditional expectations of one variable, hence uniformly integrable, hence, by Vitali, convergent in L one; and it gives X infinity a meaning. The stopping-time property buys that the discrete theorem applies on each grid. Remove uniform integrability and the theorem fails: Brownian motion at T 1. Remove the stopping-time property and it fails: the time of the maximum.
+
+Foundation four, the formal statement. Le Gall theorem 3.22, Karatzas and Shreve theorem 1.3.22: for a uniformly integrable right-continuous martingale and stopping times S at most T, X S equals the conditional expectation of X T given script F S, with X infinity at infinite times. Corollaries: bounded stopping times need no uniform integrability; a stopped martingale is a martingale.
+
+Foundation five, how it is tested numerically. Simulate many paths, evaluate the martingale at a bounded stopping time, and compute the t-statistic of the sample mean of X at the time minus X zero: under the theorem it is approximately standard normal, so an absolute value above 3 is a red flag. The deck does this for the Poisson process stopped at its fourth jump, capped at 3, and gets a t-statistic of minus 1.05. For unbounded times, the simulation must cap them at a horizon and report the probability of reaching the cap.
+
+What if X is a submartingale instead? Then the identity becomes an inequality, the conditional expectation of X T given script F S at least X S, under the condition that X has a last element: X t at most the conditional expectation of some integrable variable given script F t. This is the rule file's version, and Karatzas and Shreve's.
+
+Where it is used later. Exit probabilities and Laplace transforms of passage times in part six and in class 05; localisation in class 06, where stopping at bounded times is the only safe way to use local martingales; and the martingale-problem characterisation of diffusions in class 11, which is optional stopping at hitting times.
+
+Three point ten, corollaries: bounded times and stopped martingales.
+
+Corollary, Le Gall corollary 3.23. Let X be a right-continuous martingale and S at most T at most a bounded stopping times. Then X S equals the conditional expectation of X T given script F S. Proof: apply the theorem to the process X at t minimum a, which is closed by X a.
+
+Corollary, Le Gall corollary 3.24. Let X be a right-continuous martingale and T a stopping time. Then X stopped at T, the process X at t minimum T, is a martingale. If X is uniformly integrable, so is X stopped at T, and X at t minimum T equals the conditional expectation of X T given script F t.
+
+Proof of the uniformly integrable case. Fix A in script F t. Three points. On the event T at most t, X T equals X at t minimum T trivially. The event A intersected with T greater than t is in script F t intersected with script F T, which equals script F at t minimum T; and X at t minimum T equals the conditional expectation of X T given script F at t minimum T, by the theorem. Add the two pieces: the expectation of the indicator of A times X T equals the expectation of the indicator of A times X at t minimum T. Since X at t minimum T is script F t measurable, this is the claim. End of proof.
+
+A deeper look at the corollaries, with a Poisson computation. List L-03, exercise 8, part c, an original exercise of the course list built on the rule file and the deck, marked there as original. Let N be Poisson with rate lambda, k a positive integer, T greater than zero, and tau equal to the first time N reaches k, capped at T. Show that the expectation of N at tau minus lambda tau is zero, and deduce the mean time to the k-th jump.
+
+The solution. Tau is at most T, so it is a bounded stopping time, and M equal to N minus lambda t is a right-continuous martingale. Le Gall corollary 3.23 gives the expectation of M at tau equal to the expectation of M zero, which is zero: the expectation of N at tau equals lambda times the expectation of tau. Now let T tend to infinity. Let sigma k be the time of the k-th jump, finite almost surely because it is a sum of k independent exponential variables. N at sigma k minimum T increases to k and is bounded by k, so its expectation tends to k by bounded convergence. Sigma k minimum T increases to sigma k, so its expectation tends to the expectation of sigma k by monotone convergence. Hence k equals lambda times the expectation of sigma k: the expectation of sigma k is k over lambda. With k equal to 4 and lambda equal to 2, the mean time to the fourth jump is 2, which matches the sum of four exponential means of one half each.
+
+Why the cap. Without the cap, tau is unbounded, M stopped at sigma k is not bounded, and applying the theorem directly would need a uniform integrability check. The cap makes the corollary apply at once, and then the two convergence theorems remove the cap. This "cap, apply, uncap" pattern is the standard way to use optional stopping safely.
+
+Why the stopped-martingale corollary is not obvious in continuous time. In discrete time, a stopped martingale is a martingale by a one-line martingale transform argument. In continuous time, you need X at t minimum T to be script F t measurable, which is progressive measurability, and you need optional stopping at the bounded time t minimum T, which is the dyadic argument.
+
+Three point eleven, nonnegative supermartingales. Theorem, Le Gall theorem 3.25. Let Z be a nonnegative supermartingale with right-continuous paths, and U at most V stopping times. Then Z U and Z V are integrable, and Z U is at least the conditional expectation of Z V given script F U, with Z infinity defined as the limit of Z t, which exists by theorem 3.19.
+
+Four remarks. No uniform integrability is needed: nonnegativity plus Fatou does the work. The proof, in Le Gall: bounded U and V first, via dyadic approximation and backward supermartingales; then the times U A minimum p and V A minimum p, and p tends to infinity. A use: Z equal to a positive exponential martingale stopped at a hitting time, which gives Laplace transforms of passage times, worked example five. And strict local martingales, in class 06, are nonnegative supermartingales that are not martingales: only this inequality survives for them.
+
+A deeper look at nonnegative supermartingales. List L-03, exercise 6, is Karatzas and Shreve problem 1.3.29, printed page 21, PDF page 44: a continuous nonnegative supermartingale that reaches zero stays at zero. Let T be the first time X equals zero. The list's solution, in four steps.
+
+Step one. Zero is a closed set and X is continuous, so T is a stopping time, and X at T is zero on the event that T is finite.
+
+Step two. A nonnegative supermartingale converges almost surely, by the convergence theorem, to some X infinity, and Fatou shows that X infinity closes it as a supermartingale: the conditional expectation of X infinity given script F s is at most X s. So optional sampling applies to arbitrary stopping times, in its supermartingale form.
+
+Step three. Apply it to T and T plus t, for a fixed t. Since the event "T finite" is in script F T, the expectation of X at T plus t on that event is at most the expectation of X at T on that event, which is zero. A nonnegative variable with zero expectation on an event is zero almost surely there.
+
+Step four. Intersect over rational t, and use continuity of paths: almost surely on "T finite", X at T plus t is zero for every t.
+
+Why it matters. Zero is absorbing for nonnegative supermartingales. Brownian motion started at x greater than zero and stopped at zero is the basic example; a strictly positive exponential martingale never reaches zero at all. In class 06 this is the first property of nonnegative local martingales, which are supermartingales by Fatou, and in class 09 it is why a density process that hits zero stays there.
+
+Why no uniform integrability is needed. For a nonnegative process, Fatou's lemma passes the supermartingale inequality to the limit in the right direction without any domination: limits can only lose mass, and losing mass is compatible with an inequality "at most". What you cannot get is equality. Worked example three in part six shows a nonnegative martingale converging to zero with mean x, where only the inequality survives at infinity.
+
+Checklist for this part. You should be able to prove almost sure convergence of a right-continuous supermartingale bounded in L one, and give the exponential Brownian martingale as an example that converges almost surely but not in L one; prove the three-way equivalence for closure; prove optional stopping by dyadic approximation, the discrete theorem, and Vitali, and name what each hypothesis buys; prove the characterisation of submartingales by bounded stopping times with two-valued times; derive the two corollaries and use the "cap, apply, uncap" pattern to compute the mean time to the k-th Poisson jump; state the nonnegative supermartingale inequality; and prove that zero is absorbing for continuous nonnegative supermartingales.
+
+Think-aloud checks for part four.
+
+Check one. Brownian motion stopped at T 1, the first time it reaches 1, is a martingale that converges almost surely. To what, and why does that not contradict the convergence theorem combined with optional stopping? Pause here and think it through before you go on.
+
+The answer. T 1 is finite almost surely, so the stopped process converges to B at T 1, which is 1. Is the stopped process bounded in L one? Its mean is zero, so the expectation of its absolute value is twice the expectation of its positive part, and the positive part is at most 1, because the stopped path never exceeds 1. So the expectation of the absolute value is at most 2, the process is bounded in L one, and the convergence theorem applies: almost sure convergence, to 1. But it is not uniformly integrable, since the limit has mean 1 and every value has mean zero. Optional stopping at the infinite time needs uniform integrability, not just convergence, so there is no contradiction.
+
+Check two. In the proof of optional stopping, why is the family of values X at T n uniformly integrable? Pause here and think it through before you go on.
+
+The answer. Because the discrete theorem, applied on the n-th grid to a martingale closed by X infinity, gives X at T n equal to the conditional expectation of X infinity given script F at T n. A family of conditional expectations of one integrable variable is uniformly integrable, from class 01. The closure, which is the uniform integrability hypothesis, enters exactly here.
+
+Check three. A nonnegative supermartingale Z starts at 1, and U is a stopping time, possibly infinite, with Z infinity defined as the limit. What can you say about the expectation of Z at U? Pause here and think it through before you go on.
+
+The answer. It is at most 1. Le Gall theorem 3.25 with the pair zero and U gives Z zero at least the conditional expectation of Z at U given script F zero; take expectations. Equality can fail: for Brownian motion from 1 stopped at zero, Z at the hitting time of zero is zero, with expectation zero, strictly less than 1.

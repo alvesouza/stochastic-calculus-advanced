@@ -1,0 +1,315 @@
+Class 03, part 7 of 7: pitfalls, in-class exercises, wrap-up and the support parts.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. This is part seven, the last part of the deep narration of class 03. The theory and the worked examples are done. This part holds the deck's four pitfall slides, the six in-class exercises with pause cues, the wrap-up with the lab, the readings and the summary, and then the support parts: pitfalls as error and correction, the spoken formula sheet, implementation, the reading route, a self-test with answers, a glossary, and the whole topic in five lines.
+
+Deck section eight: pitfalls. Four slides.
+
+Pitfall one, optional stopping without uniform integrability. B from zero, with T 1, the first time B t equals 1, finite almost surely: the expectation of B at T 1 is 1, not zero, the expectation of B zero. B stopped at T 1 is a martingale but not uniformly integrable. Le Gall's application c with theta less than zero gives the expectation of e to the minus lambda T a greater than 1. The safe routes, four of them: one, bounded stopping times, corollary 3.23; two, a bounded stopped martingale; three, the expectation of the supremum over t of the absolute value of X at t minimum T finite; four, nonnegative supermartingales, which give an inequality only. The slogan: "T finite almost surely" is never enough for the expectation of X T to equal the expectation of X zero.
+
+Pitfall two, modifications and uncountable suprema. X t equal to zero and Y t equal to the indicator that t equals U are modifications of each other, with the supremum of X equal to zero and the supremum of Y equal to 1. Quantities like the supremum over t, the first time X t enters A, and X T, are not determined by the finite-dimensional distributions. Doob's inequality, upcrossings and optional stopping all use right-continuity in step three; for a non-regularised version they can fail. And Kolmogorov extension, from class 01, produces a law on the space of all real functions on the half-line, R to the power of the half-line, on which "the path is continuous" is not even an event; class 04.
+
+Pitfall three, optional versus stopping time, and X T on the event T infinite. The hitting time of an open set by a continuous process is optional, but not in general a stopping time for the raw filtration: deciding the event H A at most t needs a peek past t when the path touches the boundary of A at time t. Under the usual conditions the distinction disappears; Karatzas and Shreve state many results for optional times and script F S plus, for example their theorem 1.3.22, precisely because they do not always assume the usual conditions. And X T needs a value on the event T equals infinity: X infinity if the limit exists, and otherwise restrict to the event T finite. "The expectation of X T", when the probability that T is infinite is positive and there is no convention, is meaningless.
+
+Pitfall four, compensator, bracket, quadratic variation. Angle M, the Doob-Meyer compensator of M squared, and square bracket M, the limit of sums of squared increments, which is the sum of squared jumps for a pure-jump M, coincide only for continuous M. Uniqueness in Doob-Meyer needs the increasing part to be natural: without it, for the Poisson martingale, both lambda t and N t make M squared minus A a martingale. And class D against class D L: Brownian motion is of class D L, not of class D. Its square, B squared, equal to B squared minus t, plus t, has the non-integrable A infinity equal to infinity. The slogan: "the quadratic variation of a martingale is its compensator" is true for continuous martingales and false in general.
+
+Checklist for deck section eight. You should be able to give the Brownian counterexample to optional stopping and list the four safe routes; explain why suprema and hitting times are not determined by finite-dimensional distributions; explain the peek past t for an open set, and the convention for X T on the event T infinite; and separate angle M from square bracket M, natural from not natural, and class D from class D L, with Brownian motion as the example.
+
+Think-aloud checks for the pitfalls.
+
+Check one. Of the four safe routes to optional stopping, which one covers Brownian motion stopped on leaving the interval from minus 1 to 2, and which one covers the Poisson process stopped at its fourth jump capped at 3? Pause here and think it through before you go on.
+
+The answer. The Brownian case is route two, a bounded stopped martingale: the stopped path stays between minus 1 and 2. The exit time itself is unbounded, so route one does not apply directly. The Poisson case is route one, a bounded stopping time: the cap at 3 bounds it, and no uniform integrability is needed.
+
+Check two. Why is "the expectation of X T" meaningless when T is infinite with positive probability and no X infinity is defined? Pause here and think it through before you go on.
+
+The answer. X T is a function of the outcome, defined path by path as X at the time T of that path. On the event where T is infinite, there is no time to evaluate at. Unless a value is assigned there, such as the almost sure limit X infinity, X T is not defined on a set of positive probability, and neither is its expectation.
+
+Deck section nine: in-class exercises. Five in this section, and a sixth in the wrap-up. Each is read as a question with a pause cue before the answer.
+
+In-class exercise one, a stopping-time lemma. Source: Karatzas and Shreve lemma 1.2.9, printed page 7, PDF page 30; the proof is left to the reader in part. The question: show that if S and T are stopping times, then S minimum T and S maximum T are stopping times, and that S plus T is a stopping time.
+
+Pause the audio here and work it out before you go on.
+
+The answer. The event S minimum T at most t is the union of the events S at most t and T at most t. The event S maximum T at most t is their intersection. For the sum, write the event S plus T greater than t as the union of four pieces: S equal to zero and T greater than t; S greater than t and T equal to zero; S at least t and T greater than zero; and the union over rationals r in the open interval from zero to t of the events "S strictly between r and t, and T greater than t minus r". Each piece is in script F t: the first three using that the events S greater than t and S at least t are in script F t, and that the event T equals zero is the event T at most zero; the last because the event r less than S less than t is in script F t, and the event T greater than t minus r is in script F t minus r, inside script F t. Take the complement.
+
+In-class exercise two, Le Gall exercise 3.26, part 3. Source: Le Gall, exercise 3.26 part 3, printed page 66, PDF page 79; no solution in the book. The statement: "Assume now that B is a Brownian motion started from zero, and let mu be greater than zero. Using an appropriate exponential martingale, show that the supremum over t at least zero of B t minus mu t is exponentially distributed with parameter 2 mu."
+
+Pause the audio here and work it out before you go on.
+
+The answer. Take M t equal to the exponential of 2 mu B t minus 2 mu squared t, which is the exponential of 2 mu times B t minus mu t: the exponential martingale with theta equal to 2 mu. M is nonnegative, continuous, with M zero equal to 1; and B t minus mu t tends to minus infinity almost surely, by the strong law for Brownian motion, so M t tends to zero. Apply part 1 of worked example three with x equal to 1 and y equal to e to the 2 mu z: the probability that the supremum of M t is at least e to the 2 mu z equals e to the minus 2 mu z. That is, the probability that the supremum over t of B t minus mu t is at least z equals e to the minus 2 mu z, for z at least zero.
+
+In-class exercise three, optional stopping for a Poisson process. Let N be Poisson with rate lambda, T greater than zero fixed, and tau equal to the first time N t equals 1, capped at T: the first jump, capped. Compute the expectation of N at tau in two ways.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Directly: N at tau is the indicator that the first jump is at most T, so the expectation of N at tau is 1 minus e to the minus lambda T. By optional stopping, with tau bounded: the expectation of N at tau equals lambda times the expectation of tau; and the expectation of tau is the integral from zero to T of the probability that tau exceeds u, which is the integral from zero to T of e to the minus lambda u, which is 1 minus e to the minus lambda T, over lambda. Both ways give 1 minus e to the minus lambda T.
+
+In-class exercise four, Karatzas and Shreve problem 1.4.9, the last part. Source: Karatzas and Shreve problem 1.4.9, printed page 24, PDF page 47. The statement, its last sentence: "Show also that if X is a uniformly integrable martingale, then it is of class D."
+
+Pause the audio here and work it out before you go on.
+
+The answer. X is right-continuous, by the convention of Karatzas and Shreve definition 1.4.8, and uniformly integrable, so it is closed by X infinity, Le Gall theorem 3.21. For any finite stopping time T, optional stopping gives X T equal to the conditional expectation of X infinity given script F T. The family of conditional expectations of X infinity given all sub-sigma-algebras script G of script F is uniformly integrable, by class 01; hence so is the family of X T over all finite stopping times T.
+
+In-class exercise five, Doob's L two inequality for the Poisson martingale. Let M t equal N t minus lambda t. Give an upper bound and a lower bound for the expectation of the supremum over s up to t of M s squared, in terms of lambda t.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Upper: Doob with p equal to 2 gives the expectation of the supremum over s up to t of M s squared at most 4 times the expectation of M t squared, which is 4 lambda t. Lower: trivially, the expectation of the supremum is at least the expectation of M t squared, which is lambda t. So the ratio R 2, the expectation of the supremum of M squared over the expectation of angle M at time t, lies between 1 and 4. This is the p equal to 2 case of the Burkholder-Davis-Gundy ratio tested in lab 08.
+
+Checklist for deck section nine. You should be able to prove the closure of stopping times under minimum, maximum and sum, with the four-piece decomposition; derive the exponential law of the supremum of Brownian motion with drift from worked example three; compute the expectation of a capped Poisson stopping time two ways; prove that uniformly integrable martingales are of class D; and bracket the Doob ratio of the Poisson martingale between 1 and 4.
+
+Think-aloud checks for the in-class exercises.
+
+Check one. In in-class exercise three, the expectation of N at tau equals lambda times the expectation of tau. With lambda equal to 2 and T equal to 1, give both numbers. Pause here and think it through before you go on.
+
+The answer. The expectation of N at tau is 1 minus e to the minus 2, which is 0.8647. The expectation of tau is that divided by lambda, 0.4323. Check: 2 times 0.4323 is 0.8647. This is also the single-jump compensator of part five: N stopped at its first jump has compensator lambda times t minimum tau.
+
+Check two. In in-class exercise five, the computed ratio of the expected supremum of M squared to lambda t, for lambda equal to 2 and t equal to 3, was 1.666 in part three. Is that consistent with the answer of the exercise? Pause here and think it through before you go on.
+
+The answer. Yes. The exercise brackets the ratio between 1 and 4, and 1.666 lies inside. More precisely, the simulated expected supremum, 9.983, lies between lambda t, which is 6, and 4 lambda t, which is 24. The lower bound is trivial; the upper bound is Doob's.
+
+Check three. In in-class exercise six, with lambda equal to 2 and t equal to 3, what is the expectation of the compensator of N squared, and does it match the expectation of N 3 squared? Pause here and think it through before you go on.
+
+The answer. The expectation of the compensator is lambda squared t squared plus lambda t, which is 36 plus 6, so 42. The expectation of N 3 squared is the variance plus the square of the mean, 6 plus 36, also 42. On the path of the motivation picture, the compensator at time 3 was 43.228, and N 3 squared was 64: the path-by-path values differ, the means agree.
+
+Deck section ten: wrap-up.
+
+In-class exercise six, the Doob-Meyer decomposition of N squared by hand. Let N be Poisson with rate lambda. Find the compensator A of the submartingale N t squared, and check that the expectation of N t squared minus A t is zero.
+
+Pause the audio here and work it out before you go on.
+
+The answer. For h greater than zero, let delta be N at t plus h minus N t, Poisson with mean lambda h and independent of script F t. Then the conditional expectation of N at t plus h squared minus N t squared, given script F t, equals the conditional expectation of 2 N t delta plus delta squared, which is 2 N t lambda h, plus lambda h, plus lambda squared h squared. The rate, the coefficient of h as h tends to zero, is lambda times 2 N t plus 1. So A t is the integral from zero to t of lambda times 2 N s minus, plus 1, d s. It is continuous, hence natural; and N s minus equals N s for almost every s. The check: the expectation of A t is the integral from zero to t of lambda times 2 lambda s plus 1, d s, which is lambda squared t squared plus lambda t, and that is the expectation of N t squared.
+
+Lab 03, in the folder Labs, lab-03-continuous-time-martingales. A Poisson process N, homogeneous and inhomogeneous, with capital Lambda t the integral from zero to t of lambda, M equal to N minus capital Lambda, s equal to 2 and t equal to 5. Four targets.
+
+Target a. The absolute value of the estimated expectation of M t minus M s times the indicator of A is at most 3 standard errors for at least 9 of 10 events A in script F s, with path events such as N 1 equal to zero, the first jump before 0.5, and N s minus N at s over 2 even; for both intensities.
+
+Target b. M squared minus capital Lambda, and M squared minus N: mean and orthogonality checks within 3 standard errors; that is, angle M equals capital Lambda and square bracket M equals N.
+
+Target c. Tau equal to the first time N t equals k, capped at T, for k in 3, 5 and 10: the absolute value of the estimated expectation of N at tau minus capital Lambda at tau is at most 3 standard errors.
+
+Target d. The Doob-Meyer decomposition of N squared: the absolute value of the estimated expectation of N t squared minus A t is at most 3 standard errors, with A t the integral from zero to t of lambda times 2 N s minus, plus 1, d s.
+
+Seeded NumPy and SciPy; report every t-statistic, not only pass or fail.
+
+Readings. Karatzas and Shreve, second edition, sections 1.1 to 1.4, PDF pages 24 to 52, primary. Karatzas and Shreve section 1.5, continuous square-integrable martingales, PDF page 53 onward. Le Gall sections 3.1 to 3.4, PDF pages 54 to 81. Çinlar, Probability and Stochastics, chapter five, sections 5 and 7, supporting. Klebaner, third edition, sections 7.1 to 7.4, 8.2 to 8.3, and 8.9, supporting. Schilling and Partzsch, Brownian Motion, chapter 5, supporting. Exercises: Karatzas and Shreve problems 1.2.6 to 1.2.7, 1.3.4, 1.3.21, 1.3.23 to 1.3.24, 1.4.9 and 1.4.13; Le Gall exercises 3.26 to 3.28.
+
+The self-check slide has seven questions. They are asked, with pause cues, in the self-test at the end of this narration.
+
+The summary slide, in six lines. One: the usual conditions imply that optional times are stopping times, that càdlàg modifications exist, and that modifications stay adapted. Two: Doob's maximal, L p and upcrossing inequalities go from the discrete version, to a countable dense set, to right-continuity. Three: convergence: bounded in L one implies almost sure convergence; uniformly integrable, closed, and convergent in L one are equivalent. Four: optional stopping for uniformly integrable right-continuous martingales: dyadic approximation, plus the discrete theorem, plus Vitali; bounded times and stopped martingales as corollaries. Five: Doob-Meyer for class D L: X equals M plus A, with A natural and increasing, unique; A is continuous if and only if X is regular. Six: Poisson: angle M equals lambda t, square bracket M equals N; script M two is complete and script M two c is closed.
+
+Next class, class 04, constructing Brownian motion. Gaussian vectors, Gaussian spaces and white noise; Kolmogorov consistency and the Kolmogorov-Čentsov continuity theorem; the Lévy-Ciesielski, or Schauder, construction; Wiener measure on the space of continuous functions on the half-line, tightness, and Donsker's invariance principle; the Brownian bridge; and d-dimensional Brownian motion. Today's tools that reappear: modifications and indistinguishability, for the continuous modification; Doob's inequality, for the uniform convergence of the series; and script M two c.
+
+Checklist for deck section ten. You should be able to compute the compensator of N squared from the conditional increment over a short interval and check its mean; state the four lab targets with their numbers; and recite the six summary lines.
+
+Think-aloud checks for the wrap-up.
+
+Check one. The summary says "A is continuous if and only if X is regular". Give a submartingale with jumps whose compensator is continuous, and one whose compensator jumps. Pause here and think it through before you go on.
+
+The answer. The Poisson process jumps, and its compensator, lambda t, is continuous: its jumps cannot be anticipated, and it is regular. The deterministic step, zero before time 1 and 1 after, has itself as compensator, which jumps at 1: its jump is announced in advance, and it is not regular.
+
+Check two. Which of today's tools does class 04 reuse, and for what? Pause here and think it through before you go on.
+
+The answer. Modifications and indistinguishability, to state that Brownian motion has a continuous modification, unique up to indistinguishability. Doob's inequality, to show that the Lévy-Ciesielski series converges uniformly. And script M two c, as the space in which Brownian motion and its stochastic integrals live.
+
+Support part one: pitfalls, as error and correction.
+
+The error is to apply optional stopping because T is finite almost surely. The correction is to require a bounded stopping time, a bounded stopped martingale, an integrable supremum of the stopped process, or, for nonnegative supermartingales, to settle for the inequality. Brownian motion at T 1 has mean 1, not zero.
+
+The error is to take the supremum over t up to T of an arbitrary process as a random variable. The correction is to use separability or path regularity first; measurability of an uncountable supremum is not automatic. This is from the rule file.
+
+The error is to treat two modifications as the same process for path functionals. The correction is to check right-continuity of both: then, and only then, they are indistinguishable.
+
+The error is to call the hitting time of an open set a stopping time without right-continuity of the filtration. The correction is to call it optional, or to assume the usual conditions.
+
+The error is to use "take a càdlàg version" as a convention. The correction is to check the hypotheses: a right-continuous, complete filtration and a right-continuous mean.
+
+The error is to write "the expectation of X T" when T can be infinite with positive probability and no value of X infinity is fixed. The correction is to set X T equal to X infinity there, when the limit exists, or to restrict to the event T finite.
+
+The error is to forget the class condition. The correction is to check class D or D L before using Doob-Meyer in its global form; the rule file's example is 1 over the norm of a three-dimensional Brownian motion, from unit 06, a local martingale and a supermartingale that is not of class D. And Brownian motion itself is of class D L but not of class D.
+
+The error is to write angle of N minus capital Lambda equal to N. The correction: that is square bracket; the predictable compensator, angle M, is capital Lambda.
+
+The error is to drop "natural" from Doob-Meyer uniqueness. The correction: for the Poisson martingale, both lambda t and N t make M squared minus A a martingale; only lambda t is natural.
+
+The error is to trust a 3-standard-error test of a non-uniformly-integrable martingale, or of a discretely monitored exit time. The correction is to report the standard error, check the tail, and compare two step sizes.
+
+The error is to think that the Doob-Meyer compensator of a jumping submartingale must jump. The correction: the compensator jumps only at jumps that can be anticipated. The Poisson process jumps and has the continuous compensator lambda t; the deterministic step at time 1 has a jumping compensator.
+
+The error is to read a passing 3-standard-error test as a proof. The correction: it says only that the bias is below the noise for this sample size; the exit probability passes at both step sizes even though a discretisation bias of order the square root of delta is present in principle, while the exit time fails at both.
+
+Support part two: the spoken formula sheet. Hear the name, pause and say the formula yourself, then hear the answer.
+
+Script F t plus. Answer: the intersection over s greater than t of script F s.
+
+Script F T. Answer: the events A in script F infinity with A intersected with the event T at most t in script F t, for every t.
+
+The dyadic approximation. Answer: T n is the smallest multiple of 2 to the minus n that is at least T, the ceiling of 2 to the n T over 2 to the n; infinity where T is infinite.
+
+Orthogonal increments. Answer: the conditional expectation given script F s of the sum of squared increments over a partition from s to t equals the conditional expectation of M t squared minus M s squared, which equals the conditional expectation of M t minus M s, squared.
+
+Doob's maximal inequality for a right-continuous supermartingale. Answer: lambda times the probability that the supremum over s up to t of the absolute value of X s exceeds lambda is at most the expectation of the absolute value of X zero plus 2 times the expectation of the absolute value of X t.
+
+Doob's L p inequality for a right-continuous martingale. Answer: the expectation of the supremum over s up to t of the absolute value of M s, to the power p, is at most p over p minus 1, to the power p, times the expectation of the absolute value of M t to the power p; for p equal to 2 the constant is 4.
+
+The upcrossing inequality. Answer: the expected number of upcrossings of the interval from a to b over a finite set ending at T is at most the expectation of X T minus a, negative part, over b minus a.
+
+Optional stopping. Answer: for a uniformly integrable right-continuous martingale and stopping times S at most T, X S equals the conditional expectation of X T given script F S, with X T equal to X infinity where T is infinite.
+
+The nonnegative supermartingale inequality. Answer: Z U is at least the conditional expectation of Z V given script F U, for U at most V, with no uniform integrability needed.
+
+Naturality. Answer: the expectation of the integral of M s d A s over the interval from zero to t equals that of M s minus d A s, for every bounded right-continuous martingale M; equivalently, the expectation of M t A t equals the expectation of the integral of M s minus d A s.
+
+Doob-Meyer. Answer: a right-continuous submartingale of class D L, under the usual conditions, is a right-continuous martingale plus a natural increasing process, uniquely up to indistinguishability.
+
+Inequality 4.10. Answer: the integral of A n at a over the event A n at a greater than lambda is at most minus 2 times the integral of Y at T n lambda over 2 over the event T n lambda over 2 less than a, minus the integral of Y at T n lambda over the event T n lambda less than a.
+
+The Poisson brackets. Answer: angle M at time t is lambda t, or capital Lambda t for an inhomogeneous rate; square bracket M at time t is N t.
+
+The metric on script M two. Answer: the sum over n at least 1 of 2 to the minus n times the minimum of the square root of the expectation of X n squared and 1.
+
+The exit problem. Answer: the probability that T a comes before T b is b over b minus a, for a less than zero less than b; and the expectation of U a is a squared.
+
+The supremum law. Answer: for a continuous nonnegative martingale from x tending to zero, the probability that its supremum is at least y is x over y.
+
+The passage-time Laplace transform. Answer: the expectation of e to the minus lambda T a is e to the minus a times the square root of 2 lambda.
+
+The compensator of N squared. Answer: A t is the integral from zero to t of lambda times 2 N s minus plus 1, d s, with mean lambda squared t squared plus lambda t.
+
+The Doob decomposition of the absolute value of a simple random walk. Answer: the absolute value of S n equals a martingale plus the number of visits to zero at the times zero to n minus 1.
+
+The mean exit time from an interval. Answer: for Brownian motion from zero and a less than zero less than b, the expected exit time is the absolute value of a times b.
+
+The mean time to the k-th Poisson jump. Answer: k over lambda, by optional stopping at the capped time and then letting the cap grow.
+
+The single-jump compensator. Answer: for N t the indicator that an exponential time tau of rate lambda is at most t, the compensator is lambda times t minimum tau.
+
+Support part three: implementation. The routines of deck section six: the two-time Poisson martingale test with a t-statistic helper; the capped stopping time from exponential arrivals; thinning with an intensity bound; and the Euler exit simulation.
+
+The rule file adds its own pattern: Poisson compensator checks with exact event times, so no time grid is needed. Inputs: seed 3, lambda equal to 2, a horizon T equal to 5, and four hundred thousand samples. Draw N T from a Poisson law with mean lambda T, form M T as N T minus lambda T, and for three statistics, M itself, M squared minus capital Lambda, and M squared minus N, print the sample mean next to 3 times the sample standard deviation over the square root of the sample size; each mean should be within 3 standard errors of zero. Its thinning routine, Lewis-Shedler, differs from the deck's: draw a fixed number of exponential inter-arrival times with mean 1 over lambda max, namely 3 times lambda max times T, rounded down, plus 50; take cumulative sums to get candidate arrival times; keep those below T; and accept each with probability lambda of t over lambda max. The trap in this version: the fixed number of candidates must carry the cumulative sum past T, so check that it does, otherwise the path is silently cut short. The trap common to both: the intensity bound must hold on the whole horizon.
+
+Support part four: the reading route. Primary: Karatzas and Shreve, Brownian Motion and Stochastic Calculus, second edition, chapter 1, "Martingales, Stopping Times, and Filtrations": section 1.1, "Stochastic Processes and σ-Fields"; 1.2, "Stopping Times"; 1.3, "Continuous-Time Martingales"; 1.4, "The Doob-Meyer Decomposition"; PDF pages 24 to 52; and 1.5, "Continuous, Square-Integrable Martingales", PDF page 53. Then Le Gall, Brownian Motion, Martingales, and Stochastic Calculus, chapter 3, "Filtrations and Martingales", sections 3.1 to 3.4, PDF pages 54 to 81. Supporting: Çinlar, chapter five, sections 5 and 7; Klebaner, sections 7.1 to 7.4, 8.2 to 8.3 and 8.9; Schilling and Partzsch, chapter 5; and, free, van Handel's lecture notes for Princeton ACM 217. Model courses: CMU 21-880, Iyer, fall 2013, lectures 1 to 5; Columbia Math G4153, Karatzas, lectures 17 to 19. Exercises: Karatzas and Shreve problems 1.2.6 to 1.2.7, 1.3.4, 1.3.21, 1.3.23 to 1.3.24, 1.4.9 and 1.4.13; Le Gall exercises 3.26 to 3.28. Proofs to write out, from the rule file: optional sampling for right-continuous uniformly integrable martingales via the discrete case; and Doob-Meyer, Karatzas and Shreve theorem 1.4.10.
+
+The course's own list for this class, list L-03, has ten exercises with full solutions in its answer key: exercise 1, right-continuous modifications are indistinguishable; exercise 2, script F T; exercise 3, the compensated Poisson process; exercise 4, hitting times of closed sets; exercise 5, submartingales characterised by bounded stopping times; exercise 6, absorption at zero; exercise 7, the supremum of a nonnegative continuous martingale; exercise 8, an original exercise on Doob-Meyer decompositions and the two Poisson brackets; exercise 9, the Laplace transform of the exit time from an interval; and exercise 10, first passage below a moving line. Exercises 1 to 3 are basic, 4 to 8 medium, 9 and 10 hard. This narration has worked through each of them in the deeper looks.
+
+Support part five: self-test. Fourteen questions, seven from the deck's self-check slide and seven from the rule file. Pause after each one; a short answer follows.
+
+Question one. Give two processes with the same finite-dimensional distributions and different suprema over t up to 1. Pause.
+
+Answer: X t identically zero, and Y t the indicator that t equals U, for U uniform on the interval from zero to 1. They are modifications of each other, so they have the same finite-dimensional distributions, but the supremum of X is zero and that of Y is 1.
+
+Question two. Which step of the proof of Doob's inequality uses right-continuity of paths? Pause.
+
+Answer: step three, which identifies the supremum over the countable dense set, containing t, with the supremum over the whole interval.
+
+Question three. In the càdlàg theorem, what is each of the two usual conditions used for? Pause.
+
+Answer: right-continuity of the filtration makes the right limits X t plus, which are script F t plus measurable, adapted; completeness puts the exceptional null set in script F zero, so that setting the process to zero there keeps it adapted.
+
+Question four. Why does the dyadic approximation of T round up? Pause.
+
+Answer: rounding up gives a time T n at least T, and the event "T n equals a grid point" is decided at that grid point. Rounding down would require knowing at a grid point that T will occur before the next one: information from the future.
+
+Question five. In the optional stopping proof, where does uniform integrability enter, and what replaces it for nonnegative supermartingales? Pause.
+
+Answer: it enters through closure by X infinity, which makes the values at the rounded times conditional expectations of one variable, hence uniformly integrable, so that Vitali turns almost sure convergence into L one convergence. For nonnegative supermartingales, Fatou's lemma replaces it, and only the inequality survives.
+
+Question six. Why is uniqueness in Doob-Meyer false without "natural"? Give the Poisson counterexample. Pause.
+
+Answer: for M equal to N minus lambda t, both M squared minus lambda t and M squared minus N are martingales, so lambda t and N are two increasing processes completing M squared to a martingale. Only lambda t is natural.
+
+Question seven. For the Poisson martingale, compute angle M and square bracket M; which one is predictable? Pause.
+
+Answer: angle M at time t is lambda t, deterministic and continuous, hence predictable. Square bracket M at time t is N t, the sum of the squared jumps, which is not predictable.
+
+Question eight. Show that two right-continuous modifications of each other are indistinguishable. Where does right-continuity enter? Pause.
+
+Answer: they agree at all rationals simultaneously, almost surely, by countability. Right-continuity extends the agreement to every t, as a limit from the right of rationals.
+
+Question nine. Prove that tau n, the ceiling of 2 to the n tau, times 2 to the minus n, is a stopping time and that tau n decreases to tau. Pause.
+
+Answer: the event "tau n at most t" equals "tau at most the largest grid point not exceeding t", which is in script F of that grid point, hence in script F t. And tau n is at least tau and within 2 to the minus n of it, and each finer grid contains the coarser one, so tau n decreases to tau.
+
+Question ten. Why is script F tau a sigma-algebra, and why is X tau script F tau measurable for progressive X? Pause.
+
+Answer: the defining condition is preserved by complements and countable unions, list L-03, exercise 2. For progressive X, the map sending s and omega to s minimum tau and omega is measurable on the interval from zero to t times omega, so X at t minimum tau is script F t measurable for each t, which gives the measurability of X tau on the event tau finite.
+
+Question eleven. Compute the Doob-Meyer decomposition of W t squared, for a Brownian motion W, and of N t squared, for a Poisson process N. Pause.
+
+Answer: W t squared equals W t squared minus t, plus t. N t squared equals a martingale plus lambda t plus 2 lambda times the integral from zero to t of N u d u.
+
+Question twelve. Give a continuous local martingale that is a supermartingale but not of class D, and explain why Doob-Meyer still applies to it locally. Pause.
+
+Answer: the rule file's example is 1 over the norm of a three-dimensional Brownian motion started away from the origin, from unit 06. Stopped at the first time it exceeds n, it is bounded, so of class D, and the decomposition applies to each stopped process; the pieces glue by uniqueness.
+
+Question thirteen. Prove that script M two c is closed in script M two. Pause.
+
+Answer: if continuous X n converge to X in script M two, Doob's inequality applied to the squares of the differences makes the suprema on each interval converge to zero in probability; a subsequence converges uniformly almost surely, and the uniform limit of continuous paths is continuous.
+
+Question fourteen. For N Poisson and tau equal to the first time N t equals k, capped at T, show that the expectation of N at tau minus lambda tau is zero. Which theorem, and which hypothesis? Pause.
+
+Answer: optional stopping for bounded stopping times, Le Gall corollary 3.23, applied to the right-continuous martingale N minus lambda t; the hypothesis used is that tau is bounded by T, so no uniform integrability check is needed.
+
+Support part six: glossary.
+
+Modification: a process equal to the original at each fixed time almost surely.
+
+Indistinguishable: equal to the original at all times simultaneously, almost surely.
+
+Progressive: jointly measurable in time and outcome on every interval from zero to t, with respect to script F t.
+
+Usual conditions: a right-continuous filtration whose initial sigma-algebra contains all null sets.
+
+Stopping time: a random time T with the event T at most t in script F t for every t.
+
+Optional time: a random time T with the event T less than t in script F t for every t.
+
+Script F T: the events decided by the stopping time T.
+
+Hitting time: the first time a process enters a given set.
+
+Càdlàg: right-continuous with left limits.
+
+Upcrossing: a passage of a path from at or below a to at or above b.
+
+Closed martingale: a martingale equal to the conditional expectations of one integrable variable.
+
+Class D: a process whose values at all finite stopping times form a uniformly integrable family.
+
+Class D L: a process whose values at stopping times bounded by a form a uniformly integrable family, for every a.
+
+Natural increasing process: an increasing process that integrates M and its left limit M minus to the same expectation, for every bounded right-continuous martingale M.
+
+Regular submartingale: one whose expectations at stopping times are continuous along increasing sequences of bounded stopping times.
+
+Compensator: the natural increasing process in the Doob-Meyer decomposition.
+
+Angle M: the compensator of M squared, the predictable bracket.
+
+Square bracket M: the quadratic variation of M, for a pure-jump martingale the sum of its squared jumps.
+
+Script M two: right-continuous square-integrable martingales started at zero, with the metric built from the L two norms at integer times.
+
+Thinning: simulating an inhomogeneous Poisson process by keeping points of a faster homogeneous one with probability rate over bound.
+
+Augmentation: the filtration obtained by adding the null sets and taking the right-continuous version.
+
+Regularisation: the passage from a supermartingale to its càdlàg modification by right limits along a countable dense set.
+
+Discrete local time: the number of visits of a random walk to zero, the predictable part of the absolute value of the walk.
+
+Five foundations: for each central result, the formal problem, the defining conditions, the assumptions and what each buys, the formal statement, and the numerical test.
+
+Support part seven: the whole topic in five lines.
+
+One: continuous time is the discrete theory on a countable dense set plus right-continuity; uncountable unions of null sets are the only enemy, and càdlàg paths defeat them.
+
+Two: under the usual conditions every supermartingale with right-continuous mean, and so every martingale, has a càdlàg modification, proved by upcrossings along a countable set and backward convergence in L one.
+
+Three: Doob's inequalities pass from finite sets to countable sets to the whole interval; for p equal to 2 the supremum of M squared costs at most 4 times the endpoint.
+
+Four: optional stopping holds for uniformly integrable right-continuous martingales, by rounding stopping times up to dyadic grids, the discrete theorem, and Vitali; "finite almost surely" alone is never enough.
+
+Five: every right-continuous submartingale of class D L is a martingale plus a unique natural increasing compensator; for the Poisson martingale the compensator of M squared is lambda t, while the realised bracket is N, and the two agree only for continuous martingales.

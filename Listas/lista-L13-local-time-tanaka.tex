@@ -1,0 +1,604 @@
+% L13 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L13-local-time-tanaka.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L13-local-time-tanaka-gabarito "\def\buildkey{}\input{lista-L13-local-time-tanaka.tex}"   (twice)
+% Numbers: python check/L13-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L13}
+\newcommand{\listatema}{L13 --- Local time, Tanaka's formula and reflected Brownian motion}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 13 (\texttt{rules/13\_local-time-tanaka.md}; the class deck is not yet on disk, so the
+rules file fixes the scope). Ten questions. Nine are book exercises (Le Gall, Karatzas--Shreve 2nd ed.), reproduced verbatim and opened by a
+source line; the results a statement relies on (Tanaka's formula, the occupation-times formula, the generalized Itô formula, the
+Dambis--Dubins--Schwarz theorem) follow in \emph{Referenced material} blocks. One is an original exercise (expected local times and three
+estimators), marked \emph{Origin}. \textbf{Convention} (Le Gall): $\sgn(x)=\mathbf 1_{\{x>0\}}-\mathbf 1_{\{x\le0\}}$ and
+$|X_t-a|=|X_0-a|+\int_0^t\sgn(X_s-a)dX_s+L^a_t(X)$, so $E L^0_t(B)=\sqrt{2t/\pi}$; Karatzas--Shreve's semimartingale local time is
+$\Lambda=\frac12L$. Difficulty: Questions 1, 2, 3 basic; 4, 5, 6, 7, 8 medium; 9 and 10 hard. Every number in the solutions is reproduced by
+\texttt{Listas/check/L13-check.py}.\par}
+
+\noindent{\small\textbf{Referenced material shared by Questions 1 and 3--10} (Le Gall, \textit{Brownian Motion, Martingales, and Stochastic
+Calculus}, GTM 274, ch.~9, verbatim). \textbf{Proposition 9.2} (printed p.~237) \emph{Let $X$ be a continuous semimartingale and $a\in\mathbb R$.
+There exists an increasing process $(L^a_t(X))_{t\ge0}$ such that the following three identities hold:}
+\begin{align*}
+|X_t-a|&=|X_0-a|+\int_0^t\sgn(X_s-a)\,dX_s+L^a_t(X),\tag{9.5}\\
+(X_t-a)^+&=(X_0-a)^++\int_0^t\mathbf 1_{\{X_s>a\}}\,dX_s+\frac12L^a_t(X),\tag{9.6}\\
+(X_t-a)^-&=(X_0-a)^--\int_0^t\mathbf 1_{\{X_s\le a\}}\,dX_s+\frac12L^a_t(X).\tag{9.7}
+\end{align*}
+\emph{The increasing process $(L^a_t(X))_{t\ge0}$ is called the local time of $X$ at level $a$. Furthermore, for every stopping time $T$, we have
+$L^a_t(X^T)=L^a_{t\wedge T}(X)$.} \textbf{Proposition 9.3} \emph{Let $X$ be a continuous semimartingale and let $a\in\mathbb R$. Then a.s.\ the random
+measure $d_sL^a_s(X)$ is supported on $\{s\ge0:X_s=a\}$.} \textbf{Theorem 9.4} (printed p.~239) \emph{The process $(L^a(X),a\in\mathbb R)$ with values
+in $C(\mathbb R_+,\mathbb R_+)$ has a càdlàg modification, which we consider from now on and for which we keep the same notation
+$(L^a(X),a\in\mathbb R)$. Furthermore, if $L^{a-}(X)=(L^{a-}_t(X))_{t\ge0}$ denotes the left limit of $b\to L^b(X)$ at $a$, we have for every
+$t\ge0$, $L^a_t(X)-L^{a-}_t(X)=2\int_0^t\mathbf 1_{\{X_s=a\}}dV_s$ (9.8). In particular, if $X$ is a continuous local martingale, the process
+$(L^a_t(X))_{a\in\mathbb R,t\ge0}$ has jointly continuous sample paths.} ($X=M+V$ is the canonical decomposition.) \textbf{Theorem 9.6
+(Generalized Itô formula)} (printed p.~244) \emph{Let $f$ be a difference of convex functions on $\mathbb R$. Then, for every $t\ge0$,
+$f(X_t)=f(X_0)+\int_0^tf'_-(X_s)\,dX_s+\frac12\int_{\mathbb R}L^a_t(X)f''(da)$.} \textbf{Corollary 9.7 (Density of occupation time formula)}
+(printed p.~245) \emph{We have almost surely, for every $t\ge0$ and every nonnegative measurable function $\varphi$ on $\mathbb R$,
+$\int_0^t\varphi(X_s)\,d\langle X,X\rangle_s=\int_{\mathbb R}\varphi(a)L^a_t(X)\,da$.} \textbf{Theorem 9.14 (Lévy)} (printed p.~252) \emph{The two
+processes $(S_t,S_t-B_t)_{t\ge0}$ and $(L^0_t(B),|B_t|)_{t\ge0}$ have the same distribution}, where $S_t=\sup_{s\le t}B_s$ and $B$ is a BM from 0.\par}
+
+% =============================================================================
+\bloco{1}{Tanaka's formula and the generalized Itô formula}{Le Gall \S9.1--9.2, KS \S3.7 \,\textbullet\, Questions 1--3}
+
+% ---------------------------------------------------------------- Q1
+\questao{Expected local times, the Meyer formula for $(W-K)^+$, and three estimators.}
+\origem{original exercise on Tanaka's formula, the Meyer--Itô formula and approximations of local time, built on
+rules/13\_local-time-tanaka.md (``Tanaka's formula'', ``Skorokhod problem and reflected BM'', ``Approximations'', ``Code patterns''); Le Gall
+\S9.1--9.3 (printed pp.~237--252).}
+
+Let $W$ be a BM from 0 and $L^a_t=L^a_t(W)$.
+\begin{enumerate}[label=(\alph*)]
+\item Compute $EL^0_t$ from (9.5), and show $EL^a_t=E|W_t-a|-|a|=\int_0^tp_s(a)\,ds$ with $p_s$ the $N(0,s)$ density.
+\item Write $(W_T-K)^+$ by (9.6) and deduce $E[\frac12L^K_T]=E(W_T-K)^+-(-K)^+$; give the closed form and its value for $T=1$, $K=0.5$.
+\item Using Theorem 9.14, give the law of $L^0_1$ and $P(L^0_1>1)$.
+\item On simulated paths ($2^{14}$ steps on $[0,1]$, 400 paths) compare the occupation estimator $\frac1{2\epsilon}\int_0^1\mathbf 1_{\{|W_s|<\epsilon\}}ds$
+($\epsilon=0.02$), the Tanaka estimator $|W_1|-\int_0^1\sgn(W_s)dW_s$ (Itô sums), and the down-crossing estimator $2\epsilon D^\epsilon_1$. Explain the
+results.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\varphi,\Phi$: standard normal density and c.d.f.; $D^\epsilon_t$: number of down-crossings of $[0,\epsilon]$ by $W$ before $t$.
+\end{notacao}
+
+\passo{1 (a)}{The integrand in (9.5) is bounded, so $\int_0^t\sgn(W_s-a)dW_s$ is an $L^2$ martingale with mean 0. Hence $EL^a_t=E|W_t-a|-|a|$,
+and $EL^0_t=E|W_t|=\sqrt{2t/\pi}$. Taking expectations in the occupation formula with $\varphi\ge0$ (Tonelli):
+$\int\varphi(a)EL^a_tda=E\int_0^t\varphi(W_s)ds=\int\varphi(a)\int_0^tp_s(a)ds\,da$; both $a\mapsto EL^a_t$ (continuous, from the explicit formula) and
+$a\mapsto\int_0^tp_s(a)ds$ are continuous, so they agree everywhere.}
+
+\passo{2 (b)}{(9.6) with $a=K$: $(W_T-K)^+=(-K)^++\int_0^T\mathbf 1_{\{W_s>K\}}dW_s+\frac12L^K_T$. The integral has mean 0, so
+\begin{equation}
+E\bigl[\tfrac12L^K_T\bigr]=E(W_T-K)^+-(-K)^+,\qquad E(W_T-K)^+=\sqrt T\,\varphi\bigl(K/\sqrt T\bigr)-K\bigl(1-\Phi(K/\sqrt T)\bigr).
+\end{equation}
+For $T=1$, $K=0.5$: $E(W_1-0.5)^+=0.352065-0.5\cdot0.308538=0.1977966$, so $E\frac12L^{0.5}_1=0.1977966$ and $EL^{0.5}_1=0.3955931=\int_0^1p_s(0.5)ds$.
+(The time value of an at-the-money-forward Bachelier call is half the expected local time at the strike.)}
+
+\passo{3 (c)}{By Theorem 9.14, $L^0_1\overset d=S_1\overset d=|B_1|$ (reflection principle), so $L^0_1$ has density $\sqrt{2/\pi}e^{-x^2/2}$ on $\mathbb R_+$ and
+$P(L^0_1>1)=2(1-\Phi(1))=0.3173105$.}
+
+\passo{4 (d)}{Observed means (seed 37): occupation $0.8086$ (s.e.\ $0.0289$), Tanaka $0.8240$ (s.e.\ $0.0299$), both consistent with $\sqrt{2/\pi}=0.7978846$, and
+the two estimators are strongly correlated path by path (same local time). The down-crossing estimator gives $0.5470$: it is biased low because
+with $\sqrt{\Delta t}=0.0078$ not small compared with $\epsilon=0.02$ the discretised path misses crossings that the continuous path makes between grid
+points. The occupation estimator needs $\Delta t\ll\epsilon^2$ ($\Delta t/\epsilon^2=0.15$ here); the down-crossing one needs $\sqrt{\Delta t}\ll\epsilon$, which is far
+more demanding. The normalisation $2\epsilon D^\epsilon$ is the right one for $L$ with $E L^0_t=\sqrt{2t/\pi}$ (it converges to $0.80$ as the grid is refined
+for fixed $\epsilon$).}
+
+\par\smallskip\noindent\textbf{Answer.} $EL^a_t=E|W_t-a|-|a|=\int_0^tp_s(a)ds$, $EL^0_t=\sqrt{2t/\pi}$; $E\frac12L^K_T=E(W_T-K)^+-(-K)^+$ ($=0.1977966$ for $T=1$, $K=0.5$);
+$L^0_1\overset d=|N|$, $P(L^0_1>1)=0.3173$; occupation and Tanaka estimators agree with theory, down-crossings are badly biased on a coarse grid.
+\refbib{rules/13 ``Tanaka's formula'', ``Common pitfalls'' ($\epsilon$-occupation grid; conventions), ``Code patterns''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Itô's formula for $f$ with absolutely continuous derivative.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~3, Problem 7.3, printed
+p.~219 [PDF p.~242]; solution in the book's ``Solutions to Selected Problems'', \S3.8, printed p.~235 [PDF p.~258].}
+
+\textbf{7.3 Problem.} Let $X$ be a continuous semimartingale with decomposition (7.1) and let $f:\mathbb R\to\mathbb R$ be a function whose derivative
+is absolutely continuous. Then $f''$ exists Lebesgue-almost everywhere, and we have the Itô formula:
+\[f(X_t)=f(X_0)+\int_0^tf'(X_s)\,dM_s+\int_0^tf'(X_s)\,dV_s+\frac12\int_0^tf''(X_s)\,d\langle M\rangle_s;\quad0\le t<\infty,\ \text{a.s. }P .\]
+
+\begin{refmaterial}
+KS printed pp.~218--219. ``Let $X_t=X_0+M_t+V_t$; $0\le t<\infty$ (7.1) be a continuous semimartingale, where $M=\{M_t,\mathcal F_t;\ 0\le t<\infty\}$
+is in $\mathcal M^{c,\mathrm{loc}}$, $V=\{V_t,\mathcal F_t;\ 0\le t<\infty\}$ is the difference of continuous, nondecreasing, adapted processes with
+$V_0=0$ a.s., and $\{\mathcal F_t\}$ satisfies the usual conditions.'' \textbf{7.1 Theorem.} \emph{Let $X$ be a continuous semimartingale of the form
+(7.1) on some probability space $(\Omega,\mathcal F,P)$. There exists then a semimartingale local time for $X$, i.e., a nonnegative random field
+$\Lambda=\{\Lambda_t(a,\omega);(t,a)\in[0,\infty)\times\mathbb R,\omega\in\Omega\}$ such that the following hold:} [\dots] \emph{(iii) For every Borel-measurable
+$k:\mathbb R\to[0,\infty)$, the identity $\int_0^tk(X_s(\omega))\,d\langle M\rangle_s(\omega)=2\int_{-\infty}^\infty k(a)\Lambda_t(a,\omega)\,da$; $0\le t<\infty$ (7.3)
+holds for $P$-a.e.\ $\omega\in\Omega$.} [\dots] \emph{(v) For every convex function $f:\mathbb R\to\mathbb R$, we have the generalized change of variable
+formula $f(X_t)=f(X_0)+\int_0^tD^-f(X_s)dM_s+\int_0^tD^-f(X_s)dV_s+\int_{-\infty}^\infty\Lambda_t(a)\mu(da)$; $0\le t<\infty$, a.s.\ $P$ (7.4), where $D^-f$ is
+the left-hand derivative in (6.40) and $\mu$ is the second derivative measure (6.47).} \textbf{7.2 Corollary.} \emph{If $f:\mathbb R\to\mathbb R$ is a linear
+combination of convex functions, (7.4) still holds. Now $\mu$ defined by (6.47) is a signed measure, finite on each bounded subinterval of $\mathbb R$.}
+((6.47): $\mu([a,b))=D^-f(b)-D^-f(a)$, $a<b$.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $g$: a Borel version of $f''$, locally integrable, with $f'(x)=f'(0)+\int_0^xg(y)dy$; $g^\pm$ its positive and negative parts.
+\end{notacao}
+
+\passo{1 ($f$ is a difference of convex functions)}{Put $f_1(x)=f(0)+f'(0)x+\int_0^x\int_0^yg^+(z)dz\,dy$ and $f_2(x)=\int_0^x\int_0^yg^-(z)dz\,dy$ (with the
+usual orientation for $x<0$). Both are $C^1$ with nondecreasing derivatives, hence convex, and $f=f_1-f_2$. Since $f\in C^1$, $D^-f=f'$, and
+$\mu([a,b))=f'(b)-f'(a)=\int_a^bg(y)dy$: $\mu(da)=g(a)\,da$, finite on bounded intervals.}
+
+\passo{2 (generalized Itô)}{Corollary 7.2 gives $f(X_t)=f(X_0)+\int_0^tf'(X_s)dM_s+\int_0^tf'(X_s)dV_s+\int\Lambda_t(a)g(a)da$. The last integral converges
+absolutely: $a\mapsto\Lambda_t(a)$ is bounded (it is RCLL in $a$) and vanishes outside $[\min_{s\le t}X_s,\max_{s\le t}X_s]$ (by (7.3) with $k$ the indicator of a
+set disjoint from the range), and $g$ is integrable on that compact interval.}
+
+\passo{3 (occupation formula)}{By (7.3) with $k=g^+$ and $k=g^-$ (nonnegative Borel), $\int\Lambda_t(a)g^\pm(a)da=\frac12\int_0^tg^\pm(X_s)d\langle M\rangle_s$, both finite by
+Step 2. Subtracting: $\int\Lambda_t(a)g(a)da=\frac12\int_0^tg(X_s)d\langle M\rangle_s$, which is the claimed formula.}
+
+\passo{4 (the version of $f''$ does not matter)}{If $g=\tilde g$ off a Lebesgue-null set $N$, (7.3) with $k=\mathbf 1_N$ gives $\int_0^t\mathbf 1_N(X_s)d\langle M\rangle_s=2\int_N\Lambda_t(a)da=0$:
+the time $X$ spends in $N$ is $d\langle M\rangle$-null, so $\int f''(X_s)d\langle M\rangle_s$ is well defined although $f''$ is only defined a.e.}
+
+\par\smallskip\noindent\textbf{Answer.} $f$ is a difference of convex $C^1$ functions with $\mu=f''(a)da$; Corollary 7.2 plus the occupation formula (7.3) (with
+KS's factor 2, $\Lambda=\frac12L$) turn $\int\Lambda_t(a)\mu(da)$ into $\frac12\int f''(X_s)d\langle M\rangle_s$. Same route as the book's solution.
+\refbib{rules/13 ``Itô--Tanaka / Meyer formula'' (Itô's formula is the case $f''(da)=f''(a)da$); KS \S3.7; Le Gall Theorem 9.6.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Local times of $f(X)$ for increasing $f$.}
+\fonte{J.-F. Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus} (Springer, GTM 274, 2016), ch.~9, Exercise 9.16, printed
+p.~255 [PDF p.~266]; no answer given in the book.}
+
+\textbf{Exercise 9.16} Let $f:\mathbb R\longrightarrow\mathbb R$ be a monotone increasing function, and assume that $f$ is a difference of convex functions.
+Let $X$ be a semimartingale and consider the semimartingale $Y_t=f(X_t)$. Prove that, for every $a\in\mathbb R$,
+\[L^a_t(Y)=f'_+(a)\,L^a_t(X),\quad L^{a-}_t(Y)=f'_-(a)\,L^{a-}_t(X).\]
+In particular, if $X$ is a Brownian motion, the local times of $f(X)$ are continuous in the space variable if and only if $f$ is continuously
+differentiable.
+
+\begin{refmaterial}
+The shared block above (Propositions 9.2--9.3, Theorems 9.4, 9.6). \emph{Remark on the statement:} on the left-hand sides the level must be
+$f(a)$ (the local time of $Y$ at the point $Y$ visits when $X$ visits $a$); as printed, with level $a$, the identity fails already for $f(x)=x+1$.
+We prove $L^{f(a)}_t(Y)=f'_+(a)L^a_t(X)$ and $L^{f(a)-}_t(Y)=f'_-(a)L^{a-}_t(X)$, for $f$ \emph{strictly} increasing (if $f$ is constant on an interval
+$[a_1,a_2]$ the level $f(a_1)$ is shared by all $a\in[a_1,a_2]$ and no formula of this type can hold).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $c=f(a)$; $f''(db)$: the (signed, locally finite) second-derivative measure of $f$; $X$ continuous (Le Gall's semimartingales are continuous).
+\end{notacao}
+
+\passo{1 (two expansions of $(Y_t-c)^+$)}{(i) Tanaka (9.6) for $Y$: $(Y_t-c)^+=(Y_0-c)^++\int_0^t\mathbf 1_{\{Y_s>c\}}dY_s+\frac12L^c_t(Y)$. (ii) $(Y-c)^+=h(X)$
+with $h(x)=(f(x)-c)\mathbf 1_{\{x>a\}}$ ($f$ strictly increasing): $h$ is a difference of convex functions with $h'_-(x)=f'_-(x)\mathbf 1_{\{x>a\}}$
+($h'_-(a)=0$) and $h''(db)=f'_+(a)\delta_a(db)+\mathbf 1_{\{b>a\}}f''(db)$ (the jump $f'_+(a)-0$ of $h'$ at $a$). Theorem 9.6:
+\begin{equation}
+(Y_t-c)^+=(Y_0-c)^++\int_0^t\mathbf 1_{\{X_s>a\}}f'_-(X_s)dX_s+\frac12f'_+(a)L^a_t(X)+\frac12\int_{(a,\infty)}L^b_t(X)f''(db).
+\end{equation}}
+
+\passo{2 (the $dY$ integral)}{By Theorem 9.6, $Y_t=Y_0+\int_0^tf'_-(X_s)dX_s+\frac12\int L^b_t(X)f''(db)$, and $\{Y_s>c\}=\{X_s>a\}$. Hence
+\begin{equation}
+\int_0^t\mathbf 1_{\{Y_s>c\}}dY_s=\int_0^t\mathbf 1_{\{X_s>a\}}f'_-(X_s)dX_s+\frac12\int\Bigl(\int_0^t\mathbf 1_{\{X_s>a\}}d_sL^b_s(X)\Bigr)f''(db).
+\end{equation}
+(The interchange is Fubini for the finite-variation part, justified exactly as (9.15) in the proof of Theorem 9.6.) By Proposition 9.3, for each $b$,
+$d_sL^b_s$ lives on $\{X_s=b\}$, so the inner integral is $\mathbf 1_{\{b>a\}}L^b_t(X)$ a.s.; by Fubini on $\Omega\times\mathbb R$ (the inner integral is jointly
+measurable thanks to the càdlàg modification in $b$) this holds for $|f''|$-a.e.\ $b$ simultaneously, a.s.}
+
+\passo{3 (right local time)}{Comparing Steps 1--2: $\frac12L^c_t(Y)=\frac12f'_+(a)L^a_t(X)$, i.e.\ $L^{f(a)}_t(Y)=f'_+(a)L^a_t(X)$.}
+
+\passo{4 (left local time)}{Let $b\uparrow a$. Then $f(b)\uparrow f(a)$ strictly, so $L^{f(b)}_t(Y)\to L^{f(a)-}_t(Y)$; and $f'_+(b)\to f'_-(a)$ (left limits of the
+right derivative of a convex function, hence of a difference of convex functions, give the left derivative), $L^b_t(X)\to L^{a-}_t(X)$. Step 3 at
+level $b$ gives $L^{f(a)-}_t(Y)=f'_-(a)L^{a-}_t(X)$.}
+
+\passo{5 (Brownian case)}{For $X=B$, $L^a_t(B)$ is jointly continuous, so $L^{f(a)}_t(Y)-L^{f(a)-}_t(Y)=(f'_+(a)-f'_-(a))L^a_t(B)$, and $P(L^a_t(B)>0)>0$ for
+$t>0$. If $f\in C^1$, $a\mapsto f'(a)L^a_t(B)$ is continuous and $f$ is a homeomorphism onto its range, so $c\mapsto L^c_t(Y)$ is continuous on the range;
+off the closed range $L^c_t(Y)=0$ (Remark after Theorem 9.6), and at a finite endpoint $\sup f$ (not attained) $L^{f(a)}_t(Y)=f'(a)L^a_t(B)=0$ for $a>\max_{s\le t}B_s$.
+Conversely, if $f$ is not $C^1$ then (a difference of convex functions with $f'_+=f'_-$ everywhere has a derivative that is both right- and
+left-continuous) there is $a$ with $f'_+(a)\ne f'_-(a)$, and the local times of $Y$ jump at $f(a)$ with positive probability.}
+
+\par\smallskip\noindent\textbf{Answer.} $L^{f(a)}_t(f(X))=f'_+(a)L^a_t(X)$ and $L^{f(a)-}_t(f(X))=f'_-(a)L^{a-}_t(X)$ ($f$ strictly increasing; the book's
+$L^a_t(Y)$ should read $L^{f(a)}_t(Y)$). For Brownian $X$, $c\mapsto L^c(f(B))$ is continuous iff $f\in C^1$; e.g.\ $f(x)=x\mathbf 1_{x\ge0}/\alpha+x\mathbf 1_{x<0}/\beta$
+(Question 9) gives a jump at 0.
+\refbib{rules/13 ``Regularity in $a$'' (jumps in $a$ come from the FV part); Le Gall \S9.2.}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Support, time change and occupation}{Le Gall \S9.2--9.4 \,\textbullet\, Questions 4--8}
+
+% ---------------------------------------------------------------- Q4
+\questao{The support property holds for all levels simultaneously.}
+\fonte{Le Gall, ch.~9, Exercise 9.19, printed p.~256 [PDF p.~267]; no answer given.}
+
+\textbf{Exercise 9.19} Let $X$ be a continuous semimartingale. Show that the property
+\[\operatorname{supp}(d_sL^a_s(X))\subset\{s\ge0:X_s=a\}\]
+holds simultaneously for all $a\in\mathbb R$, outside a single set of probability zero.
+
+\begin{refmaterial}
+The shared block (Proposition 9.3: for each fixed $a$, a.s.; Theorem 9.4: càdlàg modification in $a$, for the topology of uniform convergence on
+compact sets in $t$).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item For an increasing continuous $\ell$, $\operatorname{supp}(d\ell)\subseteq F$ ($F$ closed) iff $\ell$ is constant on every interval $[u,v]$ disjoint from $F$.
+\end{notacao}
+
+\passo{1 (a countable family)}{Let $\Omega_0$ be the event on which $a\mapsto L^a(X)$ is càdlàg in $C(\mathbb R_+,\mathbb R_+)$ (Theorem 9.4) and, for every rational
+$q$, $\operatorname{supp}(d_sL^q_s)\subseteq\{X=q\}$ (Proposition 9.3). It is a countable intersection of almost sure events: $P(\Omega_0)=1$.}
+
+\passo{2 (every level)}{Fix $\omega\in\Omega_0$, $a\in\mathbb R$, and $0\le u<v$ with $X_s\ne a$ for all $s\in[u,v]$. By continuity $X([u,v])$ is compact, so
+$\delta=\operatorname{dist}(a,X([u,v]))>0$. For rational $q\in(a,a+\delta)$, $X_s\ne q$ on $[u,v]$, hence $L^q_v=L^q_u$. Right-continuity of $q\mapsto L^q$
+(uniformly on $[0,v]$) gives $L^a_v-L^a_u=\lim_{q\downarrow a}(L^q_v-L^q_u)=0$. The open set $\{s:X_s\ne a\}$ is a countable union of open intervals, each
+exhausted by compact subintervals, so $d_sL^a_s$ gives it zero mass.}
+
+\par\smallskip\noindent\textbf{Answer.} On the single event $\Omega_0$ (Proposition 9.3 for rational levels plus the càdlàg modification), the support property holds for
+every $a$: local times at irrational levels are right limits of local times at rational ones, and ``$X$ stays away from $a$ on $[u,v]$'' is an open
+condition in $a$.
+\refbib{rules/13 ``Tanaka's formula'' (support property); Le Gall Proposition 9.3, Theorem 9.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The inclusion can be strict at a random level.}
+\fonte{Le Gall, ch.~9, Exercise 9.20, printed p.~256 [PDF p.~267]; no answer given.}
+
+\textbf{Exercise 9.20} Let $B$ be a Brownian motion started from 0. Show that a.s.\ there exists an $a\in\mathbb R$ such that the inclusion
+$\operatorname{supp}(d_sL^a_s(B))\subset\{s\ge0:B_s=a\}$ is not an equality. (\emph{Hint}: Consider the maximal value of $B$ over $[0,1]$.)
+
+\begin{refmaterial}
+The shared block (Theorem 9.4: $(L^a_t(B))$ jointly continuous; Corollary 9.7; Exercise 9.19 = Question 4).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $a^*=\max_{s\le1}B_s$, $\rho$: a time in $[0,1]$ with $B_\rho=a^*$.
+\end{notacao}
+
+\passo{1 ($\rho$ is interior)}{A.s.\ $a^*>0=B_0$ and $a^*>B_1$ (both by $P(S_1=B_1)=P(S_1=0)=0$, e.g.\ from Lévy's theorem $S_1-B_1\overset d=|B_1|$), so $\rho\in(0,1)$.}
+
+\passo{2 ($L^{a^*}$ vanishes on $[0,1]$)}{For $t\le1$ and $b>a^*$, the occupation formula with $\varphi=\mathbf 1_{(a^*,\infty)}$ gives
+$\int_{a^*}^\infty L^b_t\,db=\int_0^t\mathbf 1_{\{B_s>a^*\}}ds=0$, so $L^b_t=0$ for a.e.\ $b>a^*$, hence for all $b>a^*$ by continuity, and $L^{a^*}_t=\lim_{b\downarrow a^*}L^b_t=0$
+(joint continuity, Theorem 9.4). Thus $t\mapsto L^{a^*}_t$ is identically 0 on $[0,1]$, and $d_sL^{a^*}_s$ gives no mass to the open set $[0,1)$.}
+
+\passo{3 (strict inclusion)}{$\operatorname{supp}(d_sL^{a^*}_s)\subseteq[1,\infty)$ (closed support of a measure not charging $[0,1)$), while $\rho\in\{s:B_s=a^*\}\cap(0,1)$. So
+$\rho$ belongs to the level set but not to the support. (This uses the bicontinuous version, so that $L^a$ is defined for the random level $a=a^*$.)}
+
+\par\smallskip\noindent\textbf{Answer.} At $a=\max_{[0,1]}B$ the level set contains the (interior) time of the maximum, but $L^a\equiv0$ on $[0,1]$: one-sided visits
+create no local time. For a \emph{fixed} level $a$, equality holds a.s.\ (every visit to $a$ is two-sided), which is why the exceptional level must be
+random.
+\refbib{rules/13 ``Occupation-times formula'', ``Regularity in $a$''; Le Gall \S9.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Additive functionals of an integrable function grow like $\sqrt t$.}
+\fonte{Le Gall, ch.~9, Exercise 9.23, printed p.~257 [PDF p.~268]; no answer given.}
+
+\textbf{Exercise 9.23} Let $g:\mathbb R\longrightarrow\mathbb R$ be a real integrable function ($\int_{\mathbb R}|g(x)|dx<\infty$). Let $B$ be a Brownian motion started
+from 0, and set
+\[A_t=\int_0^tg(B_s)\,ds .\]
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Justify the fact that the integral defining $A_t$ makes sense, and verify that, for every $c>0$ and every $u\ge0$, $A_{c^2u}$ has the same
+distribution as
+\[c^2\int_0^ug(cB_s)\,ds .\]
+\item Prove that
+\[\frac1{\sqrt t}A_t\xrightarrow[t\to\infty]{(d)}\Bigl(\int g(x)\,dx\Bigr)|N|,\]
+where $N$ is $\mathcal N(0,1)$.
+\end{enumerate}
+
+\begin{refmaterial}
+The shared block (Corollary 9.7, Theorems 9.4 and 9.14).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $L^a_t=L^a_t(B)$, jointly continuous; $L^*_t=\sup_aL^a_t<\infty$ (continuous with compact support in $a$).
+\end{notacao}
+
+\passo{1 (question 1)}{$g$ is only defined a.e.; by the occupation formula (applied to $|g|$, and to $\mathbf 1_N$ for a null set $N$)
+$\int_0^t|g(B_s)|ds=\int|g(a)|L^a_tda\le L^*_t\|g\|_1<\infty$ a.s., and changing $g$ on a null set does not change $A_t$. Scaling: $(B_{c^2s})_{s\ge0}\overset d=(cB_s)_{s\ge0}$, and
+$A_{c^2u}=\int_0^{c^2u}g(B_r)dr=c^2\int_0^ug(B_{c^2s})ds$ is the same measurable functional of $(B_{c^2s})_s$ as $c^2\int_0^ug(cB_s)ds$ is of $(cB_s)_s$.}
+
+\passo{2 (question 2)}{With $c=\sqrt t$, $u=1$ and the occupation formula for $(B_s)_{s\le1}$:
+\begin{equation}
+\frac{A_t}{\sqrt t}\overset d=\sqrt t\int_0^1g(\sqrt tB_s)ds=\sqrt t\int g(\sqrt t\,a)L^a_1da=\int g(b)\,L^{b/\sqrt t}_1\,db .
+\end{equation}
+As $t\to\infty$, $L^{b/\sqrt t}_1\to L^0_1$ for every $b$ (continuity in $a$), and $|g(b)L^{b/\sqrt t}_1|\le|g(b)|L^*_1$, integrable: by dominated convergence the
+right side converges a.s.\ to $(\int g)L^0_1$. Almost sure convergence of variables with the same laws as $A_t/\sqrt t$ gives convergence in distribution of
+$A_t/\sqrt t$; finally $L^0_1\overset d=S_1\overset d=|N|$ (Theorem 9.14).}
+
+\passo{3 (check)}{For $g=\mathbf 1_{[0,1]}$, $EA_t/\sqrt t\to E|N|=\sqrt{2/\pi}=0.79788$; the check script computes $EA_t=\int_0^t(\Phi(1/\sqrt s)-\frac12)ds$ and finds the
+ratio within $0.08$, $0.008$, $0.0008$ of the limit for $t=10^2,10^4,10^6$.}
+
+\par\smallskip\noindent\textbf{Answer.} $A_t$ is a.s.\ finite by the occupation formula; $A_{c^2u}\overset d=c^2\int_0^ug(cB_s)ds$; and
+$A_t/\sqrt t\overset d=\int g(b)L^{b/\sqrt t}_1db\to(\int g)L^0_1\overset d=(\int g)|N|$. (One-dimensional analogue of the Kallianpur--Robbins law; for $\int g=0$
+the normalisation $t^{1/4}$ is the right one.)
+\refbib{rules/13 ``Occupation-times formula'', ``Skorokhod problem and reflected BM'' (Lévy's theorem); Le Gall \S9.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{Time spent positive: the time-changed path is a reflected Brownian motion.}
+\fonte{Le Gall, ch.~9, Exercise 9.21, printed p.~256 [PDF p.~267]; no answer given.}
+
+\textbf{Exercise 9.21} Let $B$ be a Brownian motion started from 0. Note that
+\[\int_0^\infty\mathbf 1_{\{B_s>0\}}ds=\infty\]
+a.s.\ and set, for every $t\ge0$,
+\[A_t=\int_0^t\mathbf 1_{\{B_s>0\}}ds\ ,\quad\sigma_t=\inf\{s\ge0:A_s>t\}.\]
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Verify that the process
+\[\gamma_t=\int_0^{\sigma_t}\mathbf 1_{\{B_s>0\}}dB_s\]
+is a Brownian motion in an appropriate filtration.
+\item Show that the process $\Lambda_t=L^0_{\sigma_t}(B)$ has nondecreasing and continuous sample paths, and that the support of the measure $d_s\Lambda_s$
+is contained in $\{s:B_{\sigma_s}=0\}$.
+\item Show that the process $(B_{\sigma_t})_{t\ge0}$ has the same distribution as $(|B_t|)_{t\ge0}$.
+\end{enumerate}
+
+\begin{refmaterial}
+The shared block (Tanaka (9.6); Theorem 9.14). \textbf{Theorem 5.13 (Dambis--Dubins--Schwarz)} (printed p.~121): \emph{Let $M$ be a continuous local
+martingale such that $\langle M,M\rangle_\infty=\infty$ a.s. There exists a Brownian motion $(\beta_s)_{s\ge0}$ such that a.s.\ $\forall t\ge0$,
+$M_t=\beta_{\langle M,M\rangle_t}$.} In the proof, $\beta_r=M_{\tau_r}$ with $\tau_r=\inf\{t\ge0:\langle M,M\rangle_t>r\}$, a BM in the filtration
+$(\mathcal F_{\tau_r})$ (Remark (ii): ``The Brownian motion $\beta$ is not adapted with respect to the filtration $(\mathcal F_t)$, but with respect to a
+`time-changed' filtration'').
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $N_u=\int_0^u\mathbf 1_{\{B_s>0\}}dB_s$, $\langle N\rangle=A$; $X_t=B_{\sigma_t}$; Skorokhod lemma (rules/13): if $z=y+k\ge0$, $k$ continuous nondecreasing,
+$k(0)=0$, $\int\mathbf 1_{\{z>0\}}dk=0$, then $k(t)=\max_{s\le t}(-y(s))^+$.
+\end{notacao}
+
+\passo{1 (question 1)}{$N$ is a continuous local martingale with $\langle N\rangle_\infty=A_\infty=\infty$, and $\sigma_t$ is exactly the inverse
+$\tau_t=\inf\{u:\langle N\rangle_u>t\}$ of Theorem 5.13. So $\gamma_t=N_{\sigma_t}$ is a BM in the filtration $\mathcal G_t=\mathcal F_{\sigma_t}$.}
+
+\passo{2 (position at $\sigma$)}{$A_{\sigma_t}=t$ and $A>t$ just after $\sigma_t$, so $B$ is not a.e.\ $\le0$ on $(\sigma_t,\sigma_t+\epsilon)$: $X_t=B_{\sigma_t}\ge0$. If $\sigma$ jumps at $t$,
+$A$ is constant on $[\sigma_{t-},\sigma_t]$, so $B\le0$ there, while $B\ge0$ at both ends (as just shown, and by $A$ increasing just before $\sigma_{t-}$): $B=0$ at
+$\sigma_{t-}$ and $\sigma_t$.}
+
+\passo{3 (question 2)}{Tanaka (9.6) at $a=0$: $B^+_u=N_u+\frac12L^0_u$, hence $\Lambda_t=2(B^+_{\sigma_t}-\gamma_t)=2(X_t-\gamma_t)$. $\Lambda$ is nondecreasing ($\sigma$ and $L^0$ are).
+$\gamma$ is continuous, and $t\mapsto B^+_{\sigma_t}$ is continuous: $\sigma$ is right-continuous and at its jumps $B^+$ takes the value 0 at both ends (Step 2). So $\Lambda$
+is continuous. If $X_s>0$ on $[u,v]$, then $\sigma$ has no jump in $[u,v]$ (Step 2), hence maps $[u,v]$ onto $[\sigma_u,\sigma_v]$, where $B>0$; $L^0$ is constant there
+(Proposition 9.3), so $\Lambda_v=\Lambda_u$: $\operatorname{supp}(d\Lambda)\subseteq\{s:X_s=0\}$.}
+
+\passo{4 (question 3)}{$X=\gamma+\frac12\Lambda\ge0$, $\frac12\Lambda$ continuous nondecreasing with $\Lambda_0=L^0_{\sigma_0}=0$ ($\sigma_0=0$ since $A_s>0$ for $s>0$), increasing only
+on $\{X=0\}$. By the Skorokhod lemma $X_t=\gamma_t+\max_{s\le t}(-\gamma_s)^+$. Likewise Tanaka (9.5) gives $|B|=\beta+L^0(B)$ with $\beta=\int\sgn(B)dB$ a BM (Lévy)
+and $L^0(B)$ increasing only on $\{|B|=0\}$, so $|B_t|=\beta_t+\max_{s\le t}(-\beta_s)^+$. The same measurable map applied to two Brownian motions:
+$(X_t)_t\overset d=(|B_t|)_t$.}
+
+\par\smallskip\noindent\textbf{Answer.} $\gamma$ is a $(\mathcal F_{\sigma_t})$-BM (Dambis--Dubins--Schwarz); $\Lambda=2(B^+\circ\sigma-\gamma)$ is continuous, nondecreasing, carried by
+$\{B\circ\sigma=0\}$; the Skorokhod representation shows $B\circ\sigma\overset d=|B|$ --- cutting out the negative excursions of $B$ leaves a reflected BM.
+\refbib{rules/13 ``Skorokhod problem and reflected BM''; Le Gall \S9.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Local times of a time-changed Brownian motion.}
+\fonte{Le Gall, ch.~9, Exercise 9.17, printed p.~256 [PDF p.~267]; no answer given.}
+
+\textbf{Exercise 9.17} Let $M$ be a continuous local martingale such that $\langle M,M\rangle_\infty=\infty$ a.s., and let $B$ be the Brownian motion associated
+with $M$ via the Dambis--Dubins--Schwarz theorem (Theorem 5.13). Prove that, a.s.\ for every $a\ge0$ and $t\ge0$,
+\[L^a_t(M)=L^a_{\langle M,M\rangle_t}(B).\]
+
+\begin{refmaterial}
+Theorem 5.13, quoted in Question 7; the shared block (Tanaka (9.5), Theorem 9.4).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\tau_r=\inf\{t:\langle M\rangle_t>r\}$, $\mathcal G_r=\mathcal F_{\tau_r}$, $B_r=M_{\tau_r}$ ($B_0=M_0$); $\langle M\rangle_t$ is a $(\mathcal G_r)$-stopping time for each $t$.
+\end{notacao}
+
+\passo{1 (time change of stochastic integrals)}{For $H$ bounded and $(\mathcal G_r)$-progressive, a.s.\ for all $t$,
+\begin{equation}
+\int_0^{\langle M\rangle_t}H_r\,dB_r=\int_0^tH_{\langle M\rangle_u}\,dM_u .
+\end{equation}
+For $H=\xi\mathbf 1_{(r_1,r_2]}$, $\xi\in\mathcal G_{r_1}$ bounded: $H_{\langle M\rangle_u}=\xi\mathbf 1_{(\tau_{r_1},\tau_{r_2}]}(u)$ up to intervals on which $M$ is constant, so the right side
+is $\xi(M_{\tau_{r_2}\wedge t}-M_{\tau_{r_1}\wedge t})=\xi(B_{r_2\wedge\langle M\rangle_t}-B_{r_1\wedge\langle M\rangle_t})$, the left side ($M$ is constant on $[\tau_{r-},\tau_r]$). Both sides are linear
+and isometric for the norm $E\int_0^{\langle M\rangle_t}H_r^2dr=E\int_0^tH^2_{\langle M\rangle_u}d\langle M\rangle_u$ (change of variables $r=\langle M\rangle_u$), so the identity
+extends to bounded progressive $H$ by density, then to all $t$ by continuity.}
+
+\passo{2 (Tanaka for $B$, time-changed)}{Apply (9.5) to $B$ and evaluate at $r=\langle M\rangle_t$, with $H_r=\sgn(B_r-a)$ so that
+$H_{\langle M\rangle_u}=\sgn(M_u-a)$ ($B_{\langle M\rangle_u}=M_u$):
+\begin{equation}
+|M_t-a|=|M_0-a|+\int_0^t\sgn(M_u-a)\,dM_u+L^a_{\langle M\rangle_t}(B).
+\end{equation}}
+
+\passo{3 (identify)}{(9.5) for $M$ gives the same identity with $L^a_t(M)$. Subtracting, $L^a_t(M)=L^a_{\langle M\rangle_t}(B)$ a.s., for each $(a,t)$. Both sides are
+continuous in $t$ and (jointly) continuous in $a$ (Theorem 9.4: $M$ and $B$ are continuous local martingales), so the identity holds for all $(a,t)$
+outside one null set (rational $(a,t)$ first).}
+
+\par\smallskip\noindent\textbf{Answer.} Local time is carried along by the Dambis--Dubins--Schwarz time change: $L^a_t(M)=L^a_{\langle M\rangle_t}(B)$, by time-changing
+Tanaka's formula for $B$ and using uniqueness of the canonical decomposition. (It holds for all $a\in\mathbb R$, not only $a\ge0$.)
+\refbib{rules/13 ``Tanaka's formula''; Le Gall Theorem 5.13 and \S9.1.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Skew Brownian motion and pathwise uniqueness}{Le Gall \S9.2 \,\textbullet\, Questions 9--10}
+
+% ---------------------------------------------------------------- Q9
+\questao{Skew Brownian motion.}
+\fonte{Le Gall, ch.~9, Exercise 9.22, printed p.~257 [PDF p.~268]; no answer given.}
+
+\textbf{Exercise 9.22} (\emph{Skew Brownian motion}) Let $\alpha,\beta>0$ and consider the function $g(x)=\alpha\mathbf 1_{\{x\ge0\}}-\beta\mathbf 1_{\{x<0\}}$. Let $X$ be a
+continuous semimartingale such that
+\[X_t=\int_0^tg(X_s)\,dB_s,\tag{9.19}\]
+where $B$ is a Brownian motion.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Set $\varphi(x)=\frac1\alpha x\mathbf 1_{\{x\ge0\}}-\frac1\beta x\mathbf 1_{\{x<0\}}$, and $Y_t=\varphi(X_t)$. Prove that $Y_t=\varphi(X_t)$ solves the equation
+\[Y_t=B_t+\frac12\Bigl(1-\frac\alpha\beta\Bigr)L^0_t(Y)\]
+(use the result of Exercise 9.16).
+\item Compute $L^0_t(Y)-L^{0-}_t(Y)$ in terms of $L^0_t(Y)$, in two different ways.
+\item Starting from a Brownian motion $\beta$ with $\beta_0=0$, set
+\[A_t=\int_0^t\frac{ds}{g(\beta_s)^2}\ ,\quad\sigma_t=\inf\{s\ge0:A_s>t\}.\]
+Verify that the process $X_t=\beta_{\sigma_t}$ satisfies the equation (9.19) in an appropriate filtration and with an appropriate Brownian motion $B$.
+\end{enumerate}
+
+\begin{refmaterial}
+Exercise 9.16 is Question 3 (with the level corrected to $f(a)$); the shared block (Theorems 9.4, 9.6, Corollary 9.7).
+\emph{Remark on the statement:} as printed, $\varphi(x)=-x/\beta\ge0$ on $x<0$, so $\varphi$ is not increasing and Exercise 9.16 (which needs an increasing $f$)
+cannot be applied; $Y=\varphi(X)\ge0$ would then be a reflected process, not the skew BM of question 1. The two minus signs (in $g$ and in $\varphi$) cancel in
+$\varphi'g=1$, and the intended data are
+$g(x)=\alpha\mathbf 1_{\{x\ge0\}}+\beta\mathbf 1_{\{x<0\}}$ together with $\varphi(x)=\frac1\alpha x\mathbf 1_{\{x\ge0\}}+\frac1\beta x\mathbf 1_{\{x<0\}}$ (both positive slopes), which is what
+we solve; for question 3 only $g^2$ matters.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $g=\alpha\mathbf 1_{[0,\infty)}+\beta\mathbf 1_{(-\infty,0)}$, $\varphi(x)=x/\alpha$ ($x\ge0$), $x/\beta$ ($x<0$): strictly increasing, difference of convex,
+$\varphi'_+(0)=1/\alpha$, $\varphi'_-(0)=1/\beta$, $\varphi''(dx)=(\frac1\alpha-\frac1\beta)\delta_0$.
+\end{notacao}
+
+\passo{1 ($X$ spends no time at 0)}{$\langle X\rangle_t=\int_0^tg(X_s)^2ds$ and $g^2\ge\min(\alpha,\beta)^2$. Occupation formula with $\varphi=\mathbf 1_{\{0\}}$:
+$\min(\alpha,\beta)^2\int_0^t\mathbf 1_{\{X_s=0\}}ds\le\int_0^t\mathbf 1_{\{X_s=0\}}d\langle X\rangle_s=\int\mathbf 1_{\{a=0\}}L^a_tda=0$.}
+
+\passo{2 (question 1)}{Theorem 9.6: $Y_t=\int_0^t\varphi'_-(X_s)dX_s+\frac12(\frac1\alpha-\frac1\beta)L^0_t(X)$. Now $\varphi'_-(x)g(x)=1$ for $x\ne0$, so
+$\int_0^t\varphi'_-(X_s)g(X_s)dB_s=B_t+\int_0^t(\varphi'_-g-1)(X_s)\mathbf 1_{\{X_s=0\}}dB_s=B_t$, the last integral having zero bracket by Step 1. By Question 3
+(Exercise 9.16) with $\varphi(0)=0$, $L^0_t(Y)=\varphi'_+(0)L^0_t(X)=L^0_t(X)/\alpha$. Hence
+\begin{equation}
+Y_t=B_t+\frac12\Bigl(\frac1\alpha-\frac1\beta\Bigr)\alpha L^0_t(Y)=B_t+\frac12\Bigl(1-\frac\alpha\beta\Bigr)L^0_t(Y).
+\end{equation}}
+
+\passo{3 (question 2, first way)}{Question 3 again: $L^{0-}_t(Y)=\varphi'_-(0)L^{0-}_t(X)=L^0_t(X)/\beta$, because $X$ is a continuous local martingale and its local times are
+continuous in $a$. So $L^0_t(Y)-L^{0-}_t(Y)=(\frac1\alpha-\frac1\beta)L^0_t(X)=(1-\frac\alpha\beta)L^0_t(Y)$.}
+
+\passo{4 (question 2, second way)}{By question 1 the finite-variation part of $Y$ is $V=\frac12(1-\frac\alpha\beta)L^0(Y)$; (9.8) and the support property give
+$L^0_t(Y)-L^{0-}_t(Y)=2\int_0^t\mathbf 1_{\{Y_s=0\}}dV_s=(1-\frac\alpha\beta)\int_0^t\mathbf 1_{\{Y_s=0\}}d_sL^0_s(Y)=(1-\frac\alpha\beta)L^0_t(Y)$. Both ways agree.}
+
+\passo{5 (question 3)}{$A$ is continuous, strictly increasing, $A_t\ge t/\max(\alpha,\beta)^2\to\infty$ and $A$ is Lipschitz ($A'\le\min(\alpha,\beta)^{-2}$); so $\sigma=A^{-1}$ is
+continuous, strictly increasing, Lipschitz, finite. Each $\sigma_t$ is an $(\mathcal F^\beta_s)$-stopping time; with $\mathcal G_t=\mathcal F^\beta_{\sigma_t}$, $X_t=\beta_{\sigma_t}$ is a continuous
+$(\mathcal G_t)$-local martingale with $\langle X\rangle_t=\sigma_t$ (optional stopping, localised). $A'(s)=g(\beta_s)^{-2}$ except on the Lebesgue-null set $\{s:\beta_s=0\}$,
+which the Lipschitz map $A$ sends to a null set, so for a.e.\ $t$, $\sigma'(t)=1/A'(\sigma_t)=g(X_t)^2$: $\langle X\rangle_t=\int_0^tg(X_s)^2ds$. Put $B_t=\int_0^tg(X_s)^{-1}dX_s$
+($1/g$ bounded): a continuous local martingale with $\langle B\rangle_t=t$, a $(\mathcal G_t)$-BM by Lévy, and $\int_0^tg(X_s)dB_s=X_t$: (9.19).}
+
+\par\smallskip\noindent\textbf{Answer.} $Y=\varphi(X)$ is skew BM: $Y=B+\frac12(1-\frac\alpha\beta)L^0(Y)$, with a jump $L^0(Y)-L^{0-}(Y)=(1-\frac\alpha\beta)L^0(Y)$ in the space variable
+(nonzero iff $\alpha\ne\beta$); a weak solution of (9.19) is obtained by time-changing a BM with $A_t=\int_0^tg(\beta_s)^{-2}ds$. For $\alpha=2$, $\beta=\frac12$ the
+coefficient is $1-\alpha/\beta=-3$ (checked in the script). The book's sign in $g$ and $\varphi$ is corrected as explained above.
+\refbib{rules/13 ``Regularity in $a$'' (jumps from the FV part), ``Survey items''; Le Gall \S9.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Yamada--Watanabe via local time.}
+\fonte{Le Gall, ch.~9, Exercise 9.25, printed p.~258 [PDF p.~269]; no answer given.}
+
+\textbf{Exercise 9.25} (\emph{Another look at the Yamada--Watanabe criterion}) Let $\rho$ be a nondecreasing function from $[0,\infty)$ into $[0,\infty)$ such that,
+for every $\varepsilon>0$,
+\[\int_0^\varepsilon\frac{du}{\rho(u)}=\infty .\]
+Consider then the one-dimensional stochastic differential equation
+\[E(\sigma,b)\qquad dX_t=\sigma(X_t)dB_t+b(X_t)dt\]
+where one assumes that the functions $\sigma$ and $b$ satisfy the conditions
+\[(\sigma(x)-\sigma(y))^2\le\rho(|x-y|)\ ,\quad|b(x)-b(y)|\le K|x-y|,\]
+for every $x,y\in\mathbb R$, with a constant $K<\infty$. Our goal is to use local times to give a short proof of pathwise uniqueness for $E(\sigma,b)$ (this is slightly
+stronger than the result of Exercise 8.14).
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Let $Y$ be a continuous semimartingale such that, for every $t>0$,
+\[\int_0^t\frac{d\langle Y,Y\rangle_s}{\rho(|Y_s|)}<\infty,\quad\text{a.s.}\]
+Prove that $L^0_t(Y)=0$ for every $t\ge0$, a.s.
+\item Let $X$ and $X'$ be two solutions of $E(\sigma,b)$ on the same filtered probability space and with the same Brownian motion $B$. By applying question
+\textbf{1.} to $Y=X-X'$, prove that $L^0_t(X-X')=0$ for every $t\ge0$, a.s., and therefore,
+\begin{multline*}|X_t-X'_t|=|X_0-X'_0|+\int_0^t(\sigma(X_s)-\sigma(X'_s))\sgn(X_s-X'_s)\,dB_s\\+\int_0^t(b(X_s)-b(X'_s))\sgn(X_s-X'_s)\,ds .\end{multline*}
+\item Using Gronwall's lemma, prove that if $X_0=X'_0$ then $X_t=X'_t$ for every $t\ge0$, a.s.
+\end{enumerate}
+
+\begin{refmaterial}
+The shared block (Tanaka (9.5), Theorem 9.4, Corollary 9.7). Exercise 8.14 (\emph{Yamada--Watanabe uniqueness criterion}, printed pp.~231--232):
+``The goal of the exercise is to get pathwise uniqueness for the one-dimensional stochastic differential equation $dX_t=\sigma(X_t)dB_t+b(X_t)dt$ when the
+functions $\sigma$ and $b$ satisfy the conditions $|\sigma(x)-\sigma(y)|\le K\sqrt{|x-y|}$, $|b(x)-b(y)|\le K|x-y|$, for every $x,y\in\mathbb R$, with a constant
+$K<\infty$.'' (It is Question 5 of List L10.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item Convention $0\cdot\infty=0$ for $[0,\infty]$-valued integrands; Gronwall: a bounded measurable $\phi\ge0$ with $\phi(t)\le K\int_0^t\phi$ vanishes.
+\end{notacao}
+
+\passo{1 (question 1)}{The occupation formula extends to $[0,\infty]$-valued $\varphi$ (monotone convergence); with $\varphi(a)=1/\rho(|a|)$:
+$\int_{\mathbb R}\frac{L^a_t(Y)}{\rho(|a|)}da=\int_0^t\frac{d\langle Y\rangle_s}{\rho(|Y_s|)}<\infty$. If $L^0_t(Y)>0$, right-continuity in $a$ gives $\epsilon>0$ with $L^a_t\ge\frac12L^0_t$ for
+$a\in[0,\epsilon)$, and then the left side is $\ge\frac12L^0_t\int_0^\epsilon\frac{da}{\rho(a)}=\infty$. Contradiction: $L^0_t(Y)=0$ for each $t$, hence (monotone in $t$) for all $t$, a.s.}
+
+\passo{2 (question 2)}{$Y=X-X'$ has $\langle Y\rangle_t=\int_0^t(\sigma(X_s)-\sigma(X'_s))^2ds\le\int_0^t\rho(|Y_s|)ds$, so $d\langle Y\rangle_s/\rho(|Y_s|)\le ds$ wherever $\rho(|Y_s|)>0$, and $d\langle Y\rangle_s=0$
+wherever $\rho(|Y_s|)=0$: $\int_0^td\langle Y\rangle/\rho(|Y|)\le t<\infty$. By question 1, $L^0(Y)=0$, and (9.5) with $dY=(\sigma(X)-\sigma(X'))dB+(b(X)-b(X'))ds$ gives the displayed
+formula (the value $\sgn(0)=-1$ is irrelevant: the integrands vanish where $Y=0$).}
+
+\passo{3 (question 3)}{Let $T_n=\inf\{t:|X_t|+|X'_t|\ge n\}$. Before $T_n$, $|\sigma(X)-\sigma(X')|\le\sqrt{\rho(2n)}$, so the stopped stochastic integral is an $L^2$ martingale with mean
+0. With $Y_0=0$ and $|b(X)-b(X')|\le K|Y|$:
+\begin{equation}
+\phi_n(t):=E|Y_{t\wedge T_n}|\le KE\int_0^{t\wedge T_n}|Y_s|ds\le K\int_0^t\phi_n(s)ds .
+\end{equation}
+$\phi_n\le2n$ is bounded, so Gronwall gives $\phi_n\equiv0$. Letting $n\to\infty$ ($T_n\uparrow\infty$, Fatou) $Y_t=0$ a.s.\ for each $t$, and by continuity $X$ and $X'$ are
+indistinguishable.}
+
+\par\smallskip\noindent\textbf{Answer.} An Osgood-type condition $\int_{0+}du/\rho(u)=\infty$ forces $L^0(X-X')=0$ through the occupation formula; then $|X-X'|$ has no
+local-time term and Gronwall gives pathwise uniqueness. Exercise 8.14 is the case $\rho(u)=K^2u$; CIR and squared Bessel processes are covered.
+\refbib{rules/13 ``Occupation-times formula''; rules/10 ``Yamada--Watanabe''; Le Gall Exercise 8.14.}
+\end{sol}
+
+\end{document}

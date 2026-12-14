@@ -1,0 +1,229 @@
+Class 05, part 3 of 4: computation, numerical verification, pitfalls, in-class exercises, and the wrap-up.
+
+This file is one track of the full narration of class 05. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+Part nine: computation. This part covers the deck's ninth section: three code slides and one figure. The code is never read aloud. Each routine is described by its inputs, its order of operations, and the trap that breaks it.
+
+Routine one: quadratic variation and its variance.
+
+The first half of the routine tests the L two statement. It seeds the random generator with seed 5. It takes the numbers of cells n equal to the powers of two from two to the 4 up to two to the 12, and uses 20,000 paths for each n. For each n, it builds a uniform partition of the unit interval with n cells: it draws a matrix of standard normals, one row per path and one column per cell, and divides by the square root of n, so each entry is a Brownian increment over a cell of length one over n. It squares the increments, sums them along each row to get one value of V two per path, and records the sample variance across paths, with the unbiased divisor. The theory says this variance is exactly two over n. Finally it fits a least-squares line of the log of the variance against the log of n. The target slope is minus one.
+
+The second half tests the almost sure statement along nested partitions. It simulates one path at resolution two to the 20: it draws two to the 20 increments, each a standard normal over the square root of two to the 20, takes the cumulative sum, and puts a zero in front so the path starts at the origin. Then, for the levels 4, 8, 12, 16 and 20, it keeps every two to the twenty minus level point of the path, takes the differences to get the increments on that coarser grid, and prints the sum of squared increments and the sum of absolute increments.
+
+The computed results: the variances run from 0.1220 at n equal to 16 down to 0.000496 at n equal to 4096, where the exact value two over 4096 is 0.000488. The fitted slope is minus 0.996.
+
+The trap, and the point of the design: coarsening one fine path tests almost sure convergence along nested partitions. Drawing fresh paths for each n tests L two convergence. Mixing the two designs tests neither. A second, smaller trap: forgetting the leading zero shifts every coarse grid by one point.
+
+Routine two: barrier crossing with the Brownian-bridge correction.
+
+The routine is called crossing prob. Its inputs are the barrier a, the horizon T, the number of steps m, the number of paths P, a random generator, and the shift constant beta, with default value 0.5826. It estimates the probability that the maximum of W over times up to T is at least a, from m-step paths, in three ways at once: the raw discrete maximum, the barrier shifted by beta times the square root of delta t, and the Brownian-bridge correction.
+
+The order of operations. Set the step delta t equal to T over m. Start every path at zero. Keep, for each path, a running survival probability, initialised to one, and two hit flags, initialised to false.
+
+Then loop m times. Draw the next value y as the current value x plus the square root of delta t times a standard normal. Set the first hit flag if y is at least a. Set the second hit flag if y is at least a minus beta times the square root of delta t. Compute the bridge crossing probability on this step: when both x and y are strictly below a, it is the exponential of minus two times a minus x, times a minus y, over delta t; otherwise it is zero. Update the survival probability: if y is at least a, multiply by zero, because the path has crossed for sure; otherwise multiply by one minus the bridge crossing probability. Then move on, with y as the new current value.
+
+At the end, return three averages across paths: the mean of the first hit flag, the mean of the second, and the mean of one minus the survival probability.
+
+The traps. The bridge formula needs both endpoints below a. Once y is at or above a, the path has crossed for sure, and the formula must not be applied. To verify, compare against two times one minus capital Phi of a over the square root of T at several values of m. The bridge estimator should show no trend in m.
+
+Routine three: the law of the iterated logarithm with exact geometric-time sampling.
+
+The routine builds a geometric time grid: t k equals e to the k over ten, for k from one up to the integer part of ten times log of ten to the 8, so the grid runs up to ten to the 8. It computes the gaps between consecutive grid times, with zero placed in front. It simulates W at the grid times as the cumulative sum of the square root of each gap times a standard normal. This is exact, because Brownian increments over disjoint intervals are independent Gaussians with variance equal to the gap. It then forms the ratio r, equal to W at t k over the square root of two t k times log log t k, which is defined for t greater than e. It prints the maximum and the minimum of the ratio over grid times greater than 30.
+
+The trap. Sampling only at the times t k is exact for the values at those times, but it sees no excursion between them. So the observed maximum of the ratio is a lower bound for the maximum along the true path.
+
+The computed result: one path, 184 points; the range of r over times from 30, exclusive, to ten to the 8 is from minus 1.17 to 0.52.
+
+The figure: the iterated-logarithm path, one realisation. The horizontal axis is the base-ten logarithm of t, from about 2 to 8. The vertical axis is the ratio W t over the square root of two t log log t. Dashed lines mark plus one and minus one.
+
+The plotted curve shows 32 of the 184 sampled points, from d05.py with seed 5. It starts near zero at the left, dips to about minus 0.9 near log t equal to 2, climbs to about 0.45 between 3 and 4, falls to about minus 0.96 near 5.3, stays between about minus 0.85 and minus 0.2 up to 7, rises to about 0.4 near 7.6, and ends near 0.28 at 8.
+
+Three remarks on the figure. First, over six decades the ratio never reaches plus one, and it dips below minus one, with a minimum of minus 1.17. Second, log log t grows only from 1.2 to 2.9 over this whole range: the law of the iterated logarithm describes a regime no simulation reaches. Third, part c of Lab 05 plots it; it cannot test it.
+
+Checklist for part nine. You should be able to describe the two halves of the quadratic-variation routine and say which theorem each tests. You should be able to state the computed variances 0.1220 and 0.000496, the exact 0.000488, and the slope minus 0.996. You should be able to walk through the barrier routine, including the condition for the bridge formula. And you should be able to explain why geometric-time sampling is exact at the sampled times but gives only a lower bound for the maximum, and why the iterated logarithm can be plotted but not tested.
+
+Part ten: numerical verification. This part covers the deck's tenth section, two slides: how each theorem is turned into a test, and the threats to those tests.
+
+From theorem to test. The slide is a table with three columns: the theorem, the estimator, and the test or target. Six rows.
+
+Row one. Theorem: the variance of V two equals two t squared over n. Estimator: the sample variance over paths. Test: the least-squares slope in n is minus one, plus or minus 0.05.
+
+Row two. Theorem: almost sure quadratic variation along dyadic partitions. Estimator: coarsening one path. Test: the absolute value of V two minus t shrinks.
+
+Row three. Theorem: the reflection principle. Estimator: the estimated probability that S t is at least a. Test: compare with two times one minus capital Phi of a over the square root of t, within 3 standard errors, after bias correction.
+
+Row four. Theorem: the discrete-monitoring bias is of order the square root of delta t. Estimator: the bias at several values of m. Test: the ratio of biases is approximately two for every fourfold increase in m.
+
+Row five. Theorem: Lévy's modulus. Estimator: the maximum over j of the absolute dyadic increment, divided by g of two to the minus n. Test: it tends to one, slowly.
+
+Row six. Theorem: the law of the iterated logarithm. Estimator: the ratio on geometric times. Test: plot only.
+
+The computed Lévy ratios on one path, using adjacent dyadic increments only, from d05.py: 0.888, 0.889, 0.865 and 0.927, at levels 8, 12, 16 and 20.
+
+The threats. Five of them.
+
+First, discrete monitoring. It biases every path functional, the maximum, the hitting time, the zero set, local time, by an amount of order the square root of delta t. Compare at two or more values of delta t, never at one.
+
+Second, asymptotic theorems. The law of the iterated logarithm and the modulus converge on a log or log log scale. A passing or failing simulation is uninformative. Plot, do not test.
+
+Third, one path versus many. Almost sure statements are about each path; L two statements are about averages. Use one refined path for the former, and independent paths for the latter.
+
+Fourth, random partitions. Choosing grid points from the path, for example at local extrema, inflates the sum of squared increments. The theorem is for deterministic partitions.
+
+Fifth, floating point. At level two to the 20, the increments are of size about ten to the minus 3. Sums of ten to the 6 squares are fine in double precision. But cumulative sums of ten to the 8 steps lose digits. Use exact sampling at the needed times instead.
+
+Checklist for part ten. You should be able to name, for each of the six theorems, the estimator and the test, including the tolerance plus or minus 0.05 on the slope and the 3 standard errors after bias correction. You should be able to quote the computed Lévy ratios. And you should be able to list the five threats and the remedy for each.
+
+Part eleven: pitfalls. This part covers the deck's eleventh section, four pitfall slides. The support part on pitfalls, near the end, repeats them in the "error and correction" form together with the rule file's list.
+
+Pitfall 1: the strong Markov property at a random time that is not a stopping time.
+
+Three examples. First, L, the supremum of the times s up to one at which B s equals zero: the last zero before time one. It is not a stopping time; see Le Gall section 2.4. After L the path does not hit zero again on the interval from L, exclusive, to one. A fresh Brownian motion would do so immediately, by Proposition 2.14.
+
+Second, rho, the time at which B attains its maximum over the unit interval. Right after rho the path goes down. Again, not a fresh Brownian motion.
+
+Third, discretised approximations of such times can look fine in simulation and still be wrong in law.
+
+The warning on the slide: before writing "by the strong Markov property", check that the event "T at most t" belongs to F t.
+
+Pitfall 2: "for each t, almost surely" versus "almost surely, for all t".
+
+Karatzas and Shreve Remark 2.9.15: the probability that W t is different from one is one, for every t. But the probability that W t is different from one for all t is zero.
+
+Three illustrations. First, for each fixed t, the time t is almost surely not a local maximum; yet, almost surely, the set of local maxima is dense, Karatzas and Shreve Theorem 2.9.12.
+
+Second, for each fixed t, the law of the iterated logarithm holds at t; yet, almost surely, there are random times where it fails, and the Lévy modulus is the uniform statement.
+
+Third, fixed-time non-differentiability, worked example 2, is easy. The Paley–Wiener–Zygmund theorem needed a genuinely new argument, to reduce "all t" to countably many grid events.
+
+The key idea, in Karatzas and Shreve's own words as the slide puts it: to go from "each t" to "all t" you must reduce to countably many coordinates.
+
+Pitfall 3: quadratic variation is not a pathwise two-variation.
+
+First, the sum of squared increments tends to t along deterministic partitions with mesh tending to zero: in L two, and almost surely when the meshes are summable or the partitions are nested.
+
+Second, the supremum over all partitions capital Pi of the sum of squared increments is plus infinity, almost surely. Brownian motion has unbounded two-variation.
+
+Third, so the statement "the bracket of W at time t equals t" is a statement about a limit in probability, not about a property of the path alone. Rough-path theory, in Unit 15, works with p-variation for p greater than two instead.
+
+The warning on the slide: "Brownian motion has finite quadratic variation, hence finite two-variation" is false.
+
+Pitfall 4: the heavy tails of passage times, and the law of the iterated logarithm at finite t.
+
+First, T a is finite almost surely but its expectation is infinite, because the density behaves like t to the minus three halves. Sample means of simulated T a do not converge. Truncating at a horizon H gives the expectation of the minimum of T a and H growing like a constant times the square root of H.
+
+Second, the expected two-sided exit time, x times a minus x, is finite. A one-sided barrier is qualitatively different.
+
+Third, the law of the iterated logarithm bounds the lim sup, not the maximum over finite windows. Our simulated path has ratio minus 1.17 at some time up to ten to the 8. That is no contradiction.
+
+Checklist for part eleven. You should be able to give two random times that are not stopping times and say what goes wrong after each. You should be able to state Karatzas and Shreve's example separating "each t" from "all t", and three illustrations. You should be able to explain why quadratic variation is not the two-variation. And you should be able to explain why sample means of passage times do not converge, and why a ratio of minus 1.17 does not contradict the law of the iterated logarithm.
+
+Part twelve: in-class exercises. This part covers the deck's twelfth section, six exercises. Each question is read in full, then comes a pause cue, then the answer as the slide gives it.
+
+In-class exercise 1. The source is Karatzas and Shreve, Problem 2.8.14, printed page 100, PDF page 123.
+
+The statement, quoted: "Show that" the expectation under P superscript x of the minimum of T zero and T a "equals x times a minus x; for x between 0 and a," inclusive.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Let T be the minimum of T zero and T a. The process W t squared minus t is a martingale under P superscript x. Stop it at the minimum of T and n. Optional stopping gives: the expectation of W at the minimum of T and n, squared, equals x squared plus the expectation of the minimum of T and n. Let n tend to infinity. On the left, use bounded convergence, because W at the minimum of T and n, squared, is at most a squared. On the right, use monotone convergence. Finally, the probability under P superscript x that W T equals a is x over a. So the expectation of T equals a squared times x over a, minus x squared, which is x times a minus x.
+
+In-class exercise 2. The source is Le Gall, Exercise 2.25, printed page 38, PDF page 51.
+
+The statement, quoted: "(Time inversion) 1. Show that the process" W t, for t at least 0, "defined by W 0 equals 0 and W t equals t times B at time 1 over t for t greater than 0 is (indistinguishable of) a real Brownian motion started from 0. (Hint: First verify that W is a pre-Brownian motion.) 2. Infer that" the limit, as t tends to infinity, of B t over t is 0, "a.s."
+
+Pause the audio here and work it out before you go on.
+
+The answer. Part one. W is a centred Gaussian process, with covariance of W s and W t equal to s t times the minimum of one over s and one over t, which is the minimum of s and t. So W is a pre-Brownian motion. Its paths are continuous on the open half-line from zero to infinity. A pre-Brownian motion has a continuous modification, call it W tilde, from class 04. W tilde agrees with W on the non-negative rationals almost surely, and then on the whole open half-line by continuity. So the limit of W t as t decreases to zero equals the limit of W tilde at rational q as q decreases to zero, which is zero.
+
+Part two. B t over t equals W at time one over t, which tends to W zero, which is zero, as t tends to infinity.
+
+In-class exercise 3: the probability that T a is at most t, and the expectation of T a.
+
+The statement. Using the reflection principle, compute the probability that T a is at most t, for a strictly positive. Show that T a has density a over the square root of two pi t cubed, times e to the minus a squared over two t. And show that the expectation of T a is infinite, in one line.
+
+Pause the audio here and work it out before you go on.
+
+The answer. The probability that T a is at most t equals the probability that S t is at least a, which equals two times the probability that B t is at least a, which equals two times one minus capital Phi of a over the square root of t.
+
+Differentiate in t: the derivative of minus two capital Phi of a times t to the minus one half is two times small phi of a times t to the minus one half, times a over two, times t to the minus three halves. That is the stated density.
+
+For the expectation: for t at least one, the density f of t is at least a over the square root of two pi, times e to the minus a squared over two, times t to the minus three halves. So the expectation of T a is at least the integral from one to infinity of t times f of t, d t, and that integral diverges like the integral of t to the minus one half. So the expectation is infinite.
+
+In-class exercise 4: where does the Paley–Wiener–Zygmund proof break with two increments?
+
+The statement. Rerun the Paley–Wiener–Zygmund argument using only the two increments over the intervals from i over n to i plus one over n, and from i plus one over n to i plus two over n. What bound on the probability of A j k do you get, and why is it useless?
+
+Pause the audio here and work it out before you go on.
+
+The answer. The probability of C n i is at most three j over the square root of n, times five j over the square root of n, which is 15 j squared over n. The union over i up to n gives a bound on the probability of the union of the C n i of 15 j squared, which does not tend to zero. Three increments give n times n to the minus three halves. In general, m increments give n to the power one minus m over two. And nowhere gamma-Hölder needs m times gamma minus one half to be greater than one, as in Karatzas and Shreve Exercise 2.9.21.
+
+In-class exercise 5: the quadratic variation of a scaled path.
+
+The statement. Let X t equal sigma W t plus mu t. Along uniform partitions of the interval from zero to t with n cells, find the L two limit of the sum of the squared increments of X, and the exact variance at finite n.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Expand the square. The sum of squared increments of X equals sigma squared times the sum of squared increments of W, plus two sigma mu times t over n times the sum of the increments of W, plus mu squared times t squared over n.
+
+The last term is of order one over n. The middle term has variance four sigma squared mu squared t cubed over n squared. The first term tends to sigma squared t, with variance two sigma to the fourth t squared over n.
+
+So the limit is sigma squared t: drift is invisible to quadratic variation. This is why volatility can be estimated from high-frequency data and drift cannot.
+
+In-class exercise 6. The source is Le Gall, Exercise 2.32, parts 1 and 2, printed page 39, PDF page 52; the book gives no solution.
+
+The statement of parts 1 and 2, quoted: "(Arcsine law) Set T equal to the infimum of the times t at least 0 such that B t equals S 1. 1. Show that T is less than 1 a.s. (one may use the result of the previous exercise) and then that T is not a stopping time. 2. Verify that the three variables S t, S t minus B t and" the absolute value of B t "have the same law."
+
+Pause the audio here and work it out before you go on.
+
+The answer. Part one. Use time reversal, Le Gall Exercise 2.31: B prime at time t, equal to B one minus B at time one minus t, is a Brownian motion. T equal to one would mean that B prime s is at least zero for s near zero, which has probability zero by Proposition 2.14. So T is less than one almost surely.
+
+If T were a stopping time, the strong Markov property at T would make B at T plus a running time, minus B T, a Brownian motion. That Brownian motion exceeds zero immediately. That contradicts B T being equal to S one, the maximum over the unit interval, with T less than one.
+
+Part two. S t has the law of the absolute value of B t: that is Theorem 2.21. For the other variable: S t minus B t equals the maximum over u up to t of B tilde u, where B tilde u is B at time t minus u, minus B t. And B tilde, for u up to t, is a Brownian motion on the interval from zero to t, by time reversal and symmetry. So S t minus B t has the same law as S t.
+
+Checklist for part twelve. You should be able to compute the expected exit time from an interval by optional stopping, with the two convergence theorems. You should be able to prove time inversion and deduce that B t over t tends to zero. You should be able to derive the density of T a and show its mean is infinite. You should be able to say why two increments fail in the Paley–Wiener–Zygmund proof. You should be able to show that drift does not affect quadratic variation. And you should be able to prove that the time of the maximum is not a stopping time, and that S t, S t minus B t, and the absolute value of B t share one law.
+
+Part thirteen: wrap-up. This part covers the deck's last section: Lab 05, the readings, the self-check questions, the summary, and the next class. The readings and the self-check questions are listed briefly here and treated fully in the support parts.
+
+Lab 05. The folder is Labs, then lab-05-brownian-path-properties. It has six targets.
+
+Target zero. Compute beta, equal to minus zeta of one half over the square root of two pi, with the mpmath library. The tolerance: the absolute value of beta minus 0.582597 must be less than ten to the minus 6. The slide reports the value obtained: 0.5825971579.
+
+Target a. The variance of Q n equals two t squared over n. The test: the slope of the log of the estimated variance of Q n against the log of n is minus one, plus or minus 0.05, for n from two to the 4 up to two to the 14.
+
+Target b1. Discrete first passage, with a and T both equal to one, n in the range from 16 to 256, and ten to the 6 paths. The test: the bias slope in the log of delta is 0.5, plus or minus 0.1.
+
+Target b2. The Broadie–Glasserman–Kou shift. The test: the residual, the absolute value of the estimate p hat n minus the shifted prediction p n BGK, is less than 10 per cent of the uncorrected bias at every n.
+
+Target b3. The bridge-corrected maximum, compared with its distribution function two capital Phi of x minus one. The test: a Kolmogorov–Smirnov test with p-value greater than 0.01, with ten to the 5 paths.
+
+Target c. The law of the iterated logarithm on a geometric grid up to ten to the 8, with 20 paths. Exhibit only, no test.
+
+The readings, in order: Karatzas and Shreve, second edition, sections 2.5 to 2.9, the primary source; Le Gall sections 2.3 and 2.4 with Exercises 2.25 to 2.33; and five supporting or lab sources. Part seventeen gives the full route.
+
+The self-check questions: seven on the slide. Part eighteen asks them, with the rule file's seven, each followed by a pause.
+
+The summary slide, eight points.
+
+One. Blumenthal: F zero plus is trivial. Hence immediate oscillation, all levels hit, and no monotone pieces.
+
+Two. Strong Markov: Brownian motion restarts at stopping times. The proof is dyadic approximation plus the simple Markov property.
+
+Three. Reflection: the probability that S t is at least a and B t is at most b equals the probability that B t is at least two a minus b. S t has the law of the absolute value of B t. T a has the law of a squared over B one squared, and its expectation is infinite.
+
+Four. The zero set is closed, perfect, and Lebesgue-null.
+
+Five. Quadratic variation: the sum of squared increments tends to t in L two, with variance two times the sum of the squared cell lengths; almost surely for summable mesh; and the variation is infinite.
+
+Six. The path is nowhere differentiable, by the argument with three small increments, and nowhere gamma-Hölder for gamma greater than one half.
+
+Seven. The law of the iterated logarithm, with the scale square root of two t log log, holds at each t. Lévy's modulus, with the scale square root of two delta log, holds uniformly.
+
+Eight. Simulation: the discrete-monitoring bias is of order the square root of delta t, and the bridge correction removes it.
+
+The next class: class 06, Semimartingales and quadratic variation. Four topics. Finite-variation processes and Stieltjes integrals. Continuous local martingales and localisation, and the fact that a continuous local martingale of finite variation is constant. The existence of the bracket of M as a limit in probability of sums of squares, and the brackets of two martingales M and N. The Kunita–Watanabe inequality, continuous semimartingales, and strict local martingales, with the example one over the absolute value of a three-dimensional Brownian motion.
+
+Today's tools that reappear: the sum of squared increments tending to t, generalised to the bracket of M; infinite variation, which is why finite-variation martingales are constant; and stopping-time arguments.
+
+Checklist for part thirteen. You should be able to list the six lab targets with their tolerances. And you should be able to recite the eight-point summary from memory.

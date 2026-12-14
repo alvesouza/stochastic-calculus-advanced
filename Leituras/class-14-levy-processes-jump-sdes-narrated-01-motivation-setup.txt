@@ -1,0 +1,193 @@
+Class 14, Lévy processes, Poisson random measures and stochastic differential equations with jumps, split file 1: parts one to three, motivation, infinite divisibility, Lévy–Khintchine and subordinators.
+
+Class 14. Lévy processes, Poisson random measures and stochastic differential equations with jumps. A narrated study script.
+
+How to listen.
+
+This is the listening version of class 14 of the self-study course Advanced Stochastic Calculus, measure-theoretic. It carries the same content as the lecture deck and the unit's rules file: what lies between Brownian motion and the Poisson process, infinite divisibility and the Lévy–Khintchine formula, Lévy processes and their triplets, subordinators, Poisson random measures and their integrals, compensation and the L 2 isometry, the Lévy–Itô decomposition with its full proof, the classes of paths, subordination with the variance gamma and normal inverse Gaussian processes, the Markov and semimartingale structure, stochastic integrals against compensated Poisson random measures, Itô's formula with jumps and its proof, the product formula and the two brackets, the Doléans-Dade exponential, exponential martingales, the Esscher transform, equivalence and singularity of Lévy laws, stochastic differential equations with jumps, five worked examples, the code and its numerical checks, four in-class exercises, and the lab.
+
+The script has nineteen parts. Parts one to twelve follow the deck, section by section, with the rules file merged in. Parts thirteen to nineteen are the support parts: pitfalls, a spoken formula sheet, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines. The deck's own pitfalls section is narrated in part thirteen, its readings in part sixteen, and its self-check questions in part seventeen.
+
+All mathematics is spoken in words. Some conventions, said once now.
+
+X is a Lévy process, in d dimensions unless said otherwise. B is a Brownian motion. "X before t" is the left limit of X at time t, the value just before any jump at t. "Delta X t" is the jump at t: X at t minus X before t.
+
+"Nu of d y" is the Lévy measure: the expected number of jumps per unit time with size in d y. "N of t and A" is the number of jumps up to time t with size in the set A. "N of d t and d y" is the Poisson random measure of jumps. "N tilde" is the compensated measure, N minus d t times nu of d y.
+
+"The triplet b, A, nu" is the drift, the covariance matrix of the Brownian part, and the Lévy measure. The rules file writes the triplet in one dimension as b, sigma squared, nu. The letter A also names sets; I say which each time.
+
+"Eta of u" is the Lévy symbol, the logarithm of the characteristic function at time one. "Psi of u" is the Laplace exponent of a subordinator. "The open unit ball" is the set of y with length less than one; in one dimension, the interval from minus one to one. "The inner product of u and y" is written u dot y in one breath; in one dimension it is just u times y. "i" is the imaginary unit.
+
+"The square bracket of Y" is the quadratic variation, built pathwise from the continuous part and the sum of squared jumps. "The angle bracket of Y" is its predictable compensator, where jump counts are replaced by nu d s.
+
+"The stochastic exponential of Y", also called the Doléans-Dade exponential, is the solution of d Z equals Z before t, d Y, started at one.
+
+"Kappa" has three meanings in this class: the variance rate of the gamma clock in the variance gamma process; the log moment generating function, kappa of theta, the logarithm of the expectation of e to the theta X one; and, in the jump-diffusion examples, the mean jump size of the price, the expectation of J minus one or of e to the Y minus one. I say which each time.
+
+"Kolmogorov–Smirnov distance" is the distribution distance; the deck writes it with the same two letters as Karatzas–Shreve, so I always say it in full.
+
+"Applebaum" is David Applebaum's book Lévy Processes and Stochastic Calculus, first edition, 2004; its printed page n is PDF page n plus 24. "Chin–Olafsson–Nel" is the problem book by Chin, Olafsson and Nel, volume one, with solutions; the rules file lists the authors as Chin, Nel and Ólafsson.
+
+Four scope notes from the source. First, the model course, Karatzas's Columbia G7260 "Special Topics: Lévy processes", is a topic only: there is no verified Ivy weekly lecture, so the unit is book-driven, from Applebaum and Çinlar. Second, the general semimartingale theory, Protter and Jacod–Shiryaev, is an outlook only: those books are not on disk. Third, the quant course priced with jumps, the Merton and Kou models; this class does the structure theory, and example three's jump model is about structure, not pricing. Fourth, the deck has three pictures and three tables; each picture is described in words and each table is read as an enumeration. Code is never read aloud: each code frame becomes a description of the order of operations.
+
+Part one. Where this class sits, the agenda, and the learning goals.
+
+The agenda has eight items. One, motivation: what lies between Brownian motion and the Poisson process? Two, infinite divisibility and the Lévy–Khintchine formula; Lévy processes and their triplets. Three, Poisson random measures: counting jumps, Poisson integrals, compensation, and the L 2 isometry. Four, the Lévy–Itô decomposition, proved by an argument with L 2 martingales. Five, subordinators and subordination, with the gamma, inverse Gaussian, variance gamma and normal inverse Gaussian processes; and stable processes. Six, stochastic integrals against the compensated measure N tilde, and Itô's formula for Lévy-type integrals, with proof. Seven, the Doléans-Dade exponential, exponential martingales, the Esscher change of measure, and stochastic differential equations with jumps. Eight, worked examples, code, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 13, was about local time and Tanaka's formula; with it, the toolbox for continuous semimartingales is complete.
+
+This class gives the first semimartingales with jumps. Lévy processes are the jump analogue of Brownian motion: independent stationary increments, but paths that are càdlàg, right-continuous with left limits, instead of continuous. The class covers their structure theory, Lévy–Khintchine and Lévy–Itô, and the Itô calculus built on Poisson random measures.
+
+The next class, class 15, is about frontiers: Malliavin calculus, rough paths, fractional Brownian motion, and G-expectation.
+
+The model course. Karatzas's Columbia course G7260, "Special Topics: Lévy processes", is a topic only. There is no verified Ivy weekly lecture, so the unit is book-driven, from Applebaum and Çinlar.
+
+The overlap. The quant course priced with jumps, in the Merton and Kou models; the rules file places that in its unit 15. Here the subject is the structure theory.
+
+Six learning goals from the deck.
+
+One: characterise infinitely divisible laws by the Lévy–Khintchine formula, and Lévy processes by their triplet b, A, nu.
+
+Two: build Poisson random measures and their compensated integrals; prove Campbell's formula and the L 2 isometry.
+
+Three: prove the Lévy–Itô decomposition; classify paths by activity and variation.
+
+Four: compute the exponents of subordinated processes, variance gamma and normal inverse Gaussian, and simulate them exactly.
+
+Five: state and prove Itô's formula for Lévy-type stochastic integrals; use the Doléans-Dade exponential.
+
+Six: change measure for Lévy processes, by the Esscher transform, and state existence and uniqueness for stochastic differential equations with jumps.
+
+The rules file adds two emphases: simulate stable processes and understand small-jump behaviour, finite against infinite activity and variation; and solve stochastic differential equations with jumps.
+
+Checklist for part one. You should be able to say what class 13 completed, what changes when continuity is dropped, why the unit is book-driven, and list the six goals.
+
+Part two. Motivation.
+
+Motivation one: independent stationary increments, without continuity.
+
+Brownian motion has independent stationary Gaussian increments and continuous paths. The Poisson process has independent stationary increments and jumps of size one.
+
+Drop continuity. Keep independent stationary increments and stochastic continuity. What can X t be?
+
+Today's answer: exactly the infinitely divisible laws. And every path is a drift, plus a Brownian part, plus compensated small jumps, plus big jumps.
+
+The Brownian part is the only continuous component: a continuous Lévy process is a Brownian motion with drift.
+
+The key idea. A Lévy process is classified by one deterministic object, the triplet b, A, nu. And nu of d y is the expected number of jumps with size in d y per unit time.
+
+Motivation two: infinitely many small jumps.
+
+The gamma process has Lévy measure nu of d y equal to a times y to the minus one times e to the minus b y, d y, on y positive. The total mass, nu of the half-line from zero to infinity, is infinite: there are infinitely many jumps in every time interval. Yet the sum of the jumps up to time t is finite.
+
+A stable process with alpha between one and two has nu of d y proportional to the absolute value of y to the power minus one minus alpha. Now the sum of the absolute values of the jumps is infinite. The jumps converge only after compensation.
+
+Which sums converge, and in which sense, is the content of the Lévy–Itô decomposition.
+
+The figure on this frame plots jumps as points: time t on the horizontal axis, jump size y on the vertical axis. Two dashed horizontal lines mark y equal to plus one and minus one. Outside them there are four large red points, the big jumps: few of them. Between the dashed lines there are about ten medium blue points, and close to the axis about fifteen tiny grey points, crowded near y equal to zero. A caption says: the density of points increases as the absolute value of y decreases to zero.
+
+Motivation three: simulation needs the structure. Three questions.
+
+First. The variance gamma and normal inverse Gaussian processes can be simulated exactly by time-changing Brownian motion with a gamma clock or an inverse Gaussian clock. This is subordination. Why is the result a Lévy process, and what is its exponent?
+
+Second. A tempered stable process, also called CGMY, with Y equal to 1.2 has infinite activity and infinite variation: you cannot list its jumps. Truncate at epsilon. Should you drop the small jumps, or replace them by a Gaussian with variance equal to the integral over the absolute value of y less than epsilon of y squared, nu of d y? The second option is the Asmussen–Rosiński approximation.
+
+Third. The Euler scheme for d X equals X before t, times the sum mu d t plus sigma d W plus d J: what is the right Itô formula, and what is the weak order?
+
+All three are answered by today's theorems, and all three are checked in the lab.
+
+Checklist for part two. You should be able to state the decomposition of a Lévy path in four pieces, say what nu of d y counts, contrast the gamma and stable jump behaviour near zero, and name the three simulation questions.
+
+Part three. The formal setup.
+
+Three point one. Lévy processes, Applebaum section 1.3.
+
+The definition. A process X, indexed by t at least zero, with values in d-dimensional space, is a Lévy process if three conditions hold.
+
+Condition L1: X zero is zero almost surely.
+
+Condition L2: independent and stationary increments. For times t 1 less than t 2 and so on up to t n, the increments X at t j plus one minus X at t j are independent; and X t minus X s is equal in law to X at t minus s.
+
+Condition L3: stochastic continuity. For every a positive and every s, the probability that the absolute value of X t minus X s exceeds a tends to zero as t tends to s.
+
+Two remarks. Every Lévy process has a càdlàg modification that is itself a Lévy process; Applebaum Theorem 2.1.7. From now on paths are càdlàg.
+
+And condition L3 does not forbid jumps. It forbids jumps at fixed times: for each fixed t, the probability that Delta X t is nonzero is zero; Applebaum Lemma 2.3.2.
+
+The rules file states the same definition in one dimension.
+
+Three point two. Infinite divisibility, Applebaum section 1.2.
+
+The definition. A law mu on d-dimensional space is infinitely divisible if, for every n, there is a law mu n whose n-fold convolution with itself is mu. Equivalently, X is equal in law to a sum of n independent, identically distributed variables Y n 1 up to Y n n.
+
+Four remarks.
+
+If X is a Lévy process, each X t is infinitely divisible, Applebaum Proposition 1.3.1: X t is the sum, for j from one to n, of the increments X at j t over n minus X at j minus one, times t over n, and these are independent and identically distributed.
+
+Examples: the Gaussian, Applebaum Example 1.2.8; the Poisson, Example 1.2.9; the compound Poisson, Example 1.2.10; the gamma; and the stable laws.
+
+Non-examples: any non-degenerate bounded law, such as the uniform or the Bernoulli.
+
+The compound Poisson law, Applebaum Proposition 1.2.11. Let X be Z 1 plus up to Z N, where N is Poisson with mean c, independent of the independent identically distributed Z j with law mu Z. Then the expectation of e to the i times the inner product of u and X equals the exponential of the integral over d-dimensional space of e to the i times the inner product of u and y, minus one, against c times mu Z of d y.
+
+Three point three. Lévy measures and the Lévy–Khintchine formula, Applebaum Theorem 1.2.14.
+
+The definition. A Borel measure nu on d-dimensional space with the origin removed is a Lévy measure if the integral of the minimum of the squared length of y and one, against nu of d y, is finite.
+
+The theorem, Lévy–Khintchine. A law mu is infinitely divisible if and only if there are a vector b, a symmetric positive semidefinite matrix A, and a Lévy measure nu, such that the characteristic function of mu at u equals the exponential of three terms: i times the inner product of b and u; minus one half the inner product of u and A u; and the integral over space without the origin of e to the i times the inner product of u and y, minus one, minus i times the inner product of u and y times the indicator that y lies in the open unit ball, against nu of d y. Conversely, every such map is the characteristic function of an infinitely divisible law.
+
+Two remarks. Eta of u, the logarithm of the characteristic function, is the Lévy symbol, and b, A, nu are the characteristics.
+
+The cut-off, the indicator of the open unit ball, is a convention. Another cut-off changes b; Applebaum, the Notes after Theorem 1.2.14.
+
+The rules file writes the formula in one dimension, with the exponent called psi of u: psi of u equals i b u, minus one half sigma squared u squared, plus the integral of e to the i u y minus one minus i u y times the indicator that the absolute value of y is less than one, against nu of d y; with the integral of the minimum of one and y squared, against nu, finite. It adds that the triplet determines the law and that b depends on the truncation function. Note the change of letters: the rules file uses psi for the Lévy exponent, while the deck uses eta for it and keeps psi for the Laplace exponent of a subordinator. This script follows the deck.
+
+The proof of the converse direction, from Applebaum's proof of Theorem 1.2.14, in four steps.
+
+Step one. Let epsilon n decrease to zero. Define phi n of u as the exponential of: i times the inner product of the vector b minus the integral over the part of the unit ball where the length of y is at least epsilon n, of y nu of d y, with u; minus one half the inner product of u and A u; plus the integral over the set where the length of y is at least epsilon n, of e to the i times the inner product of u and y minus one, against nu of d y. The restriction of nu to the set where the length of y is at least epsilon n is finite. So phi n is the characteristic function of a Gaussian convolved with a compound Poisson law: a characteristic function.
+
+Step two. Phi n of u converges to the characteristic function of mu at u, pointwise, by dominated convergence. The bound used: on the open unit ball, the absolute value of e to the i times the inner product of u and y, minus one, minus i times that inner product, is at most one half the squared length of u times the squared length of y.
+
+Step three, continuity at zero of the limit. The absolute value of the integral term is at most one half the squared length of u times the integral over the unit ball of the squared length of y, nu of d y, plus the integral over the complement of the unit ball of the absolute value of e to the i times the inner product of u and y, minus one, nu of d y. Both go to zero as u goes to zero.
+
+Step four. By Lévy's continuity theorem, the limit is a characteristic function. Replacing b, A, nu by b over n, A over n, nu over n gives its n-th root, so the law is infinitely divisible. End of proof.
+
+The direct direction is a by-product of the Lévy–Itô decomposition below; Applebaum Corollary 2.4.20.
+
+Three point four. From laws to processes, Applebaum Theorem 1.3.3 and Corollary 1.4.6.
+
+The theorem. If X is a Lévy process, then the expectation of e to the i times the inner product of u and X t equals e to the t eta of u, for all t at least zero, where eta is the Lévy symbol of X one. Conversely, for every infinitely divisible mu there is a Lévy process with X one distributed as mu.
+
+The idea of the proof. Phi t of u, the characteristic function of X t, satisfies phi at t plus s equals phi t times phi s, by condition L2; it is continuous in t, by condition L3; and phi one equals e to the eta. The only such functions are e to the t eta: Cauchy's functional equation. For the converse, the laws mu t with characteristic function e to the t eta form a convolution semigroup, and Kolmogorov's extension theorem gives the process. End of proof.
+
+So the whole law of the process is coded by eta, that is, by b, A, nu. Uniqueness: Applebaum Corollary 2.4.21.
+
+Three point five. Examples: Poisson, compound Poisson, stable.
+
+Poisson with rate lambda. The triplet is zero, zero, lambda times the Dirac mass at one, in the cut-off-free form eta of u equals lambda times e to the i u minus one. With Applebaum's cut-off, the jump at y equal to one lies outside the open unit ball, so b is zero.
+
+Compound Poisson, Applebaum Example 1.3.10 and Proposition 1.3.11. Y t equals Z 1 plus up to Z at N t is a Lévy process, with eta of u equal to the integral of e to the i times the inner product of u and y minus one, against lambda mu Z of d y.
+
+Stable, Applebaum Example 1.3.14. The rotationally invariant symbol is eta of u equals minus sigma to the alpha times the length of u to the alpha, with alpha between zero, excluded, and two, included. It is self-similar: the process X at a t is equal in law to a to the power one over alpha times X t. In one dimension, for alpha less than two, nu of d y equals c plus times the indicator that y is positive, plus c minus times the indicator that y is negative, all times the absolute value of y to the power minus one minus alpha, d y.
+
+Tempered stable, or CGMY. Nu of d y equals C times a fraction, d y. The numerator is e to the minus G times the absolute value of y on the negative half-line, plus e to the minus M y on the positive half-line. The denominator is the absolute value of y to the power one plus Y. All moments are finite.
+
+The rules file adds for the stable process: self-similarity with X at c t equal in law to c to the one over alpha X t in the strictly stable case; infinite variance; and finite variation if and only if alpha is less than one.
+
+Three point six. Subordinators, Applebaum section 1.3.2 and Theorem 1.3.15.
+
+The theorem. A subordinator, a nondecreasing Lévy process on the real line, has symbol eta of u equal to i b u plus the integral from zero to infinity of e to the i u y minus one, against lambda of d y, with b at least zero, lambda giving no mass to the negative half-line, and the integral from zero to infinity of the minimum of y and one, against lambda of d y, finite. Conversely, every such map is the symbol of a subordinator. Here lambda is the Lévy measure of the subordinator.
+
+Four remarks.
+
+The Laplace exponent. The expectation of e to the minus u T t equals e to the minus t psi of u, with psi of u equal to b u plus the integral from zero to infinity of one minus e to the minus u y, against lambda of d y. This psi is a Bernstein function; Applebaum Theorem 1.3.23.
+
+The alpha-stable subordinator, with alpha between zero and one: psi of u equals u to the alpha; Applebaum Example 1.3.18. The passage-time process of Brownian motion is the case alpha equal to one half. Class 13 met it as the inverse local time; the rules file recalls it from unit 05 as tau a.
+
+The inverse Gaussian subordinator, Applebaum Example 1.3.21: T t is the first time s at which B s plus gamma s reaches delta t. Its Laplace transform is the exponential of minus t delta times the quantity square root of two u plus gamma squared, minus gamma; with Applebaum's scaling. The rules file links it to first passage of Brownian motion with drift, unit 09.
+
+The gamma subordinator, Applebaum Example 1.3.22: the expectation of e to the minus u T t equals one plus u over b, to the power minus a t. This is worked example one.
+
+The rules file writes the Laplace exponent as phi of lambda, equal to gamma lambda plus the integral of one minus e to the minus lambda y, against nu of d y, with the conditions sigma zero, no mass on the negative half-line, and the integral of the minimum of one and y finite. Same content, other letters.
+
+Checklist for part three. You should be able to state the three conditions L1 to L3 and what L3 forbids, define infinite divisibility and give examples and non-examples, state the Lévy–Khintchine formula with its cut-off, prove the converse direction in four steps, explain how the symbol at time one determines the whole process, give the triplets of the Poisson, compound Poisson, stable and tempered stable examples, and characterise subordinators with their Laplace exponent and the three named examples.

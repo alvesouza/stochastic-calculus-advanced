@@ -1,0 +1,207 @@
+Class 09, Martingale representation and Girsanov's theorem. Split file 4 of 4: in-class exercises, wrap-up and the support parts, parts eleven to nineteen.
+
+Part eleven. In-class exercises. Each is read as a question; pause and try it, then hear the answer.
+
+Exercise 1, Øksendal Exercise 4.14, part b. Find f in the class V of zero to T such that F, equal to the integral from zero to T of B t d t, equals its expectation plus the integral from zero to T of f of t and omega d B t. The hint: integration by parts, d of t B t equals B t d t plus t d B t.
+
+Pause here and try it.
+
+The answer. T B T equals the integral from zero to T of B t d t plus the integral from zero to T of t d B t, and also T B T equals the integral from zero to T of T d B t. Subtract: the integral from zero to T of B t d t equals the integral from zero to T of T minus t, d B t. So f of t equals T minus t, and the expectation of F is zero. Check: the variance of F equals the integral from zero to T of T minus t squared d t, which is T cubed over three, the known variance of the time integral of Brownian motion. A deterministic integrand means F lies in the first Wiener chaos, which is class 15.
+
+Exercise 2, Øksendal Exercise 4.14, part f. Find the integrand for F equal to sine of B T. The hint: the conditional expectation of e to the i B T given F t equals e to the i B t minus T minus t over two.
+
+Pause here and try it.
+
+The answer. Take the imaginary part of the hint: u of t and x, the conditional expectation of sine B T given B t equal to x, is e to the minus T minus t over two, times sine x. And the expectation of sine B T is zero. Then h t is the partial of u in x at B t, and sine of B T equals the integral from zero to T of e to the minus T minus t over two, times cosine B t, d B t. Check by Itô: d of e to the minus T minus t over two times sine B t equals e to the minus T minus t over two, times the sum of one half sine B t d t, plus cosine B t d B t, minus one half sine B t d t. The first term is from differentiating the time factor, the last is the Itô correction, and they cancel, leaving only the d B term.
+
+Exercise 3, Karatzas and Shreve Exercise 3.5.10. With the notation of Example 3, b nonzero and drift mu, show that for alpha positive the P mu expectation of e to the minus alpha T b equals the exponential of mu b minus the absolute value of b times the square root of mu squared plus two alpha. The hint: the density of T b under P mu is e to the mu b minus mu squared t over two times its density under P.
+
+Pause here and try it.
+
+The answer. The P mu expectation of e to the minus alpha T b on the event T b finite equals the integral from zero to infinity of e to the minus alpha t, times e to the mu b minus mu squared t over two, against the P-law of T b. That is e to the mu b times the P-expectation of e to the minus alpha plus mu squared over two, times T b. By the Laplace transform this is e to the mu b times the exponential of minus the absolute value of b times the square root of two alpha plus mu squared. Two remarks: letting alpha decrease to zero recovers P mu of T b finite equals e to the mu b minus the absolute value of mu b; and the convention that e to the minus alpha times infinity is zero is built in, so the defective mass does not contribute.
+
+Exercise 4, Le Gall Exercise 5.34, part 4. Let h be twice continuously differentiable on the half-line with h of zero equal to zero, K positive, X t equal to B t minus h of t, X star t the supremum over s up to t of the absolute value of X s, and B star t the same for B. Given, from part 3, that the absolute value of the integral from zero to K of h prime of s d B s is at most A times epsilon on the event that B star at K is at most epsilon, show that the limit, as epsilon decreases to zero, of the ratio of the probability that X star at K is at most epsilon to the probability that B star at K is at most epsilon, equals the exponential of minus one half the integral from zero to K of h prime of s squared d s.
+
+Pause here and try it.
+
+The answer, in three steps. Step one: apply Cameron–Martin with the shift minus h, which is in H on zero to K, and with Phi of w the indicator that the supremum over s up to K of the absolute value of w of s is at most epsilon. This gives: the probability that X star at K is at most epsilon equals the expectation of the indicator that B star at K is at most epsilon, times the exponential of minus the integral from zero to K of h prime d B minus one half the integral of h prime squared. Step two: on the event B star at K at most epsilon, e to the minus A epsilon is at most e to the minus the integral of h prime d B, which is at most e to the A epsilon. Divide by the probability that B star at K is at most epsilon, which is positive by part 2. The ratio is squeezed between e to the minus A epsilon times e to the minus one half the integral of h prime squared, and e to the A epsilon times the same. Step three: let epsilon decrease to zero. The interpretation: one half the squared H norm of h is the energy cost of forcing Brownian motion into a thin tube around h. That is the seed of Schilder's large-deviation theorem.
+
+Checklist for part eleven. You should be able to solve all four exercises without notes.
+
+Part twelve. Wrap-up: the lab, the readings, the self-check questions, the summary and the next class.
+
+Lab 09 lives in the folder Labs, lab-09-representation-girsanov. It is in Python with NumPy and SciPy, seeded, with pass or fail targets. Three items.
+
+Item a: importance sampling for the probability that the maximum up to one exceeds a, with a Girsanov drift. Match two times one minus Phi of a within three standard errors, and reach a variance-reduction factor above 100 at a equal to 4.
+
+Item b: check that the expectation of Z T is one within three standard errors for the Beneš-condition density with theta of x equal to x at T equal to 0.5. At T equal to one the second moment of Z T is infinite and the standard error is meaningless. Contrast with the inverse Bessel density, the norm of x over the norm of B T in dimension three, whose expectation is less than one and matches the closed form.
+
+Item c: the representation of F equal to W T cubed with H t equal to three times W t squared plus T minus t. F minus its mean minus the sum of H delta W must tend to zero in L two with slope minus one half plus or minus 0.1.
+
+Starter code is Code 1 and Code 2. Report the seed, n, the standard errors and the fitted slopes.
+
+Readings. Primary: Le Gall, Brownian Motion, Martingales, and Stochastic Calculus, sections 5.4 to 5.6, PDF pages 139 to 162. The rules file gives the section titles: 5.4, "The Representation of Martingales as Stochastic Integrals"; 5.5, "Girsanov's Theorem"; 5.6, "A Few Applications of Girsanov's Theorem". Secondary: Karatzas and Shreve, second edition, sections 3.4.D and 3.4.E and section 3.5, PDF pages 203 to 223. Steele, Stochastic Calculus and Financial Applications, chapters 12 and 13. Øksendal, Stochastic Differential Equations, sixth edition, sections 4.3 and 8.6. Arguin, chapter 9. Klebaner, sections 10.1 to 10.4. Applebaum, sections 5.1 to 5.3, which is Girsanov with jumps, a preview of class 14. Exercises: Chin, Ólafsson and Nel, volume one, chapter 4, on change of measure, with solutions.
+
+The self-check questions from the deck. Seven of them; they reappear in the self-test below with pause cues.
+
+The summary, in five points. Representation: on the Brownian filtration, L two of F infinity is the reals direct sum the space of integrals of h d B for h in L two of B; local martingales are C plus the integral of h d B with h in L two loc of B; the proof is isometry gives closedness, exponentials give density. Consequences: the filtration is continuous, and martingales are continuous. Girsanov: if d Q over d P on F t is script E of L at t, then M minus the bracket of M and L is a Q-local martingale; brackets and integrals are unchanged; Brownian motion becomes Brownian motion with drift. The martingale property of script E of L: Novikov implies Kazamaki implies uniform integrability; Beneš for linear growth; strict local martingale densities exist and lose mass. Applications: weak solutions with measurable drift, Cameron–Martin, passage times with drift, importance sampling.
+
+Next class, strong and weak solutions of stochastic differential equations. Itô's existence and uniqueness theorem under Lipschitz coefficients, by Picard iteration, Gronwall and moment bounds. Weak solutions; uniqueness in law versus pathwise uniqueness; Tanaka's equation, d X equals the sign of X times d W. Yamada–Watanabe: weak existence plus pathwise uniqueness gives a strong solution; the Hölder one half criterion, for the Cox–Ingersoll–Ross and squared Bessel processes. Girsanov's weak existence, from today, is one of the two routes to weak solutions. On the numerical side, Euler–Maruyama versus Milstein, with strong and weak orders measured. Read ahead: Karatzas and Shreve sections 5.1 to 5.3, and Le Gall sections 8.1 and 8.2.
+
+Checklist for part twelve. You should be able to state the three lab targets and the primary reading.
+
+Part thirteen. Pitfalls, in error and correction form.
+
+One. The error is to claim that Q, under which B t minus mu t is a Brownian motion for all time, is equivalent to P. The correction is that equivalence holds on each F T with T finite; on F infinity the laws are singular.
+
+Two. The error is to change measure with a density that is only a local martingale. The correction is to check that the expectation of D T equals one first, analytically or numerically.
+
+Three. The error is to treat Novikov as necessary. The correction is that it is only sufficient; Beneš covers linear drift where Novikov on the whole interval fails.
+
+Four. The error is to apply the representation theorem in a filtration not generated by the Brownian motion. The correction is the Kunita–Watanabe decomposition, which carries an orthogonal martingale part.
+
+Five. The error is to get the sign of the drift wrong. The correction is the rule: under script E of the integral of theta d B times P, B equals B tilde plus the integral of theta d s, so B gains drift theta.
+
+Six. The error is to assume D stays positive when only Q is absolutely continuous with respect to P. The correction is that positivity needs equivalence; otherwise D can hit zero and the logarithm, and the drift formula, fail after that time.
+
+Seven. The error is to trust a Monte Carlo check of a density with heavy tails. The correction is to check that the second moment of D is finite, as in the moment trap, and to prefer exact references.
+
+Eight. The error is to evaluate the integrand h at a fixed time. The correction is that h is unique only d t d P almost everywhere.
+
+Part fourteen. Spoken formula sheet. Pause after each item's name, say the formula, then hear it.
+
+The Itô isometry. The expectation of the square of the integral from zero to infinity of h d B equals the expectation of the integral from zero to infinity of h squared d s.
+
+The representation. Z equals its expectation plus the integral from zero to infinity of h s d B s, with h unique in L two of B.
+
+The energy identity. The expectation of Z squared equals the square of its expectation plus the expectation of the integral of h squared.
+
+Clark–Ocone. F equals its expectation plus the integral from zero to T of the conditional expectation of D t F given F t, d B t.
+
+Bayes' rule. The Q-conditional expectation of X given F s equals the P-conditional expectation of X D t given F s, over D s.
+
+The stochastic exponential. Script E of L at t equals the exponential of L t minus one half the bracket of L at t.
+
+The logarithm of a positive local martingale. L t equals log D zero plus the integral of d D over D.
+
+Girsanov. M tilde equals M minus the bracket of M and L, which equals M minus the integral of one over D against the bracket of M and D.
+
+Brownian drift change. B tilde t equals B t minus the integral from zero to t of theta s d s.
+
+Novikov. The expectation of the exponential of one half the bracket of L at infinity is finite.
+
+Kazamaki. L is a uniformly integrable martingale and the expectation of the exponential of one half L infinity is finite.
+
+The interpolation identity. Script E of a L equals script E of L to the a squared, times the exponential of a over one plus a times L, to the one minus a squared.
+
+Cameron–Martin. The Wiener integral of Phi of w plus h equals the Wiener integral of the exponential of the integral of h dot d w minus one half the integral of h dot squared, times Phi of w.
+
+Passage time with drift. The density of T b under drift mu is the absolute value of b over root of two pi t cubed times the exponential of minus b minus mu t squared over two t; the probability that T b is finite is e to the mu b minus the absolute value of mu b.
+
+Laplace transform with drift. The expectation of e to the minus alpha T b under drift mu is the exponential of mu b minus the absolute value of b times root of mu squared plus two alpha.
+
+Inverse Bessel three. The expectation of one over the norm of B t, starting at norm one, is two Phi of one over root t minus one.
+
+The representation of W T cubed. The integral from zero to T of three times W t squared plus T minus t, d W t.
+
+The representation of the digital. h t equals one over root of T minus t times small phi of W t over root of T minus t, with energy one quarter.
+
+Part fifteen. Implementation routines, described in words.
+
+Routine one, exact importance sampling for a Brownian maximum. Choose the drift equal to the level so the hit becomes typical; sample exact hitting times from the inverse Gaussian law under that drift; weight each sample by e to the minus theta a plus one half theta squared times the hitting time, or zero if the hit is after time one; average; compare with the reflection formula within three standard errors; report the variance-reduction factor. The trap is the inverse Gaussian parametrisation of the library in use.
+
+Routine two, the discrete representation error. Simulate increments on a grid, evaluate the integrand at left points only, form the sum, take the root mean square error against the functional, repeat over at least five grid sizes, and fit the slope of log error on log steps. The trap is right-point evaluation, which adds a bias.
+
+Routine three, the martingale test of a density. Simulate the density at T many times, compare its mean with one within three standard errors, and first check that its second moment is finite; if not, the standard error means nothing.
+
+Routine four, the law test. Reweight samples of W T by the density and compare the weighted distribution function with the target normal law, or test samples under Q directly with a Kolmogorov–Smirnov test.
+
+Part sixteen. Reading route and exercises, addresses only.
+
+First, Le Gall sections 5.4, 5.5 and 5.6, PDF pages 139 to 162: Theorem 5.18, Lemma 5.19, Propositions 5.20 and 5.21, Theorem 5.22, Theorem 5.23, Proposition 5.24, and Exercise 5.34. Second, Karatzas and Shreve sections 3.4.D, 3.4.E and 3.5, PDF pages 203 to 223: Theorem 3.5.1, Corollaries 3.5.13, 3.5.14 and 3.5.16, Remark 3.5.17, Exercises 3.5.9, 3.5.10, 3.5.18 and 3.5.20, and Proposition 5.3.6 in section 5.3.B. Third, Øksendal Exercises 4.14 and 4.16. Fourth, Chin, Ólafsson and Nel, volume one, chapter 4, section 4.2.1, Problem 2, book page 193, with solutions. Then Steele chapters 12 and 13, Arguin chapter 9, Klebaner sections 10.1 to 10.4, and Applebaum sections 5.1 to 5.3.
+
+Part seventeen. Self-test. Pause after each question.
+
+Question one. Why is the set of representable variables a closed subspace, and which identity proves it? Pause.
+
+Answer: the energy identity, which bounds the L two of B distance of integrands by the L two distance of the variables, so integrands of a convergent sequence form a Cauchy sequence.
+
+Question two. Which step of the representation proof uses that the filtration is generated by B? Pause.
+
+Answer: the density lemma, where the monotone class argument reaches all of F infinity only because F infinity is generated by the increments of B and the null sets; and the local martingale step, which uses that F zero is trivial.
+
+Question three. Why does every martingale of the Brownian filtration have a continuous version? Pause.
+
+Answer: L two bounded ones are constants plus continuous stochastic integrals; uniformly integrable ones are uniform limits, along a subsequence, of those, by Doob's maximal inequality and Borel–Cantelli.
+
+Question four. In Girsanov's proof, where is d bracket of M and D equals D d bracket of M and L used, and why do brackets not change under Q? Pause.
+
+Answer: in the product rule for M tilde times D, where it cancels the drift term; brackets are limits in probability of sums of products of increments, and equivalent measures share convergence in probability.
+
+Question five. State Novikov and Kazamaki. Which implies which? Why is one half the right constant? Pause.
+
+Answer: Novikov, the exponential of one half the bracket at infinity is integrable; Kazamaki, L is a uniformly integrable martingale with the exponential of one half L infinity integrable. Novikov implies Kazamaki, which implies uniform integrability of script E of L. One half is sharp: one half minus epsilon does not suffice, by the Liptser–Shiryaev remark.
+
+Question six. Give two examples of a positive local martingale with expectation at T less than one, and compute it in one. Pause.
+
+Answer: the Liptser–Shiryaev exponential, with expectation at most e to the minus one, and the inverse Bessel three density, with expectation two Phi of one over root t minus one, which is 0.6827 at t equal to one.
+
+Question seven. Why is the drift mu Wiener measure singular to Wiener measure on the infinite horizon but equivalent on zero to T? Pause.
+
+Answer: mu t is in the Cameron–Martin space of zero to T but not of the half-line, since its derivative mu is not square-integrable on the half-line; and the event that B t over t tends to mu separates the two laws.
+
+Question eight, from the rules file. Find the integrand for e to the W T. Pause.
+
+Answer: Example 1 part d with sigma equal to one: e to the W t plus one half times T minus t, with constant e to the T over two.
+
+Question nine, from the rules file. Verify the moment-trap formula at alpha equal to one half and beta equal to one; it must give e to the T over two. Pause.
+
+Answer: cosh T minus sinh T is e to the minus T, and the inverse square root of e to the minus T is e to the T over two.
+
+Part eighteen. Glossary.
+
+Brownian filtration: the completed canonical filtration of B, generated by the path and the null sets.
+
+L two of B: progressive integrands with finite expected integral of the square over all time.
+
+Density process: the Radon–Nikodym derivative of Q with respect to P restricted to each F t; a uniformly integrable martingale.
+
+Locally equivalent: equivalent on each F t with t finite, possibly singular on F infinity.
+
+Stochastic exponential: the exponential of L minus one half its bracket; the solution of d Z equals Z d L.
+
+Strict local martingale: a local martingale that is not a martingale; for a positive one, its expectation decreases.
+
+Martingale representation: every square-integrable Brownian functional is its mean plus a stochastic integral.
+
+Clark–Ocone formula: the integrand is the conditional expectation of the Malliavin derivative.
+
+Kunita–Watanabe decomposition: the representation plus a martingale strongly orthogonal to B, valid in any filtration.
+
+Girsanov's theorem: under an equivalent change of measure with density script E of L, a local martingale M becomes M minus the bracket of M and L plus a local martingale.
+
+Novikov's condition: the exponential of one half the bracket is integrable.
+
+Kazamaki's condition: L is a uniformly integrable martingale with the exponential of one half its terminal value integrable.
+
+Beneš' condition: linear growth of the drift in the running maximum of the path, enough for the exponential to be a martingale.
+
+Cameron–Martin space: absolutely continuous paths from zero with square-integrable derivative.
+
+Quasi-invariance: shifts of Wiener measure by Cameron–Martin paths give equivalent measures.
+
+Feldman–Hájek dichotomy: two Gaussian measures are equivalent or singular.
+
+Importance sampling: estimating under a tilted measure and reweighting by the likelihood ratio.
+
+Part nineteen. The whole topic in five lines.
+
+One. On the Brownian filtration every square-integrable functional is its mean plus the integral of a unique h against d B: the isometry makes the representable set closed, the exponentials make it dense.
+
+Two. So the Brownian filtration is continuous, its martingales never jump, and Clark–Ocone gives h as the conditional expectation of the Malliavin derivative.
+
+Three. Girsanov: with density script E of L, every P-local martingale M becomes M minus the bracket of M and L plus a Q-local martingale; drift moves, quadratic variation never does.
+
+Four. Everything rests on the expectation of script E of L being one: Novikov implies Kazamaki implies it, Beneš handles linear growth, and strict local martingale densities lose mass.
+
+Five. Applications: weak solutions with merely measurable drift, Cameron–Martin quasi-invariance, passage-time laws with drift, and importance sampling for rare events.

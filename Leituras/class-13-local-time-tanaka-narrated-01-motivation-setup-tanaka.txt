@@ -1,0 +1,201 @@
+Class 13, local time, Tanaka's formula and reflected Brownian motion, split file 1: parts one to four, motivation, setup and Tanaka's formula.
+
+Class 13. Local time, Tanaka's formula and reflected Brownian motion. A narrated study script.
+
+How to listen.
+
+This is the listening version of class 13 of the self-study course Advanced Stochastic Calculus, measure-theoretic. It carries the same content as the lecture deck and the unit's rules file: why Itô's formula for the absolute value is missing a term, convex functions and their second-derivative measures, Tanaka's formula and the definition of local time, the support property, regularity of local time in the space variable, the generalised Itô formula of Meyer, the occupation-times formula, the approximations of local time by occupation of thin windows and by crossings, Trotter's theorem for Brownian local time, the Skorokhod equation, Lévy's theorem on reflected Brownian motion, the surveys of Engelbert–Schmidt and Ray–Knight, five worked examples, the code and its numerical checks, four in-class exercises, and the lab.
+
+The script has eighteen parts. Parts one to eleven follow the deck, section by section, with the rules file merged in. Parts twelve to eighteen are the support parts: pitfalls, a spoken formula sheet, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines. The deck's own pitfalls section is narrated in part twelve, its readings in part fifteen, and its self-check questions in part sixteen.
+
+All mathematics is spoken in words. Some conventions, said once now.
+
+Brownian motion is always said in full. The deck writes it as W in some frames and B in others; both are a standard linear Brownian motion started at zero unless said otherwise.
+
+X is a continuous semimartingale, written X zero plus M plus V, where M is the continuous local martingale part and V the continuous finite-variation part, both starting at zero.
+
+"The bracket of X" is the quadratic variation of X. "d of the bracket of X" is the measure it defines in time. For a semimartingale the bracket of X equals the bracket of M.
+
+"L at a, time t" is the local time of X at level a, up to time t. When the time is clear I say "L at a". "L at zero" is the local time at level zero. "L at a minus" is the left limit of L in the level variable, the limit of L at b as b increases to a. When the process matters, I say "the local time of X at a", or "of W", or "of Y".
+
+"Sign of x" is plus one when x is strictly positive and minus one when x is zero or negative. So the sign of zero is minus one. This is Le Gall's convention and it matters.
+
+"The positive part of the quantity x minus a" is the larger of x minus a and zero. "The negative part of the quantity x minus a" is the larger of a minus x and zero. Their difference is x minus a; their sum is the absolute value of x minus a.
+
+"f prime minus" is the left derivative of f, "f prime plus" is the right derivative, and "f double prime of d a" is the second-derivative measure of a convex function.
+
+"Equal in law" means having the same distribution, as processes when processes are compared.
+
+"Le Gall" is Jean-François Le Gall's book Brownian Motion, Martingales, and Stochastic Calculus. "Karatzas–Shreve" is Brownian Motion and Stochastic Calculus by Karatzas and Shreve. Karatzas–Shreve's local time is half of Le Gall's; when I mean theirs I say "the Karatzas–Shreve local time".
+
+"Kolmogorov–Smirnov test" is the distribution test. I always say its full name, because the deck abbreviates it with the same two letters as Karatzas–Shreve.
+
+Four scope notes from the source. First, excursion theory and the Ray–Knight theorem are surveys: their sources, Revuz–Yor and Rogers–Williams, are not on disk, so they are stated, not proved. Second, Karatzas–Shreve chapter 6, Lévy's theory of Brownian local time, is a survey reading. Third, worked example five uses a call-type function for its structure only; there is no option pricing in this course. Fourth, the deck has four pictures and four tables; each picture is described in words, and each table is read as an enumeration. Code is never read aloud: each code frame becomes a description of the order of operations.
+
+Part one. Where this class sits, the agenda, and the learning goals.
+
+The agenda has eight items. One, motivation: Itô's formula for the absolute value, the time spent near a level, Tanaka's stochastic differential equation, and reflection. Two, the setup: convex functions and their second-derivative measures, and the conventions for the sign of zero and for local time. Three, Tanaka's formula, the definition of the local time L at a, and the support property, with proofs. Four, regularity in the level a, the generalised Itô formula of Meyer, and the occupation-times formula, with proofs. Five, approximations: occupation of a window of width epsilon, and upcrossings and downcrossings. Six, Brownian local time: Trotter's theorem, the Skorokhod equation, and Lévy's theorem that the pair absolute value of W and L is equal in law to the pair M minus W and M, with proof. Seven, surveys: the Engelbert–Schmidt zero–one law, inverse local time and excursions, and Ray–Knight. Eight, worked examples, code, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 12, was about partial differential equations, and it gave the arcsine law for the occupation time of the positive half-line.
+
+This class asks for the occupation density in space. The identity at the centre is: the integral from zero to t of phi of X s, d of the bracket of X at s, equals the integral over the real line of phi of a times L at a, time t, d a. Time spent, weighted by the bracket, has a density in the level variable, and that density is local time. The class also gives Itô's formula for convex functions that are not twice continuously differentiable, and constructs reflected Brownian motion.
+
+Earlier links. Class 10 used Tanaka's formula to show that Tanaka's stochastic differential equation has no strong solution; this class proves the formula it used. Le Gall Exercise 9.25 revisits the Yamada–Watanabe theorem with local times.
+
+The next class, class 14, is about Lévy processes. The inverse local time met today is a stable subordinator, one of the main examples there.
+
+The model courses. Princeton MAT 486, taught by Sly in 2019, with the lecture of November 11, "Local times and Tanaka's formula", built on Karatzas–Shreve section 3.7. Carnegie Mellon 21-880, taught by Geng in 2017, section 3.5, on local times and Lévy's theorem for Brownian local time. Karatzas's Columbia course G7260, which covers Ray–Knight. And the Stanford MATH 237 catalog, which lists local time for semimartingales and the theory of Brownian local time.
+
+Six learning goals from the deck.
+
+One: construct semimartingale local time from Tanaka's formula and prove the support property.
+
+Two: prove the occupation-times formula from the generalised Itô formula; state continuity in the level a, and its failure for semimartingales with drift on level sets.
+
+Three: apply the Meyer–Itô–Tanaka formula to convex functions and to differences of convex functions.
+
+Four: solve the Skorokhod problem and prove Lévy's theorem.
+
+Five: approximate local time by epsilon-occupation and by crossings, and check the constants numerically.
+
+Six: keep one convention, Le Gall's L, and translate Karatzas–Shreve's, which is one half of Le Gall's.
+
+The rules file words the goals a little differently. It asks you to define local time through Tanaka's formula, to prove the occupation-times formula and state the bicontinuity of Brownian local time, to construct reflected Brownian motion as part of solving the Skorokhod problem, and to approximate local time by epsilon-occupation and by downcrossings. The content is the same.
+
+Checklist for part one. You should be able to say what class 12 left open, what the occupation density is in one sentence, how this class links back to class 10 and forward to class 14, and list the six goals.
+
+Part two. Motivation.
+
+Motivation one: Itô's formula for the absolute value is missing a term.
+
+Formally, the derivative of the absolute value of x is the sign of x, and the second derivative is two times the Dirac mass at zero. If Itô's formula applied, it would give: the absolute value of W t equals the integral from zero to t of the sign of W s, d W s, plus one half the integral from zero to t of two times delta zero of W s, d s.
+
+Look at the first term. Call it beta t, the integral from zero to t of the sign of W s, d W s. Its quadratic variation is the integral of the square of the sign, which is t. By Lévy's characterisation, beta is a Brownian motion. So its mean is zero.
+
+But the left side has a positive mean: the expectation of the absolute value of W t is the square root of two t over pi, which is strictly positive. So something is missing.
+
+The missing piece is the increasing process that the formal expression "the integral from zero to t of delta zero of W s, d s" tries to name. It is the local time at zero. The correct identity is: the absolute value of W t equals beta t plus L at zero, time t. Taking expectations, the expectation of L at zero, time t, equals the expectation of the absolute value of W t, which is the square root of two t over pi.
+
+One more fact makes local time strange. The Lebesgue measure of the set of times s up to t at which W s equals zero is zero: Brownian motion spends no time at a point. Yet L at zero, time t, is strictly positive. Local time is singular with respect to d t: it grows on a set of times of measure zero.
+
+Motivation two: how long does the path spend near a level?
+
+The occupation measure of Brownian motion up to time t gives to a Borel set A the number mu t of A, equal to the integral from zero to t of the indicator that W s lies in A, d s. It is the time spent in A.
+
+Does this measure have a density in space? Yes. Mu t of d a equals L at a, time t, d a, and this density is jointly continuous in the pair a and t. That is Trotter's theorem.
+
+Paul Lévy's name for it was "mesure du voisinage", the measure of the neighbourhood; Karatzas–Shreve section 3.6. His definition: L at a, time t, is the limit as epsilon decreases to zero of one over two epsilon times the integral from zero to t of the indicator that the absolute value of W s minus a is less than epsilon, d s. Time spent in a band of half-width epsilon around a, divided by the width of the band.
+
+The figure on this frame has two panels. On the left, a jagged Brownian path is drawn against time s, starting at zero, wandering up to about one, then down below zero. A thin horizontal band is shaded across the whole time axis, labelled "the interval from a minus epsilon to a plus epsilon"; the path keeps crossing it. On the right, turned sideways so that the level is on the vertical axis, a smooth bump is drawn: the function that sends a to L at a, time t. It peaks near the levels where the path spent most time and decays to zero outside the range of the path. The picture says: the time spent in the band, divided by its width, is the height of the bump at that level.
+
+Motivation three: reflection, and a stochastic differential equation with no strong solution.
+
+Reflected Brownian motion. The absolute value of W is Brownian motion pushed up at zero: the absolute value of W equals beta plus L at zero, where L at zero increases only when the absolute value of W is zero. Compare this with M minus W, where M t is the running maximum of W up to time t. M minus W equals minus W plus M, and M increases only when M minus W is zero. Same structure: a Brownian motion plus an increasing push that acts only at zero. The Skorokhod lemma says the push is determined by the driver. So the two pairs have the same law. That is Lévy's theorem: the pair absolute value of W and L at zero is equal in law to the pair M minus W and M.
+
+Tanaka's stochastic differential equation, from class 10: d X equals the sign of X, d W. Tanaka's formula will give W equals the absolute value of X minus the local time of X at zero, so W is a functional of the absolute value of X. Then no strong solution can exist.
+
+Convex functions of semimartingales. Call-type payoffs, the positive part of x minus K, and the absolute value of x minus a, are convex but not twice differentiable. They need an Itô formula without the hypothesis of two continuous derivatives.
+
+Checklist for part two. You should be able to show why the naive Itô formula for the absolute value of W fails, by comparing means; to write the corrected identity with beta and L at zero; to say what "singular with respect to d t" means here; to give Lévy's epsilon-window definition; and to name the three motivations: the missing term, the occupation density, and reflection.
+
+Part three. The formal setup.
+
+Standing assumptions. There is a filtered probability space, omega, F, the filtration F t, and P, with a complete filtration. X equals X zero plus M plus V is a continuous semimartingale, where M is a continuous local martingale, V is continuous and of finite variation, and M zero and V zero are both zero.
+
+The sign convention, Le Gall's: the sign of x is the indicator that x is strictly positive minus the indicator that x is at most zero. So the sign of zero is minus one. Le Gall notes that this choice "plays a significant role" for general semimartingales. For Brownian motion it is irrelevant, because the zero set of Brownian motion has Lebesgue measure zero, so the value of the integrand there does not affect the stochastic integral.
+
+The local-time convention. This course uses Le Gall's L at a, defined by: the absolute value of X t minus a equals the absolute value of X zero minus a, plus the integral of the sign of X s minus a, d X s, plus L at a, time t.
+
+Karatzas–Shreve's Brownian local time, their Definition 3.6.3 and Remark 3.6.4, is one half of Le Gall's. Their Tanaka formula has two times their L t of a, and their Lévy theorem pairs the absolute value of W with two times their L of zero.
+
+The check for any implementation: in Le Gall's normalisation, the expectation of L at zero, time t, for Brownian motion is the square root of two t over pi.
+
+Convex functions. Let f from the real line to the real line be convex.
+
+First, the left and right derivatives, f prime minus and f prime plus, exist everywhere. Each is nondecreasing, f prime minus is at most f prime plus, and they differ on an at most countable set.
+
+Second, f double prime of d a is the nonnegative Radon measure that gives to the half-open interval from a, excluded, to b, included, the mass f prime plus of b minus f prime plus of a. Equivalently, it gives to the half-open interval from a, included, to b, excluded, the mass f prime minus of b minus f prime minus of a.
+
+Third, suppose the measure f double prime is finite and supported in the interval from minus K to K, and f is zero on the half-line up to minus K. Then f of x equals the integral of the positive part of the quantity x minus a, against f double prime of d a. And f prime minus of x equals the integral of the indicator that a is less than x, against f double prime of d a. This is Le Gall equation 9.13. It says: a convex function is a superposition of call-type kinks, one at each level a, weighted by the second-derivative measure.
+
+Three examples. For f equal to the absolute value of x minus a, f double prime is two times the Dirac mass at a. For f equal to the positive part of x minus a, f double prime is the Dirac mass at a. For f twice continuously differentiable, f double prime of d a is the ordinary second derivative f double prime of a, times d a.
+
+The occupation measure, as a definition. For a Borel set A, mu t of A is the integral from zero to t of the indicator that X s lies in A, d of the bracket of X at s. The bracket of X is the bracket of M. Note that time is measured by the bracket, not by d s. For Brownian motion the two agree.
+
+The Skorokhod problem, Karatzas–Shreve Lemma 3.6.14, as a definition. Given a number z at least zero, and a continuous function y on the half-line with y of zero equal to zero, find a continuous function k such that three things hold.
+
+Condition one: x of t, defined as z plus y of t plus k of t, is at least zero for every t.
+
+Condition two: k of zero is zero, and k is nondecreasing.
+
+Condition three: k is flat off the set where x is zero. In symbols spoken: the integral from zero to infinity of the indicator that x of s is strictly positive, d k of s, is zero.
+
+So k is the minimal push that keeps x nonnegative. Tanaka's formula will exhibit the pair absolute value of W and L at zero as such a pair.
+
+The rules file writes the same problem with different letters: given a continuous y with y of zero at least zero, find the pair z and k with z equal to y plus k, at least zero, k continuous and nondecreasing from zero, and the integral of the indicator that z is positive, d k, equal to zero; the solution is k of t equal to the maximum over s up to t of the positive part of minus y of s. Here the starting point is folded into y. The deck's version, with a separate starting point z and y starting at zero, is the one used in this script.
+
+Checklist for part three. You should be able to state the standing assumptions, Le Gall's sign convention and why it is irrelevant for Brownian motion, both normalisations of local time and the test value for the mean, the three facts about convex functions including Le Gall equation 9.13 and the three examples, the definition of the occupation measure with the bracket as clock, and the three conditions of the Skorokhod problem.
+
+Part four. Tanaka's formula, Le Gall section 9.1, "Tanaka's Formula and the Definition of Local Times".
+
+Four point one. Convex functions of semimartingales, Le Gall Proposition 9.1.
+
+The proposition. If f is convex, then f of X t is a semimartingale. More precisely, there is an increasing process A f such that f of X t equals f of X zero, plus the integral from zero to t of f prime minus of X s, d X s, plus A f at time t. More generally, f of X is a semimartingale whenever f is a difference of two convex functions.
+
+A remark from Le Gall. If you use the right derivative f prime plus in place of f prime minus, there is another increasing process, A f tilde. The two increasing processes agree when f is twice continuously differentiable, but not in general.
+
+The idea of the proof: mollify f, apply Itô's formula to the smooth version, and pass to the limit. Convexity makes the second-order term increasing, and being increasing survives the limit.
+
+The proof, in four steps.
+
+Step one, mollify. Take h nonnegative and continuous, supported in the interval from zero to one, with integral one. Let h n of x be n times h of n x, and let phi n be the convolution of h n with f. Then each phi n is twice continuously differentiable and convex, phi n converges to f, and the derivative of phi n, which is the convolution of h n with f prime minus, converges to f prime minus pointwise. Why the left derivative: h n is supported in the interval from zero to one over n, so the convolution averages f prime minus over points just to the left of x, and the limit is the left derivative.
+
+Step two, localise. Let T K be the first time that the absolute value of X t, plus the bracket of M at t, plus the total variation of V up to t, reaches K. Apply Itô's formula to phi n at the stopped time t wedge T K, meaning the minimum of t and T K: phi n of X at t wedge T K equals phi n of X zero, plus the integral up to t wedge T K of phi n prime of X s, d X s, plus one half the integral up to t wedge T K of phi n double prime of X s, d of the bracket of M at s.
+
+Step three, the stochastic integral converges. On compacts, the derivatives phi n prime are bounded uniformly in n. So stochastic dominated convergence, Le Gall Proposition 5.8, gives: the integral up to t wedge T K of phi n prime of X, d X, converges in probability to the integral up to t wedge T K of f prime minus of X, d X.
+
+Step four, the second-order term converges and stays increasing. By the Itô identity of step two, one half the integral up to t wedge T K of phi n double prime of X, d of the bracket of M, must then converge to the process A f K at time t, defined as f of X at t wedge T K, minus f of X zero, minus the integral up to t wedge T K of f prime minus of X, d X. This limit is continuous. Each approximating process is nondecreasing, because phi n double prime is nonnegative by convexity. A limit of nondecreasing processes is nondecreasing. The processes for different K are consistent, so let K go to infinity. End of proof.
+
+Four point two. Tanaka's formula, Le Gall Proposition 9.2.
+
+The proposition. For a continuous semimartingale X and a real number a, there is an increasing process L at a of X, the local time of X at a, such that three identities hold.
+
+First: the absolute value of X t minus a equals the absolute value of X zero minus a, plus the integral from zero to t of the sign of X s minus a, d X s, plus L at a, time t.
+
+Second: the positive part of the quantity X t minus a equals the positive part of the quantity X zero minus a, plus the integral from zero to t of the indicator that X s is greater than a, d X s, plus one half L at a, time t.
+
+Third: the negative part of the quantity X t minus a equals the negative part of the quantity X zero minus a, minus the integral from zero to t of the indicator that X s is at most a, d X s, plus one half L at a, time t.
+
+Moreover, for every stopping time T, the local time at a of the stopped process X T, at time t, equals L at a of X at time t wedge T.
+
+The rules file adds that L at a is continuous and increasing, and calls the second identity the equivalent form of the first.
+
+The proof, in five steps.
+
+Step one. Apply Proposition 9.1 to f of x equal to the absolute value of x minus a. Its left derivative is the sign of x minus a, with the sign of zero equal to minus one: this is exactly where the convention enters, because at x equal to a the left derivative of the absolute value is minus one. Define L at a, time t, as the absolute value of X t minus a, minus the absolute value of X zero minus a, minus the integral from zero to t of the sign of X s minus a, d X s. By Proposition 9.1 this is an increasing process.
+
+Step two. Apply Proposition 9.1 to the positive part of the quantity x minus a, whose left derivative is the indicator of the open half-line above a, and to the negative part of the quantity x minus a, whose left derivative is minus the indicator of the closed half-line up to a. This gives two increasing processes, call them A a plus and A a minus.
+
+Step three, subtract. The positive part minus the negative part is x minus a, and the two integrands, the indicator that x is greater than a and the indicator that x is at most a, add up to one. So the difference of the two identities is X t minus a equals X zero minus a plus the integral of d X, plus A a plus minus A a minus. That forces A a plus to equal A a minus.
+
+Step four, add. The positive part plus the negative part is the absolute value of x minus a. Adding the two identities and comparing with step one gives A a plus plus A a minus equals L at a. Hence each of them equals one half of L at a.
+
+Step five, stopping. The integral from zero to t of the sign of the stopped process minus a, against d of the stopped process, equals the integral from zero to t wedge T of the sign of X s minus a, d X s. So the local time of the stopped process is the stopped local time. End of proof.
+
+The rules file sketches the same proof more briefly: apply Itô's formula to convex twice-differentiable approximations f epsilon of the absolute value of x minus a; one half the integral of f epsilon double prime of X, d of the bracket of X, converges to an increasing limit.
+
+Four point three. The support property, Le Gall Proposition 9.3.
+
+The proposition. Almost surely, the measure d L at a, in the time variable s, is carried by the set of times s at which X s equals a. Equivalently, the integral from zero to infinity of the indicator that X s is different from a, d L at a at time s, is zero.
+
+The proof. Put Y equal to the absolute value of X minus a. By Tanaka's formula, the martingale part of Y is the integral of the sign of X minus a against d M, and since the absolute value of the sign is one, the bracket of Y equals the bracket of X.
+
+Apply Itô's formula to Y squared. The square of X t minus a equals Y t squared, which equals the square of X zero minus a, plus two times the integral from zero to t of X s minus a, d X s, plus two times the integral from zero to t of the absolute value of X s minus a, d L at a at time s, plus the bracket of X at t. Here the first integral comes from two Y times the sign of X minus a, d X, and the step uses Y times the sign of X minus a equals X minus a. The second integral comes from two Y d L at a.
+
+Now apply Itô's formula directly to the square of X t minus a, which is a smooth function of X. It gives the same expression without the local-time term.
+
+Compare the two. The difference is the local-time term, so: the integral from zero to t of the absolute value of X s minus a, d L at a at time s, equals zero. A nonnegative integrand that integrates to zero against an increasing measure must vanish where the measure lives. End of proof.
+
+What it means. L at a increases only on the level set where X equals a. It counts, in a suitable sense, the "number of visits" to a. In the identity for the absolute value of X minus a, it is the reflecting push that keeps that absolute value nonnegative.
+
+Checklist for part four. You should be able to state Proposition 9.1 and prove it in four steps, saying where the left derivative comes from; state Tanaka's formula in its three forms and the stopping property; prove it by adding and subtracting the positive-part and negative-part identities; and prove the support property by applying Itô's formula to Y squared two ways.

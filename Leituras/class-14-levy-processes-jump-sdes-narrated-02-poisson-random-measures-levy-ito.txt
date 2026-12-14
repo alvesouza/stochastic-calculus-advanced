@@ -1,0 +1,163 @@
+Class 14, Lévy processes, Poisson random measures and stochastic differential equations with jumps, split file 2: parts four and five, Poisson random measures and the Lévy–Itô decomposition.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part four. Poisson random measures, Applebaum section 2.3, "The jumps of a Lévy process – Poisson random measures", and Çinlar chapter six.
+
+Four point one. The jump measure of a Lévy process.
+
+The jump at time t is Delta X t, equal to X t minus X before t. For a Borel set A in space without the origin, N of t and A is the number of times s between zero and t at which the jump Delta X s lies in A. It equals the sum over s from zero to t of the indicator that Delta X s lies in A.
+
+A set A is bounded below if the origin is not in its closure. Applebaum Lemma 2.3.4: then N of t and A is finite almost surely. Jumps in A cannot accumulate, because paths are càdlàg.
+
+Without this condition, N of t and A may be infinite: infinitely many small jumps.
+
+The theorem, Applebaum Theorem 2.3.5. Part one: if A is bounded below, the process N of t and A, indexed by t, is a Poisson process with intensity nu of A, defined as the expectation of N of one and A. Part two: for disjoint sets A 1 up to A m, the variables N of t and A 1, up to N of t and A m, are independent.
+
+The proof of part one. N of dot and A is a Lévy process, because its increments are functionals of the increments of X. It is increasing, integer-valued, with jumps of size one. Such a process is a Poisson process; Applebaum Theorem 2.2.13.
+
+Four point two. Poisson random measures in general.
+
+The definition. Let S, with sigma-field script A and measure mu, be a sigma-finite measure space. A Poisson random measure with intensity mu is a random measure M on S such that M of A is Poisson with mean mu of A whenever mu of A is finite, and M of A 1 up to M of A n are independent for disjoint sets A j.
+
+Three remarks.
+
+Existence for every sigma-finite mu, Applebaum Theorem 2.3.6. Split S into pieces S k of finite mass. On each piece, throw a Poisson number, with mean mu of S k, of independent identically distributed points with law mu restricted to S k, divided by mu of S k. Do this independently over k.
+
+For a Lévy process, N is a Poisson random measure on S equal to the half-line of times times space without the origin, with intensity d t times nu of d y.
+
+N tilde of d t and d y, equal to N of d t and d y minus d t times nu of d y, is the compensated Poisson random measure: a martingale-valued measure.
+
+The rules file states the definition with a sigma-finite mu on a space E, N of A Poisson with mean mu of A, independent on disjoint sets.
+
+Four point three. The picture: a Poisson random measure on the strip from time zero to t, times the real line.
+
+Time s runs along the horizontal axis up to t, and jump size y along the vertical axis. A green band is shaded between y equal to 0.6 and y equal to 1.6, labelled "A equals the interval from 0.6 to 1.6, bounded below". A thin red band is shaded around y equal to zero, from minus 0.25 to 0.25, labelled "not bounded below". Eight large blue points are scattered at sizes between about one and two in absolute value, some inside the green band. About nine medium blue points sit at sizes around 0.3 to 0.6. And many tiny grey points, about twenty-four, run along a wavy line hugging y equal to zero, inside the red band.
+
+Two readings. Each atom, at s and y, is a jump of size y at time s; and N of the strip from zero to t times A is Poisson with mean t nu of A. Near y equal to zero the points are dense when nu is infinite, so the integral of y against N there needs compensation.
+
+Four point four. Poisson integrals, Applebaum Theorem 2.3.8, and Campbell's formula.
+
+The theorem. Let A be bounded below and f measurable. Then the integral over A of f of y, N of t and d y, which equals the sum over s up to t of f of Delta X s times the indicator that Delta X s lies in A, is a compound Poisson variable, and its characteristic function is: the expectation of the exponential of i times the inner product of u and the integral equals the exponential of t times the integral over A of e to the i times the inner product of u and f of y, minus one, against nu of d y. If f is in L 1 of A and nu, the mean of the integral is t times the integral over A of f d nu. If f is in L 2 of A and nu, its variance is t times the integral over A of the squared length of f, d nu.
+
+The proof sketch. Take a simple f, the sum of c j times the indicator of A j, with disjoint sets A j inside A. Then the integral of f against N is the sum of c j times N of t and A j: independent Poisson variables. Multiply their characteristic functions. Monotone and dominated limits give general f. The mean and the variance come from differentiating at u equal to zero.
+
+Campbell's formula, in Laplace form. For f nonnegative, the expectation of e to the minus the integral of f d N equals the exponential of minus the integral of one minus e to the minus f, d mu. And the integral of f d N is finite almost surely if and only if the integral of the minimum of one and f, d mu, is finite; Çinlar chapter six.
+
+The rules file states the finiteness criterion for signed f with the absolute value of f in place of f.
+
+Four point five. Compensated integrals and the L 2 isometry.
+
+For A bounded below and f in L 2 of A and nu, define the integral over A of f of y, N tilde of t and d y, as the integral over A of f of y, N of t and d y, minus t times the integral over A of f of y, nu of d y.
+
+The proposition. The map from t to the integral over A of f, N tilde of t and d y, is a càdlàg, centred, L 2 martingale, and a Lévy process; and the expectation of its square equals t times the integral over A of the squared length of f, d nu.
+
+The proof. A compound Poisson process minus its mean is a centred Lévy process, hence a martingale. Its variance is t times the integral over A of the squared length of f, d nu, by Theorem 2.3.8, part three. End of proof.
+
+The key remark. The isometry depends only on the integral of the squared length of f against nu, not on nu of A. So it survives when A increases to the punctured unit ball, the unit ball without the origin, even when nu of the unit ball is infinite. This is the engine of the Lévy–Itô proof.
+
+The rules file writes the isometry for a general Poisson random measure: the expectation of the square of the integral of f d N tilde equals the integral of f squared d mu.
+
+Checklist for part four. You should be able to define the jump measure, say why sets bounded below see finitely many jumps, state and prove that N of dot and A is Poisson, define a general Poisson random measure and construct it, describe the picture, state the Poisson-integral theorem and prove it for simple f, state Campbell's formula and its finiteness criterion, and prove the L 2 isometry and say why it survives an infinite Lévy measure.
+
+Part five. The Lévy–Itô decomposition, Applebaum section 2.4.
+
+Five point one. The theorem, Applebaum Theorem 2.4.16.
+
+If X is a Lévy process, there are a vector b, a Brownian motion B A with covariance A, and an independent Poisson random measure N on the half-line of times times space without the origin, with intensity d t times nu, nu a Lévy measure, such that: X t equals b t, plus B A at t, plus the integral over the set where the length of y is less than one, of y, N tilde of t and d y, plus the integral over the set where the length of y is at least one, of y, N of t and d y.
+
+Two remarks. The four pieces are independent Lévy processes: the drift; the Gaussian part; the compensated small jumps, an L 2 martingale; and the big jumps, a compound Poisson process with finitely many jumps on compacts.
+
+And the decomposition is Lévy–Khintchine: taking characteristic functions gives the formula; Applebaum Corollary 2.4.20.
+
+The rules file writes the same decomposition in one dimension, with sigma B t for the Brownian part.
+
+Five point two. The proof architecture. The deck draws it as a flow diagram of six boxes linked by arrows.
+
+Box one: X, a Lévy process. Arrow to box two: remove the jumps of size at least one; they form a compound Poisson process. Arrow to box three: Y, a Lévy process with bounded jumps, which has all moments, Theorem 2.4.7. Arrow down to box four: Y hat, equal to Y minus its expectation, a centred L 2 martingale. Arrow left to box five: Y d, the L 2 limit of the compensated jump sums M of dot and A n, Theorem 2.4.11. Arrow left to box six: Y c, equal to Y hat minus Y d, which is continuous and therefore a Brownian motion, Theorem 2.4.15.
+
+Two supporting facts. Orthogonality of martingales without common jumps, Applebaum Proposition 2.4.1, makes the small-jump sums a Cauchy sequence. And independence of the pieces comes from factorising characteristic functions, Applebaum Theorem 2.4.6.
+
+The rules file summarises the proof idea in three sentences: the big-jump part is compound Poisson; the compensated small-jump sums over the set where epsilon is at most the absolute value of y and it is less than one are L 2 martingales, Cauchy in the space H 2 as epsilon decreases to zero, by Doob, because the integral over the absolute value of y less than one of y squared nu is finite; and the remainder is a continuous Lévy process, hence Gaussian with drift. The deck's six steps follow.
+
+Step one: big jumps and moments.
+
+First. The integral over the set where the length of y is at least one, of y, N of t and d y, equals the sum over s up to t of Delta X s times the indicator that the length of Delta X s is at least one. It has finitely many terms, by Lemma 2.3.4, and it is a compound Poisson process, by Theorem 2.3.10.
+
+Second. Y t, defined as X t minus that big-jump integral, is a Lévy process, Applebaum Theorem 2.4.8, with jumps bounded by one.
+
+Third, Applebaum Theorem 2.4.7. A Lévy process with jumps bounded by C has the expectation of the length of Y t to the power m finite, for every m. The idea: define stopping times T n plus one as the first time after T n at which the length of Y t minus Y at T n exceeds C. These have independent identically distributed increments. Before T n, the length of Y is at most two n C, since each stretch moves at most C plus a jump of at most C. And the probability that T n is less than t is at most e to the t times the expectation of e to the minus T one, to the power n, which decays geometrically.
+
+Fourth. So Y hat t, equal to Y t minus its expectation, which is Y t minus t times the expectation of Y one, is a centred càdlàg L 2 martingale.
+
+Step two: orthogonality of jump martingales, Applebaum Proposition 2.4.1.
+
+For a set B inside the unit ball and bounded below, let M of t and B be the integral over B of y, N tilde of t and d y.
+
+The proposition. If M 1 and M 2 are càdlàg centred martingales, one in L 2 and the other of square-integrable variation, then the expectation of the inner product of M 1 at t and M 2 at t equals the expectation of the sum over s up to t of the inner product of their jumps, Delta M 1 at s and Delta M 2 at s.
+
+The idea of the proof. Write the expectation of the inner product of M 1 at t and M 2 at t as the expectation of the sum, over a partition, of the inner products of the increments of M 1 and M 2 over each cell. As the mesh goes to zero, the increments of the finite-variation martingale converge to its jumps.
+
+The consequence. For disjoint sets B m, the martingales M of dot and B m have no common jumps, so they are orthogonal. The expected squared length of M at t over the union of B m for m up to n equals the sum over m up to n of the expected squared length of M of t and B m, which equals t times the integral over A n of the squared length of y, nu of d y, where A n is that union.
+
+Likewise, Y hat minus M of dot and A n, and M of dot and A n, are independent: they have no common jumps; this is the argument of Applebaum Theorem 2.4.6.
+
+Step three: the small jumps form a Cauchy sequence.
+
+Let epsilon n decrease to zero, let B m be the shell of y with epsilon m plus one at most the length of y, and the length less than epsilon m, and let A n be the union of B m for m up to n.
+
+First. By the independence of Y hat minus M of dot and A n, and M of dot and A n: the variance of Y hat t equals the variance of Y hat t minus M of t and A n, plus the variance of M of t and A n. Hence the expectation of the squared length of M of t and A n is at most the variance of Y hat t, which is finite.
+
+Second. By orthogonality, the expectation of the squared length of M of t and A n is increasing in n, and bounded, hence convergent. For n 1 at most n 2, the expected squared length of M of t and A n 2, minus M of t and A n 1, equals the difference of the two expected squared lengths, which tends to zero.
+
+Third. Doob's L 2 inequality upgrades this: the expectation of the supremum over s up to t of the squared length of M of s and A n 2 minus M of s and A n 1 is at most four times the same quantity at t, which tends to zero. So the sequence is Cauchy in the space of càdlàg L 2 martingales, which is complete; Applebaum Lemma 2.1.10.
+
+Step four: the limit and the Lévy measure.
+
+First. Define Y d at t, the integral over the set where the length of y is less than one, of y, N tilde of t and d y, as the L 2 limit of M of t and A n. It is a càdlàg L 2 martingale and a Lévy process.
+
+Second, Applebaum Corollary 2.4.12. Nu is a Lévy measure. Its mass outside the unit ball is finite, and t times the integral over the unit ball of the squared length of y, nu of d y, equals the limit of the expected squared length of M of t and A n, which equals the expected squared length of Y d at t, which is finite.
+
+Third, Applebaum Corollary 2.4.13. Passing to the limit in the compound Poisson characteristic functions: the expectation of e to the i times the inner product of u and Y d at t equals the exponential of t times the integral over the unit ball of e to the i times the inner product of u and y, minus one, minus i times that inner product, against nu of d y.
+
+The key idea. Compensation turns a divergent sum of small jumps into a convergent L 2 limit, and the finiteness of the integral of the squared length of y against nu near zero is exactly the condition for it.
+
+Step five: the remainder is continuous.
+
+Set Y c equal to Y hat minus Y d, the L 2 limit of Y hat minus M of dot and A n. It is a Lévy process in the martingale space, independent of Y d.
+
+First. Suppose Y c had jumps with positive probability. Then for some b positive and some stopping time T, the probability that the length of Delta Y c at T exceeds b is positive.
+
+Second. Take A to be the set where the length of y exceeds b, and f in L 2 of A and nu. By Proposition 2.4.1, which only sees common jumps, for a suitable f the expectation of the inner product of Y c at t with the integral over A of f, N tilde of t and d y, is nonzero. But that expectation is the limit of the expectations of the inner product of Y hat at t minus M of t and A n with the same integral, and these are zero: once epsilon n is less than b, Y hat minus M of dot and A n has no jumps of size in A, because they were all removed. A contradiction.
+
+Third. So Y c has a continuous modification.
+
+Step six: a continuous Lévy process is Brownian, Applebaum Theorem 2.4.15.
+
+First. Y c is a centred Lévy process with continuous paths. So all its moments exist, by Theorem 2.4.7 with C arbitrary, and the expectation of e to the i u Y c at t equals e to the t theta of u, with theta infinitely differentiable and theta of zero equal to zero.
+
+Second. Differentiating: theta prime of zero equals i times the expectation of Y c at one, which is zero; theta double prime of zero equals minus the expectation of Y c at one squared, call it minus a. One shows that theta of u equals minus one half a u squared. Applebaum uses the martingales e to the i u Y c at t minus t theta of u, and continuity; equivalently, Lévy's characterisation applies, since Y c at t squared minus a t is a continuous martingale.
+
+Third. Hence Y c is B A, with A equal to a; in d dimensions, A is the covariance matrix.
+
+The conclusion. X t equals t times the expectation of Y one, which is b t, plus B A at t, plus Y d at t, plus the integral over the set where the length of y is at least one, of y, N of t and d y. Here b is the expectation of X one minus the big-jump integral at time one. The independence of B A and N follows as in Theorem 2.4.6. End of proof.
+
+Five point three. Path classes read off the triplet. The deck's table has five rows: the property, the condition, and examples.
+
+Row one: continuous paths. Condition: nu equals zero. Example: Brownian motion with drift.
+
+Row two: finite activity. Condition: the total mass of nu is finite. Example: compound Poisson, possibly plus Brownian motion; the Merton and Kou models.
+
+Row three: infinite activity with finite variation. Condition: A equals zero, the total mass of nu is infinite, and the integral of the minimum of one and the length of y against nu is finite. Examples: gamma, variance gamma, and CGMY with Y less than one.
+
+Row four: infinite variation. Condition: A is nonzero, or the integral of the minimum of one and the length of y against nu is infinite. Examples: Brownian motion, normal inverse Gaussian, stable with alpha at least one, and CGMY with Y at least one.
+
+Row five: increasing, a subordinator. Condition: A equals zero, nu gives no mass to the negative half-line, the integral of the minimum of one and y against nu is finite, and the cut-off-free drift b zero is at least zero. Examples: gamma, inverse Gaussian, and alpha-stable with alpha less than one.
+
+Two remarks. In the finite-variation case, the compensator integral converges separately, and one may use the cut-off-free form with drift b zero equal to b minus the integral over the unit ball of y, nu of d y.
+
+Interlacing, Applebaum section 2.5. With nu finite on the set where the length of y is at least one, the path is a small-jump process interrupted, at the arrival times of a Poisson process, by the big jumps. This is the device used for stochastic differential equations with jumps.
+
+The rules file states the two path-class criteria in one dimension: finite activity if and only if nu of the real line is finite; finite variation if and only if sigma is zero and the integral of the minimum of one and the absolute value of y against nu is finite.
+
+Checklist for part five. You should be able to state the Lévy–Itô decomposition and explain why it implies Lévy–Khintchine; draw the proof architecture from memory; give the six steps, naming Theorem 2.4.7 on moments, Proposition 2.4.1 on orthogonality, Doob's inequality and completeness, the identification of the Lévy measure, the contradiction that removes jumps from the remainder, and the identification of a continuous Lévy process as Brownian; and read the five path classes off the triplet.

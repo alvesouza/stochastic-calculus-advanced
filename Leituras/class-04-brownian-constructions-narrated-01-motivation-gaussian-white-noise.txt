@@ -1,0 +1,181 @@
+Class 04, part 1 of 6: motivation, Gaussian vectors and Gaussian spaces, Gaussian white noise and pre-Brownian motion.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part one: motivation, and where this class sits.
+
+The agenda has nine items. One, motivation: finite-dimensional laws are easy, paths are hard. Two, Gaussian vectors, Gaussian spaces, and conditioning as projection. Three, Gaussian white noise and pre-Brownian motion. Four, Kolmogorov's extension theorem, and why it cannot produce continuous paths. Five, the Kolmogorov-Čentsov continuity theorem, with proof, and Wiener measure. Six, the Lévy-Ciesielski construction by Haar and Schauder functions, with proof. Seven, weak convergence on the space of continuous paths: Prohorov, Arzelà-Ascoli, and tightness, with proof. Eight, Donsker's invariance principle, the Brownian bridge, and d-dimensional Brownian motion. Nine, worked examples, code, numerical verification, pitfalls, exercises and the lab.
+
+Where this sits. The previous class, class 03, was on continuous-time martingales: modifications and indistinguishability, regularisation of paths, and the Doob-Meyer decomposition. This class shows that Brownian motion exists, in three ways, and each construction teaches a tool used for the rest of the course. The next class, class 05, takes up the Markov and strong Markov properties, reflection, and the fine structure of the paths: quadratic variation, nowhere differentiability, and the law of the iterated logarithm.
+
+The model courses are CMU 21-880, Iyer, 2013, lectures 6 and 7, which build Brownian motion by consistency plus Kolmogorov-Čentsov and give an alternate construction; Princeton MAT 486, Sly, 2019, September 23 to October 2, on Gaussian processes and Donsker; and MIT 18.676, which follows Le Gall chapters 1 and 2. The main text is Le Gall, chapter 1 and sections 2.1 and 2.2, and Karatzas and Shreve, sections 2.1 to 2.4.
+
+The learning goals. Six of them. One: characterise Gaussian vectors and processes by mean and covariance; prove that orthogonality is independence inside a Gaussian space, and that conditioning there is orthogonal projection. Two: build pre-Brownian motion from a Gaussian white noise and characterise it four ways. Three: prove the Kolmogorov-Čentsov theorem and read off the Hölder exponents it gives. Four: prove that the Lévy-Ciesielski series converges uniformly almost surely to a Brownian motion. Five: prove the tightness criterion on the space of continuous paths and use it for Donsker's invariance principle. Six: verify each theorem numerically, and know what a simulation can and cannot test.
+
+The rule file states four goals in nearly the same terms. It lists the three constructions together as one goal, and adds the definition of Wiener measure on C of zero to infinity, which the deck covers in part four.
+
+One point one, motivation one: the finite-dimensional laws are easy, the path is not.
+
+Everything we want from Brownian motion is written in its finite-dimensional laws. The probability that B at t one lies in d x one, and so on, up to B at t n in d x n, equals the product over i from 1 to n of p sub t i minus t i minus one, evaluated at x i minus x i minus one, times d x one up to d x n. Here p t of x is e to the minus x squared over 2 t, divided by the square root of 2 pi t: the Gaussian heat kernel. In words: start at zero, and each increment is an independent centred normal whose variance is the elapsed time.
+
+Three observations follow. First, Kolmogorov's extension theorem turns a consistent family of such laws into a measure on R to the power zero to infinity, the space of all functions. Second, the events we care about, "the path is continuous", "the maximum of B t over t up to 1 exceeds a", "B hits zero before time 1", involve uncountably many times. Third, these events are not measurable for the product sigma-field; that is worked example 1.
+
+The key idea: a process is more than its finite-dimensional laws. Constructing Brownian motion means constructing a random continuous function with those laws.
+
+One point two, motivation two: three constructions, three tools. The slide shows three boxes, all pointing to one law.
+
+The first box is Kolmogorov extension plus Kolmogorov-Čentsov. Its tool: a moment bound on increments gives a continuous modification, by dyadic chaining.
+
+The second box is Lévy-Ciesielski, the Haar and Schauder series. Its tool: white noise expanded in an orthonormal basis, plus Gaussian tails and Borel-Cantelli.
+
+The third box is Donsker, the scaled random walk. Its tool: weak convergence on path space, tightness, and the continuous mapping theorem.
+
+All three arrows end at the same law, written double-struck W, on C of zero to infinity: Wiener measure.
+
+Each tool returns later in the course. Kolmogorov-Čentsov comes back for solutions of stochastic differential equations in class 10, and for stochastic flows. White-noise expansions come back for Wiener integrals in class 07 and for Malliavin calculus in class 15. Weak convergence comes back for diffusion approximation and the martingale problem in class 11.
+
+One point three, motivation three: a simulation is a construction.
+
+There are two standard ways to draw a Brownian path on a computer. First, the random walk: cumulative sums of plus or minus one steps, or Gaussian steps, scaled by one over the square root of n. Second, midpoint refinement: draw B at 1, then B at one half given B at zero and B at 1, then the quarter points, and so on. That is Brownian-bridge interpolation.
+
+Which statements about the path, such as the maximum, a hitting time, or the modulus of continuity, do these pictures get right? Two answers. Method two is exact on the dyadic grid at every level and converges uniformly: it is the Lévy-Ciesielski series. Method one is exact only in the limit, and only for functionals that are continuous on C of zero to one: that is Donsker's theorem. Its error for the maximum is of order n to the minus one half, and the class computes it exactly.
+
+The key idea: every theorem today has a numerical shadow, and each one is checked with a seeded script.
+
+Checklist for part one. You should be able to say why the finite-dimensional laws do not determine path events on the space of all functions. You should be able to name the three constructions and the tool each one teaches. And you should be able to say which of the two simulation methods is exact on its grid.
+
+Part two: Gaussian vectors and Gaussian spaces.
+
+Two point one, Gaussian variables and L two limits, Le Gall section 1.1.
+
+X is N of m comma sigma squared when the expectation of e to the i u X equals e to the i u m minus sigma squared u squared over 2. Sigma equal to zero is allowed: then X is a constant. Sums of independent Gaussians are Gaussian.
+
+Le Gall proposition 1.1. Let X n be N of m n comma sigma n squared, and suppose X n converges in L two to X. Then, first, X is N of m comma sigma squared, with m the limit of m n and sigma the limit of sigma n. Second, the convergence holds in every L p, for p from 1 to infinity, infinity excluded.
+
+Proof of the first claim, in two steps. Step one: L two convergence gives m n, the expectation of X n, converging to the expectation of X, which we call m; and sigma n squared, the variance of X n, converging to the variance of X, which we call sigma squared. Step two: L two convergence implies convergence in law, so the expectation of e to the i u X is the limit of e to the i u m n minus sigma n squared u squared over 2, which is e to the i u m minus sigma squared u squared over 2.
+
+The second claim uses that the supremum over n of the expectation of the absolute value of X n to the q is finite for every q, because Gaussian moments are polynomial in m n and sigma n. That gives uniform integrability of the absolute value of X n minus X, to the p.
+
+Two point two, Gaussian vectors, Le Gall section 1.2.
+
+Definition. X with values in R d is a Gaussian vector if the inner product of u with X is a real Gaussian variable for every u in R d.
+
+Three facts. First: with m the expectation of X and K the covariance matrix of X, the expectation of e to the i times the inner product of u and X equals e to the i times the inner product of u and m, minus one half the inner product of u with K u. The law is N of m comma K, determined by the pair m, K.
+
+Second, Le Gall proposition 1.2: the coordinates of a Gaussian vector are independent if and only if K is diagonal. Proof: if K is the diagonal matrix of the sigma j squared, the characteristic function factorises into the product over j of the expectation of e to the i u j X j.
+
+Third, Le Gall theorem 1.3: for every symmetric nonnegative matrix K there is a centred Gaussian vector with covariance K. Take X equal to the square root of K times Y, with Y standard. In an eigenbasis of K, X is the sum over j up to r of Y j times epsilon j, with independent Y j distributed N of zero comma lambda j, where r is the rank of K and the epsilon j are the eigenvectors.
+
+The slide's pitfall: "each coordinate is normal" does not make a Gaussian vector. Joint Gaussianity is a property of all linear combinations.
+
+Two point three, Gaussian spaces and Gaussian processes, Le Gall section 1.3.
+
+Definitions, Le Gall 1.4 and 1.6. A centred Gaussian space is a closed linear subspace of L two of omega, script F, P, containing only centred Gaussian variables. A process X t, t in an index set T, is a centred Gaussian process if every finite linear combination, the sum of c i times X at t i, is centred Gaussian.
+
+Three facts. First, Le Gall proposition 1.7: the closed span in L two of the variables X t is a Gaussian space, the Gaussian space generated by X. Proof: an L two limit of centred Gaussians is centred Gaussian, by proposition 1.1.
+
+Second: the law of a centred Gaussian process, meaning its finite-dimensional laws, is fixed by the covariance function, capital Gamma of s comma t, equal to the expectation of X s times X t. This function is symmetric and of positive type: the double sum over i and j of c i c j times Gamma of t i comma t j equals the expectation of the square of the sum of c i X at t i, which is at least zero.
+
+Third, the example that matters: Gamma of s comma t equal to s minimum t, on the half-line. It is of positive type because s minimum t is the inner product, in L two of the half-line, of the indicator of zero to s with the indicator of zero to t.
+
+Two point four, orthogonality is independence: Le Gall theorem 1.9, printed page 8.
+
+Theorem. Let H be a centred Gaussian space and H i, for i in an index set I, linear subspaces of H. The H i are pairwise orthogonal in L two if and only if the sigma-fields generated by the H i are independent.
+
+Proof. The easy direction, from independence to orthogonality: take X in H i and Y in H j, with i different from j. Then the expectation of X Y equals the expectation of X times the expectation of Y, which is zero.
+
+The other direction, from orthogonality to independence. Independence of a family means independence of every finite subfamily, sigma of H i one up to sigma of H i p. Four steps.
+
+Step one. By a monotone-class argument it suffices to show that finite vectors, xi j one up to xi j n j, taken from H i j, for j from 1 to p, are independent.
+
+Step two. Choose an orthonormal basis, eta j one up to eta j m j, of the span of xi j one up to xi j n j.
+
+Step three. The concatenated vector, eta one up to eta p, is Gaussian, because its components lie in H, and it has identity covariance, because of orthogonality across j. So its components are independent, by proposition 1.2.
+
+Step four. Each xi j is a linear function of eta j, so the vectors xi one up to xi p are independent. End of proof.
+
+Two point five, the common Gaussian space is essential. This is Le Gall's remark after theorem 1.9.
+
+Take X distributed N of zero comma one, and epsilon equal to plus one or minus one with probability one half each, independent of X. Put X one equal to X and X two equal to epsilon times X.
+
+Three facts. Both are N of zero comma one, and the expectation of X one X two equals the expectation of epsilon times the expectation of X squared, which is zero. They are not independent: the absolute value of X one equals the absolute value of X two. And the pair X one, X two is not Gaussian: X one plus X two equals zero with probability one half, an atom that no Gaussian variable with positive variance has.
+
+The picture on the slide: the joint law lives on two lines through the origin, the diagonal where epsilon is plus one, and the anti-diagonal where epsilon is minus one. Uncorrelated, dependent, not Gaussian.
+
+Computed, with the class script d04, on 10 to the 6 draws: the estimated correlation of X one and X two is minus 0.0005; the estimated correlation of X one squared and X two squared is 1.0; and the estimated probability that X one plus X two equals zero is 0.5.
+
+Two point six, conditioning in a Gaussian space is projection: Le Gall corollary 1.10.
+
+Corollary. Let H be a centred Gaussian space, K a closed subspace of H, p K the orthogonal projection onto K, and X in H. First: the conditional expectation of X given sigma of K equals p K of X. Second: given sigma of K, X has law N of p K of X comma sigma squared, where sigma squared is the expectation of X minus p K X, squared.
+
+Proof, three steps. Step one: X minus p K X lies in H and is orthogonal to K; by theorem 1.9 it is independent of sigma of K. Step two: the conditional expectation of X given sigma of K equals p K X plus the expectation of X minus p K X, which is p K X. Step three, for the second claim: X equals p K X plus X minus p K X; the first term is sigma of K measurable, the second is independent and distributed N of zero comma sigma squared. Apply the freezing lemma from class 01. End of proof.
+
+The picture shows a plane K, a vector X above it, its foot p K X in the plane, and the dashed residual perpendicular to K. Two facts are worth keeping: conditioning is linear, and the conditional variance is non-random. Both facts fail outside a common Gaussian space; that is pitfall 2.
+
+Two point seven, existence of Gaussian processes: Kolmogorov extension.
+
+Theorem, Daniell-Kolmogorov, Karatzas and Shreve theorem 2.2.2, printed page 50. Let Q sub bold t be a consistent family of finite-dimensional distributions, indexed by finite sequences bold t equal to t one up to t n of distinct times. Consistent means two things. First, invariance under permuting the t i together with the coordinates. Second, Q sub bold t of A times R equals Q sub bold s of A, when bold s drops the last time. Then there is a probability P on R to the power zero to infinity, with its product sigma-field, such that the probability that the vector omega of t one up to omega of t n lies in A equals Q sub bold t of A.
+
+Three remarks. First, the sigma-field on R to the power zero to infinity is the product sigma-field, generated by cylinder sets: sets of the form "omega of t one up to omega of t n lies in A". Second, Le Gall theorem 1.11: for any symmetric function Gamma of positive type on T times T there is a centred Gaussian process with covariance Gamma, because the family of normal laws N of zero comma the matrix Gamma of t i comma t j is consistent. Third, Karatzas and Shreve corollary 2.2.6: hence there is a measure on R to the power zero to infinity under which the coordinate process has the Brownian finite-dimensional laws.
+
+The slide's pitfall: this measure says nothing about continuity. C of zero to infinity is not in the product sigma-field; that is worked example 1.
+
+Checklist for part two. You should be able to prove that an L two limit of Gaussians is Gaussian. You should be able to prove that orthogonal subspaces of a Gaussian space generate independent sigma-fields, and give the X and epsilon X counterexample when the common Gaussian space is missing. You should be able to prove that conditioning in a Gaussian space is orthogonal projection with non-random conditional variance. And you should be able to state the Daniell-Kolmogorov theorem and say what it does not give.
+
+Part three: Gaussian white noise and pre-Brownian motion.
+
+Three point one, Gaussian white noise, Le Gall section 1.4.
+
+Definition, Le Gall 1.12. Let E, script E, mu be a sigma-finite measure space. A Gaussian white noise with intensity mu is a linear isometry G from L two of E, script E, mu into a centred Gaussian space. So the expectation of G of f times G of g is the integral of f g d mu, and G of A, defined as G of the indicator of A, is distributed N of zero comma mu of A.
+
+Existence, Le Gall proposition 1.13. Take an orthonormal basis f i of L two of mu, countable when L two of mu is separable, and independent standard normals xi i. Set G of f equal to the sum over i of the inner product of f with f i, times xi i.
+
+Proof. The xi i are orthonormal in L two of P, and the sum over i of the squared inner products of f with f i equals the squared norm of f, which is finite, by Parseval. So the series converges in L two of P, and the expectation of G of f squared is the squared norm of f. G is linear and maps an orthonormal basis to an orthonormal system: it is an isometry. Its values lie in the closed span of the xi i, which is a Gaussian space by proposition 1.7. End of proof.
+
+Le Gall proposition 1.14: if partitions of A into pieces A n j have mesh, the largest mu of A n j, tending to zero, then the sum over j of G of A n j squared converges to mu of A in L two. This is quadratic variation in embryo.
+
+Three point two, pre-Brownian motion, Le Gall section 2.1.
+
+Definition and proposition, Le Gall 2.1 and 2.2. Let G be a white noise on the half-line with Lebesgue intensity. B t, defined as G of the indicator of zero to t, is a pre-Brownian motion: a centred Gaussian process with the expectation of B s B t equal to the integral from zero to infinity of the indicator of zero to s times the indicator of zero to t, d r, which is s minimum t.
+
+Three remarks. First, the Wiener integral: the integral from zero to infinity of f of s d B s is defined as G of f, distributed N of zero comma the integral of f squared. It is consistent with the integral from u to v of d B s being G of the interval from u to v, which is B v minus B u.
+
+Second, it is defined as an L two limit, not path by path: a white noise is not a random measure, omega mapped to G of dot evaluated at omega. Class 07 extends this to random integrands. The rule file calls the Wiener integral the deterministic precursor of unit 07.
+
+Third, why "pre": nothing is said yet about paths. Each B t is an equivalence class in L two; the map from t to B t of omega is not even well defined until versions are chosen.
+
+Three point three, four characterisations of pre-Brownian motion: Le Gall proposition 2.3, printed page 20.
+
+For a real process X t, t at least zero, the following are equivalent.
+
+One: X is a pre-Brownian motion.
+
+Two: X is a centred Gaussian process with covariance s minimum t.
+
+Three: X zero equals zero almost surely, and for zero at most s less than t, X t minus X s is independent of the sigma-field generated by X r, r at most s, and is distributed N of zero comma t minus s.
+
+Four: X zero equals zero almost surely, and for zero equal to t zero, less than t one, less than and so on up to t p, the increments X at t i minus X at t i minus one are independent and distributed N of zero comma t i minus t i minus one.
+
+Two of the implications are short. One implies two is proposition 2.2. Three implies four is immediate, by peeling off the last increment.
+
+Le Gall corollary 2.4: characterisation four gives the density of the vector B at t one up to B at t n. It is the product over i of p sub t i minus t i minus one of x i minus x i minus one, with x zero equal to zero.
+
+Three point four, proof of two implies three, and four implies one.
+
+Two implies three. Let H be the Gaussian space generated by X. Three steps. Step one: the variance of X zero is zero minimum zero, which is zero, so X zero is zero almost surely. Step two: fix s. Let H s be the span of the X r for r at most s, and H tilde s the span of the increments X at s plus u minus X s, for u at least zero. For r at most s, the expectation of X r times X at s plus u minus X s equals r minimum s plus u, minus r minimum s, which is r minus r, zero. Step three: both spaces lie in H, so by theorem 1.9 the sigma-fields of H s and H tilde s are independent; and the variance of X t minus X s is t minus 2 s plus s, which is t minus s.
+
+Four implies one. X is centred Gaussian, as a linear image of independent Gaussians. Three steps. Step one: for a step function f equal to the sum of lambda i times the indicator of the interval from t i minus one to t i, put G of f equal to the sum of lambda i times the increment X at t i minus X at t i minus one. This is well defined: refine two subdivisions to a common one. Step two: independence of increments gives the expectation of G of f times G of g equal to the integral of f g d t; G is an isometry on step functions. Step three: step functions are dense in L two of the half-line, so G extends to a white noise, and G of the indicator of zero to t equals X t. End of proof.
+
+Three point five, invariances, Le Gall proposition 2.5, and the general recipe.
+
+If B is a pre-Brownian motion, so are the following. Minus B: symmetry. B lambda t, defined as lambda to the minus one times B at lambda squared t, for lambda positive: scaling. B s plus t minus B s, which is moreover independent of the sigma-field generated by B r, r at most s: the simple Markov property. t times B at one over t: time inversion, Le Gall exercise 2.25. And, on zero to one, B one minus B at 1 minus t: time reversal, Le Gall exercise 2.31.
+
+The rule file writes scaling as c to the minus one half times B at c t, which is the same with c equal to lambda squared, and writes reversal on a general horizon T.
+
+The recipe. To show that a process Y is a pre-Brownian motion: first, Y is a linear image of B, hence centred Gaussian; second, compute the expectation of Y s Y t and find s minimum t; third, conclude by proposition 2.3, characterisation two.
+
+Example: the expectation of lambda to the minus 2 times B at lambda squared s times B at lambda squared t equals lambda to the minus 2 times lambda squared s minimum lambda squared t, which is s minimum t.
+
+The key idea. For Brownian motions, with continuous paths, the same recipe gives equality of laws on C of zero to infinity, because the finite-dimensional laws determine a law on C; that is Wiener measure, below. Continuity at zero of t B at one over t needs an extra argument; that is in-class exercise 2 of class 05. The rule file's self-check asks to prove that time inversion is a Brownian motion; the deck's version asks for a pre-Brownian motion and flags continuity at zero as the separate step.
+
+Checklist for part three. You should be able to define a Gaussian white noise and build one from an orthonormal basis. You should be able to define pre-Brownian motion and the Wiener integral, and say why the integral is not path by path. You should be able to state and prove the four characterisations. And you should be able to apply the three-step recipe to scaling, time inversion and time reversal.

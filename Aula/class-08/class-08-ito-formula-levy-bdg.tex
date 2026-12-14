@@ -1,0 +1,1038 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 08 --- It\^o's Formula, L\'evy's Characterisation, DDS and BDG}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Htwo}{\mathbb{H}^2}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\Ecal}{\mathcal{E}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: a chain rule with a second-order term
+    \item It\^o's formula for continuous semimartingales (with proof); product rule; time-dependent version
+    \item Functions defined on open sets: localisation
+    \item Stochastic exponentials
+    \item L\'evy's characterisation of Brownian motion (with proof)
+    \item Dambis--Dubins--Schwarz: continuous martingales are time-changed BMs (with proof); Knight
+    \item Burkholder--Davis--Gundy inequalities (upper bound proved for all $p>0$)
+    \item Bessel processes, recurrence and transience
+    \item Worked examples, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 07):} $\int H\,\dd X$ for continuous semimartingales; stochastic DCT; left-point sums; the
+      identity $X_t^2=X_0^2+2\int X\,\dd X+\br{X}_t$.
+    \item \textbf{This class:} the calculus: It\^o's formula and its first consequences.
+    \item \textbf{Next (Unit 09):} martingale representation and Girsanov --- built on $\Ecal(M)$ and L\'evy's theorem.
+    \item \textbf{Model course:} Karatzas, Columbia G4153, L21 (Burkholder--Gundy, time-changed BM), L23 (exponential
+      martingales, L\'evy); CMU 21-880 (Geng 2017) \S3.5; CMU 21-880 (Iyer 2013) L10--L11.
+    \item \textbf{Primary text:} Le Gall \S5.2--5.3 (PDF pp.~125--138); Karatzas--Shreve \S3.3--3.4.C.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Prove and apply the multidimensional It\^o formula for continuous semimartingales.
+    \item Use $\Ecal(M)$ and know why solving $\dd Z=Z\,\dd M$ does not make it a martingale.
+    \item Prove L\'evy's characterisation and the Dambis--Dubins--Schwarz theorem.
+    \item Prove the BDG upper bound for all $p>0$ (It\^o $+$ Doob for $p\ge2$, a Lenglart-type argument for $p<2$); know
+      the lower bound.
+    \item Classify Bessel processes by recurrence and transience.
+    \item Measure BDG ratios, test DDS increments, and check It\^o's formula pathwise.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: the chain rule fails for Brownian paths}
+  \small
+  For a $C^1$ path $x$: $f(x_t)-f(x_0)=\int_0^tf'(x_s)\,\dd x_s$. For Brownian motion, Taylor on a partition:
+  \[
+    f(B_t)-f(B_0)=\sum_if'(B_{t_i})\Delta_iB+\frac12\sum_if''(\xi_i)(\Delta_iB)^2 .
+  \]
+  \begin{itemize}
+    \item First sum $\to\int_0^tf'(B)\,\dd B$ (left-point Riemann sums, Class 07).
+    \item Second sum does \emph{not} vanish: $(\Delta B)^2\approx\Delta t$, so it tends to $\frac12\int_0^tf''(B_s)\,\dd s$.
+    \item Third-order terms: $\sum|\Delta B|^3\le\max|\Delta B|\sum(\Delta B)^2\to0$.
+  \end{itemize}
+  \keyidea{It\^o's formula = Taylor to second order, with $(\dd B)^2=\dd t$, i.e.\ $(\dd X)^2=\dd\br{X}$.}
+\end{frame}
+
+\begin{frame}{Motivation 2: what the formula buys}
+  \small
+  Once It\^o's formula is available:
+  \begin{itemize}
+    \item \textbf{Martingales from PDEs:} $F(\br{M},M)$ is a local martingale when $\partial_rF+\frac12\partial_{xx}F=0$ ---
+      exponential martingales, and later Feynman--Kac (Unit 12).
+    \item \textbf{Identification of BM:} a continuous local martingale with $\br{M}_t=t$ \emph{is} a BM (L\'evy).
+    \item \textbf{Universality:} every continuous local martingale is a BM run with clock $\br{M}$ (DDS).
+    \item \textbf{Moment control:} $\E\sup|M|^p\asymp\E\br{M}^{p/2}$ for every $p>0$ (BDG), the workhorse estimate for SDEs
+      (Unit 10).
+    \item \textbf{Geometry of BM:} $|B|$ is a Bessel process; recurrence in $d\le2$, transience in $d\ge3$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 3: one picture of the time change}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      $M_t=\int_0^t\sigma_s\,\dd W_s$ moves fast when $|\sigma|$ is large and slowly when it is small. Its clock
+      $\br{M}_t=\int_0^t\sigma_s^2\,\dd s$ measures exactly that.
+      \begin{itemize}
+        \item Read $M$ at the times $\tau_u$ when the clock shows $u$: $\beta_u=M_{\tau_u}$.
+        \item DDS: $\beta$ is a Brownian motion and $M_t=\beta_{\br{M}_t}$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=5cm,y=2.6cm]
+        \draw[-Latex] (0,0) -- (1.08,0) node[right,font=\scriptsize] {$t$};
+        \draw[-Latex] (0,0) -- (0,1.12) node[above,font=\scriptsize] {$\br{M}_t$};
+        \draw[accent,thick] (0,0) .. controls (0.25,0.05) and (0.35,0.45) .. (0.5,0.55) .. controls (0.65,0.62) and (0.8,0.7) .. (1,1.0);
+        \foreach \u/\t in {0.25/0.39,0.5/0.47,0.75/0.81} {
+          \draw[dashed,gray] (0,\u) -- (\t,\u) -- (\t,0);
+          \node[left,font=\scriptsize] at (0,\u) {$u$};
+        }
+        \node[below,font=\scriptsize] at (0.39,0) {$\tau_{u_1}$};
+        \node[below,font=\scriptsize] at (0.81,0) {$\tau_{u_3}$};
+        \node[accent,font=\scriptsize] at (0.83,0.92) {$\br{M}$};
+      \end{tikzpicture}\\
+      {\scriptsize Schematic clock: equally spaced levels $u$ correspond to unequally spaced real times $\tau_u$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ Ito
+\section{It\^o's formula}
+
+\begin{frame}{It\^o's formula}
+  \begin{block}{Theorem (LG Thm.~5.10; KS Thm.~3.3.3, 3.3.6)}
+    Let $X^1,\dots,X^p$ be continuous semimartingales and $F\in C^2(\R^p)$. Then, a.s., for every $t\ge0$,
+    \[
+      F(X_t)=F(X_0)+\sum_{i=1}^p\int_0^t\partial_iF(X_s)\,\dd X^i_s+\frac12\sum_{i,j=1}^p\int_0^t\partial_{ij}F(X_s)\,\dd\br{X^i,X^j}_s .
+    \]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item $F(X)$ is again a continuous semimartingale; its canonical decomposition is read off directly:
+      martingale part $\sum_i\int\partial_iF(X)\,\dd M^i$, FV part the rest.
+    \item Differential shorthand: $\dd F(X)=\nabla F\cdot\dd X+\frac12\sum\partial_{ij}F\,\dd\br{X^i,X^j}$.
+    \item $C^2$ suffices; for convex $F$ that is not $C^2$ (e.g.\ $|x|$) the correction becomes local time (Unit 13).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof ($p=1$), step 1: Taylor along a subdivision}
+  \small
+  Fix $t$ and increasing subdivisions $0=t^n_0<\dots<t^n_{p_n}=t$ with mesh $\to0$. Telescoping and Taylor--Lagrange on
+  $\theta\mapsto F(X_{t_i}+\theta(X_{t_{i+1}}-X_{t_i}))$:
+  \[
+    F(X_t)-F(X_0)=\sum_iF'(X_{t_i})\,\Delta_iX+\frac12\sum_if_{n,i}\,(\Delta_iX)^2,\qquad
+    f_{n,i}=F''\bigl(X_{t_i}+c(\Delta_iX)\bigr),\ c\in[0,1].
+  \]
+  \begin{enumerate}
+    \item \textbf{First sum.} LG Prop.~5.9 with $H=F'(X)$ (continuous adapted):
+      $\sum_iF'(X_{t_i})\Delta_iX\to\int_0^tF'(X_s)\,\dd X_s$ in probability.
+    \item \textbf{Replace $f_{n,i}$ by $F''(X_{t_i})$.} $\sup_i|f_{n,i}-F''(X_{t_i})|\to0$ a.s.\ by uniform continuity of $F''$ on
+      the compact range of the path and of the path itself; and $\sum_i(\Delta_iX)^2$ converges in probability (LG
+      Prop.~4.21). So the difference of the two second-order sums $\to0$ in probability.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof ($p=1$), step 2: the second-order sum}
+  \small
+  It remains (LG (5.16)): $\sum_iF''(X_{t_i})(\Delta_iX)^2\to\int_0^tF''(X_s)\,\dd\br{X}_s$ in probability.
+  \begin{enumerate}
+    \setcounter{enumi}{2}
+    \item Random measures $\mu_n(\dd r)=\sum_i(\Delta_iX)^2\delta_{t_i}(\dd r)$ on $[0,t]$: the sum is $\int F''(X_s)\,\mu_n(\dd s)$.
+    \item For each $r$ in the countable set $D$ of all subdivision points, $\mu_n([0,r])\to\br{X}_r$ in probability
+      (LG Prop.~4.21).
+    \item \textbf{Diagonal extraction:} a subsequence along which $\mu_n([0,r])\to\br{X}_r$ a.s.\ for all $r\in D$
+      simultaneously. Then $\mu_n\to\1_{[0,t]}\dd\br{X}$ weakly, a.s.
+    \item $s\mapsto F''(X_s)$ is continuous and bounded on $[0,t]$: weak convergence gives the limit a.s.\ along the
+      subsequence.
+  \end{enumerate}
+  Every subsequence has a further subsequence with the same limit $\Rightarrow$ convergence in probability; both sides of
+  It\^o's formula are continuous in $t$, so ``a.s.\ for every $t$''. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Proof for $p\ge2$; the polynomial route}
+  \small
+  \textbf{General $p$ (LG).} Same Taylor expansion of $\theta\mapsto F(X_{t_i}+\theta\Delta_iX)$ in $\R^p$; first-order terms by
+  Prop.~5.9; mixed terms $f^{k,l}_{n,i}\Delta_iX^k\Delta_iX^l$ by the same random-measure argument with $\mu_n^{k,l}$ built
+  from $\Delta X^k\Delta X^l$ (signed, but of bounded total mass by Cauchy--Schwarz), converging to $\dd\br{X^k,X^l}$.
+
+  \textbf{Alternative (rule file; KS-style).}
+  \begin{enumerate}
+    \item Product rule $XY=X_0Y_0+\int X\,\dd Y+\int Y\,\dd X+\br{X,Y}$, by polarising $X^2=X_0^2+2\int X\,\dd X+\br{X}$ (Class 07).
+    \item Induction: true for all polynomials.
+    \item Localise so that $X$ stays in a compact $K$; Weierstrass: polynomials $F_n\to F$ in $C^2(K)$.
+    \item Stochastic DCT (Class 07) passes the formula to the limit.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Special cases}
+  \small
+  \textbf{Integration by parts} ($F(x,y)=xy$):
+  \[
+    X_tY_t=X_0Y_0+\int_0^tX_s\,\dd Y_s+\int_0^tY_s\,\dd X_s+\br{X,Y}_t .
+  \]
+  With $X=Y=M$ a continuous local martingale: $M^2-\br{M}=M_0^2+2\int M\,\dd M$ --- the local martingale of Class 06, now
+  identified.
+
+  \textbf{Brownian motion} ($d$-dimensional; $\br{B^i,B^j}=\delta_{ij}t$ by LG Prop.~4.16):
+  \[
+    F(B_t)=F(B_0)+\int_0^t\nabla F(B_s)\cdot\dd B_s+\frac12\int_0^t\Delta F(B_s)\,\dd s .
+  \]
+  \textbf{Time-dependent} ($X^1_t=t$, $X^2=B$, $F\in C^{1,2}$):
+  \[
+    F(t,B_t)=F(0,B_0)+\int_0^t\partial_xF(s,B_s)\,\dd B_s+\int_0^t\Bigl(\partial_t+\frac12\partial_{xx}\Bigr)F(s,B_s)\,\dd s .
+  \]
+\end{frame}
+
+\begin{frame}{First computations}
+  \small
+  \begin{itemize}
+    \item $\dd(W_t^3)=3W_t^2\,\dd W_t+3W_t\,\dd t$: so $W^3-3\int_0^tW_s\dd s$ is a martingale ($\E\int_0^tW^4\dd s<\infty$).
+    \item Geometric BM: $S_t=S_0\exp(\sigma W_t+(\mu-\frac12\sigma^2)t)$ satisfies $\dd S=S(\mu\,\dd t+\sigma\,\dd W)$.
+    \item $\dd\log X_t=\frac{\dd X_t}{X_t}-\frac{\dd\br{X}_t}{2X_t^2}$ for a positive semimartingale (open-set localisation below).
+    \item $d$-dimensional BM and $F$ harmonic ($\Delta F=0$): $F(B_t)=F(B_0)+\int\nabla F(B)\cdot\dd B$ is a local martingale.
+    \item $\dd\,\br{X}$ for $X=\int H\,\dd W+\int b\,\dd s$: $H^2\,\dd t$ --- drift never enters.
+  \end{itemize}
+  \keyidea{Recipe: expand $F$ to second order, replace $\dd X^i\dd X^j$ by $\dd\br{X^i,X^j}$, $\dd X\,\dd t$ and $(\dd t)^2$ by $0$.}
+\end{frame}
+
+\begin{frame}{Space--time harmonic functions}
+  \small
+  For $F\in C^{1,2}(\R_+\times\R)$ and a continuous local martingale $M$, It\^o for $(\br{M}_t,M_t)$ gives
+  \[
+    F(\br{M}_t,M_t)=F(0,M_0)+\int_0^t\partial_xF\,\dd M+\int_0^t\Bigl(\partial_rF+\frac12\partial_{xx}F\Bigr)\dd\br{M} .
+  \]
+  So $F(\br{M},M)$ is a local martingale whenever $\partial_rF+\frac12\partial_{xx}F=0$ (backward heat equation):
+  \begin{itemize}
+    \item $x$, $x^2-r$, $x^3-3rx$, $x^4-6rx^2+3r^2$ (Hermite polynomials $r^{n/2}h_n(x/\sqrt r)$);
+    \item $\exp(\lambda x-\frac{\lambda^2}2r)$ --- the generating function of the Hermite family (next frames).
+  \end{itemize}
+  With $M=W$: $W^4-6tW^2+3t^2$ is a martingale; optional stopping at exit times gives $\E\tau^2$ for exit from $(-a,a)$
+  ($=\frac53a^4$, the value quoted in Class 07).
+\end{frame}
+
+\begin{frame}{$F$ defined only on an open set (LG ``important remark'')}
+  \small
+  Often $F\in C^2(U)$ only, $U$ open (e.g.\ $\log x$ on $(0,\infty)$, $|y|^{2-d}$ on $\R^d\setminus\{0\}$).
+  \begin{enumerate}
+    \item Take open $V$ with $X_0\in V$ a.s.\ and $\bar V\subset U$ (e.g.\ points at distance $>\varepsilon$ from $U^c$).
+    \item $T_V=\inf\{t:X_t\notin V\}$ is a stopping time; choose $G\in C^2(\R^p)$ with $G=F$ on $\bar V$.
+    \item It\^o for $G(X^{T_V})=F(X^{T_V})$: only derivatives of $F$ on $V$ appear.
+    \item If $X$ a.s.\ never leaves $U$, let $V\uparrow U$: the formula holds for $F(X_t)$ in the usual form.
+  \end{enumerate}
+  \pitfall{Step 4 needs ``$X$ never leaves $U$'' as a separate fact (for $1/|B|$ in 3-d: LG Ex.~5.33(5), Class 06).
+  Applying It\^o to $\log|B|$ for 1-d BM, which hits $0$, gives nonsense.}
+\end{frame}
+
+\begin{frame}{It\^o in Stratonovich form}
+  \small
+  With $\int Y\circ\dd X=\int Y\,\dd X+\frac12\br{Y,X}$ (Class 07) and $Y=\partial_iF(X)$, It\^o for $\partial_iF$ gives
+  $\br{\partial_iF(X),X^i}=\sum_j\int\partial_{ij}F(X)\,\dd\br{X^j,X^i}$. Hence, for $F\in C^3$,
+  \[
+    F(X_t)=F(X_0)+\sum_i\int_0^t\partial_iF(X_s)\circ\dd X^i_s :
+  \]
+  the ordinary chain rule.
+  \begin{itemize}
+    \item Price: $F\in C^3$ (one more derivative), and the integral is not a local martingale.
+    \item This is why Stratonovich calculus is used on manifolds and for Wong--Zakai limits (\O{}ksendal \S3.3), and It\^o for
+      martingale arguments.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Exponentials
+\section{Stochastic exponentials}
+
+\begin{frame}{Exponential local martingales}
+  \begin{block}{Proposition (LG Prop.~5.11)}
+    Let $M$ be a continuous local martingale and $\lambda\in\mathbb{C}$. Then
+    \[
+      \Ecal(\lambda M)_t=\exp\Bigl(\lambda M_t-\frac{\lambda^2}2\br{M}_t\Bigr)
+    \]
+    is a complex continuous local martingale and $\Ecal(\lambda M)_t=e^{\lambda M_0}+\lambda\int_0^t\Ecal(\lambda M)_s\,\dd M_s$.
+  \end{block}
+  \small
+  \textbf{Proof.} It\^o for $F(r,x)$ applied to $(\br{M}_t,M_t)$:
+  \[
+    F(\br{M}_t,M_t)=F(0,M_0)+\int_0^t\partial_xF\,\dd M_s+\int_0^t\Bigl(\partial_rF+\frac12\partial_{xx}F\Bigr)\,\dd\br{M}_s .
+  \]
+  $F(r,x)=\exp(\lambda x-\frac{\lambda^2}2r)$ solves $\partial_rF+\frac12\partial_{xx}F=0$ (real and imaginary parts separately) and
+  $\partial_xF=\lambda F$. \hfill$\square$
+\end{frame}
+
+\begin{frame}{$\Ecal(M)$: uniqueness and the martingale question}
+  \small
+  \begin{itemize}
+    \item \textbf{Uniqueness} (rule file): $\Ecal(M)$ is the unique solution of $Z=1+\int Z\,\dd M$. If $Z'$ is another,
+      It\^o gives $\dd(Z'/\Ecal(M))=0$.
+    \item \textbf{Real $\lambda$:} $\Ecal(\lambda M)>0$ is a positive local martingale, hence a supermartingale (LG Prop.~4.7):
+      $\E\,\Ecal(\lambda M)_t\le1$.
+    \item It is a true martingale iff $\E\,\Ecal(\lambda M)_t=1$ for all $t$ (Class 06, in-class ex.~1). Sufficient conditions:
+      Novikov $\E e^{\frac12\br{M}_\infty}<\infty$, Kazamaki (Unit 09).
+    \item \textbf{Bounded $\br{M}$ on compacts} (e.g.\ $M=\lambda W$): then $\Ecal(\lambda W)_t=e^{\lambda W_t-\lambda^2t/2}$ is a martingale
+      (direct Gaussian computation).
+    \item \textbf{Imaginary $\lambda=iu$:} $|\Ecal(iuM)_t|=e^{u^2\br{M}_t/2}$, bounded on $[0,a]$ whenever $\br{M}_a$ is bounded ---
+      the key to L\'evy's theorem.
+  \end{itemize}
+  \pitfall{``$Z$ solves $\dd Z=Z\,\dd M$, so $Z$ is a martingale'' is false in general (Unit 09: strict local martingale
+  densities).}
+\end{frame}
+
+% ------------------------------------------------------------ Levy
+\section{L\'evy's characterisation}
+
+\begin{frame}{L\'evy's characterisation of Brownian motion}
+  \begin{block}{Theorem (LG Thm.~5.12; KS Thm.~3.3.16)}
+    Let $X=(X^1,\dots,X^d)$ be adapted with continuous paths. Equivalent:
+    \begin{enumerate}
+      \item[(i)] $X$ is a $d$-dimensional $(\F_t)$-Brownian motion;
+      \item[(ii)] $X^1,\dots,X^d$ are continuous local martingales and $\br{X^i,X^j}_t=\delta_{ij}t$.
+    \end{enumerate}
+    In particular a continuous local martingale $M$ is an $(\F_t)$-BM iff $\br{M}_t=t$, iff $M_t^2-t$ is a continuous local
+    martingale.
+  \end{block}
+  \small
+  Striking: second-order information (the bracket) plus the martingale property determine the whole law ---
+  Gaussianity and independence of increments are \emph{consequences}.
+\end{frame}
+
+\begin{frame}{Proof of L\'evy's theorem}
+  \small
+  (i)$\Rightarrow$(ii) was shown in Class 06 (LG Prop.~4.16). Assume (ii); fix $\xi\in\R^d$.
+  \begin{enumerate}
+    \item $\xi\cdot X=\sum_j\xi_jX^j$ is a continuous local martingale with $\br{\xi\cdot X}_t=\sum_{j,k}\xi_j\xi_k\br{X^j,X^k}_t=|\xi|^2t$.
+    \item By Prop.~5.11, $Z_t=\exp(i\xi\cdot X_t+\frac12|\xi|^2t)$ is a complex continuous local martingale with $|Z_t|\le
+      e^{|\xi|^2a/2}$ on $[0,a]$: bounded, hence a true martingale (LG Prop.~4.7(ii)).
+    \item So $\E[e^{i\xi\cdot(X_t-X_s)}\mid\F_s]=e^{-|\xi|^2(t-s)/2}$, i.e.\ for $A\in\F_s$:
+      $\E[\1_Ae^{i\xi\cdot(X_t-X_s)}]=\P(A)e^{-|\xi|^2(t-s)/2}$.
+    \item $A=\Omega$: $X_t-X_s\sim N(0,(t-s)I_d)$. For $\P(A)>0$, under $\P_A=\P(\cdot\cap A)/\P(A)$ the increment has the same
+      characteristic function, hence the same law: $X_t-X_s$ is independent of $\F_s$.
+    \item Independent Gaussian increments with continuous paths: $X-X_0$ is a $d$-dimensional BM, independent of $X_0$,
+      adapted with $(\F_t)$-independent increments: an $(\F_t)$-BM. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Applications of L\'evy's theorem}
+  \small
+  \begin{itemize}
+    \item $\beta_t=\int_0^t\mathrm{sgn}(W_s)\,\dd W_s$: $\br{\beta}_t=\int_0^t\mathrm{sgn}^2(W_s)\,\dd s=t$ (Lebesgue-a.e.\ $W_s\ne0$, Class 05
+      zero set) $\Rightarrow$ $\beta$ is a BM. Yet $\beta$ is a functional of $W$ (Tanaka, Unit 13).
+    \item Rotations (KS Problem 3.3.18): $QW$ for orthogonal $Q$; more generally $\int_0^tO_s\,\dd B_s$ with $O_s$ progressive
+      orthogonal-matrix-valued.
+    \item Radial part: $\beta_t=\int_0^t\frac{B_s\cdot\dd B_s}{|B_s|}$ for $d$-dimensional BM from $x\ne0$ has
+      $\br{\beta}_t=\int_0^t\frac{|B_s|^2}{|B_s|^2}\dd s=t$: a BM driving the Bessel process (below).
+    \item Correlated BMs (Class 06): $\rho W^1+\sqrt{1-\rho^2}W^2$ is a BM.
+  \end{itemize}
+  \pitfall{(ii) requires the \emph{joint} bracket condition $\br{X^i,X^j}=\delta_{ij}t$. Pairwise Brownian components are
+  not enough (worked example 2, KS Exercise 3.3.17).}
+\end{frame}
+
+% ------------------------------------------------------------ DDS
+\section{Dambis--Dubins--Schwarz}
+
+\begin{frame}{Dambis--Dubins--Schwarz}
+  \begin{block}{Theorem (LG Thm.~5.13; KS Thm.~3.4.6)}
+    Let $M$ be a continuous local martingale with $\br{M}_\infty=\infty$ a.s. There is a Brownian motion $\beta$ such that,
+    a.s., $M_t=\beta_{\br{M}_t}$ for all $t\ge0$.
+  \end{block}
+  \small
+  \begin{itemize}
+    \item $\beta_r=M_{\tau_r}$, $\tau_r=\inf\{t:\br{M}_t\ge r\}$ (LG), equivalently with ``$>$'' after the lemma below.
+    \item $\beta$ is a BM for the time-changed filtration $\G_r=\F_{\tau_r}$, not for $(\F_t)$ (LG Remark (ii)).
+    \item If $\P(\br{M}_\infty<\infty)>0$: same conclusion after enlarging the probability space with an independent BM (LG
+      Remark (i); KS Problem 3.4.7).
+    \item \textbf{Knight's theorem} (KS Thm.~3.4.13, statement): for $M^1,\dots,M^d$ pairwise orthogonal with
+      $\br{M^i}_\infty=\infty$, the separately time-changed processes are \emph{independent} BMs. LG Prop.~5.15 proves the case
+      $d=2$ with $\br{M}=\br{N}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Lemma: $M$ is constant exactly where $\br{M}$ is}
+  \begin{block}{Lemma (LG Lemma 5.14)}
+    A.s., for every $0\le a<b$: $M_t=M_a$ for all $t\in[a,b]$ $\iff$ $\br{M}_b=\br{M}_a$.
+  \end{block}
+  \small
+  \textbf{Proof} (fixed $a<b$ suffices, by continuity). ``$\Rightarrow$'': sums of squares (LG Thm.~4.9).
+  ``$\Leftarrow$'':
+  \begin{enumerate}
+    \item $N_t=M_t-M_{t\wedge a}$ has $\br{N}_t=\br{M}_t-\br{M}_{t\wedge a}$.
+    \item $T_\varepsilon=\inf\{t:\br{N}_t\ge\varepsilon\}$: $N^{T_\varepsilon}\in\Htwo$ and $\E N^2_{t\wedge T_\varepsilon}=\E\br{N}_{t\wedge T_\varepsilon}\le\varepsilon$.
+    \item On $A=\{\br{M}_b=\br{M}_a\}\subset\{T_\varepsilon\ge b\}$, for $t\in[a,b]$: $\E[\1_AN_t^2]=\E[\1_AN^2_{t\wedge T_\varepsilon}]\le\varepsilon$.
+    \item $\varepsilon\to0$: $N_t=0$ a.s.\ on $A$. \hfill$\square$
+  \end{enumerate}
+  This is what makes $r\mapsto M_{\tau_r}$ continuous across the flat stretches of $\br{M}$.
+\end{frame}
+
+\begin{frame}{Proof of DDS}
+  \small
+  Assume $M_0=0$; on the null set $\{\br{M}_\infty<\infty\}$ set $\tau_r=0$.
+  \begin{enumerate}
+    \item $\tau_r$ is a stopping time; $r\mapsto\tau_r$ is nondecreasing and left-continuous, with right limits
+      $\tau_{r+}=\inf\{t:\br{M}_t>r\}$.
+    \item $\beta_r=M_{\tau_r}$ is $\G_r=\F_{\tau_r}$-adapted (LG Thm.~3.7). Since $\br{M}_{\tau_r}=\br{M}_{\tau_{r+}}$, the lemma
+      gives $M_{\tau_r}=M_{\tau_{r+}}$: $\beta$ has continuous paths.
+    \item $M^{\tau_n}$ and $(M^{\tau_n})^2-\br{M}^{\tau_n}$ are UI martingales ($\br{M^{\tau_n}}_\infty=n$, LG Thm.~4.13). Optional
+      stopping at $\tau_r\le\tau_s$, $s\le n$:
+      $\E[\beta_s\mid\G_r]=\beta_r$, $\E[\beta_s^2-s\mid\G_r]=\beta_r^2-r$.
+    \item L\'evy ($d=1$): $\beta$ is a $(\G_r)$-Brownian motion.
+    \item $\tau_{\br{M}_t}\le t\le\tau_{\br{M}_t+}$ and $\br{M}$ is constant on that interval: by the lemma,
+      $M_t=M_{\tau_{\br{M}_t}}=\beta_{\br{M}_t}$. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Consequences of DDS}
+  \small
+  \begin{itemize}
+    \item \textbf{Oscillation:} on $\{\br{M}_\infty=\infty\}$, $\limsup_{t\to\infty}M_t=+\infty$, $\liminf=-\infty$ (BM hits all levels,
+      Class 05); on $\{\br{M}_\infty<\infty\}$, $M$ converges (Class 06, LG Ex.~4.24).
+    \item \textbf{LIL in the intrinsic clock:} $\limsup_{t\to\infty}M_t/\sqrt{2\br{M}_t\log\log\br{M}_t}=1$ on $\{\br{M}_\infty=\infty\}$.
+    \item \textbf{Distribution-free statements:} anything about $\sup_{t\le T}|M_t|$ vs $\br{M}_T$ is a statement about BM up to the
+      random time $\br{M}_T$ --- the reason the BDG constants are universal.
+    \item \textbf{Gaussian martingales} (LG Ex.~4.23, Class 06) have deterministic $\br{M}=f$, so $M=\beta_{f(t)}$: a deterministically
+      time-changed BM.
+  \end{itemize}
+  \pitfall{$\beta$ is not adapted to $(\F_t)$; ``$\beta_s$ is independent of $\F_t$'' type claims need the time-changed filtration.}
+\end{frame}
+
+\begin{frame}{Orthogonal martingales: independent time-changed BMs (LG Prop.~5.15)}
+  \small
+  \begin{block}{Proposition (LG Prop.~5.15)}
+    Let $M,N$ be continuous local martingales with $M_0=N_0=0$, $\br{M}=\br{N}$, $\br{M,N}=0$ and $\br{M}_\infty=\infty$ a.s. Then the DDS
+    Brownian motions $\beta$ of $M$ and $\gamma$ of $N$ are independent.
+  \end{block}
+  \textbf{Proof.} Same clock $\tau_r$ for both. $\beta,\gamma$ are $(\G_r)$-BMs. $MN$ is a local martingale ($\br{M,N}=0$); by LG
+  Prop.~4.15(v), $M^{\tau_n}N^{\tau_n}$ is a UI martingale, and optional stopping gives that $\beta_r\gamma_r$ is a $(\G_r)$-martingale:
+  $\br{\beta,\gamma}=0$. L\'evy ($d=2$): $(\beta,\gamma)$ is a planar BM, so $\beta\perp\!\!\!\perp\gamma$. \hfill$\square$
+  \begin{itemize}
+    \item Knight (KS Thm.~3.4.13) removes $\br{M}=\br{N}$: each component gets its own clock.
+    \item Use: real and imaginary parts of $f(B)$ for planar BM $B$ and holomorphic $f$ (conformal invariance, LG Ch.~7).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ BDG
+\section{Burkholder--Davis--Gundy}
+
+\begin{frame}{The BDG inequalities}
+  \begin{block}{Theorem (LG Thm.~5.16; KS Thm.~3.3.28)}
+    For every $p>0$ there are constants $c_p,C_p>0$ (depending only on $p$) such that for every continuous local martingale
+    $M$ with $M_0=0$ and every stopping time $T$, with $M^*_T=\sup_{t\le T}|M_t|$,
+    \[
+      c_p\,\E\bigl[\br{M}_T^{p/2}\bigr]\le\E\bigl[(M^*_T)^p\bigr]\le C_p\,\E\bigl[\br{M}_T^{p/2}\bigr].
+    \]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item Both sides finite or both infinite (LG Remark).
+    \item $p=2$: $\E\br{M}_T\le\E(M^*_T)^2\le4\E\br{M}_T$ (isometry $+$ Doob).
+    \item LG prove the upper bound for all $p$ and refer to Revuz--Yor for the lower one, except $p\ge4$ (LG Ex.~4.26(4));
+      KS prove both (KS Prop.~3.3.26 for $m>\frac12$, then Lenglart for small $m$).
+    \item \textbf{Corollary (LG Cor.~5.17):} $\E\br{M}_\infty^{1/2}<\infty$ $\Rightarrow$ $M$ is a UI martingale ($p=1$: $M^*_\infty\in L^1$
+      dominates $M$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the upper bound, $p\ge2$}
+  \small
+  Reduce to $T=\infty$ (replace $M$ by $M^T$) and $M$ bounded (stop at $T_n=\inf\{|M|=n\}$, then $n\to\infty$).
+  \begin{enumerate}
+    \item It\^o for $|x|^p$ ($C^2$ for $p\ge2$):
+      $|M_t|^p=\int_0^tp|M_s|^{p-1}\mathrm{sgn}(M_s)\,\dd M_s+\frac12\int_0^tp(p-1)|M_s|^{p-2}\,\dd\br{M}_s$.
+    \item $M$ bounded $\Rightarrow$ the stochastic integral is in $\Htwo$: mean zero. Hence
+      \[
+        \E|M_t|^p=\frac{p(p-1)}2\E\int_0^t|M_s|^{p-2}\dd\br{M}_s\le\frac{p(p-1)}2\E\bigl[(M^*_t)^{p-2}\br{M}_t\bigr].
+      \]
+    \item H\"older with exponents $\frac p{p-2},\frac p2$: $\le\frac{p(p-1)}2\bigl(\E(M^*_t)^p\bigr)^{(p-2)/p}\bigl(\E\br{M}_t^{p/2}\bigr)^{2/p}$.
+    \item Doob in $L^p$: $\E(M^*_t)^p\le(\frac p{p-1})^p\E|M_t|^p$. Combine and solve for $\E(M^*_t)^p$:
+      \[
+        \E(M^*_t)^p\le\Bigl(\frac p{p-1}\Bigr)^{p^2/2}\Bigl(\frac{p(p-1)}2\Bigr)^{p/2}\E\br{M}_t^{p/2}. \qquad\square
+      \]
+      Dividing by $(\E(M^*_t)^p)^{(p-2)/p}$ and raising to the power $\frac p2$ turns Doob's $(\frac p{p-1})^p$ into
+      $(\frac p{p-1})^{p^2/2}$ (LG's display prints the exponent as $p$).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of the upper bound, $0<p<2$ (LG)}
+  \small
+  $M$ bounded, so $M\in\Htwo$ and $\E M_T^2=\E\br{M}_T$ for every stopping time $T$.
+  \begin{enumerate}
+    \item \textbf{Domination.} For $x>0$, $T_x=\inf\{t:M_t^2\ge x\}$ and a bounded stopping time $T$:
+      $\P((M^*_T)^2\ge x)=\P(T_x\le T)\le\frac1x\E M^2_{T_x\wedge T}=\frac1x\E\br{M}_{T_x\wedge T}\le\frac1x\E\br{M}_T$.
+    \item \textbf{Truncate the clock.} $S_x=\inf\{t:\br{M}_t\ge x\}$; $\{(M^*_t)^2\ge x\}\subset\{(M^*_{S_x\wedge t})^2\ge x\}\cup\{S_x\le t\}$:
+      \[
+        \P((M^*_t)^2\ge x)\le\frac1x\E\bigl[\br{M}_t\wedge x\bigr]+\P(\br{M}_t\ge x)
+        =\frac1x\E\bigl[\br{M}_t\1_{\{\br{M}_t<x\}}\bigr]+2\P(\br{M}_t\ge x).
+      \]
+    \item \textbf{Integrate} against $q\,x^{q-1}\dd x$, $q=p/2\in(0,1)$: the left side gives $\E(M^*_t)^{2q}$, the last term
+      $2\E\br{M}_t^q$, and the middle one $\E[\br{M}_t\int_{\br{M}_t}^\infty qx^{q-2}\dd x]=\frac q{1-q}\E\br{M}_t^q$.
+  \end{enumerate}
+  Result (LG): $\E(M^*_t)^{2q}\le\bigl(2+\frac q{1-q}\bigr)\E\br{M}_t^q$; let $t\to\infty$. \hfill$\square$
+
+  Step 2 is Lenglart's inequality (KS Remark 1.4.17; Class 06) in disguise.
+\end{frame}
+
+\begin{frame}{The lower bound, and why the maximal function matters}
+  \small
+  \begin{itemize}
+    \item $p=2$: $\E\br{M}_T=\E M_T^2\le\E(M^*_T)^2$.
+    \item $p\ge4$ (LG Exercise 4.26(4)): from $\E[(\br{M}_\infty)^{q+1}]\le(q+1)\E[(\br{M}_\infty)^qM_\infty^2]$ and H\"older,
+      $\E\br{M}_\infty^p\le p^p\,\E|M_\infty|^{2p}$ for $p\ge2$ (exponent $2p\ge4$), and $|M_\infty|\le M^*_\infty$.
+    \item General $p$: KS Prop.~3.3.26 and Thm.~3.3.28 (Itô applied to $(\varepsilon+\br{M})^{\cdot}$-weighted quantities, then
+      Lenglart for $p<1$).
+  \end{itemize}
+  \textbf{Why $M^*$ and not $|M_T|$.} For $p\ge1$ Doob turns $\E|M_T|^p$ into $\E(M^*)^p$ up to constants when $M^T$ is a UI
+  martingale. For $p<1$, or for local martingales, $\E|M_T|^p$ can be much smaller: e.g.\ $W$ stopped at $T_1\wedge T_{-n}$
+  has $|M_T|\le n$ but $\P(M^*\ge1)=1$. The rule file's pitfall: BDG with the terminal value on the left fails for $p<1$.
+\end{frame}
+
+\begin{frame}{BDG in pictures: what is universal}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      By DDS, $M^*_T=\sup_{u\le\br{M}_T}|\beta_u|$. BDG compares
+      \begin{itemize}
+        \item the running maximum of a BM up to a random time $\tau=\br{M}_T$, with
+        \item $\tau^{1/2}$,
+      \end{itemize}
+      for \emph{any} random time $\tau$ that is a stopping time in the time-changed filtration. The constants cannot depend on
+      $M$.
+
+      Example: deterministic $\tau=1$: $\E\sup_{u\le1}|\beta_u|=\sqrt{\pi/2}\approx1.2533$ (computed in \texttt{d08.py}'s BDG run as
+      the $p=1$ ratio for $M=W$: $1.236$, biased low by the grid).
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.6cm,y=0.7cm]
+        \draw[-Latex] (0,0) -- (8,0) node[right,font=\scriptsize] {$u$};
+        \draw[-Latex] (0,-2.3) -- (0,2.4);
+        \draw[thick,accent] (0,0) -- (0.5,0.4) -- (1,0.1) -- (1.5,0.9) -- (2,0.6) -- (2.5,1.5) -- (3,1.1) -- (3.5,1.8)
+          -- (4,1.2) -- (4.5,0.5) -- (5,-0.3) -- (5.5,-1.0) -- (6,-0.6) -- (6.5,-1.4) -- (7,-0.9);
+        \draw[dashed,warn] (5.6,-2.2) -- (5.6,2.2) node[above,font=\scriptsize] {$\br{M}_T$};
+        \draw[dotted] (0,1.8) -- (3.5,1.8) node[above,font=\scriptsize] {$M^*_T$};
+      \end{tikzpicture}\\
+      {\scriptsize Schematic BM $\beta$ in the intrinsic clock, run up to $\br{M}_T$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{BDG at work: moment bounds for SDE solutions (preview of Unit 10)}
+  \small
+  For $X_t=x+\int_0^tb(X_s)\,\dd s+\int_0^t\sigma(X_s)\,\dd W_s$ with $|b|,|\sigma|$ of linear growth $K(1+|x|)$ and $p\ge2$:
+  \[
+    \E\sup_{s\le t}|X_s|^p\le3^{p-1}\Bigl(|x|^p+\E\Bigl(\int_0^t|b(X_s)|\dd s\Bigr)^p+C_p\,\E\Bigl(\int_0^t\sigma(X_s)^2\dd s\Bigr)^{p/2}\Bigr).
+  \]
+  \begin{itemize}
+    \item BDG converts the martingale term into a bracket term; H\"older then gives $\le C(1+\int_0^t\E\sup_{r\le s}|X_r|^p\,\dd s)$.
+    \item Gronwall closes the bound: $\E\sup_{s\le T}|X_s|^p\le C_T(1+|x|^p)$.
+    \item Same structure for the difference of two solutions $\Rightarrow$ pathwise uniqueness and Picard convergence (LG \S8.2).
+  \end{itemize}
+  \keyidea{BDG is used far more often as an \emph{upper} bound on $\sup|M|$ than as a two-sided comparison --- which is why LG
+  proves only that half.}
+\end{frame}
+
+% ------------------------------------------------------------ Bessel
+\section{Bessel processes}
+
+\begin{frame}{The radial part of Brownian motion}
+  \small
+  $B$ a $d$-dimensional BM from $x\ne0$, $d\ge2$, $R=|B|$ (KS Def.~3.3.19; LG Ex.~5.33).
+  \begin{enumerate}
+    \item It\^o for $|y|^2$: $|B_t|^2=|x|^2+2\int_0^tB_s\cdot\dd B_s+d\,t$ (LG Ex.~5.33(3) in the form $2\int|B_s|\,\dd\beta_s$).
+    \item $\beta_t=\int_0^t\frac{B_s\cdot\dd B_s}{|B_s|}$ is a BM (L\'evy; $\br{\beta}_t=t$).
+    \item $B$ does not hit $0$ for $d\ge2$ (KS Prop.~3.3.22; LG Ex.~5.33(5)); It\^o on the open set $\R^d\setminus\{0\}$ for $|y|$:
+      \[
+        R_t=|x|+\beta_t+\frac{d-1}2\int_0^t\frac{\dd s}{R_s}\qquad\text{(LG Ex.~5.33(6))}.
+      \]
+  \end{enumerate}
+  $R$ is the Bessel process of dimension $d$; its law depends on $x$ only through $|x|$ (rotation invariance, KS (3.15)).
+  Squared Bessel $Z=R^2$: $\dd Z=2\sqrt Z\,\dd\beta+d\,\dd t$ ($\mathrm{BESQ}^d$; Yamada--Watanabe in Unit 10).
+\end{frame}
+
+\begin{frame}{Recurrence and transience}
+  \small
+  $f(a)=\log a$ ($d=2$), $f(a)=a^{2-d}$ ($d\ge3$): $f(|y|)$ is harmonic off $0$, so $f(R_{t\wedge T_\varepsilon\wedge S_R})$ is a bounded
+  martingale ($T_\varepsilon$, $S_R$ hitting times of $|y|=\varepsilon$, $|y|=R$). Optional stopping (LG Ex.~5.33(5)):
+  \[
+    \P_x(T_\varepsilon<S_R)=\frac{f(R)-f(|x|)}{f(R)-f(\varepsilon)} .
+  \]
+  \begin{itemize}
+    \item \textbf{$d=2$:} $\varepsilon\to0$: $\to0$ (points are polar); $R\to\infty$: $\to1$ (every disc is hit): neighbourhood
+      recurrent.
+    \item \textbf{$d\ge3$:} $R\to\infty$: $\P_x(T_\varepsilon<\infty)=(\varepsilon/|x|)^{d-2}<1$; and $|B_t|\to\infty$ a.s.\ ($|B|^{2-d}$ is a
+      nonnegative supermartingale, LG Ex.~5.33(7)): transient.
+    \item \textbf{$d=1$:} recurrent (every point hit, Class 05).
+  \end{itemize}
+  \keyidea{Recurrence vs transience is decided by whether the radial harmonic function $f$ is bounded at $\infty$.}
+\end{frame}
+
+% ------------------------------------------------------------ Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (LG Exercise 5.26, parts 1--2): problem}
+  \small
+  \textbf{Source:} Le Gall, Exercise 5.26, printed pp.~141--142 [PDF pp.~153--154]; no solution in the book.
+
+  \textbf{Statement.} ``1. Let $B$ be a one-dimensional $(\F_t)$-Brownian motion with $B_0=0$. Let $f$ be a twice continuously
+  differentiable function on $\R$, and let $g$ be a continuous function on $\R$. Verify that the process
+  \[
+    X_t=f(B_t)\exp\Bigl(-\int_0^tg(B_s)\,ds\Bigr)
+  \]
+  is a semimartingale, and give its decomposition as the sum of a continuous local martingale and a finite variation process.
+  2. Prove that $X$ is a continuous local martingale if and only if the function $f$ satisfies the differential equation
+  $f''=2gf$.''
+
+  (The sign in the exponent is reconstructed from part 2, which requires it; the extracted text lost the minus sign.)
+
+  \textbf{Method.} Product rule for $f(B_t)\cdot E_t$, $E_t=\exp(-\int_0^tg(B_s)\dd s)$ (FV, so no bracket term).
+\end{frame}
+
+\begin{frame}{Worked example 1: solution and interpretation}
+  \small
+  \begin{enumerate}
+    \item It\^o: $f(B_t)=f(0)+\int_0^tf'(B)\,\dd B+\frac12\int_0^tf''(B)\,\dd s$; $E$ is FV with $\dd E_t=-g(B_t)E_t\,\dd t$, so $\br{f(B),E}=0$.
+    \item Product rule:
+      \[
+        X_t=f(0)+\underbrace{\int_0^tE_sf'(B_s)\,\dd B_s}_{\text{loc.\ mart.}}+\underbrace{\int_0^tE_s\Bigl(\frac12f''(B_s)-g(B_s)f(B_s)\Bigr)\dd s}_{\text{FV}} .
+      \]
+    \item $X$ is a local martingale iff the FV part vanishes identically (uniqueness of the decomposition, Class 06), iff
+      $\frac12f''(B_s)=g(B_s)f(B_s)$ for a.e.\ $s$, a.s.; since $B$ visits every open set and both sides are continuous: iff
+      $f''=2gf$ on $\R$.
+  \end{enumerate}
+  \textbf{Interpretation.} This is Feynman--Kac in embryo: the potential $g$ ``kills'' the process at rate $g$, and $f$ solves the
+  stationary Schr\"odinger-type equation $\frac12f''-gf=0$. Part 3 of the exercise turns it into the formula
+  $\E[\exp(-\int_0^{T_a}g(B_s)\dd s)]=1/f_1(a)$ (Unit 12).
+\end{frame}
+
+\begin{frame}{Worked example 2 (KS Exercise 3.3.17): problem}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Exercise 3.3.17, printed p.~158 [PDF p.~181] (statement checked on the rendered page); no
+  solution in \S3.8 checked.
+
+  \textbf{Statement.} ``Let $W_t=(W_t^{(1)},W_t^{(2)},W_t^{(3)})$ be a three-dimensional Brownian motion starting at the origin, and
+  define
+  \[
+    X=\prod_{i=1}^3\mathrm{sgn}(W_t^{(i)}),\qquad M_t^{(1)}=W_t^{(1)},\quad M_t^{(2)}=W_t^{(2)}\quad\text{and}\quad M_t^{(3)}=XW_t^{(3)}.
+  \]
+  Show that each of the pairs $(M^{(1)},M^{(2)})$, $(M^{(1)},M^{(3)})$ and $(M^{(2)},M^{(3)})$ is a two-dimensional Brownian motion, but
+  $(M^{(1)},M^{(2)},M^{(3)})$ is \emph{not} a three-dimensional Brownian motion. Explain why this does not provide a counterexample to
+  Theorem 3.16, i.e., a three-dimensional process which is not a Brownian motion but which has components in
+  $\mathcal{M}^{c,\mathrm{loc}}$ and satisfies (3.11).''
+
+  \textbf{Note:} $M^{(3)}_t=\mathrm{sgn}(W^{(1)}_t)\mathrm{sgn}(W^{(2)}_t)\,|W^{(3)}_t|$ --- a product, not a stochastic integral.
+\end{frame}
+
+\begin{frame}{Worked example 2: what can be shown}
+  \small
+  \begin{enumerate}
+    \item \textbf{Not a 3-d BM:} $M^{(1)}_tM^{(2)}_tM^{(3)}_t=|W^{(1)}_t||W^{(2)}_t||W^{(3)}_t|\ge0$, while for a 3-d BM the product of
+      coordinates is negative with probability $\frac12$.
+    \item \textbf{Pairs at a fixed time:} given $W^{(1)}_t$, the variable $\mathrm{sgn}(W^{(2)}_t)|W^{(3)}_t|$ is $N(0,t)$ and independent of it,
+      and multiplying by $\mathrm{sgn}(W^{(1)}_t)$ keeps it so: $(M^{(1)}_t,M^{(3)}_t)\sim N(0,tI_2)$. Same for $(M^{(2)},M^{(3)})$.
+    \item \textbf{Why no contradiction:} $M^{(3)}$ is not in $\mathcal{M}^{c,\mathrm{loc}}$ jointly with the others; in fact its paths jump
+      (by $\mp2|W^{(3)}|$) whenever $W^{(1)}$ or $W^{(2)}$ crosses $0$ while $W^{(3)}\ne0$, so it is not even continuous. L\'evy's theorem does
+      not apply.
+  \end{enumerate}
+  \textbf{Caveat (flagged):} point 3 also shows that the pairs involving $M^{(3)}$ cannot be Brownian motions \emph{as processes}
+  (discontinuous paths); only the fixed-time (one-dimensional marginal) statement in point 2 is verified here.
+
+  \textbf{Lesson.} L\'evy needs every component to be a \emph{continuous local martingale} in one filtration, \emph{and} the full bracket
+  matrix; Gaussian marginals, even pairwise, prove nothing.
+\end{frame}
+
+\begin{frame}{Worked example 3: the Bessel SDE and exit probabilities}
+  \small
+  \textbf{Source:} Le Gall, Exercise 5.33, questions 2, 3, 5, 6, printed p.~148 [PDF p.~160]; KS \S3.3.C.
+
+  \textbf{Problem.} For 3-d BM from $|x|=1$: (a) the SDE of $R=|B|$; (b) $\P(T_{1/2}<S_2)$; (c) $\P(T_{1/2}<\infty)$.
+
+  \textbf{Solution.}
+  \begin{enumerate}
+    \item[(a)] $R_t=1+\beta_t+\int_0^t\frac{\dd s}{R_s}$ (Bessel(3), $\frac{d-1}2=1$).
+    \item[(b)] $f(a)=a^{-1}$: $\P(T_{1/2}<S_2)=\dfrac{f(2)-f(1)}{f(2)-f(1/2)}=\dfrac{1/2-1}{1/2-2}=\dfrac13$.
+    \item[(c)] $S_R\to\infty$: $\P(T_{1/2}<\infty)=\dfrac{1}{1/(1/2)}\cdot1=\dfrac12=(\varepsilon/|x|)^{d-2}$.
+  \end{enumerate}
+  \textbf{Interpretation.} The drift $\frac{d-1}{2R}$ pushes $R$ away from $0$, strongly near $0$: strong enough in $d\ge2$ to avoid
+  the origin, and in $d\ge3$ to escape to infinity. Lab 06's $1/|B|=1/R$ is a function of this process.
+\end{frame}
+
+\begin{frame}{Worked example 4 (rule file, self-check 5): BDG for $p=4$}
+  \small
+  \textbf{Problem.} For a continuous local martingale with $M_0=0$, prove $\E(M^*_\infty)^4\le C\,\E\br{M}_\infty^2$ with an explicit $C$.
+
+  \textbf{Steps} (bounded $M$, then localise):
+  \begin{enumerate}
+    \item It\^o for $x^4$: $M_t^4=4\int M^3\,\dd M+6\int M^2\,\dd\br{M}$; the integral has mean $0$: $\E M_\infty^4=6\E\int M_s^2\,\dd\br{M}_s$.
+    \item $\le6\E[(M^*_\infty)^2\br{M}_\infty]\le6\bigl(\E(M^*_\infty)^4\bigr)^{1/2}\bigl(\E\br{M}_\infty^2\bigr)^{1/2}$ (Cauchy--Schwarz).
+    \item Doob $L^4$: $\E(M^*)^4\le(4/3)^4\E M_\infty^4\le(4/3)^4\cdot6\,(\E(M^*)^4)^{1/2}(\E\br{M}^2)^{1/2}$.
+    \item Divide and square: $\E(M^*_\infty)^4\le\bigl(6(4/3)^4\bigr)^2\E\br{M}_\infty^2\approx359.6\,\E\br{M}_\infty^2$.
+  \end{enumerate}
+  Same as the general formula with $p=4$: $(\frac43)^{8}\cdot6^2=359.6$. \textbf{Computed} ratios $R_4$ (\texttt{d08.py}): $5.76$ ($W$), $6.38$ ($\int(1+\frac12\sin W)\dd W$), $0.64$ ($W^\tau$), $12.6$ ($\int W\dd W$) --- an order
+  of magnitude below the proof's constant.
+\end{frame}
+
+\begin{frame}{Worked example 5: Laplace transform of a passage time via $\Ecal(\lambda W)$}
+  \small
+  \textbf{Problem} (rule file, self-check 2). Show $\Ecal(\lambda W)$ is a martingale and compute $\E e^{-\mu\tau_a}$, $\tau_a=\inf\{t:W_t=a\}$,
+  $a,\mu>0$.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item $\E\,\Ecal(\lambda W)_t=e^{-\lambda^2t/2}\E e^{\lambda W_t}=1$ for every $t$: a positive local martingale with constant mean, hence a
+      martingale (Class 06, in-class ex.~1).
+    \item $\lambda>0$: $\Ecal(\lambda W)^{\tau_a}\le e^{\lambda a}$, bounded, UI. On $\{\tau_a=\infty\}$ (null) nothing to check.
+    \item Optional stopping: $1=\E\exp(\lambda a-\frac{\lambda^2}2\tau_a)$; $\lambda=\sqrt{2\mu}$: $\E e^{-\mu\tau_a}=e^{-a\sqrt{2\mu}}$.
+  \end{enumerate}
+  \textbf{Interpretation.} Agrees with Class 03 (LG application (c)) and Class 05 (density of $\tau_a$). Here the martingale property
+  of $\Ecal$ came from an explicit Gaussian computation; for general $M$ this is exactly what Novikov's criterion replaces.
+\end{frame}
+
+% ------------------------------------------------------------ Code
+\section{Computation}
+
+\begin{frame}[fragile]{Code: It\^o's formula as a pathwise identity}
+\begin{lstlisting}[language=Python]
+import numpy as np
+rng = np.random.default_rng(8); n, P, T = 2**14, 2000, 1.0; dt = T/n
+dW = np.sqrt(dt) * rng.standard_normal((P, n))
+W = np.concatenate([np.zeros((P, 1)), np.cumsum(dW, 1)], 1)
+sig = 1 + 0.5*np.sin(W[:, :-1])                       # dX = sig(W) dW + W dt
+X = np.concatenate([np.zeros((P, 1)), np.cumsum(sig*dW + W[:, :-1]*dt, 1)], 1)
+A = np.concatenate([np.zeros((P, 1)), np.cumsum(sig**2*dt, 1)], 1)   # <X>
+f, f1, f2 = np.sin, np.cos, lambda x: -np.sin(x)
+for k in range(6, 15):                                 # same paths, coarser grids
+    Xs, As = X[:, ::2**(14-k)], A[:, ::2**(14-k)]
+    E = (f(Xs[:, -1]) - f(Xs[:, 0]) - (f1(Xs[:, :-1])*np.diff(Xs, axis=1)).sum(1)
+         - 0.5*(f2(Xs[:, :-1])*np.diff(As, axis=1)).sum(1))
+    print(2**k, np.sqrt(np.mean(E**2)))                # target slope -1/2
+\end{lstlisting}
+  \small
+  Using the true $\br{X}$ increments (not $\sum(\Delta X)^2$) makes the residual the sum of the QV error and the Taylor remainder.
+\end{frame}
+
+\begin{frame}[fragile]{Code: BDG ratios with a delta-method SE}
+\begin{lstlisting}[language=Python]
+def bdg_ratio(Mstar, QT, p):
+    """R_p = E[(M*_T)^p] / E[<M>_T^{p/2}] from paired samples; returns (R, SE).
+    Delta method for a ratio of means of paired samples."""
+    a, b = Mstar**p, QT**(p/2)
+    R = a.mean() / b.mean()
+    g = a/b.mean() - R*b/b.mean()                   # influence function
+    return R, g.std(ddof=1) / np.sqrt(len(a))
+# M = W^tau, tau = inf{t : |W_t| = 0.5}: freeze the path at the first grid hit
+hit = np.abs(W) >= 0.5
+first = np.where(hit.any(1), hit.argmax(1), n)
+idx = np.minimum(np.arange(n+1)[None, :], first[:, None])
+Mtau = np.take_along_axis(W, idx, 1); Qtau = np.minimum(first, n) * dt
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item $M^*$ from a grid underestimates the true maximum (Class 05): $R_p$ is biased low by $O(\sqrt{\Delta t})$.
+    \item Pairing numerator and denominator on the same paths is what makes the delta-method SE small.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: DDS by inverting the clock}
+\begin{lstlisting}[language=Python]
+delta = 0.0025; us = np.arange(0, 0.25 + 1e-12, delta)   # clock levels
+M = np.concatenate([np.zeros((P, 1)), np.cumsum(sig*dW, 1)], 1)
+A = np.concatenate([np.zeros((P, 1)), np.cumsum(sig**2*dt, 1)], 1)
+Z = []
+for i in range(P):                                      # T(u) = inf{t : <M>_t > u}
+    j = np.minimum(np.searchsorted(A[i], us, side="right"), n)
+    Bu = M[i, j]                                        # beta_u = M_{T(u)}
+    Z.append(np.diff(Bu) / np.sqrt(delta))              # should be iid N(0,1)
+Z = np.concatenate(Z)
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item $(1+\frac12\sin W)^2\ge\frac14$, so $\br{M}_1\ge0.25$ on every path: $T(u)\le1$ for $u\le0.25$ (no extrapolation).
+    \item Test: KS against $N(0,1)$ and lag-1 autocorrelation within $\pm3/\sqrt N$.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: theorem $\to$ test}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.26\textwidth}p{0.33\textwidth}p{0.31\textwidth}}
+      \toprule
+      Theorem & Estimator & Test / target (Lab 08)\\
+      \midrule
+      It\^o's formula & $\|E_n\|_{L^2}$, residual on grids & slope $-0.5\pm0.1$ in $n$\\
+      BDG, $p=2$ & $R_2=\overline{(M^*)^2}/\overline{\br{M}_T}$ & $1-3\mathrm{SE}\le R_2\le4+3\mathrm{SE}$\\
+      BDG, $p=4$ & $R_4$ & $\le(6(4/3)^4)^2\approx359.6$\\
+      BDG, $p<2$ & $R_{0.5},R_1$ & reported; spread across examples\\
+      DDS & normalised increments of $M_{T(u)}$ & KS $p>0.01$; $|\rho_1|\le3/\sqrt N$\\
+      L\'evy & $\beta_1=\int_0^1\mathrm{sgn}(W)\dd W$ & KS $p>0.01$ vs $N(0,1)$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Our runs use smaller grids than the lab ($n=2^{10}$, $4\times10^4$ paths for BDG) --- the numbers below are illustrations,
+  not the lab's pass/fail runs.
+\end{frame}
+
+\begin{frame}{Numerical verification: results (BDG)}
+  \small
+  $R_p$ with delta-method SE (\texttt{d08.py}, seed 8, $n=2^{10}$, $4\times10^4$ paths, $T=1$):
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      $M$ & $p=0.5$ & $p=1$ & $p=2$ & $p=4$\\
+      \midrule
+      $W$ & 1.090 (0.001) & 1.236 (0.003) & 1.792 (0.008) & 5.763 (0.064)\\
+      $\int(1+\frac12\sin W)\dd W$ & 1.089 (0.001) & 1.229 (0.003) & 1.779 (0.009) & 6.375 (0.094)\\
+      $W^\tau$, $\tau=\inf\{|W|=0.5\}$ & 1.056 (0.001) & 1.076 (0.002) & 1.010 (0.004) & 0.639 (0.005)\\
+      $\int W\dd W$ & 1.074 (0.001) & 1.205 (0.003) & 1.949 (0.018) & 12.622 (0.518)\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item $R_2\in[1,4]$ for all four, as Doob and the isometry require.
+    \item For $M=W$: $R_1=\E\sup_{t\le1}|W_t|$ (exact $\sqrt{\pi/2}\approx1.2533$, slightly underestimated on a grid) and
+      $R_2=\E\sup|W|^2$.
+    \item The ratios stay bounded above and below for every $p$, but the spread grows with $p$ ($1.06$--$1.09$ at $p=0.5$, $0.64$--$12.6$
+      at $p=4$): BDG asserts bounded ratios, not equal ones. $W^\tau$ is bounded by $0.5$, so its $R_4<1$ is allowed ($c_p<1$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results (It\^o, DDS, L\'evy)}
+  \small
+  \begin{itemize}
+    \item \textbf{It\^o residual} ($2000$ paths, fine grid $2^{14}$, subsampled): $\|E_n\|_{L^2}$ from $n=64$ to $16384$: $X=W$: $f=x^3$ $0.3816\to0.0241$ (slope $-0.501$), $f=\sin$
+      $0.0465\to0.0030$ ($-0.493$); $X=\int(1+\frac12\sin W)\dd W+\int W\dd s$: $x^3$ $0.982\to0.054$ ($-0.524$), $\sin$ $0.067\to0.0044$ ($-0.488$).
+    \item \textbf{DDS} for $M=\int(1+\frac12\sin W)\dd W$: $N=2\times10^5$ pooled increments, mean $0.0010$, variance $0.9970$, KS $D=0.0012$, $p=0.920$; pooled lag-1 correlation
+      $-0.0036$ (bound $3/\sqrt N=0.0067$).
+    \item \textbf{L\'evy} for $\beta=\int\mathrm{sgn}(W)\dd W$ ($2\times10^4$ paths, $n=2^{12}$): mean $-0.0008$, variance $1.0043$, KS $p=0.874$; $\mathrm{Corr}(\beta_1,W_1)=-0.002$ but $\mathrm{Corr}(\beta_1,|W_1|)=0.83$.
+  \end{itemize}
+  \keyidea{$\beta$ passes every Gaussian test although it is a deterministic functional of $W$; it is uncorrelated with $W_1$ but
+  strongly dependent on $|W|$ through local time (Unit 13).}
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{Grid maxima} underestimate $M^*$ by $O(\sqrt{\Delta t})$: biases $R_p$ down, more for large $p$.
+    \item \textbf{Grid stopping} ($W^\tau$) detects $\tau$ late: both $M^*$ and $\br{M}_\tau$ are biased.
+    \item \textbf{Heavy tails at large $p$}: $R_4$ involves 4th powers of maxima and squares of brackets; SEs grow quickly
+      (and for $\int W\,\dd W$ even more).
+    \item \textbf{Clock inversion}: $T(u)$ on a grid is quantised to multiples of $\Delta t$; increments of $\beta$ over clock steps
+      $\delta$ must satisfy $\delta\gg\max\sigma^2\Delta t$.
+    \item \textbf{Universality claims} from four examples are illustrations, not tests: BDG constants are suprema over all
+      martingales.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: missing cross terms; wrong bracket}
+  \small
+  \begin{itemize}
+    \item For correlated components, $\dd F(X)$ contains $\partial_{ij}F\,\dd\br{X^i,X^j}$, $i\ne j$. Example: $X=W^1$,
+      $Y=\rho W^1+\sqrt{1-\rho^2}W^2$: $\dd(XY)=X\,\dd Y+Y\,\dd X+\rho\,\dd t$.
+    \item The bracket of a semimartingale is that of its martingale part: drift terms never enter $\dd\br{X}$.
+    \item Time-dependent $F(t,X_t)$: $\partial_tF\,\dd t$ appears, but no $\dd\br{t,X}$ term ($t$ is FV).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 2: functions with singularities}
+  \small
+  \begin{itemize}
+    \item $\log|B|$ for planar BM is fine (BM avoids $0$); for 1-d BM, $\log|W|$ is not even finite at the zeros.
+    \item $|x|$, $(x-K)^+$: not $C^2$. Naive It\^o gives $\dd|W|=\mathrm{sgn}(W)\,\dd W$, missing the local-time term $\dd L^0$:
+      $\E|W_t|=\sqrt{2t/\pi}\ne0$ shows the naive formula is wrong (Tanaka, Unit 13).
+    \item Always: localise before the singularity, then argue the process never reaches it, \emph{or} use the generalised
+      formula.
+  \end{itemize}
+  \pitfall{It\^o's formula holds for $F\in C^2$ on an open set the process \emph{never leaves}; ``a.s.\ never hits'' must be proved
+  separately.}
+\end{frame}
+
+\begin{frame}{Pitfall 3: $\Ecal(M)$ and DDS without their hypotheses}
+  \small
+  \begin{itemize}
+    \item $\Ecal(M)$ solves $\dd Z=Z\,\dd M$ but may be a strict local martingale; check $\E\,\Ecal(M)_t=1$ or Novikov.
+    \item DDS with $\P(\br{M}_\infty<\infty)>0$: $\beta_r$ is defined only for $r<\br{M}_\infty$; extending to all $r$ needs an independent
+      BM on an enlarged space.
+    \item The DDS Brownian motion is adapted to $(\F_{\tau_r})$, not to $(\F_t)$.
+    \item L\'evy's theorem needs the processes to be local martingales in the \emph{given} filtration; $\br{M}_t=t$ alone, for a process
+      that is a local martingale only in a smaller filtration, gives a BM in that smaller filtration.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 4: BDG misuses}
+  \small
+  \begin{itemize}
+    \item Terminal value instead of the maximum for $p<1$ (rule file): false in general.
+    \item BDG for c\`adl\`ag martingales holds with $[M]$, not $\br{M}$, and different constants (Unit 14).
+    \item Constants: $C_p$ from the proof are far from sharp (our $R_4$ is an order of magnitude below $359.6$); do not treat them as
+      estimates.
+    \item Integrability: BDG says both sides are finite or both infinite. It does \emph{not} say a local martingale with $\E\br{M}_T^{p/2}<\infty$
+      is a martingale for $p<1$; for $p\ge1$ it does (LG Cor.~5.17 with $p=1$).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1 (rule file, self-check 1)}
+  \small
+  Prove It\^o's formula for $F(x)=x^n$ by induction from the product rule.
+  \pause
+  \begin{block}{Answer}
+    $n=1$ trivial; $n=2$ is $X^2=X_0^2+2\int X\dd X+\br{X}$ (Class 07). If true for $n$, apply the product rule to $X^n\cdot X$:
+    $\dd(X^{n+1})=X^n\dd X+X\,\dd(X^n)+\dd\br{X^n,X}$. With $\dd(X^n)=nX^{n-1}\dd X+\frac{n(n-1)}2X^{n-2}\dd\br{X}$ we get
+    $\dd\br{X^n,X}=nX^{n-1}\dd\br{X}$, so $\dd(X^{n+1})=(n+1)X^n\dd X+\bigl(\frac{n(n-1)}2+n\bigr)X^{n-1}\dd\br{X}$, and
+    $\frac{n(n-1)}2+n=\frac{(n+1)n}2$. \hfill$\square$
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2 (KS Exercise 3.3.25)}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Exercise 3.3.25, printed p.~163 [PDF p.~186].
+
+  \textbf{Statement.} ``With $W=\{W_t,\F_t;0\le t<\infty\}$ a standard, one-dimensional Brownian motion and $X$ a measurable, adapted
+  process satisfying $E\int_0^T|X_t|^{2m}dt<\infty$ for some real numbers $T>0$ and $m\ge1$, show that
+  \[
+    E\Bigl|\int_0^TX_t\,dW_t\Bigr|^{2m}\le(m(2m-1))^mT^{m-1}E\int_0^T|X_t|^{2m}dt.
+  \]
+  (Hint: Consider the martingale $\{M_t=\int_0^tX_s\,dW_s,\ 0\le t\le T\}$, and apply It\^o's rule to the submartingale $|M_t|^{2m}$.)''
+  \pause
+  \begin{block}{Answer (sketch)}
+    It\^o: $\E|M_t|^{2m}=m(2m-1)\E\int_0^t|M_s|^{2m-2}X_s^2\,\dd s$ (localise). H\"older with $\frac m{m-1},m$ in $\dd\P\otimes\dd s$:
+    $\le m(2m-1)\bigl(\E\int_0^T|M_s|^{2m}\dd s\bigr)^{\frac{m-1}m}\bigl(\E\int_0^T|X_s|^{2m}\dd s\bigr)^{\frac1m}$. Since $\E|M_s|^{2m}$ is nondecreasing,
+    $\E\int_0^T|M_s|^{2m}\dd s\le T\E|M_T|^{2m}$. Divide by $(\E|M_T|^{2m})^{(m-1)/m}$ and raise to the power $m$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3 (rule file, self-check 6)}
+  \small
+  Show that planar BM from $x\ne0$ never hits $0$ but comes arbitrarily close to it.
+  \pause
+  \begin{block}{Answer}
+    $f(a)=\log a$: $\P_x(T_\varepsilon<S_R)=\dfrac{\log R-\log|x|}{\log R-\log\varepsilon}$. Fix $R$, let $\varepsilon\to0$: $\to0$, so
+    $\P_x(T_0<S_R)=0$; let $R\to\infty$: $0$ is never hit. Fix $\varepsilon$, let $R\to\infty$: $\to1$, so every disc $\{|y|<\varepsilon\}$ is hit a.s.;
+    by the strong Markov property it is hit at arbitrarily large times. Neighbourhood-recurrent, point-polar.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4 (rule file, self-check 7)}
+  \small
+  If $M$ is a continuous local martingale with $M_0=0$ and $\E\br{M}_\infty^{1/2}<\infty$, is $M$ a UI martingale? What about
+  $\E\br{M}_\infty^{1/4}<\infty$?
+  \pause
+  \begin{block}{Answer}
+    Yes for $\frac12$: BDG with $p=1$ gives $\E M^*_\infty\le C_1\E\br{M}_\infty^{1/2}<\infty$, and a continuous local martingale dominated by an
+    integrable variable is a UI martingale (LG Cor.~5.17, Prop.~4.7(ii)). For $\frac14$ ($p=\frac12$) BDG only gives $\E(M^*_\infty)^{1/2}<\infty$:
+    no domination in $L^1$, and the conclusion can fail.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 5 (KS Problem 3.3.18)}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 3.3.18, printed p.~158 [PDF p.~181].
+
+  \textbf{Statement.} ``Let $W=\{W_t=(W_t^{(1)},\dots,W_t^{(d)}),\F_t;0\le t<\infty\}$ be a $d$-dimensional Brownian motion starting at the
+  origin, and let $Q$ be a $d\times d$ orthogonal matrix ($Q^T=Q^{-1}$). Show that $\tilde W_t\triangleq QW_t$ is also a $d$-dimensional
+  Brownian motion.''
+  \pause
+  \begin{block}{Answer}
+    Each $\tilde W^i=\sum_kQ_{ik}W^k$ is a continuous local martingale (martingale) with
+    $\br{\tilde W^i,\tilde W^j}_t=\sum_{k,l}Q_{ik}Q_{jl}\br{W^k,W^l}_t=(QQ^T)_{ij}t=\delta_{ij}t$. L\'evy's theorem: $\tilde W$ is an
+    $(\F_t)$-BM. (Also directly: Gaussian with covariance $QQ^Tt=tI$.) The L\'evy route extends to progressive orthogonal $Q_s$:
+    $\int_0^tQ_s\,\dd W_s$.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------ Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{Lab 08}
+  \labbox{\texttt{Labs/lab-08-ito-formula-levy-bdg/} --- $T=1$, $n=2^{12}$, $10^5$ paths; $M\in\{W,\ \int(1+\frac12\sin W)\dd W,\
+  W^\tau\ (\tau=\inf\{|W|=0.5\}),\ \int W\dd W\}$.
+  \begin{enumerate}
+    \item[(a)] BDG: $1-3\mathrm{SE}\le R_2\le4+3\mathrm{SE}$; $R_4\le(6(4/3)^4)^2\approx359.6$ (derive the constant); report $R_{0.5},R_1$ and the
+      max/min spread across examples.
+    \item[(b)] DDS for $\int(1+\frac12\sin W)\dd W$: KS $p>0.01$ for increments of $M_{T(u)}$ (step $\delta=0.0025$ on $[0,0.25]$);
+      $|\rho_1|\le3/\sqrt N$.
+    \item[(c)] It\^o pathwise for $f=x^3,\sin$ and $X=W$, $X=\int(1+\frac12\sin W)\dd W+\int W\dd s$: slope $-0.5\pm0.1$.
+    \item[(d)] L\'evy: $\beta_1=\int_0^1\mathrm{sgn}(W)\dd W\sim N(0,1)$, KS $p>0.01$; $\mathrm{Corr}(\beta_1,W_1)\approx0$.
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Le Gall \S5.2--5.3}{PDF pp.~125--138, primary}
+    \reading{Karatzas--Shreve (2nd ed.) \S3.3--3.4.C}{PDF pp.~171--202}
+    \reading{Steele, Ch.~8, 12.4--12.5}{supporting}
+    \reading{Klebaner, 3rd ed., 8.6}{supporting}
+    \reading{Arguin, 5.4, 6.2--6.3}{supporting}
+    \reading{Schilling--Partzsch, \emph{Brownian Motion}, Ch.~16--17}{supporting}
+  \end{itemize}
+  \small
+  Exercises: Le Gall 4.26--4.27, 5.26, 5.33; KS 3.3.17, 3.3.18, 3.3.25, 3.4.7.
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item In LG's proof of It\^o's formula, why is a diagonal subsequence needed, and why does it suffice?
+    \item Derive the time-dependent formula for $F(t,B_t)$ from the multidimensional one.
+    \item Why is $\exp(i\xi\cdot X_t+\frac12|\xi|^2t)$ a true martingale in the proof of L\'evy's theorem?
+    \item In DDS, where is Lemma 5.14 used, and what would go wrong without it?
+    \item Prove the BDG upper bound for $p=4$ with an explicit constant.
+    \item Why can BDG constants not depend on $M$? (Hint: DDS.)
+    \item For which $d$ is BM recurrent, and which function decides it?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item It\^o: $\dd F(X)=\nabla F\cdot\dd X+\frac12\sum\partial_{ij}F\,\dd\br{X^i,X^j}$; product rule; open sets by localisation.
+    \item $\Ecal(\lambda M)=\exp(\lambda M-\frac{\lambda^2}2\br{M})$: local martingale, solves $Z=1+\lambda\int Z\dd M$; martingale only under conditions.
+    \item L\'evy: continuous local martingales with $\br{X^i,X^j}=\delta_{ij}t$ are BMs (bounded complex exponentials).
+    \item DDS: $M=\beta_{\br{M}}$; Knight for orthogonal families.
+    \item BDG: $\E(M^*_T)^p\asymp\E\br{M}_T^{p/2}$, all $p>0$; It\^o $+$ Doob for $p\ge2$, Lenglart-type for $p<2$.
+    \item Bessel: $\dd R=\dd\beta+\frac{d-1}{2R}\dd t$; recurrent for $d\le2$, transient for $d\ge3$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Unit 09 --- Martingale representation and Girsanov}
+  \begin{itemize}
+    \item representation of Brownian martingales as stochastic integrals; Clark--Ocone (statement);
+    \item Girsanov's theorem for continuous local martingales;
+    \item Novikov and Kazamaki criteria; strict-local-martingale densities;
+    \item Cameron--Martin; BM with drift and its passage times; weak existence by Girsanov.
+  \end{itemize}
+  \small
+  Today's tools that reappear: $\Ecal(M)$, L\'evy's theorem (identifying the Girsanov-shifted BM), BDG (integrability of densities).
+\end{frame}
+
+\end{document}

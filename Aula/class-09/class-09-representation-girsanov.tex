@@ -1,0 +1,1371 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 09 --- Martingale Representation and Girsanov's Theorem}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\Ltwo}{L^2(\Omega,\F_\infty,\PP)}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: tilting Gaussian laws, rare events, hedging, SDEs with rough drift
+    \item Setup: Brownian filtration, $L^2(B)$, density processes, stochastic exponentials
+    \item Martingale representation in the Brownian filtration (Le Gall Thm.~5.18), with proof
+    \item Clark--Ocone (statement only; proof in Class 15)
+    \item Girsanov's theorem for continuous local martingales (Le Gall Thm.~5.22), with proof
+    \item When is $\Exp(L)$ a true martingale? Novikov, Kazamaki (Le Gall Thm.~5.23), Bene\v{s}
+    \item Applications: weak solutions, Cameron--Martin, passage times with drift
+    \item Worked examples, code, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 08):} It\^o's formula for continuous semimartingales, the stochastic
+      exponential $\Exp(M)$, L\'evy's characterisation, Dambis--Dubins--Schwarz, BDG.
+    \item \textbf{This class:} two structural theorems about the Brownian filtration.
+      \begin{itemize}
+        \item \emph{Representation}: every square-integrable functional of $B$ is $c+\int h\,\dd B$.
+        \item \emph{Girsanov}: an equivalent change of measure maps local martingales to
+          semimartingales with an explicit drift $\br{M,L}$.
+      \end{itemize}
+    \item \textbf{Next (Class 10):} strong and weak solutions of SDEs; Girsanov gives weak existence
+      for merely measurable bounded drift.
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L12--L13 (representation) and L17--L18
+      (Girsanov, BM with drift, exponential martingales); Columbia G4153 (Karatzas) L24--L25.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  By the end of the class you can:
+  \begin{enumerate}
+    \item State and prove the martingale representation theorem in the Brownian filtration,
+      including the density lemma and the localisation step.
+    \item Derive the two consequences: the Brownian filtration is continuous, and all its martingales
+      have continuous modifications.
+    \item State and prove Girsanov's theorem for continuous local martingales; identify the new drift
+      as $\br{M,L}$.
+    \item Prove Novikov $\Rightarrow$ Kazamaki $\Rightarrow$ uniform integrability of $\Exp(L)$.
+    \item Recognise strict-local-martingale densities and compute the lost mass in an example.
+    \item Compute representing integrands, passage-time laws with drift, and an importance-sampling
+      estimator, and verify them numerically.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------ motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: tilting a Gaussian vector (KS \S3.5 opening)}
+  Let $Z_1,\dots,Z_n$ be i.i.d.\ $N(0,1)$ under $\PP$ and $\mu\in\R^n$. Define
+  \[
+    \widetilde\PP(\dd\omega)=\exp\Bigl(\sum_{i=1}^n\mu_iZ_i(\omega)-\tfrac12\sum_{i=1}^n\mu_i^2\Bigr)\,\PP(\dd\omega).
+  \]
+  Then
+  \[
+    \widetilde\PP[Z\in\dd z]=(2\pi)^{-n/2}\exp\Bigl(-\tfrac12\textstyle\sum_i(z_i-\mu_i)^2\Bigr)\dd z ,
+  \]
+  so under $\widetilde\PP$ the variables $Z_i-\mu_i$ are again i.i.d.\ $N(0,1)$.
+  \begin{itemize}
+    \item The density is the exponential of a linear functional, normalised by its variance.
+    \item Girsanov is the infinite-dimensional version: replace $\sum\mu_iZ_i$ by $\int_0^\infty\theta_s\,\dd B_s$
+      and the variance by $\int\theta_s^2\,\dd s$.
+    \item The hard questions are \emph{integrability} (is the density a true probability density?) and
+      \emph{which processes} stay local martingales.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 2: a rare event}
+  \begin{itemize}
+    \item $p=\PP(\max_{t\le1}W_t\ge 4)=2(1-\Phi(4))\approx 6.334\times10^{-5}$ (reflection principle,
+      Class 05).
+    \item Naive Monte Carlo with $n$ paths has relative standard error $\sqrt{(1-p)/(np)}$: about $1.26$
+      for $n=10^4$. One needs $n\approx 1.6\times10^{6}$ paths for a $10\%$ relative error --- and every
+      path is discretised.
+    \item Change the measure so that $W$ has drift $\theta=4$: the event becomes typical. Weight each
+      sample by the Radon--Nikodym derivative.
+    \item Girsanov tells us the weight; the optional sampling theorem tells us we may evaluate it at the
+      passage time.
+  \end{itemize}
+  \keyidea{A change of measure is a change of drift. The weight is a stochastic exponential, and
+  everything depends on that exponential being a true martingale.}
+\end{frame}
+
+\begin{frame}{Motivation 3: what martingales live on Wiener space?}
+  \begin{itemize}
+    \item On the Brownian filtration, is \emph{every} martingale a stochastic integral against $B$?
+      If yes, any $\F_T$-measurable claim is replicated by a dynamic position in $B$ --- the
+      mathematical content of market completeness (Class 16).
+    \item If yes, every martingale is continuous: no jumps can be hidden in the filtration.
+    \item Does the answer depend on the filtration? (Yes: add an independent coin and it fails.)
+  \end{itemize}
+  \begin{block}{An SDE with no regularity}
+    For $b$ bounded and merely Borel, does $\dd X_t=\dd\beta_t+b(t,X_t)\,\dd t$ have a solution? Picard
+    iteration (Class 10) needs Lipschitz $b$. Girsanov produces a \emph{weak} solution with no
+    regularity at all (Le Gall \S5.6).
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------------ setup
+\section{Formal setup}
+
+\begin{frame}{Standing assumptions}
+  \begin{itemize}
+    \item $(\Omega,\F,(\F_t)_{t\ge0},\PP)$ with $(\F_t)$ \textbf{complete} and \textbf{right-continuous}
+      (usual conditions); $\F_\infty=\bigvee_t\F_t$.
+    \item $B$ is an $(\F_t)$-Brownian motion: adapted, $B_0=0$, and $B_t-B_s$ independent of $\F_s$
+      with law $N(0,t-s)$.
+    \item \textbf{Brownian filtration}: $\F_t=\sigma(B_s:s\le t)\vee\mathcal N$, with $\mathcal N$ the
+      $\PP$-null sets of $\sigma(B_s:s\ge0)$ (the \emph{completed canonical filtration}). Only the
+      representation theorem needs this; Girsanov works on any filtration with the usual conditions.
+    \item $\F_0$ is then trivial: every $\F_0$-event has probability $0$ or $1$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Integrand spaces}
+  \begin{definition}
+    $L^2(B)$ is the space of progressive processes $h$ with
+    $\|h\|_{L^2(B)}^2=\E\int_0^\infty h_s^2\,\dd s<\infty$.
+    $L^2_{\mathrm{loc}}(B)$ is the space of progressive $h$ with $\int_0^t h_s^2\,\dd s<\infty$
+    for all $t$, a.s.
+  \end{definition}
+  \begin{itemize}
+    \item The It\^o isometry (Class 07): $h\mapsto\int_0^\infty h_s\,\dd B_s$ is an isometry from
+      $L^2(B)$ onto a \emph{closed} subspace of $L^2(\Omega,\F_\infty,\PP)$,
+      \[
+        \E\Bigl[\Bigl(\int_0^\infty h_s\,\dd B_s\Bigr)^2\Bigr]=\E\int_0^\infty h_s^2\,\dd s .
+      \]
+    \item For $h\in L^2(B)$, $\int_0^t h\,\dd B$ is an $L^2$-bounded continuous martingale, closed by
+      $\int_0^\infty h\,\dd B$; for $h\in L^2_{\mathrm{loc}}(B)$ it is a continuous local martingale.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Density processes}
+  \begin{definition}
+    Let $\QQ\ll\PP$ on $\F_\infty$. The \emph{density process} is
+    $D_t=\dfrac{\dd\QQ}{\dd\PP}\Big|_{\F_t}$, the Radon--Nikodym derivative of the restrictions
+    to $\F_t$, $t\in[0,\infty]$.
+  \end{definition}
+  \begin{itemize}
+    \item $\QQ\ll\PP$: $\PP(A)=0\Rightarrow\QQ(A)=0$. $\QQ\sim\PP$: both directions.
+    \item \emph{Locally} equivalent: $\QQ|_{\F_t}\sim\PP|_{\F_t}$ for every finite $t$, but possibly
+      $\QQ\perp\PP$ on $\F_\infty$. Example: drift $\mu\neq0$, since $B_t/t\to0$ under $\PP$ and
+      $\to\mu$ under $\QQ$.
+    \item Bayes rule for conditional expectations ($s\le t$, $X\in L^1(\QQ)$, $\F_t$-measurable):
+      \[
+        \E_\QQ[X\mid\F_s]=\frac{\E_\PP[XD_t\mid\F_s]}{D_s}\quad\QQ\text{-a.s.}
+      \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Stochastic exponentials (recall from Class 08)}
+  \begin{definition}
+    For a continuous local martingale $L$ with $L_0=0$,
+    $\Exp(L)_t=\exp\bigl(L_t-\tfrac12\br{L,L}_t\bigr)$.
+  \end{definition}
+  \begin{itemize}
+    \item $\Exp(L)$ is the unique solution of $Z_t=1+\int_0^tZ_s\,\dd L_s$; it is a positive continuous
+      local martingale.
+    \item A nonnegative local martingale is a supermartingale (Fatou), so $\E[\Exp(L)_t]\le1$ and
+      $t\mapsto\E[\Exp(L)_t]$ is nonincreasing.
+    \item \textbf{Martingale test}: $\Exp(L)$ is a martingale on $[0,T]$ iff $\E[\Exp(L)_T]=1$
+      (a supermartingale with constant expectation is a martingale).
+    \item If $\br{L,L}_\infty<\infty$ a.s., then $L_\infty=\lim L_t$ exists and
+      $\Exp(L)_\infty=\exp(L_\infty-\frac12\br{L,L}_\infty)$; $\Exp(L)$ is a UI martingale iff
+      $\E[\Exp(L)_\infty]=1$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Cameron--Martin space}
+  \begin{definition}
+    $H=\bigl\{h:\R_+\to\R \;:\; h(t)=\int_0^t g(s)\,\dd s,\ g\in L^2(\R_+,\dd t)\bigr\}$, with
+    $\dot h=g$ and $\|h\|_H=\|\dot h\|_{L^2}$.
+  \end{definition}
+  \begin{itemize}
+    \item $H$ is a Hilbert space of absolutely continuous paths with square-integrable derivative.
+    \item $H$ has Wiener measure zero: Brownian paths are a.s.\ nowhere differentiable (Class 05).
+    \item Translating Wiener measure by $h\in H$ gives an equivalent measure (quasi-invariance);
+      translating by $h\notin H$ gives a singular one.
+  \end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.9]
+    \draw[->] (0,0) -- (6,0) node[right] {\small $t$};
+    \draw[->] (0,-0.6) -- (0,1.6);
+    \draw[thick,accent,domain=0:5.5,smooth] plot (\x,{0.25*\x-0.02*\x*\x});
+    \node[accent] at (5.3,0.35) {\small $h\in H$};
+    \draw[warn] (0,0) -- (0.3,0.2) -- (0.6,-0.1) -- (0.9,0.35) -- (1.2,0.15) -- (1.5,0.6) -- (1.8,0.3)
+      -- (2.1,0.8) -- (2.4,0.5) -- (2.7,1.0) -- (3.0,0.7) -- (3.3,1.2) -- (3.6,0.9) -- (3.9,1.3)
+      -- (4.2,0.95) -- (4.5,1.4) -- (4.8,1.0) -- (5.1,1.3) -- (5.4,1.1);
+    \node[warn] at (6.2,1.2) {\small $w+h$};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------ representation
+\section{Martingale representation}
+
+\begin{frame}{Theorem (martingale representation; Le Gall Thm.~5.18)}
+  \begin{theorem}
+    Let $(\F_t)$ be the completed canonical filtration of a real BM $B$ with $B_0=0$.
+    \begin{enumerate}
+      \item For every $Z\in L^2(\Omega,\F_\infty,\PP)$ there is a unique $h\in L^2(B)$ with
+        \[
+          Z=\E[Z]+\int_0^\infty h_s\,\dd B_s .
+        \]
+      \item For every martingale $M$ bounded in $L^2$ (resp.\ every continuous local martingale $M$)
+        there are a constant $C$ and a unique $h\in L^2(B)$ (resp.\ $h\in L^2_{\mathrm{loc}}(B)$) with
+        \[
+          M_t=C+\int_0^t h_s\,\dd B_s\quad\text{for all }t\ge0,\ \text{a.s.}
+        \]
+    \end{enumerate}
+  \end{theorem}
+  \begin{itemize}
+    \item Part 2 for $L^2$-bounded martingales needs \emph{no} path continuity of $M$: continuity is an
+      output.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The density lemma (Le Gall Lemma 5.19)}
+  \begin{lemma}
+    Under the same assumptions, the complex linear span of
+    \[
+      \exp\Bigl(\mathrm i\sum_{j=1}^n\lambda_j\,(B_{t_j}-B_{t_{j-1}})\Bigr),\qquad
+      0=t_0<t_1<\dots<t_n,\ \lambda_j\in\R,
+    \]
+    is dense in $L^2_{\mathbb C}(\Omega,\F_\infty,\PP)$.
+  \end{lemma}
+  \begin{itemize}
+    \item Density in a Hilbert space $\iff$ the orthogonal complement is $\{0\}$.
+    \item So it suffices to show: if $\E\bigl[Z\exp(\mathrm i\sum_j\lambda_j\Delta_jB)\bigr]=0$ for all
+      choices, then $Z=0$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the density lemma}
+  \begin{enumerate}
+    \item Fix $0=t_0<\dots<t_n$ and $Z$ orthogonal to all the exponentials. Define a complex measure on
+      $\R^n$:
+      \[
+        \mu(F)=\E\bigl[Z\,\1_F(B_{t_1},B_{t_2}-B_{t_1},\dots,B_{t_n}-B_{t_{n-1}})\bigr].
+      \]
+      It is finite because $Z\in L^2\subset L^1$.
+    \item The hypothesis says $\hat\mu(\lambda)=\int e^{\mathrm i\lambda\cdot x}\mu(\dd x)=0$ for all
+      $\lambda\in\R^n$.
+    \item Fourier transforms are injective on finite complex measures, so $\mu=0$:
+      $\E[Z\1_A]=0$ for all $A\in\sigma(B_{t_1},\dots,B_{t_n})$.
+    \item The union over finite time sets of these $\sigma$-fields is a $\pi$-system generating
+      $\sigma(B_t,t\ge0)$; $\{A:\E[Z\1_A]=0\}$ is a $\lambda$-system. Monotone class $\Rightarrow$
+      $\E[Z\1_A]=0$ on $\sigma(B_t,t\ge0)$, then on $\F_\infty$ by completion.
+    \item Take $A=\{\mathrm{Re}\,Z>0\}$ etc.: $Z=0$ a.s. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of Theorem 5.18 (1/4): uniqueness}
+  Suppose $Z=\E[Z]+\int_0^\infty h\,\dd B=\E[Z]+\int_0^\infty h'\,\dd B$ with $h,h'\in L^2(B)$.
+  By the isometry,
+  \[
+    \E\int_0^\infty(h_s-h'_s)^2\,\dd s
+    =\E\Bigl[\Bigl(\int_0^\infty h_s\,\dd B_s-\int_0^\infty h'_s\,\dd B_s\Bigr)^2\Bigr]=0,
+  \]
+  so $h=h'$ in $L^2(B)$, i.e.\ $\dd s\otimes\dd\PP$-a.e.
+  \begin{itemize}
+    \item Uniqueness is \emph{only} up to $\dd s\otimes\dd\PP$-null sets --- the natural equivalence in
+      $L^2(B)$.
+    \item The same computation gives the energy identity used next:
+      \[
+        \E[Z^2]=(\E Z)^2+\E\int_0^\infty h_s^2\,\dd s .
+      \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Theorem 5.18 (2/4): the representable set is closed}
+  Let $\mathcal H=\{Z\in L^2(\F_\infty):\ Z=\E Z+\int_0^\infty h\,\dd B$ for some $h\in L^2(B)\}$.
+  \begin{enumerate}
+    \item $\mathcal H$ is a linear subspace (linearity of the integral).
+    \item Let $Z_n\in\mathcal H$, $Z_n\to Z$ in $L^2$, with integrands $h^{(n)}$. By the energy identity
+      applied to $Z_n-Z_m$,
+      \[
+        \|h^{(n)}-h^{(m)}\|_{L^2(B)}^2=\E[(Z_n-Z_m)^2]-(\E Z_n-\E Z_m)^2\le\|Z_n-Z_m\|_2^2 .
+      \]
+    \item So $(h^{(n)})$ is Cauchy in the Hilbert space $L^2(B)$; let $h$ be its limit.
+    \item By the isometry $\int h^{(n)}\dd B\to\int h\,\dd B$ in $L^2$, and $\E Z_n\to\E Z$. Passing to the
+      limit: $Z=\E Z+\int_0^\infty h\,\dd B$, so $Z\in\mathcal H$.
+  \end{enumerate}
+  \keyidea{A closed subspace containing a dense set is the whole space. It remains to put a dense set
+  inside $\mathcal H$.}
+\end{frame}
+
+\begin{frame}{Proof of Theorem 5.18 (3/4): the exponentials are representable}
+  \begin{enumerate}
+    \item Let $f(s)=\sum_{j=1}^n\lambda_j\1_{(t_{j-1},t_j]}(s)$, deterministic, in $L^2(\R_+)$.
+    \item The complex exponential martingale (Class 08, Le Gall Prop.~5.11) $\Exp^f_t=\exp\bigl(\mathrm i\int_0^tf\,\dd B+\frac12\int_0^tf^2\,\dd s\bigr)$
+      solves $\Exp^f_t=1+\mathrm i\int_0^t\Exp^f_sf(s)\,\dd B_s$.
+    \item At $t=\infty$:
+      \[
+        \exp\Bigl(\mathrm i\sum_j\lambda_j\Delta_jB+\tfrac12\sum_j\lambda_j^2(t_j-t_{j-1})\Bigr)
+        =1+\mathrm i\int_0^\infty\Exp^f_sf(s)\,\dd B_s .
+      \]
+    \item $|\Exp^f_s|\le e^{\frac12\int f^2}$ is bounded, so the integrand lies in $L^2(B)$. Dividing by
+      the constant: the real and imaginary parts of $\exp(\mathrm i\sum_j\lambda_j\Delta_jB)$ are in
+      $\mathcal H$.
+    \item By the density lemma their span is dense; $\mathcal H$ is closed $\Rightarrow\mathcal H=L^2(\F_\infty)$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of Theorem 5.18 (4/4): martingales}
+  \begin{enumerate}
+    \item \textbf{$L^2$-bounded $M$:} $M_\infty\in L^2(\F_\infty)$, so $M_\infty=\E M_\infty+\int_0^\infty h\,\dd B$.
+      Conditioning and the martingale property of $\int h\,\dd B$:
+      \[
+        M_t=\E[M_\infty\mid\F_t]=\E M_\infty+\int_0^t h_s\,\dd B_s .
+      \]
+    \item \textbf{Continuous local martingale $M$:} $M_0$ is $\F_0$-measurable, hence a.s.\ a constant $C$.
+      Let $T_n=\inf\{t:|M_t|\ge n\}$; $M^{T_n}$ is bounded, so
+      $M^{T_n}_t=C+\int_0^th^{(n)}\dd B$.
+    \item \textbf{Consistency:} $M^{T_m}=(M^{T_n})^{T_m}$ for $m<n$, and by uniqueness
+      $h^{(m)}=\1_{[0,T_m]}h^{(n)}$, $\dd s\otimes\dd\PP$-a.e.
+    \item Define $h=h^{(n)}$ on $[0,T_n]$; then $h\in L^2_{\mathrm{loc}}(B)$ and $M_t=C+\int_0^th\,\dd B$.
+      \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Picture: the It\^o--Wiener decomposition of $L^2(\F_\infty)$}
+  \begin{center}
+  \begin{tikzpicture}[scale=1]
+    \draw[->,thick] (0,0) -- (7,0) node[right] {\small $\bigl\{\int_0^\infty h\,\dd B:h\in L^2(B)\bigr\}$};
+    \draw[->,thick] (0,0) -- (0,3) node[above] {\small constants $\R$};
+    \draw[->,very thick,accent] (0,0) -- (5,2.2) node[above right] {$Z$};
+    \draw[dashed] (5,2.2) -- (5,0) node[below] {\small $\int h\,\dd B$};
+    \draw[dashed] (5,2.2) -- (0,2.2) node[left] {\small $\E Z$};
+    \node[align=left,font=\small] at (3.3,-1.1) {orthogonal: $\E\bigl[c\int h\,\dd B\bigr]=0$;\ \
+      $\|Z\|_2^2=(\E Z)^2+\|h\|_{L^2(B)}^2$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item The map $(c,h)\mapsto c+\int h\,\dd B$ is a \emph{unitary} isomorphism
+      $\R\oplus L^2(B)\to L^2(\F_\infty)$.
+    \item Iterating on $h$ gives the Wiener chaos expansion (Class 15).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Consequences (Le Gall, after Thm.~5.18)}
+  \begin{enumerate}
+    \item \textbf{The Brownian filtration is right-continuous.} Let $Z$ be bounded and
+      $\F_{t+}$-measurable. For each $\varepsilon>0$, $Z$ is $\F_{t+\varepsilon}$-measurable, so
+      \[
+        Z=\E[Z\mid\F_{t+\varepsilon}]=\E Z+\int_0^{t+\varepsilon}h\,\dd B
+        \xrightarrow[\varepsilon\downarrow0]{L^2}\E Z+\int_0^t h\,\dd B ,
+      \]
+      which is $\F_t$-measurable. (It is also left-continuous: $\F_{t-}=\F_t$.)
+    \item \textbf{Every martingale has a continuous modification.} True for $L^2$-bounded ones by the
+      formula. For UI $M$: approximate $M_\infty$ in $L^1$ by bounded $M_\infty^{(n)}$; Doob's maximal
+      inequality
+      $\PP(\sup_t|M^{(n)}_t-M_t|>\lambda)\le\lambda^{-1}\E|M^{(n)}_\infty-M_\infty|$ plus Borel--Cantelli
+      gives a.s.\ uniform convergence along a subsequence.
+  \end{enumerate}
+  \keyidea{No martingale of the Brownian filtration can jump: there is no hidden information arriving
+  suddenly.}
+\end{frame}
+
+\begin{frame}{Multidimensional version and where it fails}
+  \begin{itemize}
+    \item \textbf{$d$ dimensions:} on the completed canonical filtration of $B=(B^1,\dots,B^d)$,
+      $Z=\E Z+\sum_{i=1}^d\int_0^\infty h^i_s\,\dd B^i_s$ with unique $h^i\in L^2(B)$; same proof.
+    \item \textbf{Larger filtration:} let $\xi=\pm1$ be a fair coin independent of $B$ and
+      $\F_t=\sigma(\xi)\vee\sigma(B_s:s\le t)$ (completed). $B$ is still an $(\F_t)$-BM, but $M_t\equiv\xi$
+      is a martingale with $\E[M]=0$ and no representation $C+\int h\,\dd B$ ($\F_0$ is not trivial).
+    \item \textbf{Orthogonal decomposition in general:} for any filtration and $Z\in L^2(\F_\infty)$,
+      $Z=\E[Z\mid\F_0]+\int_0^\infty h\,\dd B+N_\infty$ with $N$ a martingale strongly orthogonal to $B$
+      ($\br{N,B}=0$) --- the Kunita--Watanabe decomposition (Iyer L13).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Clark--Ocone formula (statement; proof in Class 15)}
+  \begin{theorem}[Clark--Ocone]
+    Let $F\in\mathbb D^{1,2}$ (the domain of the Malliavin derivative $D$ on Wiener space over $[0,T]$).
+    Then
+    \[
+      F=\E F+\int_0^T\E\bigl[D_tF\mid\F_t\bigr]\,\dd B_t .
+    \]
+  \end{theorem}
+  \begin{itemize}
+    \item For smooth cylindrical $F=f(B_{t_1},\dots,B_{t_n})$:
+      $D_tF=\sum_k\partial_kf(B_{t_1},\dots,B_{t_n})\1_{[0,t_k]}(t)$.
+    \item Example: $F=B_T^3$, $D_tF=3B_T^2$, $\E[3B_T^2\mid\F_t]=3(B_t^2+T-t)$ --- the integrand of
+      Example~1 below.
+    \item Theorem 5.18 gives existence of $h$; Clark--Ocone gives a \emph{formula} for $h$. Sources: KS
+      \S3.4.E (``Brownian functionals as stochastic integrals''); BHOZ App.~A; Hairer's free notes.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ Girsanov
+\section{Girsanov's theorem}
+
+\begin{frame}{The density process (Le Gall Prop.~5.20)}
+  \begin{proposition}
+    Let $\QQ\ll\PP$ on $\F_\infty$ and $D_t=\dd\QQ/\dd\PP|_{\F_t}$, $t\in[0,\infty]$.
+    \begin{enumerate}
+      \item $(D_t)$ is a uniformly integrable martingale, with a c\`adl\`ag modification.
+      \item For every stopping time $T$, $D_T=\dd\QQ/\dd\PP|_{\F_T}$.
+      \item If $\QQ\sim\PP$ on $\F_\infty$, then $\inf_{t\ge0}D_t>0$, $\PP$-a.s.
+    \end{enumerate}
+  \end{proposition}
+  \begin{itemize}
+    \item (1)--(2) are the measure-theoretic backbone of Girsanov: densities on growing
+      $\sigma$-fields form a martingale.
+    \item (3) lets us take logarithms of $D$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Prop.~5.20 (1/2)}
+  \begin{enumerate}
+    \item For $A\in\F_t$:
+      \[
+        \QQ(A)=\E_\PP[\1_AD_\infty]=\E_\PP\bigl[\1_A\E_\PP[D_\infty\mid\F_t]\bigr].
+      \]
+      By uniqueness of the Radon--Nikodym derivative on $\F_t$: $D_t=\E_\PP[D_\infty\mid\F_t]$ a.s.
+    \item Hence $D$ is a martingale closed by $D_\infty$, so uniformly integrable.
+    \item The filtration satisfies the usual conditions, so $D$ has a c\`adl\`ag modification (Le Gall
+      Thm.~3.18); use it from now on.
+    \item For a stopping time $T$ and $A\in\F_T$, optional stopping for UI martingales
+      ($D_T=\E[D_\infty\mid\F_T]$) gives
+      \[
+        \QQ(A)=\E_\PP[\1_AD_\infty]=\E_\PP[\1_AD_T],
+      \]
+      and $D_T$ is $\F_T$-measurable, so $D_T=\dd\QQ/\dd\PP|_{\F_T}$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of Prop.~5.20 (2/2): positivity}
+  \begin{enumerate}
+    \item For $\varepsilon>0$ let $T_\varepsilon=\inf\{t:D_t<\varepsilon\}$, a stopping time (hitting time
+      of an open set by a c\`adl\`ag adapted process, usual conditions).
+    \item By right-continuity $D_{T_\varepsilon}\le\varepsilon$ on $\{T_\varepsilon<\infty\}\in\F_{T_\varepsilon}$, so by part (2):
+      \[
+        \QQ(T_\varepsilon<\infty)=\E_\PP\bigl[\1_{\{T_\varepsilon<\infty\}}D_{T_\varepsilon}\bigr]\le\varepsilon .
+      \]
+    \item Therefore $\QQ\bigl(\bigcap_n\{T_{1/n}<\infty\}\bigr)=0$, and since $\PP\ll\QQ$, also
+      $\PP\bigl(\bigcap_n\{T_{1/n}<\infty\}\bigr)=0$.
+    \item So $\PP$-a.s.\ some $T_{1/n}=\infty$, i.e.\ $D_t\ge1/n$ for all $t$. \hfill$\square$
+  \end{enumerate}
+  \pitfall{Positivity uses $\PP\ll\QQ$. If only $\QQ\ll\PP$, $D$ may hit $0$ and stay there --- then no
+  logarithm, and the Girsanov drift formula breaks down after that time.}
+\end{frame}
+
+\begin{frame}{Positive local martingales are exponentials (Le Gall Prop.~5.21)}
+  \begin{proposition}
+    Let $D$ be a continuous local martingale with $D_t>0$ for all $t$. There is a unique continuous local
+    martingale $L$ with $D=\Exp(L)$ \emph{(up to the constant $D_0$)}, namely
+    \[
+      L_t=\log D_0+\int_0^t\frac{\dd D_s}{D_s},\qquad D_t=\exp\bigl(L_t-\tfrac12\br{L,L}_t\bigr).
+    \]
+  \end{proposition}
+  \textbf{Proof.} It\^o's formula for $\log$ on $(0,\infty)$:
+  \[
+    \log D_t=\log D_0+\int_0^t\frac{\dd D_s}{D_s}-\frac12\int_0^t\frac{\dd\br{D,D}_s}{D_s^2}
+    =L_t-\tfrac12\br{L,L}_t ,
+  \]
+  since $\br{L,L}=\int D^{-2}\dd\br{D,D}$. Uniqueness: if $L,L'$ both work, $L-L'=\frac12(\br{L,L}-\br{L',L'})$
+  is a continuous local martingale of finite variation, hence constant (Le Gall Thm.~4.8). \hfill$\square$
+\end{frame}
+
+\begin{frame}{Girsanov's theorem (Le Gall Thm.~5.22)}
+  \begin{theorem}[Girsanov]
+    Assume $\PP\sim\QQ$ on $\F_\infty$, the density process $D_t=\dd\QQ/\dd\PP|_{\F_t}$ has continuous
+    paths, and $D=\Exp(L)$ with $L$ a continuous local martingale. If $M$ is a continuous local
+    martingale under $\PP$, then
+    \[
+      \widetilde M=M-\br{M,L}
+    \]
+    is a continuous local martingale under $\QQ$.
+  \end{theorem}
+  \begin{itemize}
+    \item Continuity of $D$ is automatic on the Brownian filtration (consequence 2 above), and holds by
+      construction when $\QQ$ is defined from $D=\Exp(L)$.
+    \item Since $\br{M,L}=\int D^{-1}\dd\br{M,D}$, the drift can be written without $L$ (KS Exercise 3.5.20).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Girsanov (1/3): a transfer lemma}
+  \textbf{Claim.} Let $T$ be a stopping time and $X$ adapted continuous. If $(XD)^T$ is a $\PP$-martingale,
+  then $X^T$ is a $\QQ$-martingale.
+  \begin{enumerate}
+    \item Integrability: $\E_\QQ|X_{T\wedge t}|=\E_\PP|X_{T\wedge t}D_{T\wedge t}|<\infty$
+      (Prop.~5.20(2) at the stopping time $T\wedge t$).
+    \item Let $s<t$, $A\in\F_s$. Since $A\cap\{T>s\}\in\F_s$ and $(XD)^T$ is a $\PP$-martingale:
+      \[
+        \E_\PP\bigl[\1_{A\cap\{T>s\}}X_{T\wedge t}D_{T\wedge t}\bigr]
+        =\E_\PP\bigl[\1_{A\cap\{T>s\}}X_{T\wedge s}D_{T\wedge s}\bigr].
+      \]
+    \item $A\cap\{T>s\}\in\F_{T\wedge s}\subset\F_{T\wedge t}$ and $D_{T\wedge u}=\dd\QQ/\dd\PP|_{\F_{T\wedge u}}$, so
+      $\E_\QQ[\1_{A\cap\{T>s\}}X_{T\wedge t}]=\E_\QQ[\1_{A\cap\{T>s\}}X_{T\wedge s}]$.
+    \item On $\{T\le s\}$, $X_{T\wedge t}=X_{T\wedge s}$ trivially. Add: $\E_\QQ[\1_AX_{T\wedge t}]=\E_\QQ[\1_AX_{T\wedge s}]$.
+  \end{enumerate}
+  Localising: if $XD$ is a continuous $\PP$-local martingale, $X$ is a continuous $\QQ$-local martingale.
+\end{frame}
+
+\begin{frame}{Proof of Girsanov (2/3): the product $\widetilde MD$}
+  Apply the transfer lemma to $X=\widetilde M=M-\br{M,L}$. It\^o's product rule:
+  \[
+    \widetilde M_tD_t=M_0D_0+\int_0^t\widetilde M_s\,\dd D_s+\int_0^tD_s\,\dd M_s
+    -\int_0^tD_s\,\dd\br{M,L}_s+\br{M,D}_t .
+  \]
+  \begin{itemize}
+    \item $\br{\widetilde M,D}=\br{M,D}$ because $\br{M,L}$ has finite variation.
+    \item From $D=\Exp(L)$: $\dd D_s=D_s\,\dd L_s$, hence $\dd\br{M,D}_s=D_s\,\dd\br{M,L}_s$.
+    \item The last two terms cancel:
+      \[
+        \widetilde M_tD_t=M_0D_0+\int_0^t\widetilde M_s\,\dd D_s+\int_0^tD_s\,\dd M_s .
+      \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Girsanov (3/3): conclusion}
+  \begin{enumerate}
+    \item Both integrals on the right are stochastic integrals of continuous adapted (hence locally bounded)
+      processes against $\PP$-local martingales $D$ and $M$: so $\widetilde MD$ is a continuous $\PP$-local
+      martingale.
+    \item Localise with $T_n\uparrow\infty$ such that $(\widetilde MD)^{T_n}$ is a $\PP$-martingale. The transfer
+      lemma gives: $\widetilde M^{T_n}$ is a $\QQ$-martingale.
+    \item $T_n\uparrow\infty$ $\PP$-a.s., hence $\QQ$-a.s.\ ($\QQ\ll\PP$). So $\widetilde M$ is a continuous
+      $\QQ$-local martingale. \hfill$\square$
+  \end{enumerate}
+  \begin{block}{Structure of the proof}
+    \centering
+    $\QQ$-martingale property of $X$ \ $\Longleftrightarrow$\ $\PP$-martingale property of $XD$
+    \ $\Longleftarrow$\ It\^o product rule + $\dd\br{M,D}=D\,\dd\br{M,L}$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Consequences (Le Gall, after Thm.~5.22)}
+  \begin{enumerate}
+    \item[(a)] \textbf{Semimartingales are invariant:} a $\PP$-local martingale $M$ is a
+      $\QQ$-semimartingale with canonical decomposition $M=\widetilde M+\br{M,L}$. Roles are symmetric:
+      $D^{-1}=\Exp(\widetilde L)$ with $\widetilde L=L-\br{L,L}$, a $\QQ$-local martingale.
+    \item[(b)] \textbf{Brackets and integrals are measure-free:} $\br{X,Y}$ is the same under $\PP$ and
+      $\QQ$ (limit in probability of sums of products, and equivalent measures have the same convergence in
+      probability). For $H$ locally bounded progressive, $(H\cdot X)^\PP=(H\cdot X)^\QQ$.
+    \item[(c)] \textbf{Brownian motion:} if $B$ is a $\PP$-BM, $\widetilde B=B-\br{B,L}$ is a continuous
+      $\QQ$-local martingale with $\br{\widetilde B,\widetilde B}_t=t$, hence a $\QQ$-BM by L\'evy's
+      characterisation.
+  \end{enumerate}
+  \keyidea{A change of measure moves drift, never quadratic variation.}
+\end{frame}
+
+\begin{frame}{The usual form: drift change for Brownian motion}
+  \begin{corollary}
+    Let $\theta$ be progressive with $\int_0^T\theta_s^2\,\dd s<\infty$ a.s., $L_t=\int_0^t\theta_s\,\dd B_s$,
+    and assume $\E[\Exp(L)_T]=1$. Under $\QQ_T=\Exp(L)_T\cdot\PP$ on $\F_T$,
+    \[
+      \widetilde B_t=B_t-\int_0^t\theta_s\,\dd s,\qquad 0\le t\le T,
+    \]
+    is a Brownian motion.
+  \end{corollary}
+  \begin{itemize}
+    \item Here $\br{B,L}_t=\int_0^t\theta_s\,\dd s$.
+    \item Under $\QQ_T$, $B$ solves $\dd B_t=\theta_t\,\dd t+\dd\widetilde B_t$: \emph{adding} drift $\theta$ costs the
+      density $\exp(\int\theta\,\dd B-\frac12\int\theta^2\dd s)$.
+    \item KS Thm.~3.5.1 is the $d$-dimensional statement on $[0,T]$, assuming only that $Z(X)$ is a
+      martingale.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Picture: same paths, new weights}
+  \begin{center}
+  \begin{tikzpicture}[xscale=1.25,yscale=0.9]
+    \draw[->] (0,0) -- (6.3,0) node[right] {\small $t$};
+    \draw[->] (0,-1.6) -- (0,2.8);
+    \draw[dashed,gray] (0,2) -- (6,2) node[right] {\small level $a$};
+    \draw[gray!70] (0,0) -- (0.5,0.3) -- (1,-0.2) -- (1.5,0.1) -- (2,-0.5) -- (2.5,-0.2) -- (3,-0.8)
+      -- (3.5,-0.4) -- (4,-0.9) -- (4.5,-0.6) -- (5,-1.1) -- (5.5,-0.7) -- (6,-1.0);
+    \draw[gray!70] (0,0) -- (0.5,-0.3) -- (1,0.2) -- (1.5,0.4) -- (2,0.1) -- (2.5,0.5) -- (3,0.2)
+      -- (3.5,0.6) -- (4,0.3) -- (4.5,0.7) -- (5,0.4) -- (5.5,0.8) -- (6,0.5);
+    \draw[accent,thick] (0,0) -- (0.5,0.5) -- (1,0.4) -- (1.5,0.9) -- (2,0.8) -- (2.5,1.3) -- (3,1.2)
+      -- (3.5,1.7) -- (3.8,2.0);
+    \draw[accent,thick,dotted] (3.8,2.0) -- (4.3,2.3) -- (4.8,2.0) -- (5.3,2.5);
+    \fill[warn] (3.8,2.0) circle (2pt) node[above left] {\small $T_a$};
+    \node[gray,align=left,font=\small] at (2.2,-1.4) {typical under $\PP$};
+    \node[accent,align=left,font=\small] at (1.6,2.55) {typical under $\QQ$ (drift $\theta$)};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Every path receives the weight $\dd\PP/\dd\QQ|_{\F_{T_a}}=\exp(-\theta B_{T_a}+\frac12\theta^2T_a)=e^{-\theta a+\theta^2T_a/2}$
+      on $\{T_a\le1\}$: the weight depends only on $T_a$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Finite horizon versus infinite horizon}
+  \begin{itemize}
+    \item Constant drift $\theta=\mu\ne0$: $\Exp(\mu B)_t=e^{\mu B_t-\mu^2t/2}$ is a martingale but
+      \emph{not} UI: $\Exp(\mu B)_t\to0$ a.s.\ as $t\to\infty$ (since $B_t/t\to0$).
+    \item So $\QQ_T=\Exp(\mu B)_T\cdot\PP$ is a consistent family on $(\F_T)_{T<\infty}$
+      ($\QQ_T|_{\F_s}=\QQ_s$), but there is no $\QQ\sim\PP$ on $\F_\infty$ extending it.
+    \item On the canonical space $C(\R_+,\R)$ a measure $\QQ$ extending the family exists (Kolmogorov / Wiener
+      measure with drift) and is \emph{singular} to $\PP$ on $\F_\infty$: $\{B_t/t\to\mu\}$ has
+      $\QQ$-probability $1$, $\PP$-probability $0$.
+    \item Le Gall's statement assumes $\PP\sim\QQ$ on $\F_\infty$; KS states the theorem for each fixed
+      $T$ on $\F_T$ --- this is the version used with constant drift.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ Novikov
+\section{Novikov and Kazamaki}
+
+\begin{frame}{When is $\Exp(L)$ a uniformly integrable martingale?}
+  Starting point (Le Gall, after the consequences of Thm.~5.22):
+  \begin{itemize}
+    \item $L$ continuous local martingale, $L_0=0$, $\br{L,L}_\infty<\infty$ a.s.; then
+      $L_\infty$ exists and $\Exp(L)_t\to\Exp(L)_\infty$ a.s.
+    \item $\Exp(L)$ is a nonnegative supermartingale, so $\E[\Exp(L)_\infty]\le1$ (Fatou).
+    \item If
+      \[
+        \E[\Exp(L)_\infty]=1 \tag{5.18}
+      \]
+      then $\Exp(L)$ is a UI martingale: Fatou gives $\Exp(L)_t\ge\E[\Exp(L)_\infty\mid\F_t]$, and
+      both sides have expectation $1$, so they are equal.
+    \item Then $\QQ=\Exp(L)_\infty\cdot\PP$ is a probability measure equivalent to $\PP$, with continuous
+      density process: Girsanov applies.
+  \end{itemize}
+  \keyidea{Everything reduces to one scalar identity: $\E[\Exp(L)_\infty]=1$.}
+\end{frame}
+
+\begin{frame}{Theorem (Novikov, Kazamaki; Le Gall Thm.~5.23)}
+  \begin{theorem}
+    Let $L$ be a continuous local martingale with $L_0=0$. Consider
+    \begin{enumerate}
+      \item[(i)] $\E\bigl[\exp\bigl(\tfrac12\br{L,L}_\infty\bigr)\bigr]<\infty$ \hfill (Novikov);
+      \item[(ii)] $L$ is a UI martingale and $\E\bigl[\exp\bigl(\tfrac12L_\infty\bigr)\bigr]<\infty$ \hfill (Kazamaki);
+      \item[(iii)] $\Exp(L)$ is a UI martingale.
+    \end{enumerate}
+    Then (i) $\Rightarrow$ (ii) $\Rightarrow$ (iii).
+  \end{theorem}
+  \begin{itemize}
+    \item On a finite horizon: apply it to $L^T$; Novikov becomes $\E\exp(\frac12\br{L,L}_T)<\infty$
+      (KS Cor.~3.5.13).
+    \item The constant $\frac12$ is sharp: KS Remark 3.5.17 (Liptser--Shiryaev) shows $\frac12-\varepsilon$
+      does not suffice.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Thm.~5.23: (i) $\Rightarrow$ (ii)}
+  \begin{enumerate}
+    \item (i) implies $\E\br{L,L}_\infty<\infty$ (since $x\le e^{x/2}\cdot2$), so $L$ is a continuous
+      martingale bounded in $L^2$ (Le Gall Thm.~4.13), in particular UI, with limit $L_\infty$.
+    \item Factorise:
+      \[
+        \exp\bigl(\tfrac12L_\infty\bigr)=\bigl(\Exp(L)_\infty\bigr)^{1/2}\bigl(\exp(\tfrac12\br{L,L}_\infty)\bigr)^{1/2}.
+      \]
+    \item Cauchy--Schwarz and $\E[\Exp(L)_\infty]\le1$:
+      \[
+        \E\bigl[\exp(\tfrac12L_\infty)\bigr]\le\bigl(\E[\Exp(L)_\infty]\bigr)^{1/2}
+        \bigl(\E[\exp(\tfrac12\br{L,L}_\infty)]\bigr)^{1/2}
+        \le\bigl(\E[\exp(\tfrac12\br{L,L}_\infty)]\bigr)^{1/2}<\infty .
+      \]
+  \end{enumerate}
+  \hfill$\square$
+\end{frame}
+
+\begin{frame}{Proof of Thm.~5.23: (ii) $\Rightarrow$ (iii), step 1}
+  \textbf{Uniform integrability of $\exp(\frac12L_T)$ over stopping times $T$.}
+  \begin{enumerate}
+    \item $L$ is a UI martingale, so $L_T=\E[L_\infty\mid\F_T]$ for every stopping time $T$ (optional
+      stopping, Le Gall Thm.~3.22).
+    \item Conditional Jensen with the convex map $x\mapsto e^{x/2}$:
+      \[
+        \exp\bigl(\tfrac12L_T\bigr)\le\E\bigl[\exp(\tfrac12L_\infty)\mid\F_T\bigr].
+      \]
+    \item $\exp(\frac12L_\infty)\in L^1$ by (ii), and the family $\{\E[Y\mid\G]:\G\subset\F\}$ is UI
+      for any fixed $Y\in L^1$.
+    \item Domination by a UI family $\Rightarrow$ $\{\exp(\frac12L_T):T\text{ stopping time}\}$ is UI.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of Thm.~5.23: (ii) $\Rightarrow$ (iii), step 2}
+  \textbf{Interpolate between $\Exp(L)$ and $e^{L/2}$.} For $0<a<1$ set
+  $Z^{(a)}_t=\exp\bigl(\frac{a}{1+a}L_t\bigr)$. Check of exponents:
+  \[
+    \Exp(aL)_t=\bigl(\Exp(L)_t\bigr)^{a^2}\bigl(Z^{(a)}_t\bigr)^{1-a^2}
+  \]
+  since $a^2L-\frac{a^2}2\br{L}+(1-a^2)\frac{a}{1+a}L=aL-\frac{a^2}{2}\br{L}$.
+
+  For $\Gamma\in\F$ and a stopping time $T$, H\"older with exponents $1/a^2$ and $1/(1-a^2)$:
+  \[
+    \E[\1_\Gamma\Exp(aL)_T]\le\E[\Exp(L)_T]^{a^2}\,\E[\1_\Gamma Z^{(a)}_T]^{1-a^2}
+    \le\E[\1_\Gamma Z^{(a)}_T]^{1-a^2}\le\E\bigl[\1_\Gamma e^{\frac12L_T}\bigr]^{2a(1-a)} .
+  \]
+  \begin{itemize}
+    \item 2nd step: $\E[\Exp(L)_T]\le1$ (optional stopping for nonnegative supermartingales).
+    \item 3rd step: Jensen, since $\frac{1+a}{2a}>1$, so $(Z^{(a)}_T)^{(1+a)/(2a)}=e^{L_T/2}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Thm.~5.23: (ii) $\Rightarrow$ (iii), step 3}
+  \begin{enumerate}
+    \item By step 1 and the last display, $\{\Exp(aL)_T:T\text{ stopping time}\}$ is UI.
+    \item $\Exp(aL)$ is a local martingale: $\Exp(aL)_{t\wedge T_n}$ is a martingale for some $T_n\uparrow\infty$.
+      UI lets us pass to the limit in $\E[\Exp(aL)_{t\wedge T_n}\mid\F_s]=\Exp(aL)_{s\wedge T_n}$:
+      $\Exp(aL)$ is a UI martingale, so $\E[\Exp(aL)_\infty]=1$.
+    \item Apply the H\"older bound with $\Gamma=\Omega$, $T=\infty$:
+      \[
+        1=\E[\Exp(aL)_\infty]\le\E[\Exp(L)_\infty]^{a^2}\,\E\bigl[e^{\frac12L_\infty}\bigr]^{2a(1-a)} .
+      \]
+    \item Let $a\uparrow1$: the second factor tends to $1$ (finite base, exponent $\to0$). Hence
+      $\E[\Exp(L)_\infty]\ge1$, and with $\le1$: $\E[\Exp(L)_\infty]=1$, i.e.\ (5.18). \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Bene\v{s}' condition (KS Cor.~3.5.16)}
+  \begin{corollary}[Bene\v{s}]
+    Let $\mu(t,x)$ be a progressively measurable functional on $C[0,\infty)^d$ with
+    \[
+      \|\mu(t,x)\|\le K_T\bigl(1+x^*(t)\bigr),\quad 0\le t\le T,\qquad x^*(t)=\max_{s\le t}\|x(s)\|.
+    \]
+    Then $Z_t=\exp\bigl(\int_0^t\mu(s,W)\cdot\dd W_s-\frac12\int_0^t\|\mu(s,W)\|^2\dd s\bigr)$ is a martingale.
+  \end{corollary}
+  \textbf{Idea of proof (KS).}
+  \begin{enumerate}
+    \item Novikov on short intervals suffices (KS Cor.~3.5.14): if
+      $\E\exp\bigl(\frac12\int_{t_{n-1}}^{t_n}\|X_s\|^2\dd s\bigr)<\infty$ on a grid $t_n\uparrow\infty$, then $\E Z_t=1$.
+    \item On $[t_{n-1},t_n]$: $\int\|\mu\|^2\le(t_n-t_{n-1})K_T^2(1+W_T^*)^2$, and Doob's inequality on the
+      submartingale $\exp(c(1+\|W_t\|)^2/4)$ bounds its exponential moment for $t_n-t_{n-1}$ small.
+  \end{enumerate}
+  \textbf{Linear drift} $\theta(x)=x$ is covered: Novikov on $[0,T]$ may fail, Bene\v{s} still works.
+\end{frame}
+
+\begin{frame}{Strict local martingale densities}
+  \begin{itemize}
+    \item If $\E[\Exp(L)_T]<1$, then $\Exp(L)$ is a \emph{strict} local martingale on $[0,T]$ and
+      $\QQ_T(A)=\E[\1_A\Exp(L)_T]$ has total mass $<1$: no probability measure.
+    \item Novikov must then fail: $\E\exp(\frac12\br{L,L}_T)=\infty$.
+    \item Two examples worked below:
+      \begin{enumerate}
+        \item KS Exercise 3.5.18 (Liptser--Shiryaev): $\E[Z_1(X)]\le e^{-1}$.
+        \item The inverse Bessel(3) process $1/|B_t|$: $\E[1/|B_t|]=2\Phi(1/\sqrt t)-1<1$ when $|B_0|=1$.
+      \end{enumerate}
+    \item Why it matters: in Class 16 a strict local martingale price under the pricing measure is a
+      \emph{bubble}; the Girsanov machinery must check the martingale property, not assume it.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ applications
+\section{Applications}
+
+\begin{frame}{Weak solutions by Girsanov (Le Gall \S5.6)}
+  \begin{proposition}
+    Let $b:\R_+\times\R\to\R$ be measurable with $|b(t,x)|\le g(t)$, $g\in L^2(\R_+)$. Let $B$ be an
+    $(\F_t)$-BM under $\PP$ and
+    \[
+      \QQ=\Exp(L)_\infty\cdot\PP,\qquad L_t=\int_0^tb(s,B_s)\,\dd B_s .
+    \]
+    Then $\beta_t=B_t-\int_0^tb(s,B_s)\,\dd s$ is a $\QQ$-BM, and $X=B$ solves
+    \[
+      \dd X_t=\dd\beta_t+b(t,X_t)\,\dd t\quad\text{under }\QQ .
+    \]
+  \end{proposition}
+  \begin{itemize}
+    \item Novikov holds: $\br{L,L}_\infty\le\int_0^\infty g^2<\infty$ deterministically.
+    \item No continuity of $b$ is used. The solution is \emph{weak}: the BM $\beta$ is built together
+      with $X$, and $X$ need not be adapted to $\beta$'s filtration (Class 10).
+    \item KS Prop.~5.3.6 (\S5.3.B) does the same on $[0,T]$ with $\|b(t,x)\|\le K(1+\|x\|)$, via Bene\v{s}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Cameron--Martin formula (Le Gall Prop.~5.24)}
+  \begin{proposition}[Cameron--Martin]
+    Let $W(\dd w)$ be Wiener measure on $C(\R_+,\R)$ and $h\in H$. For every nonnegative measurable
+    $\Phi$ on $C(\R_+,\R)$:
+    \[
+      \int W(\dd w)\,\Phi(w+h)=\int W(\dd w)\exp\Bigl(\int_0^\infty\dot h(s)\,\dd w(s)
+      -\frac12\int_0^\infty\dot h(s)^2\dd s\Bigr)\Phi(w).
+    \]
+  \end{proposition}
+  \textbf{Proof.} Take $b(t,x)=\dot h(t)$ in the previous proposition. Under $\QQ$, $\beta=B-h$ is a BM, so
+  \[
+    \E_\PP[D_\infty\Phi(B)]=\E_\QQ[\Phi(B)]=\E_\QQ[\Phi(\beta+h)]=\E_\PP[\Phi(B+h)] . \qquad\square
+  \]
+  \begin{itemize}
+    \item $\int\dot h\,\dd w$ is a Wiener integral (deterministic integrand); the formula can be proved by
+      Gaussian computations alone.
+    \item The image of Wiener measure under $w\mapsto w+h$ is equivalent to it iff $h\in H$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Picture: quasi-invariance of Wiener measure}
+  \begin{center}
+  \begin{tikzpicture}[node distance=1.6cm,font=\small]
+    \node[draw,rounded corners,fill=accent!10] (W) {Wiener measure $W$};
+    \node[draw,rounded corners,fill=ok!10,right=3.2cm of W] (Wh) {$W\circ\tau_h^{-1}$, $\tau_h(w)=w+h$};
+    \draw[->,thick] (W) -- node[above] {$h\in H$} node[below] {density $\Exp(\int\dot h\,\dd w)_\infty$} (Wh);
+    \node[draw,rounded corners,fill=warn!10,below=1.4cm of Wh] (Ws) {$W\circ\tau_h^{-1}\perp W$};
+    \draw[->,thick] (W) |- node[pos=0.75,above] {$h\notin H$} (Ws);
+    \node[font=\scriptsize,below=0.1cm of Ws] {e.g.\ $h=$ a Brownian path, or $h(t)=\mu t$ on $[0,\infty)$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item On a finite horizon $[0,T]$, $h(t)=\mu t$ \emph{is} in the Cameron--Martin space of $[0,T]$; the
+      singularity of the drift-$\mu$ law appears only on $[0,\infty)$.
+    \item Feldman--H\'ajek dichotomy (Gaussian measures): equivalent or singular, nothing in between.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ worked examples
+\section{Worked examples}
+
+\begin{frame}{Example 1 (CON \S4.2.1 Problem 2; \O ksendal Ex.~4.16): the problem}
+  \textbf{Problem.} On $[0,T]$ with the Brownian filtration, find the integrand $h$ in
+  $F=\E F+\int_0^Th_t\,\dd W_t$ for
+  \[
+    \text{(c) } F=W_T^3,\qquad\text{(d) } F=e^{\sigma W_T}.
+  \]
+  (Chin--Olafsson--Nel, \emph{Problems and Solutions in Mathematical Finance I}, \S4.2.1, Problem 2,
+  book p.~193; solution given there. Same functionals in \O ksendal Exercise 4.16(ii)--(iii).)
+
+  \textbf{Method.}
+  \begin{enumerate}
+    \item Compute $M_t=\E[F\mid\F_t]=u(t,W_t)$ by the Markov property.
+    \item It\^o: $\dd M_t=\partial_tu\,\dd t+\partial_xu\,\dd W_t+\frac12\partial_{xx}u\,\dd t$. Since $M$ is a
+      martingale, the $\dd t$ terms cancel (Class 08: a continuous FV local martingale is constant).
+    \item Read off $h_t=\partial_xu(t,W_t)$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 1: steps}
+  \textbf{(c)} $W^3_t-3tW_t$ is a martingale (It\^o: $\dd(W^3)=3W^2\dd W+3W\dd t$ and $\dd(tW)=W\dd t+t\,\dd W$).
+  Hence
+  \[
+    \E[W_T^3\mid\F_t]=\E[W_T^3-3TW_T\mid\F_t]+3T\,\E[W_T\mid\F_t]
+    =W_t^3+3(T-t)W_t .
+  \]
+  So $u(t,x)=x^3+3(T-t)x$, $\partial_xu=3x^2+3(T-t)$:
+  \[
+    \boxed{W_T^3=\int_0^T3\bigl(W_t^2+T-t\bigr)\dd W_t}\qquad(\E W_T^3=0).
+  \]
+  \textbf{(d)} $\E[e^{\sigma W_T}\mid\F_t]=e^{\sigma W_t+\frac12\sigma^2(T-t)}$, so
+  \[
+    \boxed{e^{\sigma W_T}=e^{\frac12\sigma^2T}+\int_0^T\sigma e^{\sigma W_t+\frac12\sigma^2(T-t)}\,\dd W_t .}
+  \]
+\end{frame}
+
+\begin{frame}{Example 1: checks and interpretation}
+  \begin{itemize}
+    \item \textbf{Clark--Ocone check (c):} $D_tW_T^3=3W_T^2$ and $\E[3W_T^2\mid\F_t]=3(W_t^2+T-t)$. Same $h$.
+    \item \textbf{Energy check (c):} $\E\int_0^T9(W_t^2+T-t)^2\dd t=9\int_0^T\bigl(3t^2+2t(T-t)+(T-t)^2\bigr)\dd t
+      =9\int_0^T(T^2+2t^2)\,\dd t=15T^3$, and $\E W_T^6=15T^3$. Isometry holds.
+    \item \textbf{Interpretation:} $h_t=\partial_xu(t,W_t)$ is the \emph{delta} of the conditional expectation;
+      the representation is a hedging strategy in the underlying $W$.
+    \item \textbf{Numerics (lab (c)):} the left-point sums $\sum_i h_{t_i}(W_{t_{i+1}}-W_{t_i})$ converge to
+      $W_T^3$ in $L^2$; with $T=1$, $m=16,\dots,512$ steps and $2\times10^4$ paths the fitted slope of the
+      $L^2$ error against $m$ is $-0.498$ (script \texttt{d09/nums.py}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 2: a non-smooth functional, $F=\1_{\{W_T>0\}}$}
+  \textbf{Problem.} Represent $F=\1_{\{W_T>0\}}$. Is the integrand bounded?
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item $M_t=\PP(W_T>0\mid\F_t)=\Phi\bigl(W_t/\sqrt{T-t}\bigr)$, $t<T$.
+    \item $u(t,x)=\Phi(x/\sqrt{T-t})$ solves $\partial_tu+\frac12\partial_{xx}u=0$ on $[0,T)\times\R$, so
+      \[
+        h_t=\partial_xu(t,W_t)=\frac{1}{\sqrt{T-t}}\,\varphi\Bigl(\frac{W_t}{\sqrt{T-t}}\Bigr).
+      \]
+    \item $h$ blows up as $t\uparrow T$ near $W_t=0$: \emph{not} bounded. Is it in $L^2(B)$?
+  \end{enumerate}
+  Clark--Ocone does not apply directly: $F\notin\mathbb D^{1,2}$ (an indicator of a non-trivial event is not
+  Malliavin differentiable), but Theorem 5.18 still does.
+\end{frame}
+
+\begin{frame}{Example 2: energy computation}
+  Using $\varphi(y)^2=e^{-y^2}/(2\pi)$ and $\E\,e^{-\lambda W_t^2}=(1+2\lambda t)^{-1/2}$ with $\lambda=1/(T-t)$:
+  \[
+    \E[h_t^2]=\frac{1}{2\pi(T-t)}\Bigl(1+\frac{2t}{T-t}\Bigr)^{-1/2}
+    =\frac{1}{2\pi(T-t)}\sqrt{\frac{T-t}{T+t}}=\frac{1}{2\pi\sqrt{T^2-t^2}} .
+  \]
+  Hence
+  \[
+    \E\int_0^Th_t^2\,\dd t=\frac1{2\pi}\int_0^T\frac{\dd t}{\sqrt{T^2-t^2}}=\frac1{2\pi}\cdot\frac\pi2=\frac14
+    =\mathrm{Var}(F).
+  \]
+  \begin{itemize}
+    \item The energy identity $\E F^2=(\E F)^2+\|h\|^2_{L^2(B)}$ holds: $\frac12=\frac14+\frac14$.
+    \item \textbf{Interpretation:} the integrand of a digital claim is square integrable in $(t,\omega)$ but
+      not bounded; discrete hedging error concentrates near $T$ and near the strike.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 3 (KS \S3.5.C; Le Gall \S5.6): passage times with drift --- problem}
+  \textbf{Problem.} Let $W$ be a $\PP$-BM, $\mu\in\R$, $b\ne0$, and $T_b=\inf\{t:W_t=b\}$. Under
+  $\PP^{(\mu)}$, defined on each $\F_t$ by $\dd\PP^{(\mu)}=Z_t\,\dd\PP$, $Z_t=\exp(\mu W_t-\frac12\mu^2t)$,
+  the process $W$ is a BM with drift $\mu$. Find the law of $T_b$ under $\PP^{(\mu)}$.
+
+  \textbf{Known input (Class 05, KS (5.9)--(5.10) of \S3.5):}
+  \[
+    \PP[T_b\in\dd t]=\frac{|b|}{\sqrt{2\pi t^3}}\exp\Bigl(-\frac{b^2}{2t}\Bigr)\dd t,\qquad
+    \E\,e^{-\alpha T_b}=e^{-|b|\sqrt{2\alpha}} .
+  \]
+  \textbf{Method.} On $\{T_b\le t\}\in\F_{t\wedge T_b}$, optional sampling for the martingale $Z$ replaces
+  $Z_t$ by $Z_{T_b}=\exp(\mu b-\frac12\mu^2T_b)$ --- a function of $T_b$ alone.
+\end{frame}
+
+\begin{frame}{Example 3: steps}
+  \begin{align*}
+    \PP^{(\mu)}[T_b\le t]
+    &=\E\bigl[\1_{\{T_b\le t\}}Z_t\bigr]
+     =\E\bigl[\1_{\{T_b\le t\}}\E(Z_t\mid\F_{t\wedge T_b})\bigr]
+     =\E\bigl[\1_{\{T_b\le t\}}Z_{t\wedge T_b}\bigr]\\
+    &=\E\bigl[\1_{\{T_b\le t\}}\exp(\mu b-\tfrac12\mu^2T_b)\bigr]
+     =\int_0^t\exp\bigl(\mu b-\tfrac12\mu^2s\bigr)\PP[T_b\in\dd s].
+  \end{align*}
+  Differentiating in $t$ and completing the square:
+  \[
+    \PP^{(\mu)}[T_b\in\dd t]=\frac{|b|}{\sqrt{2\pi t^3}}\exp\Bigl(-\frac{(b-\mu t)^2}{2t}\Bigr)\dd t .
+  \]
+  Letting $t\to\infty$ and using the Laplace transform at $\alpha=\mu^2/2$:
+  \[
+    \PP^{(\mu)}[T_b<\infty]=e^{\mu b}\,\E\,e^{-\mu^2T_b/2}=e^{\mu b-|\mu b|}.
+  \]
+\end{frame}
+
+\begin{frame}{Example 3: answer, numbers, interpretation}
+  \begin{itemize}
+    \item $T_b<\infty$ a.s.\ iff $\mu b\ge0$; otherwise the density is \emph{defective} with mass
+      $e^{-2|\mu b|}$.
+    \item Numbers (script \texttt{d09/nums.py}; integral of the density checked against the closed form
+      $\Phi(\frac{-b+\mu t}{\sqrt t})+e^{2\mu b}\Phi(\frac{-b-\mu t}{\sqrt t})$):
+  \end{itemize}
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    $b=1$ & $\mu=-0.5$ & $\mu=0$ & $\mu=0.5$ \\
+    \midrule
+    $\PP^{(\mu)}[T_1\le1]$ & $0.1803$ & $0.3173$ & $0.4901$ \\
+    $\PP^{(\mu)}[T_1<\infty]$ & $e^{-1}=0.3679$ & $1$ & $1$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Corollary (KS Exercise 3.5.9).} For $\mu>0$ and $W_*=\inf_tW_t$: $\PP^{(\mu)}[-W_*\ge c]=
+      \PP^{(\mu)}[T_{-c}<\infty]=e^{-2\mu c}$, i.e.\ $-W_*\sim\mathrm{Exp}(2\mu)$.
+    \item \textbf{Interpretation:} one Girsanov density + optional sampling turns a driftless fact into the
+      whole drifted family; the weight depends only on the stopped value.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 4 (KS Exercise 3.5.18): an exponential that is not a martingale}
+  \textbf{Problem.} $W$ a BM on $[0,1]$, $T=\inf\{0\le t\le1:t+W_t^2=1\}$, and
+  \[
+    X_t=-\frac{2}{(1-t)^2}\,W_t\1_{\{t\le T\}}\ (0\le t<1),\qquad X_1=0 .
+  \]
+  Show (i) $\PP[T<1]=1$, so $\int_0^1X_t^2\dd t<\infty$; (ii)
+  $\int_0^1X\,\dd W-\frac12\int_0^1X^2\dd t\le-1$; (iii) $Z(X)$ is not a martingale, but
+  $Z_{t\wedge\sigma_n}(X)$ is, for $\sigma_n=1-1/\sqrt n$.
+
+  \textbf{(i).} $t\mapsto t+W_t^2$ is continuous, equals $0$ at $t=0$ and $1+W_1^2>1$ at $t=1$ ($W_1\ne0$ a.s.).
+  By the intermediate value theorem $T<1$ a.s. On $[0,T]$, $X$ is continuous, so $\int_0^1X^2<\infty$.
+\end{frame}
+
+\begin{frame}{Example 4: the It\^o computation}
+  Apply It\^o to $Y_t=W_t^2/(1-t)^2$ on $[0,T]$:
+  \[
+    \dd Y_t=\frac{2W_t\,\dd W_t}{(1-t)^2}+\frac{\dd t}{(1-t)^2}+\frac{2W_t^2\,\dd t}{(1-t)^3}.
+  \]
+  At $T$: $W_T^2=1-T$, so $Y_T=1/(1-T)$. Integrating, with $\int_0^T(1-t)^{-2}\dd t=\frac1{1-T}-1$:
+  \[
+    \int_0^T\frac{2W_t\,\dd W_t}{(1-t)^2}=1-2\int_0^T\frac{W_t^2}{(1-t)^3}\dd t .
+  \]
+  Since $X=-2W/(1-t)^2$ on $[0,T]$ and $\frac12X^2=2W^2/(1-t)^4$:
+  \[
+    \int_0^1X\,\dd W-\frac12\int_0^1X^2\dd t=-1-2\int_0^T\Bigl[\frac1{(1-t)^4}-\frac1{(1-t)^3}\Bigr]W_t^2\,\dd t\le-1 .
+  \]
+\end{frame}
+
+\begin{frame}{Example 4: conclusion and interpretation}
+  \begin{enumerate}
+    \item[(iii)] $Z_1(X)=\exp(\cdots)\le e^{-1}$ pointwise, so $\E Z_1(X)\le e^{-1}\approx0.3679<1=Z_0(X)$:
+      $Z(X)$ is a supermartingale, not a martingale.
+    \item[] On $[0,\sigma_n\wedge T]$: before $T$, $t+W_t^2<1$, so $W_t^2<1-t$ and
+      \[
+        X_t^2\le\frac{4}{(1-t)^3}\le\frac{4}{(1-\sigma_n)^3}=4n^{3/2}.
+      \]
+      $\br{L}_{\sigma_n}$ is bounded, Novikov holds, and $Z_{\cdot\wedge\sigma_n}(X)$ is a martingale.
+  \end{enumerate}
+  \begin{itemize}
+    \item \textbf{Interpretation:} the integrand explodes only on $[\sigma_n,1]$; every localisation is fine,
+      the limit is not. ``Local martingale'' is a genuinely weaker notion.
+    \item Novikov must fail on $[0,1]$: $\E\exp(\frac12\int_0^1X_t^2\dd t)=\infty$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 5: the inverse Bessel(3) density --- setup}
+  \textbf{Problem.} $B$ a 3-d BM with $B_0=x$, $|x|=1$. Show $D_t=1/|B_t|$ is a strict local martingale and
+  compute $\E[D_t]$.
+  \begin{enumerate}
+    \item In $d=3$ BM does not hit $0$ (Class 08, Bessel processes), and $y\mapsto1/|y|$ is harmonic on
+      $\R^3\setminus\{0\}$. It\^o gives
+      \[
+        \dd D_t=-\frac{B_t\cdot\dd B_t}{|B_t|^3},\qquad D=\Exp(L),\ \ L_t=-\int_0^t\frac{B_s\cdot\dd B_s}{|B_s|^2},
+        \ \ \br{L}_t=\int_0^t\frac{\dd s}{|B_s|^2}.
+      \]
+    \item So $D$ is a positive continuous local martingale with $D_0=1$.
+    \item Is $\E D_t=1$? Compute it exactly.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 5: exact computation}
+  \begin{enumerate}
+    \item Write $B_t=x+Y$, $Y\sim N(0,tI_3)$ rotation invariant, $R=|Y|$. Mean-value property of the
+      Newtonian potential: the average of $1/|x+y|$ over the sphere $|y|=r$ is $1/\max(|x|,r)$. So
+      \[
+        \E\frac{1}{|B_t|}=\E\Bigl[\frac{1}{\max(1,R)}\Bigr]=\PP(R\le1)+\E\bigl[R^{-1};R>1\bigr].
+      \]
+    \item $R/\sqrt t\sim\chi_3$: density $\sqrt{2/\pi}\,r^2t^{-3/2}e^{-r^2/2t}$. Then
+      \[
+        \E[R^{-1};R>1]=\sqrt{\tfrac2\pi}\,t^{-1/2}e^{-1/2t},\qquad
+        \PP(R\le1)=2\Phi(t^{-1/2})-1-\sqrt{\tfrac2\pi}\,t^{-1/2}e^{-1/2t}.
+      \]
+    \item The Gaussian terms cancel:
+      \[
+        \boxed{\E\bigl[1/|B_t|\bigr]=2\Phi\bigl(1/\sqrt t\bigr)-1}\qquad(|x|=1).
+      \]
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 5: numbers and interpretation}
+  \begin{center}
+  \begin{tabular}{lcccc}
+    \toprule
+    $t$ & $0.5$ & $1$ & $2$ & $5$ \\
+    \midrule
+    $\E[1/|B_t|]=2\Phi(1/\sqrt t)-1$ & $0.8427$ & $0.6827$ & $0.5205$ & $0.3453$ \\
+    Monte Carlo ($4\times10^5$ draws of $B_t$) & $0.8422$ & $0.6830$ & $0.5189$ & $0.3454$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Strictly decreasing in $t$: $D$ is a supermartingale that loses mass; a strict local martingale.
+    \item ``$\QQ=D_t\cdot\PP$'' has total mass $0.6827$ at $t=1$: Girsanov cannot be applied on $[0,1]$.
+    \item The MC column has heavy-tailed summands ($\E|B_t|^{-3}=\infty$ in $d=3$), so its standard errors are
+      unreliable; the closed form is the reference.
+    \item Used again: Class 06 (lab), Class 16 (bubbles).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ code
+\section{Code and numerical verification}
+
+\begin{frame}[fragile]{Code 1: importance sampling for $\PP(\max_{t\le1}W_t\ge a)$}
+\begin{lstlisting}[language=Python]
+import numpy as np
+from scipy.stats import norm
+rng = np.random.default_rng(9)
+a, n = 4.0, 10**5
+theta = a                         # drift under Q: {T_a <= 1} becomes typical
+Ta = rng.wald(a/theta, a**2, n)   # T_a under Q is inverse Gaussian (exact, no grid)
+w = np.where(Ta <= 1, np.exp(-theta*a + 0.5*theta**2*Ta), 0.0)  # dP/dQ on F_{T_a}
+est, se = w.mean(), w.std() / np.sqrt(n)
+exact = 2 * (1 - norm.cdf(a))     # reflection principle
+print(est, se, abs(est - exact) / se)    # pass if <= 3
+print(exact * (1 - exact) / w.var())     # variance-reduction factor
+\end{lstlisting}
+  \begin{itemize}
+    \item The weight is $\dd\PP/\dd\QQ|_{\F_{T_a}}=Z_{T_a}^{-1}$ with $Z=\Exp(\theta W)$: optional sampling at
+      $T_a\wedge1$, as in Example 3.
+    \item Exact passage times avoid the $O(\sqrt{\Delta t})$ discrete-monitoring bias (Class 05).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: the representation of $W_T^3$ along a grid}
+\begin{lstlisting}[language=Python]
+T, paths, errs, ms = 1.0, 20000, [], [16, 32, 64, 128, 256, 512]
+for m in ms:
+    dW = rng.standard_normal((paths, m)) * np.sqrt(T/m)
+    W = np.cumsum(dW, axis=1)
+    Wl = np.hstack([np.zeros((paths, 1)), W[:, :-1]])  # left points W_{t_i}
+    t = np.arange(m) * T / m
+    S = (3 * (Wl**2 + T - t) * dW).sum(axis=1)          # sum h_{t_i} dW_i
+    errs.append(np.sqrt(np.mean((W[:, -1]**3 - S)**2)))  # L2 error
+slope = np.polyfit(np.log(ms), np.log(errs), 1)[0]
+print(np.round(errs, 4), slope)                         # expect slope ~ -0.5
+\end{lstlisting}
+  \begin{itemize}
+    \item Left points matter: the integrand must be evaluated at $t_i$ (adaptedness). Right points add
+      a bias $\sum_i(\Delta W_i)^2\cdot\partial_xh$.
+    \item Why $-\frac12$: the error is $\sum_i\int_{t_i}^{t_{i+1}}(h_s-h_{t_i})\dd W_s$, of $L^2$ size
+      $\sqrt{\Delta t}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results}
+  \begin{center}
+  \small
+  \begin{tabular}{p{4.6cm}p{4.6cm}c}
+    \toprule
+    Check & Measured (seed 9) & Target \\
+    \midrule
+    IS estimate of $\PP(\max_{t\le1}W\ge4)$ & $6.3032\times10^{-5}$, SE $2.74\times10^{-7}$ & exact $6.3342\times10^{-5}$ \\
+    $|\text{est}-\text{exact}|/\text{SE}$ & $1.13$ & $\le3$ \\
+    Variance-reduction factor ($n=10^5$) & $8.4\times10^3$ & $>100$ \\
+    $L^2$ slope, $W_1^3$ representation & $-0.498$ & $-0.5\pm0.1$ \\
+    $\E[1/|B_1|]$, $|B_0|=1$ & MC $0.6830$ & $0.6827$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item All numbers from the script \texttt{d09/nums.py} in the course-build scratch folder; rerun with
+      another seed before trusting a digit.
+    \item An order is a least-squares slope of $\log$ error on $\log m$ over at least 5 step sizes.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: how to test Girsanov in practice}
+  \begin{itemize}
+    \item \textbf{Martingale test of the density:} estimate $\E[Z_T]$ by Monte Carlo and compare with $1$
+      (3 SE). Bene\v{s} drift $\theta(x)=x$: passes; inverse Bessel(3): fails by the closed-form amount.
+    \item \textbf{Law test:} simulate $W$ under $\PP$, reweight by $Z_T$, compare weighted empirical CDF of
+      $W_T$ with $N(\mu T,T)$; or test unweighted samples of $\widetilde W_T$ under $\QQ$ with a KS test.
+    \item \textbf{Representation test:} $L^2$ error of $F-\E F-\sum h_{t_i}\Delta W_i$ and its slope.
+  \end{itemize}
+  \begin{block}{Threats}
+    \begin{itemize}
+      \item Weight degeneracy: a poorly chosen $\theta$ gives weights with huge (even infinite) variance; the
+        sample variance then \emph{underestimates} the error.
+      \item Discretised drifts and maxima bias the estimator before any variance question arises.
+      \item A failing martingale test with heavy-tailed weights may be noise; use exact references.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------------ pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfalls (1/4): equivalence on $\F_T$ versus on $\F_\infty$}
+  \pitfall{``Under $\QQ$, $B_t-\mu t$ is a BM for all $t\ge0$, and $\QQ\sim\PP$.'' False on $\F_\infty$: the two
+  laws are singular there (strong law: $B_t/t\to0$ vs $\to\mu$).}
+  \begin{itemize}
+    \item Correct statement: for each $T<\infty$, $\QQ_T\sim\PP$ on $\F_T$ and the family is consistent.
+    \item Consequence: a $\QQ$ on $\F_\infty$ extending the family cannot be equivalent to $\PP$, so the
+      $\PP$-completion of $\F_\infty$ may contain sets of positive $\QQ$-measure; work on $\F_T$, $T<\infty$.
+    \item Tail events (e.g.\ $\{\lim B_t/t=\mu\}$) are where the singularity lives.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (2/4): local martingale is not martingale}
+  \pitfall{``$\Exp(L)$ solves $\dd Z=Z\,\dd L$, hence it is a martingale with $\E Z_T=1$.''}
+  \begin{itemize}
+    \item It is always a supermartingale; Examples 4 and 5 have $\E Z_T<1$.
+    \item Novikov and Kazamaki are \emph{sufficient}; the Bene\v{s} linear-growth example shows that Novikov on
+      the whole interval is not necessary.
+    \item Necessary and sufficient: $\E[\Exp(L)_T]=1$. Test it (analytically or numerically) whenever the
+      integrand is unbounded.
+    \item Positivity of $D$ needs $\PP\ll\QQ$ too; with only $\QQ\ll\PP$ the density can hit $0$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (3/4): the representation needs the Brownian filtration}
+  \pitfall{``Every $(\F_t)$-martingale is $C+\int h\,\dd B$ whenever $B$ is an $(\F_t)$-BM.''}
+  \begin{itemize}
+    \item False with extra randomness (the independent coin example): the general statement is the
+      Kunita--Watanabe orthogonal decomposition.
+    \item Weak SDE solutions (Class 10) live on filtrations generated by $X$, which may be strictly larger
+      than that of the driving BM (Tanaka's equation).
+    \item Uniqueness of $h$ is only $\dd t\otimes\dd\PP$-a.e.: do not evaluate ``$h$ at a fixed time'' without a
+      continuous version.
+    \item Existence is not a formula: Theorem 5.18 is abstract (density + closedness); formulas come from
+      Markov structure (Examples 1--2) or Clark--Ocone.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (4/4): sign conventions and direction of the drift}
+  \pitfall{Mixing $\Exp(\int\theta\,\dd B)$ with $\Exp(-\int\theta\,\dd B)$ flips the drift.}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Density $\dd\QQ/\dd\PP|_{\F_T}$ & $\QQ$-BM & Dynamics of $B$ under $\QQ$\\
+    \midrule
+    $\Exp(\int\theta\,\dd B)_T$ (Le Gall, KS) & $B-\int\theta\,\dd s$ & $\dd B=\theta\,\dd t+\dd\widetilde B$\\
+    $\Exp(-\int\theta\,\dd B)_T$ (Shreve, \O ksendal) & $B+\int\theta\,\dd s$ & $\dd B=-\theta\,\dd t+\dd\widetilde B$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Rule that never fails: the new drift of a $\PP$-local martingale $M$ is $+\br{M,L}$ where
+      $\dd\QQ/\dd\PP=\Exp(L)$.
+    \item Sanity check with one Gaussian (Motivation 1): density $e^{\mu Z-\mu^2/2}$ moves the mean to $+\mu$.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ in-class exercises
+\section{In-class exercises}
+
+\begin{frame}{Exercise 1 (\O ksendal Exercise 4.14(b))}
+  Find $f\in\mathcal V(0,T)$ such that
+  \[
+    F=\int_0^TB_t\,\dd t=\E[F]+\int_0^Tf(t,\omega)\,\dd B_t .
+  \]
+  \vspace{1em}
+  \emph{Hint:} integration by parts, $\dd(tB_t)=B_t\,\dd t+t\,\dd B_t$.
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \begin{itemize}
+    \item $TB_T=\int_0^TB_t\,\dd t+\int_0^Tt\,\dd B_t$, and $TB_T=\int_0^TT\,\dd B_t$. Hence
+      \[
+        \int_0^TB_t\,\dd t=\int_0^T(T-t)\,\dd B_t,\qquad f(t)=T-t,\quad \E F=0 .
+      \]
+    \item Check: $\mathrm{Var}F=\int_0^T(T-t)^2\dd t=T^3/3$, the known variance of $\int_0^TB_t\,\dd t$.
+    \item Deterministic integrand: $F$ lies in the first Wiener chaos (Class 15).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 2 (\O ksendal Exercise 4.14(f))}
+  Find the integrand for $F=\sin B_T$.
+  \vspace{1em}
+
+  \emph{Hint:} $\E[e^{\mathrm iB_T}\mid\F_t]=e^{\mathrm iB_t-(T-t)/2}$.
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  \begin{itemize}
+    \item Imaginary part of the hint: $u(t,x)=\E[\sin B_T\mid B_t=x]=e^{-(T-t)/2}\sin x$, and
+      $\E\sin B_T=0$.
+    \item $h_t=\partial_xu(t,B_t)$:
+      \[
+        \sin B_T=\int_0^Te^{-(T-t)/2}\cos B_t\,\dd B_t .
+      \]
+    \item Check by It\^o: $\dd\bigl(e^{-(T-t)/2}\sin B_t\bigr)=e^{-(T-t)/2}\bigl(\tfrac12\sin B_t\,\dd t+\cos B_t\,\dd B_t-\tfrac12\sin B_t\,\dd t\bigr)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 3 (KS Exercise 3.5.10)}
+  With the notation of Example 3 ($b\neq0$, drift $\mu$), show that for $\alpha>0$
+  \[
+    \E^{(\mu)}\bigl[e^{-\alpha T_b}\bigr]=\exp\Bigl(\mu b-|b|\sqrt{\mu^2+2\alpha}\Bigr).
+  \]
+  \vspace{1em}
+  \emph{Hint:} the density of $T_b$ under $\PP^{(\mu)}$ is $e^{\mu b-\mu^2t/2}$ times its density under $\PP$.
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \begin{align*}
+    \E^{(\mu)}\bigl[e^{-\alpha T_b}\1_{\{T_b<\infty\}}\bigr]
+    &=\int_0^\infty e^{-\alpha t}\,e^{\mu b-\mu^2t/2}\,\PP[T_b\in\dd t]
+     =e^{\mu b}\,\E\bigl[e^{-(\alpha+\mu^2/2)T_b}\bigr]\\
+    &=e^{\mu b}\exp\bigl(-|b|\sqrt{2\alpha+\mu^2}\bigr).
+  \end{align*}
+  \begin{itemize}
+    \item $\alpha\downarrow0$ recovers $\PP^{(\mu)}[T_b<\infty]=e^{\mu b-|\mu b|}$.
+    \item The convention $e^{-\alpha\cdot\infty}=0$ is built in: the defective mass does not contribute.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 4 (Le Gall Exercise 5.34, part 4)}
+  Let $h\in C^2(\R_+)$ with $h(0)=0$, $K>0$, $X_t=B_t-h(t)$, $X^*_t=\sup_{s\le t}|X_s|$, $B^*_t=\sup_{s\le t}|B_s|$.
+  Given (part 3) that $\bigl|\int_0^Kh'(s)\,\dd B_s\bigr|\le A\varepsilon$ on $\{B^*_K\le\varepsilon\}$, show
+  \[
+    \lim_{\varepsilon\downarrow0}\frac{\PP(X^*_K\le\varepsilon)}{\PP(B^*_K\le\varepsilon)}
+    =\exp\Bigl(-\frac12\int_0^Kh'(s)^2\,\dd s\Bigr).
+  \]
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \begin{enumerate}
+    \item Cameron--Martin with the shift $-h$ (in $H$ on $[0,K]$) and $\Phi(w)=\1_{\{\sup_{s\le K}|w(s)|\le\varepsilon\}}$:
+      \[
+        \PP(X^*_K\le\varepsilon)=\E\Bigl[\1_{\{B^*_K\le\varepsilon\}}\exp\Bigl(-\int_0^Kh'\,\dd B-\frac12\int_0^Kh'^2\dd s\Bigr)\Bigr].
+      \]
+    \item On $\{B^*_K\le\varepsilon\}$, $e^{-A\varepsilon}\le e^{-\int h'\dd B}\le e^{A\varepsilon}$. Divide by
+      $\PP(B^*_K\le\varepsilon)>0$ (part 2):
+      \[
+        e^{-A\varepsilon}e^{-\frac12\int h'^2}\le\frac{\PP(X^*_K\le\varepsilon)}{\PP(B^*_K\le\varepsilon)}\le e^{A\varepsilon}e^{-\frac12\int h'^2}.
+      \]
+    \item Let $\varepsilon\downarrow0$. \textbf{Interpretation:} $\frac12\|h\|_H^2$ is the ``energy cost'' of
+      forcing BM into a tube around $h$ --- the seed of Schilder's large-deviation theorem.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------ closing
+\section{Wrap-up}
+
+\begin{frame}{Lab 09}
+  \labbox{\texttt{Labs/lab-09-representation-girsanov/} (Python, NumPy/SciPy, seeded; pass/fail targets)
+  \begin{enumerate}
+    \item[(a)] Importance sampling for $\PP(\max_{t\le1}W_t>a)$ with a Girsanov drift: match $2(1-\Phi(a))$
+      within 3 SE; variance-reduction factor $>100$ at $a=4$.
+    \item[(b)] $\E[Z_T]=1$ within 3 SE for the Bene\v{s}-condition density with $\theta(x)=x$ at $T=0.5$ (at $T=1$,
+      $\E Z_T^2=\infty$ and the SE is meaningless); versus $\E[Z_T]<1$, matching the closed form, for $|x|/|B_T|$ in $d=3$.
+    \item[(c)] Representation of $F=W_T^3$ with $H_t=3(W_t^2+T-t)$: $F-\E F-\sum H\Delta W\to0$ in $L^2$
+      with slope $-0.5\pm0.1$.
+  \end{enumerate}}
+  Starter code: Code 1 and Code 2 above. Report the seed, $n$, SEs, and the fitted slopes.
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{\textbf{P} Le Gall, \emph{Brownian Motion, Martingales, and Stochastic Calculus}, \S5.4--5.6}{PDF pp.~139--162}
+    \reading{\textbf{S} Karatzas--Shreve, 2nd ed., \S3.4.D--E, \S3.5}{PDF pp.~203--223}
+    \reading{\textbf{S} Steele, \emph{Stochastic Calculus and Financial Applications}, Ch.~12--13}{}
+    \reading{\textbf{S} \O ksendal, \emph{SDEs}, 6th ed., \S4.3, \S8.6}{}
+    \reading{\textbf{S} Arguin Ch.~9; Klebaner \S10.1--10.4}{}
+    \reading{\textbf{S} Applebaum \S5.1--5.3 (Girsanov with jumps, preview of Class 14)}{}
+    \reading{\textbf{Ex.} Chin--Olafsson--Nel, Vol.~I, Ch.~4 (change of measure, with solutions)}{}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \begin{enumerate}
+    \item Why is the set of representable variables a \emph{closed} subspace, and which identity proves it?
+    \item Which step of the representation proof uses that $\F$ is generated by $B$?
+    \item Why does every martingale of the Brownian filtration have a continuous version?
+    \item In Girsanov's proof, where is $\dd\br{M,D}=D\,\dd\br{M,L}$ used, and why do brackets not change
+      under $\QQ$?
+    \item State Novikov and Kazamaki. Which implies which? Why is $\frac12$ the right constant?
+    \item Give two examples of a positive local martingale with $\E Z_T<1$ and compute $\E Z_T$ in one.
+    \item Why is the drift-$\mu$ Wiener measure singular to Wiener measure on $C[0,\infty)$ but equivalent on
+      $C[0,T]$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item \textbf{Representation:} on the Brownian filtration,
+      $L^2(\F_\infty)=\R\oplus\{\int h\,\dd B:h\in L^2(B)\}$; local martingales are $C+\int h\,\dd B$ with
+      $h\in L^2_{\mathrm{loc}}(B)$. Proof: isometry $\Rightarrow$ closed; exponentials $\Rightarrow$ dense.
+    \item \textbf{Consequences:} the filtration is continuous; martingales are continuous.
+    \item \textbf{Girsanov:} $\dd\QQ/\dd\PP|_{\F_t}=\Exp(L)_t$ $\Rightarrow$ $M-\br{M,L}$ is a $\QQ$-local martingale;
+      brackets and integrals are unchanged; BM becomes BM with drift.
+    \item \textbf{Martingale property of $\Exp(L)$:} Novikov $\Rightarrow$ Kazamaki $\Rightarrow$ UI; Bene\v{s} for
+      linear growth; strict local martingale densities exist and lose mass.
+    \item \textbf{Applications:} weak solutions with measurable drift, Cameron--Martin, passage times with
+      drift, importance sampling.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class: strong and weak solutions of SDEs}
+  \begin{itemize}
+    \item It\^o's existence and uniqueness theorem under Lipschitz coefficients (Picard, Gronwall, moments).
+    \item Weak solutions; uniqueness in law vs pathwise uniqueness; Tanaka's equation $\dd X=\mathrm{sgn}(X)\,\dd W$.
+    \item Yamada--Watanabe: weak existence + pathwise uniqueness $\Rightarrow$ strong; the H\"older-$\frac12$
+      criterion (CIR, squared Bessel).
+    \item Girsanov's weak existence (today, Le Gall \S5.6) is one of the two routes to weak solutions.
+    \item Numerical side: Euler--Maruyama vs Milstein, strong and weak orders measured.
+    \item Read ahead: KS \S5.1--5.3; Le Gall \S8.1--8.2.
+  \end{itemize}
+\end{frame}
+
+\end{document}

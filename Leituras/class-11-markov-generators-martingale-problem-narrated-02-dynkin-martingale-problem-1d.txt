@@ -1,0 +1,93 @@
+Class 11, Markov processes, generators and the martingale problem. Split file 2 of 4: Dynkin's formula, the martingale problem and one-dimensional diffusions, parts six to eight.
+
+Part six. Dynkin's formula.
+
+Dynkin's formula, Øksendal Theorem 7.4.1 and Le Gall Exercise 6.29. Let X be a Feller process, for example an Itô diffusion, with generator L; let f be in D of L, which for Itô diffusions means f in C two c with L equal to script A; and let tau be a stopping time with finite expectation under P sub x. Then the expectation under P sub x of f of X tau equals f of x plus the expectation of the integral from zero to tau of L f of X s d s.
+
+Proof. By Theorem 6.14, M t equal to f of X t minus f of x minus the integral from zero to t of L f of X s d s is a martingale. Optional stopping at tau minimum n gives that the expectation of M at tau minimum n is zero. Let n tend to infinity. f of X at tau minimum n tends to f of X tau boundedly, by right-continuity. And the absolute value of the integral up to tau minimum n of L f is at most the sup norm of L f times tau, which is integrable. Dominated convergence finishes. End of proof.
+
+The remark, Øksendal's Remark i: if tau is the exit time of a bounded set and has finite expectation, any twice continuously differentiable f works, because f can be modified outside the set.
+
+The characteristic operator, Le Gall Exercise 6.29 part 5, and Øksendal section 7.5. Let T epsilon x be the first time the distance from X t to x exceeds epsilon, and suppose its expectation is finite for small epsilon. Then for f in D of L, L f of x equals the limit, as epsilon decreases to zero, of the expectation of f of X at T epsilon x minus f of x, over the expectation of T epsilon x.
+
+The proof: apply Dynkin at T epsilon x, and use continuity of L f at x. The absolute value of the expectation of the integral up to T epsilon of L f of X s minus L f of x is at most the supremum over the ball of radius epsilon around x of the absolute value of L f minus L f of x, times the expected exit time.
+
+Two remarks. The expected exit time is finite when x is not absorbing; that is Le Gall Exercise 6.29 part 6, and Øksendal Lemma 7.5.3 treats traps. And the use: harmonic functions are those with the mean-value property along exits, which leads to the Dirichlet problem of class 12.
+
+Checklist for part six. You should be able to prove Dynkin's formula by optional stopping at tau minimum n and dominated convergence, and derive the characteristic operator from it.
+
+Part seven. The martingale problem.
+
+The local martingale problem and the martingale problem, Karatzas and Shreve Definitions 5.4.5 and 5.4.10. Work on the canonical space of continuous paths in d dimensions, with coordinate process y of t and the augmented filtration F t. Take progressively measurable drift coefficients b i of t and y, and a i k of t and y equal to the sum over j of sigma i j times sigma k j. For f twice continuously differentiable, define M f at t equal to f of y of t minus f of y of zero minus the integral from zero to t of script A s f of y d s, where script A s f of y is one half the sum over i and k of a i k of s and y times the second partial of f in i and k at y of s, plus the sum over i of b i of s and y times the partial of f in i at y of s.
+
+Definition. A probability P on the canonical space solves the local martingale problem if M f is a continuous local martingale for every twice continuously differentiable f; and it solves the martingale problem, of Stroock and Varadhan, if M f is a martingale for every f in C two with compact support.
+
+The remark, Karatzas and Shreve Proposition 5.4.11: existence of a weak solution with initial law mu is equivalent to a solution of the local martingale problem, and it follows from a solution of the martingale problem, with equivalence under local boundedness of the coefficients.
+
+The rules file formulates the martingale problem with smooth compactly supported test functions, or twice differentiable ones with localisation; the deck's two versions are the precise forms.
+
+Martingale problem equivalent to weak solution, Karatzas and Shreve Proposition 5.4.6 and Corollaries 5.4.8 and 5.4.9. Theorem, two parts. One: if the pair X and W is a weak solution, then the law of X solves the local martingale problem. Two: if P makes M f a continuous local martingale for f of x equal to x i and for f of x equal to x i times x k, then on an extension of the probability space there is an r-dimensional Brownian motion W such that the pair y and W is a weak solution. Hence existence, respectively uniqueness, for the local martingale problem is equivalent to weak existence, respectively uniqueness in law.
+
+Proof of part one. Itô's formula for f of X gives M f at t equal to the integral from zero to t of the gradient of f at X s transposed times sigma of s and X, d W s, a continuous local martingale. It is a functional of X alone, so its local martingale property transfers to the canonical space. End of proof.
+
+Proof of part two, first half: identify the brackets. Four steps.
+
+Step one. With f equal to x i: M i at t, equal to y i of t minus y i of zero minus the integral from zero to t of b i of s and y d s, is a continuous local martingale.
+
+Step two. With f equal to x i x k: y i y k at t, minus its value at zero, minus the integral from zero to t of y i b k plus y k b i plus a i k, at s and y, d s, is a continuous local martingale.
+
+Step three. By Itô's product rule, M i times M k minus the integral from zero to t of a i k of s and y d s equals the process of step two, minus a continuous local martingale, plus a continuous process of finite variation. That is Karatzas and Shreve equation 4.11.
+
+Step four. That finite-variation process is therefore a continuous local martingale of finite variation, hence identically zero. So the bracket of M i and M k at t equals the integral from zero to t of a i k of s and y d s.
+
+Proof of part two, second half: build the Brownian motion. Four steps.
+
+Step one. Representation of continuous local martingales with absolutely continuous brackets, Karatzas and Shreve Theorem 3.4.2: on an extension, M t equals the integral from zero to t of rho of s d W tilde s, with W tilde a d-dimensional Brownian motion and rho rho transposed equal to a of s and y almost everywhere.
+
+Step two. Square up the dimensions, making r equal to d by padding with zeros. Karatzas and Shreve Problem 5.4.7: there is a Borel map R of rho and sigma with sigma equal to rho R and R R transposed equal to the identity, whenever rho rho transposed equals sigma sigma transposed.
+
+Step three. Set W t equal to the integral from zero to t of R transposed, evaluated at rho of s and sigma of s and y, d W tilde s. Then the bracket of W i and W j at t is delta i j times t, so W is a Brownian motion by Lévy. And the integral of sigma of s and y d W s equals the integral of rho R R transposed d W tilde, which equals the integral of rho d W tilde, which is M.
+
+Step four. So y of t equals y of zero plus the integral of b d s plus the integral of sigma d W s. End of proof.
+
+The pitfall on this slide. The extension is needed when a is degenerate: the driving Brownian motion carries randomness that is not present in y. Only a, equal to sigma sigma transposed, is identified by the law.
+
+Well-posedness implies the strong Markov property, Karatzas and Shreve Definition 5.4.15 and Theorem 5.4.20. Definition: for time-homogeneous b of x and sigma of x, bounded on compacts, the martingale problem is well posed if for every x there is exactly one solution P x with P x of y zero equal to x equal to one.
+
+Theorem. If the time-homogeneous martingale problem is well posed, then for every stopping time T, every Borel set F of paths, and every x: the conditional P x probability of the shifted event, theta T inverse of F, given F T, at omega, equals P at y of T and omega, of F, P x almost surely on the event T finite.
+
+The idea. Take a regular conditional probability Q omega of P x given F T; it exists because F T is countably determined, Karatzas and Shreve Lemma 5.4.18. For P x almost every omega, the shifted measure Q omega composed with theta T inverse solves the martingale problem started at y of T and omega, which is Karatzas and Shreve Lemma 5.4.19. By uniqueness, it equals P at y of T and omega.
+
+Picture: why uniqueness gives the strong Markov property. The figure shows a path up to a dashed vertical line at T of omega, where it reaches a marked point y of T. From that point three grey paths fan out into the future. The caption: the conditional law of the future is a solution started at y of T, which, by uniqueness, is the solution P at y of T. The remark: existence of a solution is local information; uniqueness is what pins the conditional law down.
+
+Existence and uniqueness results, Karatzas and Shreve sections 5.4.D and 5.4.E. Four of them.
+
+Existence, by Skorokhod and by Stroock and Varadhan, Karatzas and Shreve Theorem 5.4.22: with b and sigma bounded and continuous, and an initial law with a moment of order two m greater than two, a weak solution exists. The proof is tightness of Euler-type approximations.
+
+Uniqueness by duality, Karatzas and Shreve Theorem 5.4.28: if for every smooth compactly supported f the Cauchy problem, the time derivative of u equal to script A u with u at time zero equal to f, has a bounded classical solution on strips, then there is at most one solution for each x. Karatzas and Shreve Corollary 5.4.29: with bounded continuous b and a, the problem is then well posed.
+
+The Stroock–Varadhan theorem, as a statement, since their book is not on disk: if a is bounded, continuous and uniformly positive definite, and b is bounded and measurable, the problem is well posed.
+
+The Lipschitz case, Le Gall Theorems 8.6 and 8.7 and Corollary 8.8: the solutions of E of sigma and b form a Markov family with Feller semigroup Q t f of x equal to the expectation of f of X x at t; C two c is contained in D of L, and L equals script A there; hence the solutions are strong Markov.
+
+Checklist for part seven. You should be able to define the local and the full martingale problem; prove that a weak solution's law solves it; prove the converse by identifying brackets with f equal to x i and x i x k and then building W from the representation theorem and an orthogonal correction; explain when an extension is needed; define well-posedness and explain, through regular conditional probabilities, why it gives the strong Markov property; and quote the four existence and uniqueness results.
+
+Part eight. One-dimensional diffusions.
+
+Scale and speed as natural coordinates. For d X equals b of X d t plus sigma of X d W on the interval from ell to r, with sigma positive, as in class 10: p prime of x equals the exponential of minus the integral from c to x of two b over sigma squared d z, and the speed density m of x equals two over sigma squared of x times p prime of x.
+
+Three facts. The generator factorises, by a direct check: script A f, which is one half sigma squared f second plus b f prime, equals one over m of x times the derivative in x of f prime of x over p prime of x. In short, script A is d by d m composed with d by d p. Second, script A p equals zero, so p of X is a local martingale: the natural scale. Third, exit probabilities: P sub x of T a before T b equals p of b minus p of x, over p of b minus p of a; and expected exit times come from the Green function, Karatzas and Shreve equation 5.55.
+
+The stationary law from the speed measure. Proposition: if the integral from ell to r of m of x d x is finite and both boundaries are inaccessible, then pi of d x, equal to m of x d x divided by the integral of m, satisfies the integral of script A f against pi equals zero, for f in C two c of the open interval. This is infinitesimal invariance.
+
+Proof. With the factorisation, the integral from ell to r of script A f of x times m of x d x equals the integral from ell to r of the derivative of f prime over p prime, d x, which is zero because f prime has compact support. End of proof.
+
+Three remarks. Infinitesimal invariance implies invariance, pi Q t equal to pi, only through a uniqueness argument, for example well-posedness plus the core property of C two c; the lab verifies it numerically. For OU, m is proportional to e to the minus kappa x squared over sigma squared, so pi is the normal law with mean zero and variance sigma squared over two kappa. For CIR, m is proportional to x to the power two kappa theta over sigma squared minus one, times e to the minus two kappa x over sigma squared: a Gamma law with shape two kappa theta over sigma squared and rate two kappa over sigma squared.
+
+Boundary classification, after Feller; survey. At an endpoint ell, with c inside the interval, let M of x and y be the integral of m from x to y. Define Sigma of ell as the integral from ell to c of M of x and c times p prime of x d x, and N of ell as the integral from ell to c of p of c minus p of x, times m of x d x.
+
+The deck's table classifies four kinds of boundary by whether Sigma and N are finite. Regular: Sigma finite and N finite; the boundary is reached, and a boundary condition is needed. Exit: Sigma finite and N infinite; reached, and the process cannot restart. Entrance: Sigma infinite and N finite; not reached, but the process can start there. Natural: both infinite; neither.
+
+Two remarks. Sigma of ell finite means the boundary is accessible, and Sigma of ell equals v at ell plus, the function of Feller's test from class 10. This is survey only, standard, for example in Karlin and Taylor, which is not in the on-disk readings. For CIR at zero: entrance if and only if two kappa theta is at least sigma squared, and regular otherwise.
+
+Checklist for part eight. You should be able to write the factorisation of the generator through scale and speed, prove infinitesimal invariance of the normalised speed measure, give the OU and CIR stationary laws, and state the four boundary types.

@@ -1,0 +1,185 @@
+Class 11, Markov processes, generators and the martingale problem. Split file 4 of 4: wrap-up and the support parts, parts twelve to nineteen.
+
+Part twelve. Wrap-up: the lab, the readings, the summary and the next class.
+
+Lab 11 lives in the folder Labs, lab-11-markov-generators-martingale-problem: exact simulation, with no discretisation error where it can be avoided. Three items.
+
+Item a: Q h f minus f over h converges to script A f, for OU by Gauss–Hermite quadrature and for CIR by non-central chi-squared quadrature; for f equal to sine and e to the minus x squared for OU, and e to the minus five x for CIR; at five points; with h from two to the minus two down to two to the minus fourteen; slope one plus or minus 0.1. Also Dynkin for OU with f equal to x squared: a closed-form identity to ten to the minus twelve.
+
+Item b: stationary laws from the speed measure, OU normal with variance sigma squared over two kappa and CIR Gamma, using thinned exact chains, with Kolmogorov–Smirnov p above 0.01.
+
+Item c: the probability from x of T a before T b from the scale function, against Monte Carlo with exact OU steps and the bridge correction, within three standard errors at five starting points.
+
+Readings. Primary: Le Gall chapter 6, sections 6.1 to 6.5, PDF pages 163 to 196; Le Gall section 8.3, solutions of stochastic differential equations as Markov processes, PDF pages 232 to 236; Karatzas and Shreve section 5.4, parts A to F, the martingale problem, PDF pages 334 to 351. Secondary: Øksendal sections 7.1 to 7.5 and 8.3 to 8.5, PDF pages 145 to 191; Çinlar chapter nine, sections one and two; Applebaum sections 3.1 to 3.3, on Lévy generators; Schilling and Partzsch chapters 6, 7 and 19; Klebaner sections 6.1 to 6.9; and Karatzas and Shreve sections 5.5.A and 5.5.B, on time change, scale and speed.
+
+The rules file gives Le Gall's chapter title, "General Theory of Markov Processes", with section titles 6.1 "General Definitions and the Problem of Existence", 6.2 "Feller Semigroups", 6.3 "The Regularity of Sample Paths", 6.4 "The Strong Markov Property", and 6.5 "Three Important Classes of Feller Processes"; and Karatzas and Shreve section 5.4, "The Martingale Problem of Stroock and Varadhan".
+
+The deck's seven self-check questions reappear in the self-test below with pause cues.
+
+The summary, in five points. Kernels lead to the semigroup Q t, which leads to the resolvent R lambda, equal to the inverse of lambda minus L, which leads to the generator L; a Feller semigroup is determined by L with its domain; Hille–Yosida characterises generators. h of X t minus the integral of L h of X s d s is a martingale if and only if L h is the generator applied to h; Dynkin's formula follows. Feller processes have càdlàg versions and are strong Markov; the proofs use resolvent supermartingales and continuity of Q t phi. The martingale problem is equivalent to weak solutions; well-posedness gives strong Markov; Lipschitz equations give Feller diffusions with L equal to script A on C two c. In one dimension, script A is d by d m composed with d by d p; scale gives exit laws, speed gives stationary laws, and both give boundaries.
+
+Next class: partial differential equations, Feynman–Kac and Kolmogorov's equations. u of t and x equal to Q t f of x solves the backward equation, the time derivative of u equal to script A u; densities solve the forward, or Fokker–Planck, equation. Feynman–Kac with potential and killing: the expectation from x of e to the minus the integral from zero to t of V of X s d s, times f of X t; the generator of killed Brownian motion is one half the Laplacian minus V. The Dirichlet problem: harmonic functions, the mean-value property, which is today's characteristic operator, regular boundary points and Poincaré's cone condition. Recurrence and transience, today's Example 2, and the arcsine law via Feynman–Kac. Read ahead: Karatzas and Shreve sections 4.1 to 4.4 and 5.7, and Le Gall chapter 7.
+
+Checklist for part twelve. You should be able to state the three lab targets and the primary readings.
+
+Part thirteen. Pitfalls, in error and correction form.
+
+One. The error is treating every twice differentiable function as in the domain of a Feller generator. The correction is that the domain lies in C zero: compact support or decay is needed.
+
+Two. The error is applying Dynkin with infinite expected stopping time. The correction is to stop at tau minimum n and justify the limit.
+
+Three. The error is forgetting the one half in script A. The correction is script A equals one half the sum of a i j second partials plus the drift term; otherwise speed measures are off by two.
+
+Four. The error is assuming the martingale problem determines sigma. The correction is that only a, equal to sigma sigma transposed, is identified, and an extension may be needed to build the Brownian motion.
+
+Five. The error is concluding stationarity from a finite speed integral. The correction is to check that the boundaries are neither exit nor regular-absorbing.
+
+Six. The error is equating Markov with strong Markov. The correction is the waiting-at-zero counterexample; Feller or well-posedness is needed.
+
+Seven. The error is testing a generator by Monte Carlo difference quotients. The correction is exact transitions with quadrature.
+
+Eight. The error is running a Kolmogorov–Smirnov test on an unthinned chain. The correction is thinning or batch means.
+
+Part fourteen. Spoken formula sheet. Pause after each item's name, say the formula, then hear it.
+
+Chapman–Kolmogorov. Q t plus s equals Q t Q s.
+
+The Markov property. The conditional expectation of f of X at s plus t given F s equals Q t f of X s.
+
+The resolvent. R lambda f equals the integral from zero to infinity of e to the minus lambda t Q t f d t.
+
+The resolvent equation. R lambda minus R mu plus lambda minus mu times R lambda R mu equals zero.
+
+The generator. L f equals the uniform limit of Q t f minus f over t.
+
+Kolmogorov in semigroup form. Q t f equals f plus the integral from zero to t of Q s L f d s; and L Q s f equals Q s L f.
+
+Resolvent and generator. R lambda equals the inverse of lambda minus L.
+
+The martingale characterisation. h of X t minus the integral of g of X s d s is a martingale if and only if L h equals g.
+
+Dynkin's formula. The expectation of f of X tau equals f of x plus the expectation of the integral up to tau of L f of X s.
+
+The characteristic operator. L f of x is the limit of the expectation of f at the exit of a small ball minus f of x, over the expected exit time.
+
+The diffusion operator. Script A f equals one half the sum of a i j times second partials plus the sum of b i times first partials, with a equal to sigma sigma transposed.
+
+The bracket in the martingale problem. The bracket of M i and M k equals the integral of a i k.
+
+Scale and speed. p prime equals the exponential of minus the integral of two b over sigma squared; m equals two over sigma squared p prime; script A equals d by d m composed with d by d p.
+
+Exit probability. P sub x of T a before T b equals p of b minus p of x over p of b minus p of a.
+
+Exit time from a ball. R squared minus the squared norm of a, over n.
+
+Transience in dimension n greater than two. The probability of hitting the ball from b equals the norm of b over R to the two minus n.
+
+The Brownian resolvent kernel. One over root two lambda times e to the minus root two lambda times the absolute value of z.
+
+OU stationary law. Normal with mean zero and variance sigma squared over two kappa.
+
+CIR stationary law. Gamma with shape two kappa theta over sigma squared and rate two kappa over sigma squared.
+
+Two-state chain. Q t of zero and one equals alpha over alpha plus beta times one minus e to the minus alpha plus beta times t; stationary law beta and alpha over alpha plus beta.
+
+Poisson resolvent. The sum over k of q to the k over lambda plus q to the k plus one times f of x plus k.
+
+Part fifteen. Implementation routines, described in words.
+
+Routine one, generator check by quadrature. Use the exact Gaussian or non-central chi-squared transition, integrate f against it by Gauss–Hermite or numerical quadrature, form the difference quotient, compare with script A f over a range of h, fit a slope near one, and drop the smallest h where rounding dominates.
+
+Routine two, exit probability. Compute the scale function by quadrature; simulate exact transitions; apply the Brownian-bridge crossing test between grid points; compare the Monte Carlo frequency with the scale formula within three standard errors; halve h once to show the bias is small.
+
+Routine three, stationary law. Run one long exact chain, thin at five over kappa, and test against the speed-measure law with Kolmogorov–Smirnov.
+
+Routine four, martingale problem test. For several f and g, estimate the expectation of the increment of M f times g of the earlier state and check it is zero within three standard errors.
+
+Routine five, Dynkin identity for OU with f equal to x squared. Compare the closed-form second moment with the closed-form time integral of the expected generator, to about ten to the minus twelve.
+
+Part sixteen. Reading route and exercises, addresses only.
+
+First, Le Gall chapter 6, PDF pages 163 to 196: Definitions 6.1, 6.2, 6.5, 6.7 and 6.9; Theorem 6.3 and Corollary 6.4; Lemma 6.6; Propositions 6.8, 6.10, 6.11 and 6.12, Corollary 6.13; Theorems 6.14, 6.15 and 6.17; Propositions 6.19 and 6.20; Exercise 6.29. Second, Le Gall section 8.3, PDF pages 232 to 236: Theorems 8.6 and 8.7 and Corollary 8.8. Third, Karatzas and Shreve section 5.4, PDF pages 334 to 351: Definitions 5.4.5, 5.4.10 and 5.4.15; Proposition 5.4.6 with Corollaries 5.4.8 and 5.4.9; Proposition 5.4.11; Problem 5.4.7; Lemmas 5.4.18 and 5.4.19; Theorems 5.4.20, 5.4.22 and 5.4.28 and Corollary 5.4.29. Fourth, Øksendal sections 7.1 to 7.5: Theorem 7.4.1, Example 7.4.2, Lemma 7.5.3, and Exercises 7.1, 7.4 and 7.9.
+
+Part seventeen. Self-test. Pause after each question.
+
+Question one. Prove that the time derivative of Q t f equals Q t L f for f in the domain, and deduce that R lambda is the inverse of lambda minus L. Pause.
+
+Answer: the difference quotient of Q t f is Q t applied to the difference quotient of f, which converges uniformly; integrate. Then compute lambda minus L applied to R lambda g by shifting the time integral, and R lambda applied to lambda minus L f by Fubini.
+
+Question two. Where exactly is the Feller property used in the proof of the strong Markov property? Pause.
+
+Answer: in the last limit of the dyadic approximation, where Q t phi of Y at the approximations must converge to Q t phi of Y T, which needs Q t phi continuous; and earlier, in building the càdlàg version.
+
+Question three. Prove Dynkin's formula and compute the expected exit time of Brownian motion from a ball in n dimensions. Pause.
+
+Answer: optional stopping at tau minimum n, then dominated convergence; with f the squared norm, the expected exit time is R squared minus the squared norm of the start, over n.
+
+Question four. Show that a weak solution's law solves the martingale problem, and sketch the converse. Why might an extension be needed? Pause.
+
+Answer: Itô makes M f a stochastic integral, a functional of X alone. Conversely, f equal to x i and x i x k identify the drift and the bracket, and a representation theorem builds W. An extension is needed when a is degenerate, because then the path does not contain all the noise.
+
+Question five. Why does well-posedness imply the strong Markov property? What object carries the proof? Pause.
+
+Answer: the regular conditional probability given F T, shifted by T, solves the martingale problem from y of T; uniqueness identifies it with P at y of T.
+
+Question six. Compute scale and speed for CIR and check the Gamma stationary law; what does two kappa theta at least sigma squared change? Pause.
+
+Answer: the speed is proportional to x to the two kappa theta over sigma squared minus one times e to the minus two kappa x over sigma squared, a Gamma law. The condition makes zero an entrance boundary, never reached; without it zero is regular and visited, but the stationary law still exists.
+
+Question seven. Give the generator of Brownian motion killed at rate V of x, nonnegative. Pause.
+
+Answer: one half the Laplacian minus V; the preview of Feynman–Kac.
+
+Question eight, from the rules file. State Hille–Yosida and check its hypotheses for one half the Laplacian on C zero of the reals. Pause.
+
+Answer: dense domain, positive maximum principle, and lambda minus L onto; at a nonnegative maximum the second derivative is at most zero, and the explicit resolvent of Example 1 gives ontoness.
+
+Part eighteen. Glossary.
+
+Transition semigroup: a family of kernels satisfying Chapman–Kolmogorov.
+
+Markov process: a process whose conditional future law given the past depends only on the present state, through the semigroup.
+
+Resolvent: the Laplace transform in time of the semigroup.
+
+Feller semigroup: a semigroup preserving C zero and strongly continuous at time zero.
+
+Generator: the uniform derivative of the semigroup at time zero, with its domain.
+
+Positive maximum principle: at a nonnegative maximum, the generator applied to f is at most zero.
+
+Hille–Yosida theorem: the characterisation of generators of Feller semigroups.
+
+Càdlàg modification: a version with right-continuous paths having left limits.
+
+Strong Markov property: the Markov property at stopping times.
+
+Dynkin's formula: the expected value of f at a stopping time equals f at the start plus the expected integral of the generator.
+
+Characteristic operator: the generator expressed through exits from small balls.
+
+Martingale problem: find a law on path space making f of y minus the integral of script A f a martingale for all test functions.
+
+Well-posed: exactly one solution of the martingale problem from each starting point.
+
+Scale function: the function p with script A p equal to zero.
+
+Speed measure: the measure making script A the composition of d by d m and d by d p.
+
+Entrance boundary: not reached, but the process can start there.
+
+Exit boundary: reached, but the process cannot restart from it.
+
+Natural boundary: neither reached nor an entrance.
+
+Part nineteen. The whole topic in five lines.
+
+One. A Markov process is a semigroup of kernels; its resolvent inverts lambda minus the generator, and a Feller semigroup is determined by its generator with domain.
+
+Two. f of X minus the integral of L f along the path is a martingale exactly when f is in the domain; Dynkin's formula, exit times and recurrence follow without solving anything.
+
+Three. Feller processes have càdlàg versions and are strong Markov, through resolvent supermartingales and continuity of Q t phi.
+
+Four. The martingale problem is the law-level form of weak solutions; it identifies only a equal to sigma sigma transposed, and well-posedness gives the strong Markov property.
+
+Five. In one dimension the generator is d by d m composed with d by d p: scale gives exit probabilities, speed gives stationary laws, and both classify boundaries, as for OU and CIR.

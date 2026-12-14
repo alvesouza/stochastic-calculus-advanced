@@ -1,0 +1,231 @@
+Class 05, part 4 of 4: the support parts for revision: pitfalls, formula sheet, implementation, reading route, self-test, glossary, and the topic in five lines.
+
+This file is one track of the full narration of class 05. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+Part fourteen: pitfalls, said as errors and corrections. This support part collects every pitfall on the deck and every pitfall in the rule file for this unit.
+
+The error is to use the strong Markov property at a random time that is not a stopping time, such as the last zero before time one, or the time of the maximum on the unit interval. The correction is to check, before writing "by the strong Markov property", that the event "T at most t" belongs to F t for every t. After the last zero the path avoids zero, and after the time of the maximum it goes down; a fresh Brownian motion does neither.
+
+The error is to use the reflection identity, the probability that M t is at least a and W t is at most b equals the probability that W t is at least two a minus b, when b is greater than a. The correction, from the rule file: when b exceeds a, the event "W t greater than b" is contained in the event "M t at least a", so the answer is the probability that M t is at least a, minus the probability that W t is greater than b.
+
+The error is to claim that the expectation of the passage time T a is finite. The correction: T a is finite almost surely, but its density decays like t to the minus three halves, so its mean is infinite. Sample means of simulated passage times do not converge, and truncation at a horizon H gives a mean growing like a constant times the square root of H. Only the two-sided exit time, with mean x times a minus x, has a finite mean.
+
+The error is to treat the absorbed density on a half-line as a probability density. The correction: it integrates to the probability that T zero exceeds t, which is less than one; it is a sub-probability kernel. Forgetting this gives an unnormalised "density" and a wrong Feynman–Kac boundary condition.
+
+The error is to read "for each s, almost surely, not differentiable at s" as "almost surely, nowhere differentiable". The correction: the exceptional null set depends on s, and there are uncountably many s. Going from "each t" to "all t" needs a reduction to countably many coordinates, which is exactly what the Paley–Wiener–Zygmund proof supplies.
+
+The error, more generally, is to confuse "for each t, almost surely" with "almost surely, for all t". The correction: the probability that W t is not one is one for each t, yet the probability that W t is never one is zero. Each fixed t is almost surely not a local maximum, yet local maxima are dense. The law of the iterated logarithm holds at each fixed t, yet fails at random fast points.
+
+The error is to say "Brownian motion has finite quadratic variation, hence finite two-variation", or to confuse quadratic variation along a refining sequence with the two-variation over all partitions. The correction: the sum of squared increments tends to t only along deterministic partitions with mesh tending to zero; the supremum over all partitions is infinite almost surely. Partitions chosen from the path, for example at local extrema, inflate the sum.
+
+The error is to read the law of the iterated logarithm as a statement about the maximum up to a fixed time t, or about finite windows. The correction: it is about the lim sup of the path as t tends to infinity, or as t decreases to zero. A simulated ratio of minus 1.17 at some time up to ten to the 8 is no contradiction.
+
+The error is to compare a discretely monitored path functional with its continuous-time formula at a single step size. The correction: discrete monitoring biases the maximum, hitting times, the zero set and local time by an amount of order the square root of delta t, so compare at two or more step sizes, or remove the bias with the Brownian-bridge correction.
+
+The error is to test an asymptotic theorem, the iterated logarithm or Lévy's modulus, by simulation. The correction: these converge on a log or log log scale, so a passing or failing simulation is uninformative. Plot, do not test.
+
+The error is to test an almost sure statement with independent paths, or an L two statement with one path. The correction: almost sure statements are about each path, so use one refined path; L two statements are about averages, so use independent paths.
+
+The error is to build a long path by cumulative sums of ten to the 8 small steps. The correction: that loses digits in double precision; sample exactly at the needed times, using independent Gaussian increments with variance equal to the gaps.
+
+Part fifteen: the spoken formula sheet. Use it for active recall: pause after the formula number, say the formula yourself, then hear the answer.
+
+Formula 1, the Gaussian transition density. p t of x and y equals e to the minus y minus x squared over two t, divided by the square root of two pi t.
+
+Formula 2, the simple Markov property. The conditional expectation of f of B at time s plus t, given F s, equals P t f at B s, where P t f at x is the integral of f of y times p t of x and y, d y.
+
+Formula 3, scaling. One over lambda, times B at time lambda squared t, is a Brownian motion, for lambda strictly positive.
+
+Formula 4, time inversion. t times B at time one over t, with value zero at time zero, is a Brownian motion.
+
+Formula 5, Blumenthal. For every event A in F zero plus, the probability of A is zero or one.
+
+Formula 6, the strong Markov property, equation 2.1. For A in F T, the expectation of the indicator of A times F of the restarted increments at times t one through t p equals the probability of A times the expectation of F of B at t one through t p.
+
+Formula 7, the reflection principle. For a at least zero and b at most a, the probability that S t is at least a and B t is at most b equals the probability that B t is at least two a minus b.
+
+Formula 8, the law of the running maximum. S t has the same law as the absolute value of B t; the probability that S t is at least a is two times the probability that B t is at least a.
+
+Formula 9, the joint density. The density of S t and B t at a and b is two times two a minus b, over the square root of two pi t cubed, times e to the minus two a minus b squared over two t, for a positive and b less than a.
+
+Formula 10, the passage time. T a has the law of a squared over B one squared; its density is a over the square root of two pi t cubed, times e to the minus a squared over two t; its distribution function is two times one minus capital Phi of a over the square root of t; its mean is infinite.
+
+Formula 11, the Laplace transform of the passage time. The expectation of e to the minus lambda T a equals e to the minus a times the square root of two lambda.
+
+Formula 12, the absorbed density. Under P superscript x, the density of B t on the event "T zero exceeds t" is p t of x and y minus p t of x and minus y, for y positive.
+
+Formula 13, the reflected density. The transition density of the absolute value of B is p t of x and y plus p t of x and minus y, for y at least zero.
+
+Formula 14, the interval. Starting from x between zero and a: the probability of hitting a before zero is x over a, and the expected exit time is x times a minus x.
+
+Formula 15, the image series. The absorbed density on the interval from zero to a is the sum over all integers n of p t of x and y plus two n a, minus p t of x and minus y plus two n a.
+
+Formula 16, quadratic variation in L two. The expectation of V two of capital Pi n minus t, squared, equals the sum of two times the squared cell lengths, at most two t times the mesh. For n uniform cells it is exactly two t squared over n.
+
+Formula 17, the Chebyshev bound. The probability that the absolute value of V two minus t exceeds epsilon is at most two t times the mesh, over epsilon squared.
+
+Formula 18, the Paley–Wiener–Zygmund bound. The probability of C n i is at most 105 j cubed over n to the three halves; the union over i is at most 105 j cubed over the square root of n.
+
+Formula 19, the law of the iterated logarithm. The lim sup, as t decreases to zero, of W t over the square root of two t log log of one over t, equals one; and the lim sup, as t tends to infinity, of W t over the square root of two t log log t, equals one.
+
+Formula 20, Doob for the exponential martingale. The probability that the maximum over s up to t of W s minus alpha s over two exceeds beta is at most e to the minus alpha beta.
+
+Formula 21, Lévy's modulus. With g of delta equal to the square root of two delta log of one over delta, the lim sup, as delta decreases to zero, of the maximal increment over gaps up to delta in the unit interval, divided by g of delta, equals one.
+
+Formula 22, the bridge crossing probability. Given grid values x and y both below a, the bridge crosses a with probability the exponential of minus two times a minus x, times a minus y, over delta t.
+
+Formula 23, the Broadie–Glasserman–Kou constant. Beta equals minus zeta of one half over the square root of two pi, approximately 0.5826; the discrete probability of reaching a is approximately the continuous probability of reaching a plus beta times the square root of delta t.
+
+Formula 24, drift and quadratic variation. For X t equal to sigma W t plus mu t, the sum of squared increments tends to sigma squared t.
+
+Part sixteen: implementation. The lab routines, described, never read as code.
+
+Routine one, the variance of quadratic variation. Inputs: a seed, a list of cell counts n from two to the 4 upward, and a number of paths. For each n, draw independent Gaussian increments with variance one over n, sum their squares per path, and take the unbiased sample variance across paths. Regress the log variance on the log of n; the slope should be minus one. The rule file phrases the same regression against the log of two to the minus n, for dyadic levels, so its target slope is plus one, because the variance is two t squared over two to the n. The two conventions are the same test. The trap: use fresh paths for each n, since this tests an L two statement.
+
+Routine two, almost sure quadratic variation on one path. Simulate one fine path at resolution two to the L, with a zero in front. For each coarser level n, keep every two to the L minus n point, take differences, and sum the squares and the absolute values. The squares settle at t, the absolute values grow like the square root of two to the n times two over pi. The trap: this must be one path coarsened, since it tests an almost sure statement.
+
+Routine three, barrier crossing three ways. Step forward m times with Gaussian increments of variance delta t; keep a raw hit flag, a hit flag against the barrier lowered by beta times the square root of delta t, and a running survival probability multiplied at each step by one minus the bridge crossing probability, or by zero once a grid value reaches the barrier. Return the three means. The trap: the bridge formula applies only when both endpoints of a step are below the barrier.
+
+Routine four, the rule file's discrete-versus-continuous barrier check. Compute beta with mpmath, to about 0.582597. Seed the generator with 5, set the barrier a to one and the number of paths to 200,000. For n equal to 16, 32, 64, 128 and 256, build paths as cumulative sums of standard normals divided by the square root of n, record the fraction of paths whose maximum reaches a, and print it next to the continuous answer two times the normal survival function at a, and the shifted prediction, two times the normal survival function at a plus beta over the square root of n. The trap is memory: 200,000 paths times 256 steps in double precision is 0.4 gigabytes, so process the paths in chunks if you want more.
+
+Routine five, the law of the iterated logarithm. Build a geometric grid t k equal to e to the k over ten, up to ten to the 8; simulate W exactly at the grid by independent increments with variance equal to the gaps; divide by the square root of two t log log t, for t greater than e; and plot. The trap: the observed maximum is only a lower bound for the path's, and nothing can be tested at these scales.
+
+Part seventeen: the reading route. Addresses only.
+
+The primary source is Karatzas and Shreve, second edition, sections 2.5 to 2.9, PDF pages 94 to 150. The section titles, as the rule file gives them: "The Markov Property"; "The Strong Markov Property and the Reflection Principle"; "Brownian Filtrations"; "Computations Based on Passage Times"; and "The Brownian Sample Paths".
+
+Second, Le Gall, sections 2.3, "Properties of Brownian Sample Paths", and 2.4, "The Strong Markov Property of Brownian Motion", with Exercises 2.25 to 2.33, PDF pages 42 to 53.
+
+The specific addresses used in class. Le Gall Theorem 2.21 and formula 2.2: printed pages 35 to 37, PDF pages 48 to 50. Le Gall Exercise 2.25: printed page 38, PDF page 51. Le Gall Exercises 2.29, 2.30 and 2.32: printed page 39, PDF page 52. Karatzas and Shreve Problem 2.8.14: printed page 100, PDF page 123. Karatzas and Shreve Problem 2.9.8: printed page 106, PDF page 129, with a solution in section 2.10.
+
+Supporting sources: Schilling and Partzsch, Brownian Motion, chapters 6 and 9 to 11, with the solution manual. Steele, Stochastic Calculus and Financial Applications, chapter 5. Klebaner, third edition, sections 3.3 to 3.10. Çinlar, sections VIII.2 to VIII.4, and VIII.7.
+
+For the lab: Glasserman, Monte Carlo Methods, section 6.4, "Extremes and Barrier Crossings: Brownian Interpolation", on discrete monitoring.
+
+Free: Mörters and Peres, Brownian Motion, chapters 1 and 2, available from the authors' web page, and not on disk.
+
+Part eighteen: self-test. Fourteen questions: the seven self-check questions from the deck, then the seven from the rule file. After each, pause and answer out loud before going on.
+
+Question 1. Where exactly does the proof of Blumenthal's law use path continuity?
+
+Pause the audio here and answer before you go on.
+
+Question 2. Why does the proof of the strong Markov property round T up to the grid?
+
+Pause the audio here and answer before you go on.
+
+Question 3. Derive: the probability that S t is at least a and B t is at most b equals the probability that B t is at least two a minus b. Why must b be at most a?
+
+Pause the audio here and answer before you go on.
+
+Question 4. Why does the Paley–Wiener–Zygmund proof use three consecutive increments?
+
+Pause the audio here and answer before you go on.
+
+Question 5. Which part of the law of the iterated logarithm needs independence, and which uses a martingale inequality?
+
+Pause the audio here and answer before you go on.
+
+Question 6. State one property that holds "for each t, almost surely" but not "almost surely, for all t".
+
+Pause the audio here and answer before you go on.
+
+Question 7. Why is the sum of squared increments along random partitions not guaranteed to converge to t?
+
+Pause the audio here and answer before you go on.
+
+Question 8, from the rule file. Prove the Blumenthal zero-one law, and deduce that W changes sign infinitely often in the interval from zero to epsilon.
+
+Pause the audio here and answer before you go on.
+
+Question 9. Derive the joint density of M t and W t from the reflection principle, and deduce that M t minus W t has the same law as M t.
+
+Pause the audio here and answer before you go on.
+
+Question 10. Compute the expectation of e to the minus lambda tau a using the exponential martingale and optional stopping. Justify the stopping.
+
+Pause the audio here and answer before you go on.
+
+Question 11. Why is the time of the maximum of W on the unit interval not a stopping time, and what is its law?
+
+Pause the audio here and answer before you go on.
+
+Question 12. Prove that the zero set has no isolated points.
+
+Pause the audio here and answer before you go on.
+
+Question 13. Show that the sum over k less than two to the n of the squared dyadic increments W at k plus one over two to the n, minus W at k over two to the n, tends to one almost surely. Why does the same argument fail for an arbitrary refining sequence whose meshes have an infinite sum? Keep in mind the deck's remark: for nested partitions the conclusion still holds, by a backward martingale argument; it is the Borel–Cantelli argument that fails.
+
+Pause the audio here and answer before you go on.
+
+Question 14. Explain why the Broadie–Glasserman–Kou shift is plus beta times the square root of delta, outward, for an up-barrier, and what changes for a down-barrier.
+
+Pause the audio here and answer before you go on.
+
+Part nineteen: glossary. One sentence per term.
+
+Brownian filtration: the filtration generated by the Brownian motion, augmented by the null sets, which satisfies the usual conditions.
+
+F zero plus: the intersection of the sigma-algebras F s over all s strictly positive, the information available an instant after time zero.
+
+Blumenthal's zero-one law: every event in F zero plus has probability zero or one.
+
+Simple Markov property: the increments after a fixed time form a Brownian motion independent of the past up to that time.
+
+Strong Markov property: the increments after a stopping time form a Brownian motion independent of the sigma-algebra at that stopping time.
+
+Stopping time: a random time T such that the event "T at most t" is in F t for every t.
+
+Sigma-algebra at a stopping time, F T: the events A such that A intersected with "T at most t" is in F t for every t.
+
+Reflection principle: after the first passage at a level, the path and its mirror image in that level are equally likely.
+
+Running maximum: S t or M t, the supremum of the path over times up to t.
+
+Passage time T a: the first time the path reaches the level a.
+
+Stable subordinator of index one half: the increasing process of passage times indexed by level, with stationary independent increments and the scaling lambda squared.
+
+Absorbed Brownian motion: Brownian motion killed when it hits a boundary; its transition kernel is a sub-probability kernel.
+
+Reflected Brownian motion: the absolute value of a Brownian motion, a Markov process on the half-line.
+
+Method of images: building absorbed densities on an interval by alternating reflections in both endpoints.
+
+Zero set: the random set of times at which the path is zero; closed, perfect, unbounded and Lebesgue-null.
+
+Perfect set: a closed set with no isolated points, hence uncountable.
+
+Quadratic variation: the limit of sums of squared increments along deterministic partitions with mesh tending to zero, equal to t for Brownian motion.
+
+Two-variation: the supremum of sums of squared increments over all partitions, infinite for a Brownian path.
+
+Mesh: the length of the largest cell of a partition.
+
+Dini derivatives: the lim sup and lim inf of the difference quotients from one side.
+
+Point of increase: a time t with a neighbourhood in which the path is at most its value at t before t and at least that value after t.
+
+Law of the iterated logarithm: the lim sup of W t over the square root of two t log log t equals one.
+
+Modulus of continuity: a function bounding the size of all increments over gaps up to delta; Lévy's exact modulus is the square root of two delta log of one over delta.
+
+Fast points: random exceptional times at which the iterated-logarithm bound fails and the modulus scale is attained.
+
+Discrete-monitoring bias: the underestimate of a path maximum or crossing probability when the path is seen only on a grid, of order the square root of the step.
+
+Brownian bridge correction: the exact probability of a crossing between two grid values, the exponential of minus two times the two distances to the barrier, over the step.
+
+Broadie–Glasserman–Kou shift: moving the barrier by beta times the square root of the step, beta about 0.5826, to remove the leading discrete-monitoring error.
+
+Part twenty: the whole topic in five lines.
+
+One. Blumenthal's zero-one law makes F zero plus trivial, so a Brownian path oscillates at once, hits every level, and is monotone nowhere.
+
+Two. The strong Markov property restarts the path at stopping times, by rounding up to dyadic times, and with symmetry it gives reflection: the running maximum has the law of the absolute value of B t, and passage times have infinite mean.
+
+Three. The sum of squared increments along deterministic partitions tends to t, in L two and almost surely for summable mesh, so the path has infinite variation, while its two-variation over all partitions is infinite.
+
+Four. Three independent small increments make differentiability impossible everywhere at once, and the scales are exact: square root of two t log log at each fixed time, square root of two delta log uniformly.
+
+Five. In simulation, a grid misses crossings with a bias of order the square root of delta t, the Brownian-bridge formula removes it exactly, and asymptotic laws can be plotted but never tested.

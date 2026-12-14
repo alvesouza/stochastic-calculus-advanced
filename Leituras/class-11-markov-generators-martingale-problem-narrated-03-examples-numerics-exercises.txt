@@ -1,0 +1,147 @@
+Class 11, Markov processes, generators and the martingale problem. Split file 3 of 4: worked examples, code and numerical verification, pitfalls and in-class exercises, parts nine to eleven.
+
+Part nine. Worked examples.
+
+Example 1, Le Gall sections 6.1 and 6.2: the resolvent and generator of Brownian motion. Problem: for real Brownian motion, compute R lambda f, then identify D of L and L.
+
+The method, three steps. One: R lambda f of x is the integral of r lambda of y minus x times f of y d y, with r lambda of z equal to the integral from zero to infinity of e to the minus lambda t times the Gaussian density two pi t to the minus one half times e to the minus z squared over two t, d t. Two: evaluate r lambda through the hitting time T a of a equal to the absolute value of z, whose density is a over the square root of two pi t cubed, times e to the minus a squared over two t, and whose Laplace transform is e to the minus a times root two lambda. Three: use D of L equal to the range of R lambda, and lambda minus L applied to R lambda equal to the identity, Proposition 6.12.
+
+Example 1, steps. Step one. Differentiate the Laplace transform in lambda: the expectation of T a times e to the minus lambda T a equals a over root two lambda, times e to the minus a root two lambda. Written with the density, the left side is the integral of t times e to the minus lambda t times a over root of two pi t cubed times e to the minus a squared over two t, d t, which is a times r lambda of a. Hence r lambda of z equals one over root two lambda, times e to the minus root two lambda times the absolute value of z.
+
+Step two. Take lambda equal to one half. Then h, equal to R one half f, is the integral of e to the minus the absolute value of y minus x, times f of y d y. Differentiate under the integral: h prime of x is the integral of the sign of y minus x times e to the minus the absolute value of y minus x times f of y d y. Differentiating again, the jump of the sign at y equal to x gives h second equals minus two f plus h.
+
+Step three. One half minus L applied to h equals f, so L h equals minus f plus one half h, which equals one half h second.
+
+Example 1, answer and interpretation. The answer: D of L is the set of twice continuously differentiable h on the real line with h and h second in C zero, and L h equals one half h second. The inclusion from left to right is the computation above. For the other inclusion: given such a g, put f equal to one half of g minus g second, and h equal to R one half f, which is in D of L. Then h minus g, second derivative, equals h minus g, with h minus g in C zero; the only such function is zero, so h equals g.
+
+In dimension two or more, only the inclusion of the set of twice differentiable h with h and the Laplacian of h in C zero into D of L is obtained this way, by Le Gall through Theorem 6.14.
+
+The interpretation. The resolvent kernel is the Green function of lambda minus one half the second derivative on the real line. R lambda f of x, which is the expectation from x of the integral from zero to infinity of e to the minus lambda t f of B t, is the expected discounted reward: the probabilistic solution of the ordinary differential equation lambda minus one half the second derivative, applied to u, equals f. That is class 12 in partial differential equation form.
+
+Example 2, Øksendal Example 7.4.2: the exit time from a ball. Problem: B is an n-dimensional Brownian motion started at a, with the norm of a less than R, and tau K its exit time from K, the open ball of radius R. Find the expectation of tau K.
+
+Steps. One: tau k, the minimum of k and tau K, is bounded. Take f in C two with compact support equal to the squared norm of x on the closed ball, so one half the Laplacian of f equals n there. Two: Dynkin gives the expectation of f of B at tau k equals the squared norm of a plus n times the expectation of tau k. Three: f of B at tau k is at most R squared, so the expectation of tau k is at most one over n times R squared minus the squared norm of a; by monotone convergence tau K is finite almost surely. Four: now the norm of B at tau K is R, and letting k tend to infinity, by bounded convergence, the expectation of tau K equals one over n times R squared minus the squared norm of a.
+
+Example 2 continued: recurrence and transience. For a starting point b with norm greater than R, will B ever hit K? Let sigma k be the exit time of the annulus A k, the set of x with norm between R and two to the k times R. Take f harmonic on A k: f of x equal to minus log of the norm of x when n equals two, and the norm of x to the power two minus n when n is greater than two. Let p k be the probability from b that the exit is through the inner sphere, of radius R, and q k equal to one minus p k. Dynkin gives the expectation of f of B at sigma k equal to f of b.
+
+For n equal to two: minus log R times p k, minus log R plus k log two, times q k, equals minus log of the norm of b. As k grows, the coefficient of q k grows without bound, which forces q k to tend to zero. So the probability from b of ever hitting K is one: recurrent.
+
+For n greater than two: p k times R to the two minus n, plus q k times two to the k R, to the two minus n, equals the norm of b to the two minus n. The second term vanishes as k grows, so the probability of ever hitting K is the limit of p k, which is the norm of b over R, to the power two minus n, which is less than one: transient.
+
+The interpretation: every quantity came from a function f with script A f known, n or zero, and the optional stopping theorem; no distributional computation was needed.
+
+Example 3: Ornstein–Uhlenbeck, generator and stationary law. Problem: d X equals minus kappa X d t plus sigma d B, with kappa equal to 1.5 and sigma equal to 0.7. Part a: verify that Q h f minus f, over h, converges to script A f at x equal to 0.8, for f equal to the sine function, with script A f equal to minus kappa x f prime plus one half sigma squared f second. Part b: derive the stationary law from the speed measure.
+
+Part a, method. Given X zero equal to x, X h is normal with mean x e to the minus kappa h and variance sigma squared over two kappa times one minus e to the minus two kappa h. Compute Q h f of x by 60-node Gauss–Hermite quadrature, so there is no Monte Carlo noise.
+
+Part a, answer. For h from two to the minus three down to two to the minus eleven, the error falls from 7.40 times ten to the minus two to 2.93 times ten to the minus four, halving with h; the fitted slope is 0.998. It is first order, because Q h f equals f plus h script A f plus h squared over two times script A squared f, plus order h cubed, for smooth f.
+
+Part b, the speed measure gives the normal law with variance sigma squared over two kappa. Step one: p prime of x equals the exponential of the integral from zero to x of two kappa z over sigma squared d z, which is e to the kappa x squared over sigma squared; so m of x equals two over sigma squared times e to the minus kappa x squared over sigma squared. Step two: the integral of m over the real line is finite, and plus and minus infinity are natural, since OU does not explode, so pi is proportional to m: the normal law with mean zero and variance sigma squared over two kappa, which is 0.1633. Step three, the check: one exact chain, thinned at spacing five over kappa, ten thousand draws, and a Kolmogorov–Smirnov test against that normal law gives p equal to 0.086, above 0.01. Step four, the cross-check with class 10: the variance of X t is sigma squared over two kappa times one minus e to the minus two kappa t, which tends to sigma squared over two kappa.
+
+The interpretation: scale makes the process a martingale; speed tells how long it lingers. Long-run occupation is proportional to speed.
+
+Example 4: CIR, the speed measure and the boundary at zero. Problem: d X equals kappa times theta minus X, d t, plus sigma root X d W, with kappa equal to 2, theta equal to 0.04, and sigma equal to 0.3. Find the stationary law and the behaviour at zero.
+
+Step one. Two b over sigma squared equals two kappa theta over sigma squared x, minus two kappa over sigma squared. So p prime of x is proportional to x to the minus two kappa theta over sigma squared times e to the two kappa x over sigma squared, and m of x is proportional to one over sigma squared x, times x to the two kappa theta over sigma squared, times e to the minus two kappa x over sigma squared, which is proportional to x to the power two kappa theta over sigma squared minus one, times e to the minus two kappa over sigma squared times x.
+
+Step two. That is a Gamma law with shape two kappa theta over sigma squared, equal to 1.7778, and rate two kappa over sigma squared, equal to 44.44; its mean is theta, 0.04.
+
+Step three, the boundary. p at zero plus is minus infinity if and only if two kappa theta over sigma squared is at least one. Here two kappa theta is 0.16 and sigma squared is 0.09, so zero is not reached: it is an entrance boundary.
+
+Example 4, check and interpretation. An exact chain with non-central chi-squared steps, spacing five over kappa, ten thousand draws, tested against the Gamma law: Kolmogorov–Smirnov p equal to 0.673. The Gamma density is integrable at zero even when two kappa theta over sigma squared is less than one, so the stationary law exists in both regimes; what changes is whether zero is visited, as a regular, instantaneously reflecting boundary, or not. The interpretation: the same parameter, two kappa theta over sigma squared, is at once the Gamma shape, half the squared Bessel dimension delta equal to four kappa theta over sigma squared from class 10, and the Feller condition.
+
+The figure plots the Gamma density with shape 1.78 and rate 44.4 on x from zero to 0.15: it starts at zero, rises steeply to a peak a little below theta, which is marked at 0.04, and then decays with a long right tail.
+
+Example 5, Le Gall Proposition 6.19: a two-state jump process. Problem: E is the two-point set zero and one; the jump rate from zero to one is alpha, and from one to zero is beta. Find L, Q t and the stationary law.
+
+Steps. One: by Proposition 6.19, L phi of x equals q of x times the sum over y different from x of Pi of x and y times phi of y minus phi of x. As a matrix, L has first row minus alpha, alpha, and second row beta, minus beta. Its domain is all bounded functions on E. Two: Q t equals the matrix exponential of t L, because on a finite state space Proposition 6.11 is a linear ordinary differential equation. The eigenvalues are zero and minus alpha plus beta, and they give Q t of zero and one equal to alpha over alpha plus beta, times one minus e to the minus alpha plus beta times t; and Q t of one and zero equal to beta over alpha plus beta, times the same factor. Three: stationary, pi L equals zero gives pi equal to beta over alpha plus beta at state zero, and alpha over alpha plus beta at state one.
+
+The interpretation: L of x and y is the derivative at time zero of the probability from x of being at y: the instantaneous rate. Holding times are exponential with rate q of x, Le Gall Proposition 6.20. The diffusion generator is the continuous-space analogue.
+
+Checklist for part nine. You should be able to compute the Brownian resolvent kernel and identify the generator's domain; compute the exit time from a ball and the recurrence and transience dichotomy by Dynkin; verify the OU generator by quadrature and derive its stationary law; derive the CIR Gamma law and classify zero; and solve the two-state chain.
+
+Part ten. Code, numerical verification and pitfalls.
+
+Code 1: the generator by exact transition and quadrature. In order. Set kappa to 1.5, sigma to 0.7 and the point x to 0.8. Take f as the sine and script A f as minus kappa y cosine y minus one half sigma squared sine y. Get 60 Gauss–Hermite nodes and weights for the weight e to the minus z squared over two. For a step h, compute the exact Gaussian mean x e to the minus kappa h and variance sigma squared times one minus e to the minus two kappa h, over two kappa; then Q h f of x is the weighted sum of f at the mean plus the standard deviation times each node, divided by root two pi. For h equal to two to the minus three down to two to the minus eleven, record the absolute value of Q h f minus f over h, minus script A f; fit the slope of log error on log h, which should be about one.
+
+The trap: there is no Monte Carlo, so the error is pure order h plus quadrature and rounding; for very small h the difference quotient loses digits, roughly ten to the minus sixteen over h, so drop those h and say so.
+
+The rules file uses the same routine with h only down to two to the minus nine, and notes that for CIR the same is done with scipy's scaled non-central chi-squared and numerical integration.
+
+Code 2: exit probability versus the scale function. In order. Take the interval from a equal to minus 0.5 to b equal to 0.8, step h equal to ten to the minus three, and ten thousand paths. Compute the scale function s of z as the integral from zero to z of e to the kappa y squared over sigma squared, by numerical quadrature, and the scale prediction s of b minus s of x zero, over s of b minus s of a. For the Monte Carlo, step every alive path by the exact OU transition. Between grid points, apply a Brownian-bridge crossing test: with old value x o and new value x n, the probability of having crossed level a in between is the exponential of minus two times x o minus a, times x n minus a, over sigma squared h; and of having crossed b, the exponential of minus two times b minus x o, times b minus x n, over sigma squared h. A path stops at a if x n is at most a or a uniform draw falls below the first probability, and at b similarly.
+
+Two notes. The bridge test removes the order root h bias of discrete monitoring, from class 05; the local volatility sigma is constant for OU. The full script is d11 nums dot py.
+
+Code 3: the stationary law from a long exact chain. In order. Set kappa to 2, theta to 0.04, sigma to 0.3. The speed measure gives a Gamma law with shape two kappa theta over sigma squared and rate two kappa over sigma squared. Use a thinning interval of five over kappa, so the lag correlation is about e to the minus five. Compute c and the degrees of freedom for the exact CIR transition from class 10. Starting from theta, take ten thousand exact steps, each a scaled non-central chi-squared draw with non-centrality the current value times e to the minus kappa times the interval, over c. Run a Kolmogorov–Smirnov test of the chain against the Gamma law with the given shape and scale one over rate; pass if p exceeds 0.01.
+
+The note: thinning at five over kappa makes successive draws nearly independent, with lag correlation e to the minus five, about 0.007, for CIR's mean; the Kolmogorov–Smirnov test assumes independence.
+
+Numerical verification: results, seed 11. Five checks, each with measured value and target.
+
+The OU generator, f equal to sine, x equal to 0.8: slope 0.998 over h from two to the minus three to two to the minus eleven; target one plus or minus 0.1.
+
+The OU stationary law, normal with variance 0.1633: Kolmogorov–Smirnov p equal to 0.086; target above 0.01.
+
+The CIR stationary law, Gamma with shape 1.778 and rate 44.44: p equal to 0.673; target above 0.01.
+
+The OU exit probability from x equal to zero, for the interval from minus 0.5 to 0.8: Monte Carlo 0.7400 with standard error 0.0044, against the scale value 0.7363; target within three standard errors.
+
+The OU exit probability from x equal to 0.4: Monte Carlo 0.5471 with standard error 0.0050, against 0.5469; within three standard errors.
+
+Two notes. The exit Monte Carlo uses exact OU steps with h equal to ten to the minus three, the bridge correction, and ten thousand paths; the z-scores are 0.85 and 0.04. And Dynkin for OU with f equal to x squared: the expectation from x of X t squared minus x squared equals the integral from zero to t of the expectation from x of script A f of X s, d s, an identity between closed forms, which is lab task 2.
+
+Numerical verification: how, and what can go wrong. Five points.
+
+Generators are tested by difference quotients of an exact transition, by quadrature, never by Monte Carlo: Monte Carlo noise of order n to the minus one half over h swamps the order h signal.
+
+Stationary laws: a single long chain is autocorrelated; thin it, or use batch means, before a Kolmogorov–Smirnov test. Burn-in from a fixed start matters when the chain is slow.
+
+Exit problems: discrete monitoring misses crossings, an order root h bias; use bridge corrections, and halve h once to show the remaining bias is below the standard error.
+
+Boundaries: Euler-type schemes for CIR can produce values at or below zero even when zero is an entrance boundary; exact transitions avoid this.
+
+The martingale problem: numerically, test that the expectation of M f at t minus M f at s, times g of X s, is zero within three standard errors, for several f and g. That is a direct check that a simulated law solves the martingale problem.
+
+Now the deck's four pitfalls.
+
+Pitfall one: the domain is part of the generator. The error is "f is twice differentiable, so f is in D of L". D of L is inside C zero of E: f of x equal to x squared is not in D of L for Brownian motion on the real line. Use C two c and localise, or work with the local martingale problem. The formula one half f second, with domain the f with f prime of zero equal to zero, which is reflection, or with f of zero equal to zero, which is killing, on the half-line, defines different processes. And Hille–Yosida requires all of: a dense domain, the positive maximum principle, and the range condition.
+
+Pitfall two: Dynkin with infinite expected time. The error is to apply Dynkin's formula to the hitting time of a level by one-dimensional Brownian motion. For Brownian motion from x positive, T zero is finite almost surely but its expectation is infinite, Øksendal Exercise 7.4. With f of x equal to x, "Dynkin" would give zero, which is the expectation of B at T zero, equal to x: false. Always apply Dynkin at tau minimum n, or at the exit of a bounded set, and justify the limit by dominated or monotone convergence, or uniform integrability.
+
+Pitfall three: a versus sigma, and the factor one half. The error is writing script A f as the sum of a i j times the second partials with no one half, or identifying sigma from the law. Script A is one half the sum of a i j second partials plus the sum of b i first partials, with a equal to sigma sigma transposed. Dropping the one half doubles the diffusion, and speed measures, m equal to two over sigma squared p prime, change by a factor two. The martingale problem identifies a only: sigma and sigma times an orthogonal matrix U give the same law, while strong-solution statements, which are pathwise, do depend on the choice of sigma.
+
+Pitfall four: stationarity and Markov properties. The error is "the integral of m is finite, so the normalised speed measure is the stationary law", without checking boundaries. If a boundary is exit, or regular with absorption, mass leaks out, and the stationary law may be the point mass at ell. Infinitesimal invariance, the integral of script A f against pi equal to zero, is needed on a core, not just on some functions. And Markov does not imply strong Markov, as in Motivation 3: Feller, or well-posedness, is what upgrades it.
+
+Checklist for part ten. You should be able to describe the three routines and their traps, quote the five measured checks, list the five numerical warnings, and state the four pitfalls.
+
+Part eleven. In-class exercises. Each is read as a question; pause and try it, then hear the answer.
+
+Exercise 1, Øksendal Exercise 7.1, parts a and b. Find the generators of: part a, the Ornstein–Uhlenbeck process d X t equals mu X t d t plus sigma d B t; and part b, geometric Brownian motion d X t equals r X t d t plus alpha X t d B t; on f in C two with compact support. For part b, compute script A f for f of x equal to x to the gamma, for x positive.
+
+Pause here and try it.
+
+The answer. Part a: script A f of x equals mu x f prime of x plus one half sigma squared f second of x, which matches Øksendal's answer key. Part b: script A f of x equals r x f prime of x plus one half alpha squared x squared f second of x. For f equal to x to the gamma: script A f equals gamma x to the gamma times r plus one half alpha squared times gamma minus one. So script A of x to the gamma is zero if and only if gamma is zero or gamma equals gamma one, which is one minus two r over alpha squared. Then x to the gamma one is the scale function of geometric Brownian motion; compare class 10, Example 4, where p was proportional to x to the one minus two mu over nu squared.
+
+Exercise 2, Øksendal Exercise 7.4. Let B x be one-dimensional Brownian motion started at x positive, and tau the first positive time at which B x equals zero. Part a: prove tau is finite almost surely for all x positive. Part b: prove the expectation of tau is infinite for all x positive. The hint: Example 2, with the interval from zero to k in place of the ball or annulus.
+
+Pause here and try it.
+
+The answer. Let tau k be the exit time of the interval from zero to k, with k greater than x; its expectation is finite, by a bound of the Example 2 type. Part a: Dynkin with f of y equal to y, for which script A f is zero, gives x equals k times the probability from x that B at tau k equals k. So the probability of hitting zero before k is one minus x over k, which tends to one: tau is finite almost surely. Part b: Dynkin with f of y equal to y squared, for which script A f is one, gives the expectation of tau k equals the expectation of B at tau k squared minus x squared, which is k squared times x over k minus x squared, that is, k x minus x squared. Since tau is at least tau k, the expectation of tau is at least k x minus x squared, which tends to infinity. The lesson: recurrent but null. This is the example of pitfall two.
+
+Exercise 3, Øksendal Exercise 7.9, part b. Let d X t equal r X t d t plus alpha X t d B t, with X zero equal to x positive and r less than one half alpha squared, so X t tends to zero almost surely. For x less than R, show that the probability that X ever hits R is p equal to x over R, to the power gamma one, where gamma one is one minus two r over alpha squared. The hint: Dynkin with f of x equal to x to the gamma one on the interval from rho to R, then let rho decrease to zero.
+
+Pause here and try it.
+
+The answer. Step one: script A of x to the gamma one is zero, by Exercise 1. Let tau rho be the exit time of the interval from rho to R, with rho between zero and x; its expectation is finite, because the interval is bounded and the diffusion is non-degenerate there. Step two: Dynkin gives x to the gamma one equals R to the gamma one times the probability that X at tau rho equals R, plus rho to the gamma one times the probability that X at tau rho equals rho. Step three: gamma one is positive, so rho to the gamma one tends to zero; and the event that X at tau rho equals R increases to the event that X hits R, as rho decreases to zero, because X never hits zero. Hence p equals x over R to the gamma one. The check: as r increases to one half alpha squared, gamma one tends to zero and p tends to one, the recurrent case three of class 10, Example 4.
+
+Exercise 4: the resolvent of the Poisson process. Let N be a Poisson process of rate q on the nonnegative integers, or on all integers, with L f of x equal to q times f of x plus one minus f of x. Part one: compute R lambda f of x explicitly. Part two: check that lambda minus L applied to R lambda f equals f.
+
+Pause here and try it.
+
+The answer. Part one: Q t f of x equals the sum over k from zero of e to the minus q t times q t to the k over k factorial, times f of x plus k. And the integral from zero to infinity of e to the minus lambda plus q times t, times q t to the k over k factorial, d t, equals q to the k over lambda plus q to the k plus one. So R lambda f of x equals the sum over k from zero of q to the k over lambda plus q to the k plus one, times f of x plus k.
+
+Part two: lambda plus q times R lambda f of x, minus q times R lambda f of x plus one, equals the sum over k from zero of q over lambda plus q, to the k, times f of x plus k, minus the sum over k from zero of q over lambda plus q, to the k plus one, times f of x plus k plus one. Every term of the second sum cancels a term of the first, except the k equal to zero term of the first, which is f of x. Since lambda minus L applied to u equals lambda plus q times u of x minus q times u of x plus one, this says lambda minus L applied to R lambda f equals f.
+
+The remark: a geometric sum over jumps, the discrete analogue of the Brownian kernel one over root two lambda times e to the minus root two lambda times the absolute value of z.
+
+Checklist for part eleven. You should be able to solve all four exercises without notes.

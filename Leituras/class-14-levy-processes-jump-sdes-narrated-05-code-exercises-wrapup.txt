@@ -1,0 +1,139 @@
+Class 14, Lévy processes, Poisson random measures and stochastic differential equations with jumps, split file 5: parts ten to twelve, code and numerical verification, in-class exercises and wrap-up.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part ten. Code and numerical verification.
+
+The deck has three code frames. The code is not read; each frame is described as an order of operations.
+
+Code one: exact variance gamma and normal inverse Gaussian, and the empirical characteristic function. Seed the generator with 14. Take 20 values of u evenly spaced from 1 to 20. Set sigma to 0.2, kappa to 0.3, theta to minus 0.1, t to one, and the sample size to 250,000. Draw the gamma clock G with shape t over kappa and scale kappa, so its mean is t and its variance kappa t. Form X as theta G plus sigma times the square root of G times a standard normal: Brownian motion with drift, evaluated at the random time G. Compute the exact characteristic function at each u from the variance gamma formula. Compute the cosine and the sine of u times X for every u and every draw. Count the values of u where the sample mean of the cosine differs from the real part of the exact function by more than three standard errors, and likewise for the sine and the imaginary part; each standard error is the sample standard deviation of the cosine, or of the sine, over the square root of the sample size. For the normal inverse Gaussian, set alpha to 15, beta to minus 3, delta to 0.5, compute gamma as the square root of alpha squared minus beta squared, draw the inverse Gaussian clock T from the Wald distribution with mean delta t over gamma and shape delta squared t squared, and form beta T plus the square root of T times a standard normal, with mu equal to zero. The trap: use separate standard errors for the real and imaginary parts, from the sample variances of the cosine and the sine.
+
+The rules file's code pattern does the same for variance gamma with other settings: seed 41, 400,000 draws, theta minus 0.15, sigma 0.25, kappa 0.3, and 20 values of u from minus 10 to 10, with a single scale for the error of each component, the square root of one minus the squared modulus of the characteristic function, over the sample size, and a tolerance of three times the square root of two times that scale. The deck's settings are the ones behind the numbers in this class.
+
+Code two: small jumps, dropped or replaced by a Gaussian. Set C to 1, M to 5, Y to 1.2, and the number of draws P to ten to the five. One side of the Lévy density is C times e to the minus M x, over x to the power one plus Y. For each epsilon in 0.1, 0.05, 0.02 and 0.01, do six things. One: compute by quadrature the rate of jumps above epsilon on one side, the integral of the density from epsilon to infinity. Two: build a numerical inverse distribution function of jump sizes, on a geometric grid of 4000 points from epsilon to 20, by cumulative midpoint sums of the density, normalised to end at one. Three: for each path, draw a Poisson number of jumps with mean two times that rate times t, for both sides. Four: draw the sizes by interpolating uniform numbers through the inverse distribution function, and attach a random sign, plus or minus. Five: sum the jumps path by path. Six: compute sigma squared of epsilon, two times the integral from zero to epsilon of x squared times the density, the variance of the small jumps. Then compare two samples with the reference law by the Kolmogorov–Smirnov distance: the big-jump sums alone, with the small jumps dropped, and the big-jump sums plus a Gaussian with variance sigma squared of epsilon times t, the Asmussen–Rosiński replacement.
+
+Two notes on code two. The reference distribution function is obtained by Gil-Pelaez inversion of the characteristic function phi of u equal to the exponential of t C Gamma of minus Y, times the bracket M minus i u to the power Y, plus M plus i u to the power Y, minus two M to the power Y. The full script is d14 nums. And because nu is symmetric, no compensating drift is needed for the truncated part.
+
+Code three: Euler with jumps, and its exact weak error. Set mu to 0.05, sigma to 0.2, lambda to 1, m to minus 0.1, s to 0.15, and T to 1. Compute kappa, the expectation of e to the Y minus one, as e to the m plus s squared over two, minus one. Take the numbers of steps n equal to 2, 4, 8, 16, 32 and 64. The exact mean of X T, with X zero equal to one, is e to the quantity mu plus lambda kappa, times T. The Euler scheme's mean, for the recursion in which X at step k plus one equals X at step k times one plus mu h plus sigma Delta W plus Delta J, is one plus mu plus lambda kappa, times T over n, all to the power n. Fit the slope of the logarithm of the absolute difference against the logarithm of the step T over n: that is the weak order. Then check the scheme's mean by Monte Carlo at n equal to 8 with ten to the five paths: start all paths at one, with h equal to T over 8; at each step, draw a Poisson number of jumps with mean lambda h for each path, sum e to the m plus s times a standard normal, minus one, over that path's jumps, and multiply each path by one plus mu h plus sigma times the square root of h times a standard normal plus the jump sum. The trap: update with the old state, then add the jump.
+
+The note on code three. The scheme's mean is exact because the factors one plus mu h plus sigma Delta W k plus Delta J k are independent with mean one plus mu plus lambda kappa, times h.
+
+Numerical verification: results, seed 14. The deck's table has four rows, each with values at epsilon equal to 0.10, 0.05, 0.02 and 0.01.
+
+Row one, the rate of jumps with absolute size at least epsilon: 9.5, 33.8, 138.5, and 359.2.
+
+Row two, sigma squared of epsilon, the integral over the absolute value of x less than epsilon of x squared nu of d x: 0.3207, 0.2042, 0.1046, and 0.0614.
+
+Row three, the Kolmogorov–Smirnov distance with the small jumps dropped: 0.0873, 0.0483, 0.0245, and 0.0141.
+
+Row four, the Kolmogorov–Smirnov distance with the Gaussian replacement: 0.0021, 0.0015, 0.0035, and 0.0016.
+
+Three readings.
+
+First. The model is symmetric CGMY with C equal to 1, M equal to 5, Y equal to 1.2, t equal to 1, and ten to the five draws. With the replacement, the distance sits at the sampling floor, about 1.36 over the square root of ten to the five, which is 0.0043, at the 5 per cent level. Dropping is biased: of the total variance, 0.6425, the amount sigma squared of epsilon is missed.
+
+Second, Euler with jumps. The weak errors run from 2.98 times ten to the minus four at n equal to 2, down to 9.21 times ten to the minus six at n equal to 64. The fitted order is 1.003. The scheme's mean at n equal to 8: Monte Carlo 0.96588, with standard error 0.00080, against the exact 0.96560.
+
+Third. Variance gamma and normal inverse Gaussian, empirical characteristic function: 0 of 40 comparisons outside three standard errors for each; example two.
+
+Numerical verification: how to test Lévy models, and the threats. Six points.
+
+Characteristic-function tests are the natural test for Lévy laws: the exponent is known even when the density is not. Use separate standard errors for the real and imaginary parts, and expect about 0.3 per cent of comparisons outside three standard errors by chance.
+
+Reference distribution functions by Fourier inversion, Gil-Pelaez: check the truncation of the integral in u and the grid. Here the absolute value of phi of u is less than ten to the minus 70 for u greater than 40.
+
+Small-jump truncation: dropping changes the variance and the kurtosis. Replacing by a Gaussian is justified when sigma of epsilon over epsilon tends to infinity, the Asmussen–Rosiński condition, which is true for Y positive.
+
+The inverse distribution function of jump sizes on a grid: the upper cut-off, here 20, must make the omitted tail mass negligible.
+
+Weak errors from Monte Carlo need a number of paths proportional to h to the minus two. Prefer exact moments where the scheme allows it.
+
+Heavy tails, stable with alpha less than two: sample means and standard errors do not exist; the mean fails for alpha at most one, and the variance for alpha less than two.
+
+Checklist for part ten. You should be able to describe the order of operations of the subordination sampler and its characteristic-function test, of the small-jump experiment, and of the exact and Monte Carlo weak-error study; recite the four rows of the CGMY table and the Euler numbers; and name the six testing points.
+
+Part eleven. In-class exercises. Each exercise is read as a question; then pause and try it; then the answer follows.
+
+Exercise one, Applebaum Exercise 1.3.4.
+
+If X is a Lévy process with characteristics b, A, nu, show that minus X is a Lévy process with characteristics minus b, A, nu tilde, where nu tilde of a set B is nu of minus B. Show also that X t plus t c is a Lévy process for each vector c, and find its characteristics.
+
+Pause here and try it.
+
+The answer. Conditions L1 to L3 are preserved by the map from x to minus x, and by adding a deterministic continuous function linear in t.
+
+The expectation of e to the i times the inner product of u and minus X t equals e to the t eta of minus u. And eta of minus u equals i times the inner product of minus b and u, minus one half the inner product of u and A u, plus the integral of e to the i times the inner product of u and minus y, minus one, minus i times the inner product of u and minus y times the indicator of the unit ball at y, against nu of d y. The substitution of minus y for y, with the unit ball symmetric, turns the integral into the same integrand against nu tilde of d y. So the characteristics are minus b, A, nu tilde.
+
+For X t plus t c, the symbol is eta of u plus i times the inner product of c and u, so the characteristics are b plus c, A, nu.
+
+Exercise two, Applebaum Exercise 2.4.18.
+
+Show that an alpha-stable Lévy process, with alpha between zero and two and Lévy density c plus times the indicator that y is positive plus c minus times the indicator that y is negative, times the absolute value of y to the power minus one minus alpha, has a finite mean if alpha is between one and two, and an infinite mean otherwise. The hint: by the Lévy–Itô decomposition, only the big-jump part can fail to be integrable.
+
+Pause here and try it.
+
+The answer, in three steps. Step one: X t equals b t, plus the integral over the absolute value of y less than one of y against N tilde of t and d y, plus the integral over the absolute value of y at least one of y against N of t and d y. The first two terms are in L 2.
+
+Step two: the last term is compound Poisson with jump law proportional to nu restricted to the set where the absolute value of y is at least one. By Theorem 2.3.8, part two, it is integrable if and only if the integral over that set of the absolute value of y, nu of d y, is finite. That integral equals c plus plus c minus, times the integral from one to infinity of y to the minus alpha, d y, which is finite if and only if alpha is greater than one.
+
+Step three: for alpha at most one, with c plus plus c minus positive, the big-jump part is not integrable while the rest is. A sum of an integrable and a non-integrable variable is non-integrable, so the expectation of the absolute value of X t is infinite.
+
+The general rule. The expectation of the absolute value of X t to the power p is finite if and only if the integral over the absolute value of y at least one of the absolute value of y to the p, nu of d y, is finite. Moments are decided by the big jumps only.
+
+Exercise three: how much variance do the small jumps carry?
+
+For a one-sided stable Lévy density, c times y to the power minus one minus alpha on y positive, with alpha between zero and two: first, compute sigma squared of epsilon, the integral from zero to epsilon of y squared nu of d y, and the rate nu of the half-line from epsilon to infinity. Second, show that sigma of epsilon over epsilon tends to infinity as epsilon decreases to zero, and explain why this supports the Gaussian replacement.
+
+Pause here and try it.
+
+The answer. Sigma squared of epsilon equals c times the integral from zero to epsilon of y to the one minus alpha, d y, which is c epsilon to the two minus alpha, over two minus alpha. The rate is c times the integral from epsilon to infinity of y to the minus one minus alpha, d y, which is c epsilon to the minus alpha, over alpha.
+
+So sigma of epsilon over epsilon equals the square root of c over two minus alpha, times epsilon to the minus alpha over two, which tends to infinity.
+
+Why it matters. The small-jump martingale is a sum of very many jumps, each of size at most epsilon, which is much smaller than sigma of epsilon. A Lindeberg-type central limit theorem makes it approximately normal with mean zero and variance sigma squared of epsilon times t. That is Asmussen–Rosiński's condition.
+
+The cost. The number of simulated jumps grows like epsilon to the minus alpha, while the replacement error shrinks. That is the trade-off measured in the lab: for CGMY, the rate grows from 9.5 to 359 as epsilon goes from 0.1 to 0.01.
+
+Exercise four: the jump Euler scheme's mean, exactly.
+
+For d X t equals X before t, times the sum mu d t plus sigma d W t plus d J t, where J t is the sum for i up to N t of e to the Y i minus one, N is Poisson with rate lambda, and Y i is normal with mean m and variance s squared: first, show that the expectation of X T equals X zero times e to the quantity mu plus lambda kappa, times T, with kappa equal to e to the m plus s squared over two, minus one. Second, show that the Euler mean is X zero times one plus mu plus lambda kappa, times h, to the power n, with h equal to T over n, and find the weak order for f of x equal to x.
+
+Pause here and try it.
+
+The answer, part one. X equals X zero times the stochastic exponential of Z, with Z t equal to mu t plus sigma W t plus J t. Take expectations in X t equals X zero plus the integral from zero to t of X before s, d Z s, and use that the integral of X before s against sigma d W plus d J minus lambda kappa d s is a martingale. Then m of t, the expectation of X t, solves m prime equals mu plus lambda kappa, times m. So m of T is X zero times e to the quantity mu plus lambda kappa, times T.
+
+Answer, part two. The Euler factors one plus mu h plus sigma Delta W k plus Delta J k are independent, with mean one plus mu plus lambda kappa, times h, since the expectation of Delta J k is lambda h kappa. So the Euler mean is X zero times one plus c h, to the power n, with c equal to mu plus lambda kappa. As in class 10, e to the c T minus one plus c h to the power n equals one half c squared T e to the c T times h, plus terms of order h squared. So the weak order is one.
+
+The numbers. Mu is 0.05 and lambda kappa is minus 0.084926, so c is minus 0.034926. The fitted order is 1.003, from the numerical verification.
+
+Checklist for part eleven. You should be able to compute the characteristics of minus X and of X plus a linear drift, decide the integrability of stable laws from the big jumps, compute the small-jump variance and rate of a stable density and argue for the Gaussian replacement, and derive the exact mean and the weak order of the jump Euler scheme.
+
+Part twelve. Wrap-up: the lab, the summary, and the next class.
+
+Lab 14, in the folder Labs, lab-14-levy-processes-jump-sdes: subordination, small-jump approximation, and Euler with jumps. Three tasks and an extra check.
+
+Task a. Variance gamma, with sigma equal to 0.2, variance rate 0.3, and theta equal to minus 0.1, and normal inverse Gaussian, with alpha equal to 15, beta equal to minus 3 and delta equal to 0.5, by exact subordination with ten to the six draws. The empirical characteristic function must be within three standard errors of the exponent at 20 values of u, with at most 2 of the 80 comparisons outside. The lab frame writes the variance rate of the clock with the letter nu, equal to 0.3; it is the same number the rest of the deck calls kappa.
+
+Task b. Symmetric CGMY, with C equal to 1, M equal to 5 and Y equal to 1.2. At every epsilon in 0.1, 0.05, 0.02 and 0.01, the Kolmogorov–Smirnov distance with the Gaussian replacement must be smaller than the distance with the small jumps dropped, with ten to the five draws.
+
+Task c. Euler with jumps: a fitted weak order of one, plus or minus 0.15, and the Monte Carlo mean of the scheme within three standard errors of its exact mean.
+
+Plus: Itô's formula with jumps checked pathwise on the logarithm of X T.
+
+The summary, six points.
+
+One. Lévy processes correspond to infinitely divisible laws, which correspond to triplets b, A, nu; the characteristic function of X t is e to the t eta of u.
+
+Two. The jump measure is a Poisson random measure with intensity d t times nu, and compensated integrals satisfy the L 2 isometry.
+
+Three. Lévy–Itô: drift, plus Brownian motion, plus compensated small jumps, an L 2 limit, plus compound Poisson big jumps. A continuous Lévy process is a Brownian motion with drift.
+
+Four. Subordination gives exact simulation, of variance gamma and normal inverse Gaussian; stable and tempered stable laws model small-jump behaviour.
+
+Five. Itô's formula with jumps is continuous Itô, plus jump bookkeeping, plus the compensator of the Taylor remainder. The Doléans-Dade exponential solves d Z equals Z before t d Y. The Esscher transform tilts nu by e to the theta y, never sigma.
+
+Six. Stochastic differential equations with jumps: Picard iteration with the N tilde isometry, and interlacing for the big jumps.
+
+The next class, class 15: frontiers. Malliavin calculus: Wiener chaos, the Malliavin derivative, the Skorokhod integral, and the proof of Clark–Ocone deferred from class 09. Rough paths: integrating against paths too rough for Young integration; Lévy area, Itô against Stratonovich lifts, and Wong–Zakai. Fractional Brownian motion: a Gaussian process with stationary increments that is not a semimartingale when its Hurst index H differs from one half. G-expectation: volatility uncertainty and the G-heat equation. Today's lesson carried forward: the semimartingale class is large, but it is not everything, and the next class looks past it.
+
+Checklist for part twelve. You should be able to list the lab tasks with their targets, recite the six summary points, and say what class 15 looks past.

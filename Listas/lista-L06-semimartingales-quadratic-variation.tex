@@ -1,0 +1,725 @@
+% =============================================================================
+% L06 --- Local martingales, quadratic variation and continuous semimartingales: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L06-semimartingales-quadratic-variation.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L06-semimartingales-quadratic-variation-gabarito
+%                         "\def\buildkey{}\input{lista-L06-semimartingales-quadratic-variation.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L06-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L06 --- Local martingales, quadratic variation and continuous semimartingales}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L06\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\M}{\mathscr M}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Ten exercises on Class 06 (\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md},
+deck \texttt{Aula/}\allowbreak\texttt{class-06/}\allowbreak\texttt{class-06-semimartingales-quadratic-variation.tex}): localisation, when a local
+martingale is a true martingale, finite-variation continuous local martingales are constant, the bracket as a bilinear
+form and the Kunita--Watanabe inequality, Gaussian martingales, $L^2$-bounded martingales and $E M_\infty^2=E\br{M}_\infty$,
+continuous semimartingales and the uniqueness of their decomposition, the convergence set $\{\br{M}_\infty<\infty\}$, the
+Lenglart inequality, and the strict local martingale $1/|B|$ in dimension three. Eight are book exercises (Le Gall,
+\textit{Brownian Motion, Martingales, and Stochastic Calculus}; Karatzas--Shreve, \textit{Brownian Motion and Stochastic
+Calculus}, 2nd ed.), reproduced verbatim after a source line; anything a statement refers to follows it in a
+\emph{Referenced material} block. Two (Questions~7 and~10) are original and marked as such. Stochastic integrals and
+It\^o's formula are \emph{not} used (Classes 07--08); Question~10 takes the one consequence of It\^o's formula it needs as
+given, as the rule file does. Difficulty: Questions 1--3 basic, 4--8 medium, 9--10 hard. Solutions are written as full
+proofs; every number in the answer key is reproduced by \texttt{Listas/check/L06-check.py} (closed forms, quadrature and
+seeded simulation). Show every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{Multiplying a local martingale by an $\F_0$-measurable variable.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, GTM 274, Springer 2016, Ch.~4,
+Exercise 4.22, printed p.~91 [PDF p.~104]; no answer in the book. Basic.}
+\emph{In the following exercises, processes are defined on a probability space $(\Omega,\mathscr F,P)$ equipped with a complete
+filtration $(\mathscr F_t)_{t\in[0,\infty]}$.}
+
+\textbf{Exercise 4.22} Let $U$ be an $\mathscr F_0$-measurable real random variable, and let $M$ be a continuous local martingale.
+Show that the process $N_t=UM_t$ is a continuous local martingale. (\emph{This result was used in the construction of the
+quadratic variation of a continuous local martingale.})
+\begin{refmaterial}
+LG, p.~76 [PDF p.~89]: ``\textbf{Definition 4.6} An adapted process $M=(M_t)_{t\ge0}$ with continuous sample paths and such
+that $M_0=0$ a.s.\ is called a \emph{continuous local martingale} if there exists a nondecreasing sequence $(T_n)_{n\ge0}$ of
+stopping times such that $T_n\uparrow\infty$ (i.e.\ $T_n(\omega)\uparrow\infty$ for every $\omega$) and, for every $n$, the stopped
+process $M^{T_n}$ is a uniformly integrable martingale. More generally, when we do not assume that $M_0=0$ a.s., we say that
+$M$ is a continuous local martingale if the process $N_t=M_t-M_0$ is a continuous local martingale. In all cases, we say
+that the sequence of stopping times $(T_n)$ \emph{reduces} $M$ if $T_n\uparrow\infty$ and, for every $n$, the stopped process
+$M^{T_n}$ is a uniformly integrable martingale.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $M_t=M_0+L_t$ with $L$ a continuous local martingale, $L_0=0$, reduced by $(T_n)$ (Definition 4.6).
+\item $S_n:=0$ on $\{|U|>n\}$ and $S_n:=+\infty$ on $\{|U|\le n\}$; $U_n:=U\ind_{\{|U|\le n\}}$, so $|U_n|\le n$.
+\end{notacao}
+\passo{1 --- reduction to $M_0=0$}{$N_t-N_0=U(M_t-M_0)=UL_t$, so by Definition 4.6 it suffices to show that $UL$ is a continuous
+local martingale started at $0$. It is adapted ($U\in\F_0\subseteq\F_t$) and has continuous paths.}
+\passo{2 --- $S_n$ is a stopping time and $S_n\uparrow\infty$}{$\{S_n\le t\}=\{|U|>n\}\in\F_0\subseteq\F_t$ for every $t$. The
+sequence is nondecreasing and, since $U(\omega)$ is finite, $S_n(\omega)=\infty$ as soon as $n\ge|U(\omega)|$. Hence
+$\tau_n:=T_n\wedge S_n$ is a nondecreasing sequence of stopping times with $\tau_n\uparrow\infty$ for every $\omega$.}
+\passo{3 --- the stopped process}{On $\{|U|>n\}$, $\tau_n=0$ and $(UL)^{\tau_n}_t=UL_0=0$; on $\{|U|\le n\}$,
+$(UL)^{\tau_n}_t=UL_{t\wedge T_n}$. In both cases
+\[
+(UL)^{\tau_n}_t=U_n\,L^{T_n}_t .
+\]}
+\passo{4 --- a bounded $\F_0$-factor preserves UI martingales}{$|U_nL^{T_n}_t|\le n|L^{T_n}_t|$, so the family
+$\{U_nL^{T_n}_t\}_{t\ge0}$ is integrable and uniformly integrable because $\{L^{T_n}_t\}_t$ is. For $s<t$, taking out what is
+known ($U_n$ is bounded and $\F_0\subseteq\F_s$-measurable),
+$E[U_nL^{T_n}_t\mid\F_s]=U_nE[L^{T_n}_t\mid\F_s]=U_nL^{T_n}_s$. So $(UL)^{\tau_n}$ is a uniformly integrable martingale.}
+\passo{5 --- answer}{$(\tau_n)$ reduces $UL$, so $N=UM$ is a continuous local martingale. No integrability of $U$ is needed;
+if $E|U|=\infty$, $N=UB$ ($B$ a Brownian motion) is a continuous local martingale that is not a martingale (LG Remark (ii)
+after Definition 4.6). In the construction of $\br{M}$ this is applied with $U=M_{t_{i}}$ to the increments
+$M_{t\wedge t_{i+1}}-M_{t\wedge t_i}$.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Local martingales''; deck, ``Examples of continuous local
+martingales''; LG \S4.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Zero bracket forces zero; finite-variation continuous local martingales vanish.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., GTM 113, Springer 1991
+(corrected printing 1996), Ch.~1, \S1.5, Problem 5.12, printed p.~35 [PDF p.~58], and Exercise 5.21, printed p.~37
+[PDF p.~60]; solution of 5.12 in the book, \S1.6, printed p.~44 [PDF p.~67]; none for 5.21. Basic.}
+\textbf{5.12 Problem.} Let $X$ be in $\M_2^c$, and $T$ be a stopping time of $\{\mathscr F_t\}$. If $\br{X}_T=0$, a.s.\ $P$, then we have
+$P[X_{T\wedge t}=0;\ \forall\,0\le t<\infty]=1$.
+
+\textbf{5.21 Exercise.} Employ the localization technique used in the solution of Problem 5.17 to establish the following
+extension of Problem 5.12: If $X\in\M^{c,\mathrm{loc}}$ and for some stopping time $T$ of $\{\mathscr F_t\}$ we have $\br{X}_T=0$
+a.s.\ $P$, then $P[X_{T\wedge t}=0;\ \forall\,0\le t<\infty]=1$. In particular, every $X\in\M^{c,\mathrm{loc}}$ of bounded first
+variation is identically equal to zero.
+\begin{refmaterial}
+KS \S1.5, p.~30 [PDF p.~53]: ``Throughout this section, we have a fixed probability space $(\Omega,\mathscr F,P)$ and a filtration
+$\{\mathscr F_t\}$ which satisfies the usual conditions (Definition 2.25).'' ``\textbf{5.1 Definition.} Let $X=\{X_t,\mathscr F_t;
+0\le t<\infty\}$ be a right-continuous martingale. We say that $X$ is \emph{square-integrable} if $EX_t^2<\infty$ for every
+$t\ge0$. If, in addition, $X_0=0$ a.s., we write $X\in\M_2$ (or $X\in\M_2^c$, if $X$ is also continuous).'' P.~31 [PDF
+p.~54]: ``\textbf{5.3 Definition.} For $X\in\M_2$, we define the \emph{quadratic variation} of $X$ to be the process
+$\br{X}_t\triangleq A_t$, where $A$ is the natural increasing process in the Doob--Meyer decomposition of $X^2$. In other words,
+$\br{X}$ is that unique (up to indistinguishability) adapted, natural increasing process, for which $\br{X}_0=0$ a.s.\ and
+$X^2-\br{X}$ is a martingale.'' P.~36 [PDF p.~59]: ``\textbf{5.15 Definition.} Let $X=\{X_t,\mathscr F_t;0\le t<\infty\}$ be a
+(continuous) process with $X_0=0$ a.s. If there exists a nondecreasing sequence $\{T_n\}_{n=1}^\infty$ of stopping times of
+$\{\mathscr F_t\}$, such that $\{X_t^{(n)}\triangleq X_{t\wedge T_n},\mathscr F_t;0\le t<\infty\}$ is a martingale for each $n\ge1$ and
+$P[\lim_{n\to\infty}T_n=\infty]=1$, then we say that $X$ is a (continuous) \emph{local martingale} and write $X\in\M^{\mathrm{loc}}$
+(respectively, $X\in\M^{c,\mathrm{loc}}$ if $X$ is continuous).'' ``\textbf{5.17 Problem.} Let $X,Y$ be in $\M^{c,\mathrm{loc}}$.
+Then there is a unique (up to indistinguishability) adapted, continuous process of bounded variation $\br{X,Y}$ satisfying
+$\br{X,Y}_0=0$ a.s.\ $P$, such that $XY-\br{X,Y}\in\M^{c,\mathrm{loc}}$. If $X=Y$, we write $\br{X}=\br{X,X}$, and this process is
+nondecreasing.'' Solution of 5.17, pp.~44--45 [PDF pp.~67--68]: ``There are sequences $\{S_n\}$, $\{T_n\}$ of stopping times such
+that $S_n\uparrow\infty$, $T_n\uparrow\infty$, and $X_t^{(n)}\triangleq X_{t\wedge S_n}$, $Y_t^{(n)}\triangleq Y_{t\wedge T_n}$ are
+$\{\mathscr F_t\}$-martingales. Define $R_n\triangleq S_n\wedge T_n\wedge\inf\{t\ge0:|X_t|=n\text{ or }|Y_t|=n\}$, and set
+$\tilde X^{(n)}_t=X_{t\wedge R_n}$, $\tilde Y^{(n)}_t=Y_{t\wedge R_n}$. Note that $R_n\uparrow\infty$ a.s. Since
+$\tilde X^{(n)}_t=X^{(n)}_{t\wedge R_n}$, and likewise for $\tilde Y^{(n)}$, these processes are also $\{\mathscr F_t\}$-martingales
+(Problem 3.24), and are in $\M_2^c$ because they are bounded. [\dots] We can thus decree $\br{X}_t\triangleq\br{\tilde X^{(n)}}_t$
+whenever $t\le R_n$ and be assured that $\br{X}$ is well defined.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $R_n$, $\tilde X^{(n)}=X^{R_n}$ as in the solution of 5.17 (with $Y=X$); by construction $\br{X}_{t\wedge R_n}=\br{\tilde X^{(n)}}_t$.
+\item $V_t:=$ total variation of $s\mapsto X_s$ on $[0,t]$ (finite, continuous and adapted when $X$ is continuous of bounded variation).
+\end{notacao}
+\passo{1 --- 5.12}{$\br{X}$ is nondecreasing with $\br{X}_0=0$, so $\br{X}_T=0$ forces $\br{X}_{T\wedge t}=0$ for all $t$, a.s.
+$X^2-\br{X}$ is a continuous martingale, so optional sampling at the bounded stopping time $T\wedge t$ gives
+\[
+EX_{T\wedge t}^2=E\br{X}_{T\wedge t}+E[X_0^2-\br{X}_0]=0 .
+\]
+Hence $X_{T\wedge t}=0$ a.s.\ for each fixed $t$; intersecting over rational $t$ and using continuity of paths,
+$P[X_{T\wedge t}=0\ \forall t]=1$. This is the book's argument.}
+\passo{2 --- 5.21, localisation}{Let $X\in\M^{c,\mathrm{loc}}$ with $\br{X}_T=0$. Each $\tilde X^{(n)}=X^{R_n}$ is a bounded
+continuous martingale, so $\tilde X^{(n)}\in\M_2^c$, and $\br{\tilde X^{(n)}}_T=\br{X}_{T\wedge R_n}=0$ a.s. By Step~1 applied to
+$\tilde X^{(n)}$, a.s.\ $X_{T\wedge R_n\wedge t}=0$ for all $t$. Since $R_n\uparrow\infty$ a.s., a.s.\ $X_{T\wedge t}=0$ for all
+$t$ (take $n$ with $R_n(\omega)>t$; countable union of null sets).}
+\passo{3 --- 5.21, bounded variation $\Rightarrow\br{X}=0$}{Let $Q_n:=R_n\wedge\inf\{t:V_t\ge n\}$ (a stopping time: hitting time
+of a closed set by a continuous adapted process), $Q_n\uparrow\infty$, and $Z:=X^{Q_n}\in\M_2^c$, with $|Z|\le n$ and total
+variation $\le n$. For a partition $\Pi$ of $[0,t]$,
+\[
+V^{(2)}_t(\Pi)(Z)=\sum_k(Z_{t_k}-Z_{t_{k-1}})^2\le\max_k|Z_{t_k}-Z_{t_{k-1}}|\sum_k|Z_{t_k}-Z_{t_{k-1}}|\le n\max_k|Z_{t_k}-Z_{t_{k-1}}|\longrightarrow0
+\]
+a.s.\ as $\|\Pi\|\to0$, by uniform continuity of $Z$ on $[0,t]$. By KS Theorem 5.8, $V^{(2)}_t(\Pi)(Z)\to\br{Z}_t$ in probability,
+hence $\br{Z}_t=0$ a.s.\ for every $t$.}
+\passo{4 --- 5.21, conclusion}{By Step~1 with $T\equiv m$ ($m\in\N$), $Z=X^{Q_n}$ vanishes on $[0,m]$ for every $m$, so
+$X_{t\wedge Q_n}=0$ for all $t$, a.s.; let $n\to\infty$. Hence $X\equiv0$.}
+\passo{5 --- answer and what fails without continuity}{If $\br{X}_T=0$ then $X^T\equiv0$, for $X\in\M_2^c$ and for
+$X\in\M^{c,\mathrm{loc}}$; and a continuous local martingale of bounded variation is $\equiv0$. Continuity enters only in
+$\max_k|\Delta Z|\to0$ in Step~3: the compensated Poisson process $N_t-\lambda t$ is a martingale of bounded variation with
+jumps of size $1$ that do not shrink, and it is not constant. Consequence: uniqueness of $\br{X}$ and of the
+decomposition of a continuous semimartingale (Question~7).}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``FV + local martingale $\Rightarrow$ constant''; deck,
+``FV local martingales are constant''; KS \S1.5; LG Theorem 4.8 and Proposition 4.12.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Class DL, nonnegativity and the second moment of a stopped local martingale.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.5, Problem 5.19,
+printed p.~36 [PDF p.~59]; no solution in the book. Basic.}
+\textbf{5.19 Problem.}
+\begin{enumerate}[label=(\roman*)]
+\item A local martingale of class $DL$ is a martingale.
+\item A nonnegative local martingale is a supermartingale.
+\item If $M\in\M^{c,\mathrm{loc}}$ and $S$ is a stopping time of $\{\mathscr F_t\}$, then $E(M_S^2)\le E\br{M}_S$, where
+$M_\infty^2\triangleq\lim_{t\to\infty}M_t^2$.
+\end{enumerate}
+\begin{refmaterial}
+KS, p.~24 [PDF p.~47]: ``\textbf{4.8 Definition.} Let us consider the class $\mathscr S$ ($\mathscr S_a$) of all stopping times $T$
+of the filtration $\{\mathscr F_t\}$ which satisfy $P(T<\infty)=1$ (respectively, $P(T\le a)=1$ for a given finite number $a>0$).
+The right-continuous process $\{X_t,\mathscr F_t;0\le t<\infty\}$ is said to be \emph{of class D}, if the family
+$\{X_T\}_{T\in\mathscr S}$ is uniformly integrable; \emph{of class DL}, if the family $\{X_T\}_{T\in\mathscr S_a}$ is uniformly
+integrable, for every $0<a<\infty$.'' P.~36 [PDF p.~59]: Definition 5.15 and Problem 5.17 as quoted in Question~2:
+``\textbf{5.15 Definition.} Let $X=\{X_t,\mathscr F_t;0\le t<\infty\}$ be a (continuous) process with $X_0=0$ a.s. If there exists
+a nondecreasing sequence $\{T_n\}_{n=1}^\infty$ of stopping times of $\{\mathscr F_t\}$, such that $\{X_t^{(n)}\triangleq
+X_{t\wedge T_n},\mathscr F_t;0\le t<\infty\}$ is a martingale for each $n\ge1$ and $P[\lim_{n\to\infty}T_n=\infty]=1$, then we say
+that $X$ is a (continuous) \emph{local martingale} and write $X\in\M^{\mathrm{loc}}$ (respectively, $X\in\M^{c,\mathrm{loc}}$ if
+$X$ is continuous).'' ``\textbf{5.17 Problem.} Let $X,Y$ be in $\M^{c,\mathrm{loc}}$. Then there is a unique (up to
+indistinguishability) adapted, continuous process of bounded variation $\br{X,Y}$ satisfying $\br{X,Y}_0=0$ a.s.\ $P$, such that
+$XY-\br{X,Y}\in\M^{c,\mathrm{loc}}$. If $X=Y$, we write $\br{X}=\br{X,X}$, and this process is nondecreasing.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $(T_n)$ a localising sequence as in Definition 5.15; $0\le s<t$, $A\in\F_s$.
+\item In (ii) we allow $X_0\ge0$ with $EX_0<\infty$ (i.e.\ $X-X_0\in\M^{\mathrm{loc}}$); with Definition 5.15 read literally ($X_0=0$) see Step~3.
+\end{notacao}
+\passo{1 --- (i), pointwise convergence}{Let $X$ be a local martingale of class $DL$ and fix $s<t\le a$. Then
+$E[X_{t\wedge T_n}\mid\F_s]=X_{s\wedge T_n}$. Since $T_n\uparrow\infty$ a.s., for a.e.\ $\omega$ we have $T_n(\omega)>t$ for $n$ large, so
+$X_{t\wedge T_n}\to X_t$ and $X_{s\wedge T_n}\to X_s$ a.s.}
+\passo{2 --- (i), uniform integrability}{$t\wedge T_n$ and $s\wedge T_n$ belong to $\mathscr S_a$, so both sequences are uniformly
+integrable (class $DL$); a.s.\ convergence plus uniform integrability gives convergence in $L^1$ (Vitali), and conditional
+expectation is an $L^1$-contraction:
+\[
+\bigl\|E[X_t\mid\F_s]-X_s\bigr\|_1\le\|X_t-X_{t\wedge T_n}\|_1+\|X_{s\wedge T_n}-X_s\|_1\longrightarrow0 .
+\]
+$X_t\in L^1$ (take $T\equiv t\in\mathscr S_a$), so $X$ is a martingale.}
+\passo{3 --- (ii)}{Let $X\ge0$ with $X-X_0$ localised by $(T_n)$, $EX_0<\infty$. Then $E[X_{t\wedge T_n}\mid\F_s]=X_{s\wedge T_n}$,
+and conditional Fatou gives
+\[
+E[X_t\mid\F_s]=E\bigl[\liminf_nX_{t\wedge T_n}\bigm|\F_s\bigr]\le\liminf_nE[X_{t\wedge T_n}\mid\F_s]=\liminf_nX_{s\wedge T_n}=X_s .
+\]
+With $s=0$: $EX_t\le EX_0<\infty$, so $X$ is an integrable supermartingale. If $X_0=0$ as in Definition 5.15, then
+$0\le EX_t\le0$, so a nonnegative local martingale in the strict sense of 5.15 is identically $0$ (by continuity, or
+right-continuity, of paths).}
+\passo{4 --- (iii), a localised identity}{Let $\rho_n=\inf\{t:|M_t|=n\}$; $M^{\rho_n}\in\M_2^c$ is bounded by $n$. Since
+$(M^{\rho_n})^2-\br{M}^{\rho_n}=(M^2-\br{M})^{\rho_n}\in\M^{c,\mathrm{loc}}$, uniqueness in Problem 5.17 gives $\br{M^{\rho_n}}=\br{M}^{\rho_n}$,
+and this is also the bracket of Definition 5.3 (which is continuous and makes $(M^{\rho_n})^2-\br{M^{\rho_n}}$ a martingale, a
+fortiori a local one). So $(M^{\rho_n})^2-\br{M}^{\rho_n}$ is a continuous martingale and optional sampling at the bounded time $S\wedge t$ gives
+\[
+E M_{S\wedge t\wedge\rho_n}^2=E\br{M}_{S\wedge t\wedge\rho_n}\le E\br{M}_S .
+\]}
+\passo{5 --- (iii), Fatou twice}{As $n\to\infty$, $M_{S\wedge t\wedge\rho_n}\to M_{S\wedge t}$ ($\rho_n\uparrow\infty$ by continuity), so by
+Fatou $EM_{S\wedge t}^2\le E\br{M}_S$. As $t\to\infty$, $M_{S\wedge t}^2\to M_S^2$ on $\{S<\infty\}$ and $\to M_\infty^2$ on $\{S=\infty\}$;
+Fatou again gives $E(M_S^2)\le E\br{M}_S$. If $E\br{M}_S=\infty$ there is nothing to prove; if it is finite, then $\br{M}_\infty<\infty$
+a.s.\ on $\{S=\infty\}$, and there $\lim_tM_t$ exists (Question~8), so $M_\infty^2$ is well defined. (Reading $M_\infty^2$ as
+$\liminf_tM_t^2$, the same Fatou argument needs no extra comment.)}
+\passo{6 --- answer}{(i) class $DL$ local martingales are martingales; (ii) nonnegative local martingales (with integrable
+start) are supermartingales, and in the strict sense of 5.15 they vanish; (iii) $E(M_S^2)\le E\br{M}_S$, with equality when
+$M^S$ is an $L^2$-bounded martingale (Question~6). The inequality can be strict: for $M=X-X_0$ with $X$ the inverse Bessel(3)
+process of Question~10 and $S\equiv t$, $EM_t^2<\infty=E\br{M}_t$.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Local martingales'' (facts); deck, ``When is a local martingale a
+martingale?''; KS \S1.4--1.5; LG Proposition 4.7.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{The bracket is a bilinear form; a Kunita--Watanabe inequality.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.5, Problem 5.7,
+printed pp.~31--32 [PDF pp.~54--55]; no solution in the book. Medium.}
+\textbf{5.7 Problem.} Show that $\br{\cdot,\cdot}$ is a bilinear form on $\M_2$, i.e., for any members $X,Y,Z$ of $\M_2$ and real
+numbers $\alpha,\beta$, we have
+\begin{enumerate}[label=(\roman*)]
+\item $\br{\alpha X+\beta Y,Z}=\alpha\br{X,Z}+\beta\br{Y,Z}$,
+\item $\br{X,Y}=\br{Y,X}$,
+\item $|\br{X,Y}|^2\le\br{X}\br{Y}$.
+\item For $P$-a.e.\ $\omega\in\Omega$,
+\[
+\check\xi_t(\omega)-\check\xi_s(\omega)\le\tfrac12[\br{X}_t(\omega)-\br{X}_s(\omega)+\br{Y}_t(\omega)-\br{Y}_s(\omega)];\qquad0\le s<t<\infty,
+\]
+where $\check\xi_t$ denotes the total variation of $\xi\triangleq\br{X,Y}$ on $[0,t]$.
+\end{enumerate}
+\begin{refmaterial}
+KS, p.~30 [PDF p.~53]: Definition 5.1 ($\M_2$: right-continuous square-integrable martingales with $X_0=0$), quoted in
+Question~2. P.~31 [PDF p.~54]: ``\textbf{5.3 Definition.} For $X\in\M_2$, we define the \emph{quadratic variation} of $X$ to be the
+process $\br{X}_t\triangleq A_t$, where $A$ is the natural increasing process in the Doob--Meyer decomposition of $X^2$. In other
+words, $\br{X}$ is that unique (up to indistinguishability) adapted, natural increasing process, for which $\br{X}_0=0$ a.s.\ and
+$X^2-\br{X}$ is a martingale.'' ``\textbf{5.5 Definition.} For any two martingales $X,Y$ in $\M_2$, we define their
+\emph{cross-variation process} $\br{X,Y}$ by $\br{X,Y}_t\triangleq\frac14[\br{X+Y}_t-\br{X-Y}_t]$; $0\le t<\infty$, and observe that
+$XY-\br{X,Y}$ is a martingale. [\dots] The uniqueness argument in Theorem 4.10 also shows that $\br{X,Y}$ is, up to
+indistinguishability, the only process of the form $A=A^{(1)}-A^{(2)}$ with $A^{(j)}$ adapted and natural increasing ($j=1,2$),
+such that $XY-A$ is a martingale. In particular, $\br{X,X}=\br{X}$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\mathcal N$: processes $A^{(1)}-A^{(2)}$ with $A^{(j)}$ adapted natural increasing, null at $0$. $\mathcal N$ is a vector space: natural
+increasing processes are closed under sums and multiplication by $c\ge0$, and a negative multiple swaps the roles of $A^{(1)},A^{(2)}$.
+\item $\Delta_{s,t}A:=A_t-A_s$; $\Q_+=\Q\cap[0,\infty)$.
+\end{notacao}
+\passo{1 --- (ii)}{$\br{-W}=\br{W}$ for $W\in\M_2$ (since $(-W)^2=W^2$ and Definition 5.3), so $\br{Y-X}=\br{X-Y}$ and
+$\br{Y,X}=\frac14[\br{Y+X}-\br{Y-X}]=\br{X,Y}$.}
+\passo{2 --- (i)}{$C:=\alpha\br{X,Z}+\beta\br{Y,Z}\in\mathcal N$, and
+$(\alpha X+\beta Y)Z-C=\alpha(XZ-\br{X,Z})+\beta(YZ-\br{Y,Z})$ is a martingale. By the uniqueness statement quoted after Definition
+5.5 (applied to the pair $\alpha X+\beta Y,Z\in\M_2$), $C=\br{\alpha X+\beta Y,Z}$.}
+\passo{3 --- a quadratic form in $\lambda$}{By (i), (ii) and $\br{X,X}=\br{X}$, for each real $\lambda$,
+$\br{X+\lambda Y}=\br{X}+2\lambda\br{X,Y}+\lambda^2\br{Y}$ up to indistinguishability. Since $\br{X+\lambda Y}$ is increasing, there is a null set
+$N$ outside which, for all rational $\lambda$ and all $s<t$ in $\Q_+$,
+\[
+0\le\Delta_{s,t}\br{X}+2\lambda\,\Delta_{s,t}\br{X,Y}+\lambda^2\Delta_{s,t}\br{Y}
+\]
+(countably many conditions). The right side is continuous in $\lambda$, so it holds for all real $\lambda$; a nonnegative quadratic
+has nonpositive discriminant:
+\begin{equation}
+|\Delta_{s,t}\br{X,Y}|\le\bigl(\Delta_{s,t}\br{X}\bigr)^{1/2}\bigl(\Delta_{s,t}\br{Y}\bigr)^{1/2}.\label{q4:cs}
+\end{equation}
+All processes are right-continuous, so \eqref{q4:cs} extends from rational to all $0\le s<t$ outside $N$.}
+\passo{4 --- (iii)}{\eqref{q4:cs} with $s=0$ and $\br{\cdot}_0=0$: $|\br{X,Y}_t|^2\le\br{X}_t\br{Y}_t$ for all $t$, a.s.}
+\passo{5 --- (iv), and the sharper form}{Fix $\omega\notin N$, $s<t$ and a partition $s=u_0<\dots<u_m=t$. By \eqref{q4:cs} and then
+Cauchy--Schwarz for sums, or AM--GM,
+\[
+\sum_k|\Delta_{u_{k-1},u_k}\xi|\le\sum_k\bigl(\Delta_{u_{k-1},u_k}\br{X}\bigr)^{1/2}\bigl(\Delta_{u_{k-1},u_k}\br{Y}\bigr)^{1/2}
+\le\begin{cases}\bigl(\Delta_{s,t}\br{X}\bigr)^{1/2}\bigl(\Delta_{s,t}\br{Y}\bigr)^{1/2},\\[2pt]
+\tfrac12\bigl[\Delta_{s,t}\br{X}+\Delta_{s,t}\br{Y}\bigr].\end{cases}
+\]
+The supremum over partitions of $[s,t]$ of the left side is the variation of $\xi$ on $[s,t]$, which equals
+$\check\xi_t-\check\xi_s$ (additivity of total variation). This gives (iv), and the sharper bound
+$\check\xi_t-\check\xi_s\le(\Delta_{s,t}\br{X})^{1/2}(\Delta_{s,t}\br{Y})^{1/2}$.}
+\passo{6 --- answer and link to Kunita--Watanabe}{$\br{\cdot,\cdot}$ is symmetric, bilinear, and satisfies the Cauchy--Schwarz
+inequality pathwise. The sharper bound of Step~5 is the Kunita--Watanabe inequality
+$\int|H||K|\,|d\br{X,Y}|\le(\int H^2d\br{X})^{1/2}(\int K^2d\br{Y})^{1/2}$ for $H=K=\ind_{(s,t]}$; for simple $H,K$ one sums
+\eqref{q4:cs} weighted by $|H_k||K_k|$ and applies Cauchy--Schwarz for sums, and a monotone class argument gives measurable $H,K$
+(rule file, ``Brackets and Kunita--Watanabe''). Numerical instance: Question~7.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Brackets and Kunita--Watanabe''; deck, ``Brackets and
+Kunita--Watanabe''; KS \S1.5; LG Proposition 4.15 and Theorem 4.17.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{A Gaussian continuous martingale has a deterministic bracket.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~4, Exercise 4.23, printed p.~91
+[PDF p.~104]; no answer in the book. Medium.}
+\textbf{Exercise 4.23}
+\begin{enumerate}[label=\arabic*.]
+\item Let $M$ be a (true) martingale with continuous sample paths, such that $M_0=0$. We assume that $(M_t)_{t\ge0}$ is also a
+Gaussian process. Show that, for every $t\ge0$ and every $s>0$, the random variable $M_{t+s}-M_t$ is independent of
+$\sigma(M_r,0\le r\le t)$.
+\item Under the assumptions of question 1., show that there exists a continuous monotone nondecreasing function
+$f:\R_+\to\R_+$ such that $\br{M,M}_t=f(t)$ for every $t\ge0$.
+\end{enumerate}
+\begin{refmaterial}
+LG, p.~79 [PDF p.~92]: ``\textbf{Theorem 4.9} \emph{Let $M=(M_t)_{t\ge0}$ be a continuous local martingale. There exists an
+increasing process denoted by $(\br{M,M}_t)_{t\ge0}$, which is unique up to indistinguishability, such that
+$M_t^2-\br{M,M}_t$ is a continuous local martingale. Furthermore, for every fixed $t>0$, if $0=t_0^n<t_1^n<\dots<t_{p_n}^n=t$
+is an increasing sequence of subdivisions of $[0,t]$ with mesh tending to $0$, we have}
+\[
+\br{M,M}_t=\lim_{n\to\infty}\sum_{i=1}^{p_n}(M_{t_i^n}-M_{t_{i-1}^n})^2\qquad(4.3)
+\]
+\emph{in probability. The process $\br{M,M}$ is called the quadratic variation of $M$.}''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\G_t:=\sigma(M_r,0\le r\le t)\subseteq\F_t$; $f(t):=EM_t^2$; $D:=M_{t+s}-M_t$.
+\item Gaussian process: every finite vector $(M_{r_1},\dots,M_{r_k})$ is jointly Gaussian; here centred, $EM_t=EM_0=0$.
+\end{notacao}
+\passo{1 --- part 1, uncorrelated}{For $r\le t$, $M_r\in L^2$ (Gaussian) and $D\in L^2$, so by the martingale property w.r.t.\ $(\F_t)$,
+$E[DM_r]=E\bigl[M_rE[D\mid\F_t]\bigr]=0$.}
+\passo{2 --- part 1, independent}{For $r_1,\dots,r_k\le t$, $(D,M_{r_1},\dots,M_{r_k})$ is a linear image of a Gaussian vector of the
+process, hence jointly Gaussian, and $D$ is uncorrelated with each $M_{r_j}$. Its covariance matrix is block diagonal, so its
+characteristic function factorises: $D$ is independent of $(M_{r_1},\dots,M_{r_k})$. The events $\{(M_{r_1},\dots,M_{r_k})\in\Gamma\}$
+form a $\pi$-system generating $\G_t$, so by the $\pi$--$\lambda$ theorem $D$ is independent of $\G_t$.}
+\passo{3 --- $f$ is nondecreasing, continuous, $f(0)=0$}{By Step~1 (with $r=t$), $f(t+s)=f(t)+ED^2\ge f(t)$. If $t_n\to t$, then
+$M_{t_n}\to M_t$ a.s.\ (continuous paths); for centred Gaussians, convergence in law forces the variances to converge (the
+characteristic functions $e^{-f(t_n)u^2/2}$ converge to $e^{-f(t)u^2/2}$), so $f(t_n)\to f(t)$. And $f(0)=EM_0^2=0$.}
+\passo{4 --- independent increments}{For $0=t_0<t_1<\dots<t_p=t$, the increment $\Delta_i:=M_{t_i}-M_{t_{i-1}}$ is independent of
+$\G_{t_{i-1}}$, which contains $\Delta_1,\dots,\Delta_{i-1}$; by induction the $\Delta_i$ are independent, $\Delta_i\sim N(0,\delta_i)$
+with $\delta_i:=f(t_i)-f(t_{i-1})$.}
+\passo{5 --- part 2, the sums converge in $L^2$}{Let $V:=\sum_i\Delta_i^2$. Then $EV=f(t)$ and, using independence and
+$\Var(\Delta_i^2)=3\delta_i^2-\delta_i^2=2\delta_i^2$,
+\begin{equation}
+E\bigl[(V-f(t))^2\bigr]=\sum_i2\delta_i^2\le2\,f(t)\max_i\delta_i\longrightarrow0\label{q5:mse}
+\end{equation}
+as the mesh tends to $0$, by uniform continuity of $f$ on $[0,t]$.}
+\passo{6 --- part 2, identification}{$M$ is a continuous martingale, hence a continuous local martingale. By (4.3) the same sums
+converge in probability to $\br{M,M}_t$; limits in probability are a.s.\ unique, so $\br{M,M}_t=f(t)$ a.s.\ for each $t$. Both
+sides are continuous in $t$, so they are indistinguishable. (Alternatively: Step~2 makes $M_t^2-f(t)$ a $(\G_t)$-martingale;
+the limit-of-sums route avoids comparing brackets in two filtrations.)}
+\passo{7 --- answer and numbers}{$M_{t+s}-M_t\perp\!\!\!\perp\G_t$ and $\br{M,M}_t=f(t)=EM_t^2$, continuous and nondecreasing. Example:
+$M_t=W_{t^2}$ with $W$ a Brownian motion (a martingale in $(\F^W_{t^2})$), $f(t)=t^2$. For the uniform partition of $[0,1]$
+into $n$ pieces, $\delta_i=(2i-1)/n^2$ and \eqref{q5:mse} equals $2n(4n^2-1)/(3n^4)\approx8/(3n)$; for $n=100$ it is
+$0.026666$. \texttt{L06-check.py} checks this formula and reproduces it with $2\times10^5$ seeded replications of $V$. The converse
+(deterministic bracket $\Rightarrow$ Gaussian) follows from L\'evy's characterisation and Dubins--Schwarz (later classes).}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Quadratic variation''; deck, ``The quadratic variation
+theorem''; LG Theorem 4.9.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Integrable bracket: uniformly integrable martingale, $EM_\infty^2=E\br{M}_\infty$, and a potential.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.5, Problem 5.24,
+printed p.~38 [PDF p.~61]; solution in the book, \S1.6, printed p.~45 [PDF p.~68]. Medium.}
+\textbf{5.24 Problem.} Let $M=\{M_t,\mathscr F_t;0\le t<\infty\}$ be a process in $\M_2\cup\M^{c,\mathrm{loc}}$ and assume that its
+quadratic variation process $\br{M}$ is integrable: $E\br{M}_\infty<\infty$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $M$ is a martingale, and $M$ and the submartingale $M^2$ are both uniformly integrable; in particular,
+$M_\infty=\lim_{t\to\infty}M_t$ exists a.s.\ $P$, and $EM_\infty^2=E\br{M}_\infty$;
+\item we may take a right-continuous modification of $Z_t=E(M_\infty^2\mid\mathscr F_t)-M_t^2$; $t\ge0$, which is a potential.
+\end{enumerate}
+\begin{refmaterial}
+KS, p.~18 [PDF p.~41]: ``\textbf{3.17 Definition.} A right-continuous, nonnegative supermartingale $\{Z_t,\mathscr F_t;0\le t<\infty\}$
+with $\lim_{t\to\infty}E(Z_t)=0$ is called a \emph{potential}.'' Definitions 5.1 ($\M_2$), 5.3 ($\br{X}$ for $X\in\M_2$), 5.15
+($\M^{c,\mathrm{loc}}$) and Problem 5.17 ($\br{X}$ for $X\in\M^{c,\mathrm{loc}}$) as quoted in Question~2; ``\textbf{5.18 Definition.}
+We call the process $\br{X,Y}$ of Problem 5.17 the \emph{cross-variation} of $X$ and $Y$, in accordance with Definition 5.5. We call
+$\br{X}$ the \emph{quadratic variation} of $X$.'' (KS, p.~36 [PDF p.~59].)
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $K:=E\br{M}_\infty<\infty$; $\br{M}_\infty=\lim_t\br{M}_t$ (monotone).
+\end{notacao}
+\passo{1 --- $M$ is an $L^2$-bounded martingale}{If $M\in\M_2$: $M^2-\br{M}$ is a martingale null at $0$, so
+$EM_t^2=E\br{M}_t\le K$. If $M\in\M^{c,\mathrm{loc}}$: by Question~3(iii), $E(M_S^2)\le E\br{M}_S\le K$ for every stopping time $S$,
+so $\{M_S\}_{S\in\mathscr S}$ is bounded in $L^2$, hence uniformly integrable: $M$ is of class $D$, a fortiori $DL$, hence a
+martingale (Question~3(i)), and $M\in\M_2^c$. In both cases $\sup_tEM_t^2\le K$, and $EM_t^2=E\br{M}_t$ (for $M\in\M_2^c$ the two
+definitions of $\br{M}$ agree by the uniqueness in Problem 5.17, since a martingale is a local martingale).}
+\passo{2 --- uniform integrability and the limit}{$\sup_tEM_t^2<\infty$ makes $\{M_t\}$ uniformly integrable, so $M_\infty=\lim_tM_t$
+exists a.s.\ and in $L^1$, and $M_t=E(M_\infty\mid\F_t)$ (KS Problem 3.20). By Doob's $L^2$ inequality and monotone
+convergence, $E\sup_tM_t^2\le4\sup_tEM_t^2\le4K$, so $\{M_t^2\}$ is dominated by an integrable variable: uniformly integrable,
+and $M_t\to M_\infty$ in $L^2$ by dominated convergence.}
+\passo{3 --- $EM_\infty^2=E\br{M}_\infty$}{By Step~2 and monotone convergence,
+$EM_\infty^2=\lim_tEM_t^2=\lim_tE\br{M}_t=E\br{M}_\infty$.}
+\passo{4 --- (ii), a nonnegative supermartingale}{By conditional Jensen, $M_t^2=(E[M_\infty\mid\F_t])^2\le E[M_\infty^2\mid\F_t]$, so
+$Z_t\ge0$. For $s<t$, since $M^2$ is a submartingale,
+$E[Z_t\mid\F_s]=E[M_\infty^2\mid\F_s]-E[M_t^2\mid\F_s]\le E[M_\infty^2\mid\F_s]-M_s^2=Z_s$.}
+\passo{5 --- (ii), right-continuity and $EZ_t\to0$}{Under the usual conditions the martingale $E[M_\infty^2\mid\F_t]$ has a
+right-continuous modification (KS Theorem 3.13); $M^2$ is right-continuous; so $Z$ has a right-continuous modification.
+$EZ_t=EM_\infty^2-EM_t^2\to0$ by Step~3. So $Z$ is a potential.}
+\passo{6 --- answer and comparison}{(i) $M$ is a UI martingale, $M^2$ is UI, $M_\infty$ exists and $EM_\infty^2=E\br{M}_\infty$; (ii) $Z$
+is a potential. Moreover $M^2-\br{M}$ is dominated by $\sup_tM_t^2+\br{M}_\infty\in L^1$, hence a UI martingale, which gives
+the identity $Z_t=E[\br{M}_\infty-\br{M}_t\mid\F_t]$. The book's solution reaches UI of $M^2$ differently: Fatou gives
+$EM_\infty^2\le E\br{M}_\infty$, conditional Jensen makes $\{M_t^2;0\le t\le\infty\}$ a submartingale with a last element, and KS
+Problem 3.19 yields UI and equality; we agree with its conclusions. LG Theorem 4.13(i) states the same equivalence
+($M$ an $L^2$-bounded martingale $\iff E\br{M}_\infty<\infty$ when $M_0\in L^2$). Instance: Question~7(d).}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``$L^2$-bounded martingales''; deck, ``Quadratic variation''; KS
+\S1.3, \S1.5; LG Theorem 4.13.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{Continuous semimartingales: decomposition, brackets, Kunita--Watanabe and a stopped bracket.}
+\origem{original exercise on continuous semimartingales, brackets of semimartingales and stopped brackets, built on
+\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Continuous semimartingales'', ``Brackets and Kunita--Watanabe'',
+``Quadratic variation'' ($\br{M^T}=\br{M}^T$), Self-checks 3 and 7; deck class 06, ``Continuous semimartingales''; LG \S4.4--4.5.}
+Let $(W^1,W^2)$ be a two-dimensional $(\F_t)$-Brownian motion started at $0$, $\sigma_1,\sigma_2>0$, $\rho\in[-1,1]$, $\mu\in\R$, and
+\[
+X_t=\sigma_1W^1_t+\mu t,\qquad Y_t=\sigma_2\bigl(\rho W^1_t+\sqrt{1-\rho^2}\,W^2_t\bigr)+\int_0^tW^2_s\,ds .
+\]
+\begin{enumerate}[label=(\alph*)]
+\item Prove that the decomposition $Z=Z_0+M+A$ of a continuous semimartingale ($M$ a continuous local martingale, $A$ a
+continuous finite-variation process, $M_0=A_0=0$) is unique. Give the decompositions of $X$ and $Y$. Show, with a Poisson
+process $N$ of intensity $\lambda$, that uniqueness fails if continuity is dropped.
+\item Show that $W^1W^2$ is a martingale and $\br{W^i,W^j}_t=\delta_{ij}t$. Compute $\br{X}$, $\br{Y}$, $\br{X,Y}$ and prove that
+$\sum_i(X_{t_i}-X_{t_{i-1}})(Y_{t_i}-Y_{t_{i-1}})\to\br{X,Y}_t$ in probability as the mesh of the subdivisions of $[0,t]$ tends to $0$.
+\item Verify the Kunita--Watanabe inequality
+$|\br{X,Y}_t-\br{X,Y}_s|\le(\br{X}_t-\br{X}_s)^{1/2}(\br{Y}_t-\br{Y}_s)^{1/2}$ and say when it is an equality. Evaluate
+both sides at $s=0$, $t=1$ for $\sigma_1=1$, $\sigma_2=2$, $\rho=0.6$, $\mu=0.5$.
+\item Let $M=\sigma_1W^1$ and $T=\inf\{t\ge0:|M_t|=1\}$. Show that $\br{M^T}=\br{M}^T$, that $M^T$ is an $L^2$-bounded martingale,
+and deduce $ET=1/\sigma_1^2$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $M^X=\sigma_1W^1$, $A^X_t=\mu t$; $M^Y=\sigma_2(\rho W^1+\sqrt{1-\rho^2}W^2)$, $A^Y_t=\int_0^tW^2_s\,ds$.
+\item For a continuous semimartingale $Z=Z_0+M+A$: $\br{Z}:=\br{M}$, $\br{Z,Z'}:=\br{M,M'}$.
+\item $\Delta_i U:=U_{t_i}-U_{t_{i-1}}$ for a subdivision $0=t_0<\dots<t_p=t$ of mesh $\|\pi\|$.
+\end{notacao}
+\passo{1 --- (a), uniqueness}{If $Z_0+M+A=Z_0+M'+A'$, then $M-M'=A'-A$ is a continuous local martingale (they form a vector
+space) and a continuous finite-variation process, null at $0$. By Question~2 (KS 5.21; LG Theorem 4.8) it is $\equiv0$: $M=M'$, $A=A'$.}
+\passo{2 --- (a), the decompositions}{$W^1,W^2$ are continuous martingales, so $M^X,M^Y$ are continuous (local) martingales;
+$t\mapsto\mu t$ is deterministic FV; $A^Y$ is adapted, continuous, and FV with $\int_0^t|dA^Y_s|=\int_0^t|W^2_s|ds<\infty$. Hence
+$X=0+M^X+A^X$, $Y=0+M^Y+A^Y$, and these are the only decompositions.}
+\passo{3 --- (a), the Poisson process}{$N=0+N$ ($M=0$, $A=N$ c\`adl\`ag increasing) and $N=(N_t-\lambda t)+\lambda t$ (a martingale
+plus a continuous FV process) are two different martingale-plus-FV decompositions. Their difference $N_t-\lambda t$ is an FV
+martingale that is not constant: Step~1 fails because Question~2 needs continuous paths. In the c\`adl\`ag theory uniqueness is
+restored by requiring the FV part to be predictable (rule file, ``Common pitfalls'').}
+\passo{4 --- (b), $W^1W^2$}{For $s<t$ write $D^j=W^j_t-W^j_s$; $(D^1,D^2)$ is independent of $\F_s$ with independent $N(0,t-s)$
+components. Then
+\[
+E[W^1_tW^2_t-W^1_sW^2_s\mid\F_s]=E[D^1D^2]+W^1_sE[D^2]+W^2_sE[D^1]=0,
+\]
+and $|W^1_tW^2_t|\le\frac12((W^1_t)^2+(W^2_t)^2)\in L^1$. So $W^1W^2-0$ is a martingale and, by uniqueness of the bracket,
+$\br{W^1,W^2}=0$; also $\br{W^i}_t=t$ ($(W^i_t)^2-t$ is a martingale).}
+\passo{5 --- (b), the brackets}{By bilinearity (Question~4; LG Proposition 4.15),
+\[
+\br{X}_t=\sigma_1^2t,\qquad\br{Y}_t=\sigma_2^2(\rho^2+1-\rho^2)t=\sigma_2^2t,\qquad\br{X,Y}_t=\sigma_1\sigma_2\rho\,t .
+\]}
+\passo{6 --- (b), the FV parts do not contribute}{$\sum_i\Delta_iX\,\Delta_iY$ splits into
+$\sum_i\Delta_iM^X\Delta_iM^Y$, which tends to $\br{M^X,M^Y}_t$ in probability (polarisation of (4.3): LG Proposition 4.15), plus
+three terms, each bounded by
+\[
+\Bigl(\int_0^t|dA|\Bigr)\max_i|\Delta_iU|,\qquad(A,U)\in\{(A^Y,M^X),(A^X,M^Y),(A^X,A^Y)\},
+\]
+which tend to $0$ a.s.\ by uniform continuity of $U$ on $[0,t]$. Hence $\sum_i\Delta_iX\Delta_iY\to\br{X,Y}_t$ in probability.}
+\passo{7 --- (c)}{The increments over $[s,t]$ are $\sigma_1\sigma_2\rho(t-s)$, $\sigma_1^2(t-s)$, $\sigma_2^2(t-s)$, so the inequality
+reads $|\rho|\sigma_1\sigma_2(t-s)\le\sigma_1\sigma_2(t-s)$: true, with equality iff $|\rho|=1$ (for $s<t$), i.e.\ iff
+$M^Y=\pm(\sigma_2/\sigma_1)M^X$ --- the equality case of Cauchy--Schwarz. With the given values:
+$\br{X}_1=1$, $\br{Y}_1=4$, $\br{X,Y}_1=1.2\le(1\cdot4)^{1/2}=2$. \texttt{L06-check.py} simulates one path on $2^{16}$ steps; the
+realised sums on $2^{16}$ intervals are $1.0044$, $4.0292$, $1.2157$, within four standard deviations ($\sqrt{2/2^{16}}$ relative)
+of $1$, $4$, $1.2$, and on coarser subdivisions ($2^4,2^8,2^{12}$ intervals) they are visibly noisier.}
+\passo{8 --- (d), stopped bracket}{$T$ is a stopping time (hitting time of the closed set $\{|x|\ge1\}$). $M^2-\br{M}$ is a
+continuous local martingale, hence so is its stopped version $(M^T)^2-\br{M}^T$ (LG property (c) after Definition 4.6); $\br{M}^T$
+is continuous, increasing and null at $0$. By uniqueness in Theorem 4.9, $\br{M^T}=\br{M}^T$, i.e.\ $\br{M^T}_t=\sigma_1^2(t\wedge T)$.}
+\passo{9 --- (d), $L^2$-bounded}{$|M^T|\le1$, so $M^T$ is a bounded continuous local martingale, hence a martingale, bounded in
+$L^2$. Let $(S_k)$ reduce $(M^T)^2-\br{M^T}$; then $E\br{M^T}_{t\wedge S_k}=E(M^T_{t\wedge S_k})^2\le1$, and monotone convergence in
+$k$ and then $t$ gives $E\br{M^T}_\infty=\sigma_1^2ET\le1$. In particular $T<\infty$ a.s.\ and $|M_T|=1$.}
+\passo{10 --- (d), $ET$}{By Question~6, $E(M^T_\infty)^2=E\br{M^T}_\infty$, i.e.\ $1=EM_T^2=\sigma_1^2ET$, so $ET=1/\sigma_1^2$. For
+$\sigma_1=1$, $ET=1$; \texttt{L06-check.py} simulates $2\times10^4$ exits (step $10^{-3}$, Brownian-bridge crossing correction) and
+gets $1.0065$, within $3$ standard errors.}
+\passo{11 --- answer}{(a) unique; $X=M^X+\mu t$, $Y=M^Y+\int_0^\cdot W^2ds$; the Poisson process has two decompositions. (b)
+$\br{X}_t=\sigma_1^2t$, $\br{Y}_t=\sigma_2^2t$, $\br{X,Y}_t=\rho\sigma_1\sigma_2t$, the limit of the realised cross sums. (c) holds, equality iff
+$|\rho|=1$; $1.2\le2$. (d) $\br{M^T}=\br{M}^T$, $ET=1/\sigma_1^2$.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Continuous semimartingales'', ``Brackets and
+Kunita--Watanabe''; deck, ``Continuous semimartingales''; LG Propositions 4.11, 4.15, 4.18 (proof on p.~91).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{A continuous local martingale converges exactly where its bracket is finite.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~4, Exercise 4.24, printed p.~92
+[PDF p.~105]; no answer in the book. Medium.}
+\textbf{Exercise 4.24} Let $M$ be a continuous local martingale with $M_0=0$.
+\begin{enumerate}[label=\arabic*.]
+\item For every integer $n\ge1$, we set $T_n=\inf\{t\ge0:|M_t|=n\}$. Show that, a.s.
+\[
+\Bigl\{\lim_{t\to\infty}M_t\text{ exists and is finite}\Bigr\}=\bigcup_{n=1}^\infty\{T_n=\infty\}\subset\{\br{M,M}_\infty<\infty\}.
+\]
+\item We set $S_n=\inf\{t\ge0:\br{M,M}_t=n\}$ for every $n\ge1$. Show that, a.s.,
+\[
+\{\br{M,M}_\infty<\infty\}=\bigcup_{n=1}^\infty\{S_n=\infty\}\subset\Bigl\{\lim_{t\to\infty}M_t\text{ exists and is finite}\Bigr\},
+\]
+and conclude that
+\[
+\Bigl\{\lim_{t\to\infty}M_t\text{ exists and is finite}\Bigr\}=\{\br{M,M}_\infty<\infty\},\quad\text{a.s.}
+\]
+\end{enumerate}
+\begin{refmaterial}
+LG, p.~79 [PDF p.~92], Theorem 4.9 (existence, uniqueness and (4.3) for $\br{M,M}$), quoted in Question~5. LG, p.~85 [PDF p.~98]:
+``If $A$ is an increasing process, $A_\infty$ denotes the increasing limit of $A_t$ as $t\to\infty$ (this limit always exists in
+$[0,\infty]$).''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $C:=\{\lim_tM_t\text{ exists in }\R\}$; $\inf\emptyset=\infty$; $T_n,S_n$ are stopping times (hitting times of closed sets by the
+continuous adapted processes $M$ and $\br{M,M}$).
+\end{notacao}
+\passo{1 --- part 1, $C\subseteq\bigcup_n\{T_n=\infty\}$ (everywhere)}{A continuous path with a finite limit at $\infty$ is
+bounded on $[0,\infty)$, say $|M_t|<n$ for all $t$; then $T_n=\infty$.}
+\passo{2 --- part 1, $\{T_n=\infty\}\subseteq C$ a.s.}{$M^{T_n}$ is a continuous local martingale bounded by $n$ ($M_0=0$), hence a
+bounded martingale (LG Proposition 4.7(ii)), so it converges a.s.\ as $t\to\infty$ (martingale convergence theorem). On
+$\{T_n=\infty\}$, $M=M^{T_n}$, so $M$ converges there, a.s.}
+\passo{3 --- part 1, $\{T_n=\infty\}\subseteq\{\br{M,M}_\infty<\infty\}$ a.s.}{By LG Proposition 4.11, $\br{M^{T_n}}=\br{M}^{T_n}$, and
+$(M^{T_n})^2-\br{M}^{T_n}$ is a continuous local martingale; let $(R_k)$ reduce it. Then
+$E\br{M}_{T_n\wedge t\wedge R_k}=E(M_{T_n\wedge t\wedge R_k})^2\le n^2$; monotone convergence ($k\to\infty$, then $t\to\infty$) gives
+$E\br{M}_{T_n}\le n^2$, so $\br{M}_{T_n}<\infty$ a.s. On $\{T_n=\infty\}$, $\br{M}_\infty=\br{M}_{T_n}<\infty$. Steps~1--3 prove part 1.}
+\passo{4 --- part 2, the equality (everywhere)}{If $\br{M}_\infty<n$ then $\br{M}_t<n$ for all $t$ and $S_n=\infty$. Conversely, if
+$S_n=\infty$, the continuous process $\br{M}$, started at $0$, never reaches $n$, so $\br{M}_\infty\le n<\infty$.}
+\passo{5 --- part 2, $\{S_n=\infty\}\subseteq C$ a.s.}{$M^{S_n}$ is a continuous local martingale with
+$\br{M^{S_n}}_\infty=\br{M}_{S_n}\le n$ (Proposition 4.11 and continuity of $\br{M}$), so $E\br{M^{S_n}}_\infty\le n<\infty$. By
+Question~6 (or LG Theorem 4.13(i)), $M^{S_n}$ is a martingale bounded in $L^2$, hence converges a.s. On $\{S_n=\infty\}$,
+$M=M^{S_n}$ converges, a.s.}
+\passo{6 --- conclusion and answer}{Parts 1 and 2 give, a.s., $C\subseteq\{\br{M}_\infty<\infty\}\subseteq C$, so
+$C=\{\br{M,M}_\infty<\infty\}$ a.s. Examples: for a Brownian motion $\br{B}_\infty=\infty$ and $B$ does not converge
+($\limsup B_t=+\infty$); for $B^{T_1}$, $T_1$ the hitting time of $1$, $\br{B^{T_1}}_\infty=T_1<\infty$ a.s.\ and $B_{t\wedge T_1}\to1$ although
+$ET_1=\infty$ --- the a.s.\ statement needs no integrability. The strict local martingale $X-X_0$ of Question~10 converges
+(to $-X_0$), so $\br{X}_\infty<\infty$ a.s.\ there too.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Quadratic variation'', ``$L^2$-bounded martingales''; LG
+Propositions 4.7, 4.11, Theorem 4.13.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{The Lenglart inequality for continuous local martingales.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.5, Problem 5.25,
+printed p.~38 [PDF p.~61]; solution in the book, \S1.6, printed p.~45 [PDF p.~68] (one line, via Problem 4.15 and Remarks 4.16--4.17). Hard.}
+\textbf{5.25 Problem.} Let $M\in\M^{c,\mathrm{loc}}$ and show that for any stopping time $T$ of $\{\mathscr F_t\}$,
+\[
+P\Bigl[\max_{0\le t\le T}|M_t|\ge\varepsilon\Bigr]\le\frac{E(\delta\wedge\br{M}_T)}{\varepsilon^2}+P[\br{M}_T\ge\delta],\qquad(5.5)
+\]
+$\forall\,\varepsilon>0$, $\delta>0$. In particular, for a sequence $\{M^{(n)}\}_{n=1}^\infty\subseteq\M^{c,\mathrm{loc}}$ we have
+\[
+\br{M^{(n)}}_T\xrightarrow[n\to\infty]{P}0\quad\Rightarrow\quad\max_{0\le t\le T}|M_t^{(n)}|\xrightarrow[n\to\infty]{P}0.\qquad(5.6)
+\]
+\begin{refmaterial}
+KS Definition 5.15 ($\M^{c,\mathrm{loc}}$) and Problem 5.17 ($\br{M}$), quoted in Question~2.
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item On $\{T=\infty\}$, $\max_{0\le t\le T}$ means $\sup_{0\le t<\infty}$ and $\br{M}_\infty=\lim_t\br{M}_t$.
+\item $S:=\inf\{t\ge0:\br{M}_t\ge\delta\}$, a stopping time; $N:=M^{T\wedge S}$.
+\end{notacao}
+\passo{1 --- splitting}{$P[\max_{t\le T}|M_t|\ge\varepsilon]\le P[\max_{t\le T}|M_t|\ge\varepsilon,\ \br{M}_T<\delta]+P[\br{M}_T\ge\delta]$.}
+\passo{2 --- on $\{\br{M}_T<\delta\}$ nothing is lost by stopping at $S$}{If $\br{M}_T<\delta$, then $\br{M}_t<\delta$ for all $t\le T$, so
+$S\ge T$ (if $S<\infty$, $\br{M}_S=\delta$ by continuity). Hence $M_t=N_t$ for $t\le T$ and
+$\max_{t\le T}|M_t|\le\sup_{t\ge0}|N_t|$ there. So the first term is at most $P[\sup_t|N_t|\ge\varepsilon]$.}
+\passo{3 --- $N$ is an $L^2$-bounded martingale}{$N$ is a continuous local martingale with $\br{N}=\br{M}^{T\wedge S}$, so
+$\br{N}_\infty=\br{M}_{T\wedge S}\le\br{M}_T\wedge\br{M}_S\le\br{M}_T\wedge\delta$. Thus $E\br{N}_\infty\le E(\delta\wedge\br{M}_T)<\infty$, and by
+Question~6, $N$ is a uniformly integrable martingale with $EN_\infty^2=E\br{N}_\infty$ and $EN_k^2\le EN_\infty^2$.}
+\passo{4 --- Doob's maximal inequality}{For the right-continuous submartingale $|N|$ and $0<\eta<\varepsilon$,
+\[
+P\Bigl[\sup_{t\ge0}|N_t|\ge\varepsilon\Bigr]\le\lim_{k\to\infty}P\Bigl[\sup_{t\le k}|N_t|\ge\varepsilon-\eta\Bigr]\le\frac{\sup_kEN_k^2}{(\varepsilon-\eta)^2}\le\frac{E\br{N}_\infty}{(\varepsilon-\eta)^2}.
+\]
+Letting $\eta\downarrow0$ and combining with Steps 1--3 gives (5.5).}
+\passo{5 --- (5.6)}{Fix $\varepsilon,\delta>0$. If $\br{M^{(n)}}_T\to0$ in probability, then $P[\br{M^{(n)}}_T\ge\delta]\to0$, and
+$\delta\wedge\br{M^{(n)}}_T\to0$ in probability with bound $\delta$, so $E(\delta\wedge\br{M^{(n)}}_T)\to0$ (bounded convergence). By (5.5),
+$P[\max_{t\le T}|M^{(n)}_t|\ge\varepsilon]\to0$ for every $\varepsilon$.}
+\passo{6 --- answer, comparison and a number}{(5.5) and (5.6) hold. The book's solution is one line: by Problem 5.19(iii),
+$X=M^2$ is dominated by $A=\br{M}$ ($EX_S\le EA_S$), so the Lenglart inequality (4.15)$'$, $P[V_T\ge c]\le E(\delta\wedge A_T)/c+P[A_T\ge\delta]$
+with $V_t=\max_{s\le t}X_s$ and $c=\varepsilon^2$, gives (5.5); our proof unpacks that argument in the continuous case and agrees. Instance:
+$M=W$ a Brownian motion, $T\sim\mathrm{Exp}(1)$ independent and $\F_0$-measurable, $\varepsilon=2$. Then $\br{W}_T=T$ and the right side of
+(5.5) is $(1-e^{-\delta})/4+e^{-\delta}$, decreasing to $1/4$ as $\delta\to\infty$. The left side is $Ee^{-\tau}$ with $\tau$ the exit time of
+$(-2,2)$, which is $1/\cosh(2\sqrt2)=0.117800$ (L03, Question~9, with $a=-2$, $b=2$, $\lambda=1$). \texttt{L06-check.py} checks the bound
+over $\delta\in[0.01,50]$ and simulates the left side ($10^5$ paths, bridge correction): $0.1188$, within $3$ standard errors.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``$L^2$-bounded martingales'', ``Quadratic variation''; deck,
+in-class exercise 2 (LG Exercise 4.25, the case $T=\infty$); KS \S1.4 (Problem 4.15, Remark 4.17), \S1.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{The inverse Bessel(3) process: an $L^2$-bounded strict local martingale.}
+\origem{original exercise on strict local martingales, built on \texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Strict
+local martingales --- the inverse Bessel(3) process'', Self-checks 5 and 6; deck class 06, ``Strict local martingales'' and
+in-class exercise 4.}
+Let $B$ be a three-dimensional Brownian motion started at $x\ne0$, $a:=|x|$, and $X_t=1/|B_t|$. Take as given (It\^o's
+formula, Class 08; rule file): $B$ never hits $0$ a.s., and $X$ is a continuous local martingale with
+$\br{X}_t=\int_0^t|B_s|^{-4}ds$.
+\begin{enumerate}[label=(\alph*)]
+\item Prove Newton's theorem: for $\rho>0$, the average of $y\mapsto1/|y|$ over the sphere $\{|y-x|=\rho\}$ is $1/\max(a,\rho)$.
+Deduce
+\[
+E_x\Bigl[\frac1{|B_t|}\Bigr]=\frac1a\Bigl(2\Phi\Bigl(\frac a{\sqrt t}\Bigr)-1\Bigr),\qquad t>0 .
+\]
+\item Show that $X$ is a supermartingale but not a martingale, that $t\mapsto E_xX_t$ is strictly decreasing with limit $0$, and that
+$X_t\to0$ a.s. Evaluate $E_xX_t$ for $a=1$, $t\in\{0.5,1,2,5\}$.
+\item Show that $\sup_{t\ge0}E_xX_t^2\le C/a^2$ with $C=4+12^{3/2}e^{-3/2}/\sqrt{2\pi}$, but $E_x\br{X}_t=\infty$ for every $t>0$.
+\item Conclude that $X-X_0$ is not of class DL, although $\{X_t\}_{t\ge0}$ is uniformly integrable. Which hypothesis of Question~6 fails?
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $B_t=x+\sqrt t\,Z$, $Z\sim N(0,I_3)$; $R:=|B_t-x|=\sqrt t|Z|$, independent of the direction $Z/|Z|$, which is uniform on $S^2$.
+\item $\chi_3$ density: $k(r)=\sqrt{2/\pi}\,r^2e^{-r^2/2}$, $r>0$; $u:=a/\sqrt t$; $p_t(y)=(2\pi t)^{-3/2}e^{-|y-x|^2/2t}$, the density of $B_t$.
+\end{notacao}
+\passo{1 --- (a), Newton's theorem}{For $U$ uniform on $S^2$, $c:=U\cdot x/a$ is uniform on $[-1,1]$ (Archimedes). So, with
+$|x+\rho U|^2=a^2+\rho^2+2a\rho c$,
+\[
+E\frac1{|x+\rho U|}=\frac12\int_{-1}^1\frac{dc}{\sqrt{a^2+\rho^2+2a\rho c}}=\frac{(a+\rho)-|a-\rho|}{2a\rho}=\frac1{\max(a,\rho)} .
+\]}
+\passo{2 --- (a), integrating over the radius}{Conditioning on $R$ (direction independent of $R$), $E_xX_t=E[1/\max(a,R)]
+=\frac1aP(R\le a)+E[\frac1R;R>a]$. With $R=\sqrt t\,r$, $r\sim k$:
+\[
+E\Bigl[\frac1R;R>a\Bigr]=\int_u^\infty\frac{k(r)}{\sqrt t\,r}dr=\sqrt{\tfrac2\pi}\,t^{-1/2}e^{-u^2/2},
+\]
+\[
+P(R\le a)=\int_0^uk(r)\,dr=2\Phi(u)-1-\sqrt{\tfrac2\pi}\,u\,e^{-u^2/2}
+\]
+(integrate by parts: $\int_0^ur^2e^{-r^2/2}dr=-ue^{-u^2/2}+\int_0^ue^{-r^2/2}dr$). Since $\frac1a\sqrt{2/\pi}\,u\,e^{-u^2/2}=\sqrt{2/\pi}\,t^{-1/2}e^{-u^2/2}$, the
+Gaussian terms cancel and $E_xX_t=\frac1a(2\Phi(a/\sqrt t)-1)$.}
+\passo{3 --- (b)}{$X>0$ is a continuous local martingale with $X_0=1/a\in L^1$, so it is a supermartingale (Question~3(ii)).
+$\Phi$ is strictly increasing and $a/\sqrt t$ strictly decreasing in $t$, so $E_xX_t$ is strictly decreasing, from $1/a$ ($t\downarrow0$)
+to $0$ ($t\to\infty$). A martingale has constant expectation; $E_xX_t<1/a=X_0$ for $t>0$, so $X$ is not a martingale. The
+nonnegative supermartingale converges a.s.\ to some $X_\infty\ge0$, and Fatou gives $EX_\infty\le\lim_tEX_t=0$: $X_t\to0$ a.s.\ (no
+transience argument needed). For $a=1$: $2\Phi(1/\sqrt t)-1=\operatorname{erf}(1/\sqrt{2t})$ gives
+$E_xX_{0.5}=0.842701$, $E_xX_1=0.682689$, $E_xX_2=0.520500$, $E_xX_5=0.345279$. \texttt{L06-check.py} reproduces each by quadrature of
+$E[1/\max(a,R)]$ (to $10^{-10}$) and by $10^6$ seeded exact draws of $B_t$ (e.g.\ $t=1$: $0.68301\pm0.00051$), within $3$ standard
+errors and $1\%$.}
+\passo{4 --- (c), the $L^2$ bound}{Split at $|B_t|=a/2$: $E[X_t^2;|B_t|\ge a/2]\le4/a^2$. On $\{|y|<a/2\}$, $|y-x|\ge a/2$, so
+$p_t(y)\le(2\pi t)^{-3/2}e^{-a^2/8t}$, and $\int_{|y|<a/2}|y|^{-2}dy=4\pi\cdot\frac a2=2\pi a$. The function $t\mapsto t^{-3/2}e^{-a^2/8t}$ is
+maximal at $t=a^2/12$, with value $(12/a^2)^{3/2}e^{-3/2}$. Hence
+\[
+E_xX_t^2\le\frac4{a^2}+2\pi a\,(2\pi)^{-3/2}\Bigl(\frac{12}{a^2}\Bigr)^{3/2}e^{-3/2}=\frac{1}{a^2}\Bigl(4+\frac{12^{3/2}e^{-3/2}}{\sqrt{2\pi}}\Bigr)=\frac{C}{a^2},
+\]
+$C=7.700$, for every $t>0$ (and $X_0^2=1/a^2$). \texttt{L06-check.py} computes $E_xX_t^2$ by quadrature (sphere average of $|y|^{-2}$ is
+$\ln|(a+\rho)/(a-\rho)|/(2a\rho)$): for $a=1$ the supremum is $1.2847$, attained at $t\approx0.222$, well below $C$.}
+\passo{5 --- (c), $E_x\br{X}_t=\infty$}{By Tonelli, $E_x\br{X}_t=\int_0^tE_x|B_s|^{-4}ds$. For $s>0$, on $\{|y|<a/2\}$ we have
+$|y-x|\le3a/2$, so $p_s(y)\ge(2\pi s)^{-3/2}e^{-9a^2/8s}>0$, while $\int_{|y|<a/2}|y|^{-4}dy=4\pi\int_0^{a/2}r^{-2}dr=\infty$. So
+$E_x|B_s|^{-4}=\infty$ for every $s>0$ and $E_x\br{X}_t=\infty$. Yet $\br{X}_t<\infty$ a.s.\ (continuity of $|B|^{-4}$ along a path
+avoiding $0$), and $\br{X}_\infty<\infty$ a.s.\ by Question~8, since $X$ converges.}
+\passo{6 --- (d)}{By Question~3(i), a local martingale of class DL is a martingale; $X-X_0$ is a local martingale but not a
+martingale (Step~3), so it is not of class DL: for some $a'<\infty$ the family $\{X_\tau:\tau\le a'\}$ of values at bounded stopping
+times is not uniformly integrable. On the other hand $\sup_tEX_t^2<\infty$ (Step~4) makes $\{X_t\}_{t\ge0}$ uniformly integrable;
+indeed $X_t\to0$ in $L^1$ (Vitali, Step~3). Question~6 needs $E\br{X}_\infty<\infty$, which fails by Step~5; and LG
+Theorem 4.13 needs $X$ to be a martingale. So ``$L^2$-bounded local martingale'' does not imply ``martingale''
+(rule file, ``Common pitfalls'').}
+\passo{7 --- path check and answer}{(a) $E_xX_t=(2\Phi(a/\sqrt t)-1)/a$; (b) strict supermartingale, $E_xX_t\downarrow0$, values above;
+(c) $\sup_tE_xX_t^2\le7.700/a^2$, $E_x\br{X}_t=\infty$; (d) not class DL, Question~6 inapplicable. On one seeded path on $[0,1]$
+($2^{18}$ steps, $a=1$), \texttt{L06-check.py} finds $\sum(\Delta X)^2=0.9715$ against $\int_0^1X_s^4ds=0.9719$ (trapezoid), as (4.3) predicts.}
+\refbib{\texttt{rules/}\allowbreak\texttt{06\_semimartingales-quadratic-variation.md}, ``Strict local martingales'', ``Common pitfalls''; deck, ``Strict local
+martingales'', in-class exercises 1 and 4; Lab 06.}
+\end{sol}
+
+\end{document}

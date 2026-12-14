@@ -1,0 +1,914 @@
+% L10 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L10-sde-strong-weak-solutions.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L10-sde-strong-weak-solutions-gabarito "\def\buildkey{}\input{lista-L10-sde-strong-weak-solutions.tex}"   (twice)
+% Numbers: python check/L10-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L10}
+\newcommand{\listatema}{L10 --- Stochastic differential equations: strong and weak solutions}
+% List-specific
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\emergencystretch=2em
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 10 (\texttt{rules/10\_sde-strong-weak-solutions.md}, deck
+\texttt{Aula/class-10}). Eleven questions. Nine are book exercises (Karatzas--Shreve 2nd ed., Øksendal 6th ed., Le Gall,
+Kloeden--Platen), reproduced verbatim and opened by a source line; whatever a statement refers to (a theorem, a numbered
+equation, a definition, an earlier exercise) follows it in a \emph{Referenced material} block. Two are original exercises
+(Tanaka's equation; the CIR transition law and Feller's condition), marked \emph{Origin}: the books on disk have no
+exercise on either. Difficulty: Questions 1, 2, 8 basic; 3, 4, 6, 9, 10, 11 medium; 5 and 7 hard. Every number in the
+solutions is reproduced by \texttt{Listas/check/L10-check.py}. Throughout, ``BM'' is Brownian motion and filtrations satisfy
+the usual conditions unless a statement says otherwise. Write complete proofs.\par}
+
+% =============================================================================
+\bloco{1}{Itô's theory: Gronwall, existence and uniqueness, moments}{KS \S5.2 \,\textbullet\, Q1--3}
+
+% ---------------------------------------------------------------- Q1
+\questao{Gronwall's inequality.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~5,
+Problem 2.7, printed pp.~287--288 [PDF pp.~310--311]; solution in the book's ``Solutions to Selected Problems'', \S5.9,
+printed pp.~387--388 [PDF pp.~410--411].}
+
+\textbf{2.7 Problem.} Suppose that the continuous function $g(t)$ satisfies
+\[
+0\le g(t)\le\alpha(t)+\beta\int_0^tg(s)\,ds;\qquad0\le t\le T,\tag{2.10}
+\]
+with $\beta\ge0$ and $\alpha:[0,T]\to\R$ integrable. Then
+\[
+g(t)\le\alpha(t)+\beta\int_0^t\alpha(s)e^{\beta(t-s)}\,ds;\qquad0\le t\le T.\tag{2.11}
+\]
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $G(t)=\int_0^tg(s)\,ds$, $0\le t\le T$; $g$ is continuous, so $G\in C^1[0,T]$ with $G'=g$ and $G(0)=0$.
+\end{notacao}
+
+\passo{1 (a differential inequality for $G$)}{By (2.10), $G'(t)=g(t)\le\alpha(t)+\beta G(t)$ for every $t\in[0,T]$. Hence the
+$C^1$ function $H(t)=e^{-\beta t}G(t)$ satisfies, for every $t$,
+\begin{equation}
+H'(t)=e^{-\beta t}\bigl(g(t)-\beta G(t)\bigr)\le e^{-\beta t}\alpha(t).
+\end{equation}}
+
+\passo{2 (integrate)}{$H'$ is continuous and $e^{-\beta s}\alpha(s)$ is integrable on $[0,T]$, so the fundamental theorem of calculus
+and monotonicity of the Lebesgue integral give
+$H(t)=\int_0^tH'(s)\,ds\le\int_0^te^{-\beta s}\alpha(s)\,ds$, i.e.
+\begin{equation}
+G(t)\le\int_0^t\alpha(s)e^{\beta(t-s)}\,ds,\qquad0\le t\le T.
+\end{equation}}
+
+\passo{3 (back into (2.10))}{Since $\beta\ge0$, multiplying the last bound by $\beta$ and substituting into $g(t)\le\alpha(t)+\beta G(t)$
+gives (2.11). This is the argument of the book's solution.}
+
+\passo{4 (the forms used for SDEs)}{(i) If $\alpha\equiv a$ is constant, (2.11) reads $g(t)\le a+a(e^{\beta t}-1)=ae^{\beta t}$.
+(ii) In particular, $0\le g(t)\le\beta\int_0^tg$ forces $g\equiv0$: this is how uniqueness is proved. (iii) The bound is sharp:
+if equality holds in (2.10), the right side of (2.11) is the solution of the Volterra equation $g=\alpha+\beta\int_0^\cdot g$; for
+$\alpha(t)=1+t$, $\beta=2$ this is checked symbolically in the script.}
+
+\passo{5 (why finiteness matters)}{The proof uses that $G(t)<\infty$ (here: $g$ continuous on a compact interval). For
+$g\equiv+\infty$ the hypothesis $g\le\beta\int_0^tg$ holds trivially while the conclusion $g\equiv0$ is false. This is why, in the
+uniqueness proof for SDEs (KS Theorem 2.5), Gronwall is applied to $g(t)=E\|X_{t\wedge S_n}-\tilde X_{t\wedge S_n}\|^2$ with the
+stopping times $S_n$ that keep both solutions in a ball: then $g$ is bounded and continuous (dominated convergence and path
+continuity), and only afterwards is $n\to\infty$.}
+
+\par\smallskip\noindent\textbf{Answer.} (2.11) holds; with $\alpha\equiv a$ it gives $g(t)\le ae^{\beta t}$, and $g\equiv0$ when $a=0$,
+provided $g$ is finite (continuous or bounded measurable).
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Itô's theorem'' and pitfall 1; KS \S5.2.B; LG Lemma 8.4; Øksendal Exercise 5.17.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Checking the hypotheses of Itô's theorem.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~5, Exercise 5.9, printed p.~78
+[PDF p.~108]; no answer in the book (the exercise is not starred).}
+
+\textbf{5.9.} Show that there is a unique strong solution $X_t$ of the 1-dimensional stochastic differential equation
+\[
+dX_t=\ln(1+X_t^2)\,dt+\mathcal X_{\{X_t>0\}}X_t\,dB_t,\qquad X_0=a\in\mathbf R .
+\]
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathcal X_A$ is Øksendal's notation for the indicator of $A$; so $\sigma(x)=x\mathcal X_{\{x>0\}}=x^+$ and $b(x)=\ln(1+x^2)$.
+\item ``Strong solution'': continuous, adapted to the (augmented) filtration of $B$, satisfying the integral equation a.s.
+\end{notacao}
+
+\passo{1 (Lipschitz)}{$b\in C^1$ with $b'(x)=2x/(1+x^2)$ and $|b'(x)|\le1$ ($1+x^2\ge2|x|$, equality at $x=\pm1$), so
+$|b(x)-b(y)|\le|x-y|$ by the mean value theorem. For $\sigma(x)=x^+$: $|x^+-y^+|\le|x-y|$ (check the four sign cases, or note
+$x\mapsto x^+$ is $1$-Lipschitz as a maximum of two $1$-Lipschitz functions). Hence $|b(x)-b(y)|+|\sigma(x)-\sigma(y)|\le2|x-y|$,
+which is (5.2.2) of Øksendal's Theorem 5.2.1 with $D=2$.}
+
+\passo{2 (linear growth)}{$\phi(x)=x-\ln(1+x^2)$ has $\phi(0)=0$ and $\phi'(x)=(1-x)^2/(1+x^2)\ge0$, so $\ln(1+x^2)\le x$ for $x\ge0$;
+by evenness $0\le b(x)\le|x|$. Also $0\le\sigma(x)\le|x|$. So $|b(x)|+|\sigma(x)|\le2|x|\le2(1+|x|)$: condition (5.2.1) with $C=2$.}
+
+\passo{3 (existence)}{The coefficients are time-independent, Borel, and satisfy (5.2.1)--(5.2.2) on every $[0,T]$; $Z=a$ is constant,
+so independent of $B$ with $E|Z|^2=a^2<\infty$. Øksendal's Theorem 5.2.1 (equivalently KS Theorem 2.9, Picard iteration) gives a
+continuous solution on $[0,T]$ adapted to $\mathcal F_t$ with $E\int_0^T|X_t|^2dt<\infty$. Solutions on $[0,T]$ and $[0,T']$ agree on
+$[0,T\wedge T']$ by the uniqueness in Step 4, so they patch to a strong solution on $[0,\infty)$.}
+
+\passo{4 (uniqueness among \emph{all} solutions, by localisation)}{Øksendal's uniqueness is stated in the class $E\int_0^T|X_t|^2dt<\infty$;
+we prove it with no moment assumption. Let $X,\tilde X$ be two continuous adapted solutions with the same $B$ and $X_0=\tilde X_0=a$.
+Put $S_n=\inf\{t:|X_t|\ge n\text{ or }|\tilde X_t|\ge n\}$ ($S_n\uparrow\infty$ by continuity) and $g_n(t)=E|X_{t\wedge S_n}-\tilde X_{t\wedge S_n}|^2$,
+$t\le T$. Using $(u+v)^2\le2u^2+2v^2$, Cauchy--Schwarz in $ds$, the Itô isometry (the integrand is bounded by $2n$ on $[0,S_n]$) and Step 1,
+\begin{equation}
+g_n(t)\le2tE\!\int_0^{t\wedge S_n}\!|b(X_s)-b(\tilde X_s)|^2ds+2E\!\int_0^{t\wedge S_n}\!|\sigma(X_s)-\sigma(\tilde X_s)|^2ds
+\le2(T+1)\int_0^tg_n(s)\,ds,
+\end{equation}
+because $|X_s-\tilde X_s|=|X_{s\wedge S_n}-\tilde X_{s\wedge S_n}|$ for $s\le S_n$. $g_n$ is bounded by $4n^2$ and continuous (dominated
+convergence), so Question 1 (Step 4(ii)) gives $g_n\equiv0$. Thus $X_{t\wedge S_n}=\tilde X_{t\wedge S_n}$ a.s.\ for each $t$; let $n\to\infty$,
+take rational $t$ and use continuity: $X$ and $\tilde X$ are indistinguishable.}
+
+\passo{5 (what the solution looks like for $a\le0$)}{For $a=0$, $X\equiv0$ solves the equation ($b(0)=\sigma(0)=0$), so it is the solution.
+For $a<0$ let $x(t)$ solve the ODE $x'=\ln(1+x^2)$, $x(0)=a$. Since $0$ is an equilibrium and the ODE has unique solutions (locally Lipschitz
+field), $x(t)$ increases and stays in $(a,0)$ for all $t$; then $\sigma(x(t))=0$, so $X_t=x(t)$ is a (deterministic) strong solution, hence
+\emph{the} solution. The script integrates the ODE from $a=-1$ on $[0,5]$ and confirms monotonicity and negativity.}
+
+\par\smallskip\noindent\textbf{Answer.} $b(x)=\ln(1+x^2)$ and $\sigma(x)=x^+$ are globally Lipschitz (constant $1$ each) with linear growth,
+so Itô's theorem gives a strong solution for every $a\in\mathbf R$, unique among all continuous adapted solutions by localisation and
+Gronwall. For $a\le0$ the solution is deterministic and never becomes positive.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Itô's theorem''; Øksendal Theorem 5.2.1; KS Theorems 2.5 and 2.9.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Moment bound for the Picard iterates.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~5,
+Problem 2.10, printed p.~289 [PDF p.~312]; solution in the book's ``Solutions to Selected Problems'', \S5.9, printed p.~388
+[PDF p.~411].}
+
+\textbf{2.10 Problem.} For every $T>0$, there exists a positive constant $C$ depending only on $K$ and $T$, such that for the iterations
+in (2.16) we have
+\[
+E\|X_t^{(k)}\|^2\le C(1+E\|\xi\|^2)e^{Ct};\qquad0\le t\le T,\ k\ge0.\tag{2.17}
+\]
+
+\begin{refmaterial}
+Equation (2.1) (printed p.~284): $dX_t=b(t,X_t)\,dt+\sigma(t,X_t)\,dW_t$. Filtration (2.3) (printed p.~285):
+$\mathcal G_t\triangleq\sigma(\xi)\vee\mathcal F_t^W=\sigma(\xi,W_s;0\le s\le t)$, $\mathcal N$ the $P$-null subsets of $\mathcal G_\infty$, and
+``$\mathcal F_t\triangleq\sigma(\mathcal G_t\cup\mathcal N)$, $0\le t<\infty$; $\mathcal F_\infty\triangleq\sigma(\bigcup_{t\ge0}\mathcal F_t)$.''
+Remark 2.6 (printed p.~287): ``For every $(d\times r)$ matrix $\sigma$, we write $\|\sigma\|^2\triangleq\sum_{i=1}^d\sum_{j=1}^r\sigma_{ij}^2$.'' (2.9)\par
+\textbf{2.9 Theorem} (printed p.~289). \emph{Suppose that the coefficients $b(t,x)$, $\sigma(t,x)$ satisfy the global Lipschitz and linear
+growth conditions}
+\[\|b(t,x)-b(t,y)\|+\|\sigma(t,x)-\sigma(t,y)\|\le K\|x-y\|,\tag{2.12}\]
+\[\|b(t,x)\|^2+\|\sigma(t,x)\|^2\le K^2(1+\|x\|^2),\tag{2.13}\]
+\emph{for every $0\le t<\infty$, $x\in\R^d$, $y\in\R^d$, where $K$ is a positive constant. On some probability space $(\Omega,\mathcal F,P)$, let
+$\xi$ be an $\R^d$-valued random vector, independent of the $r$-dimensional Brownian motion $W=\{W_t,\mathcal F_t^W;0\le t<\infty\}$, and
+with finite second moment:}
+\[E\|\xi\|^2<\infty.\tag{2.14}\]
+\emph{Let $\{\mathcal F_t\}$ be as in (2.3). Then there exists a continuous, adapted process $X=\{X_t,\mathcal F_t;0\le t<\infty\}$ which is a strong
+solution of equation (2.1) relative to $W$, with initial condition $\xi$. Moreover, this process is square-integrable: for every $T>0$, there
+exists a constant $C$, depending only on $K$ and $T$, such that}
+\[E\|X_t\|^2\le C(1+E\|\xi\|^2)e^{Ct};\quad0\le t\le T.\tag{2.15}\]
+The iterations (printed p.~289): setting $X_t^{(0)}\equiv\xi$ and
+\[X_t^{(k+1)}\triangleq\xi+\int_0^tb(s,X_s^{(k)})\,ds+\int_0^t\sigma(s,X_s^{(k)})\,dW_s;\quad0\le t<\infty,\tag{2.16}\]
+for $k\ge0$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\phi_k(t)=E\|X^{(k)}_t\|^2\in[0,\infty]$; $m=E\|\xi\|^2$. Inductive claim $(\mathrm H_k)$: $X^{(k)}$ is continuous, $\{\mathcal F_t\}$-adapted, and
+$\sup_{t\le T}\phi_k(t)<\infty$ for every $T$.
+\end{notacao}
+
+\passo{1 (the iterates are well defined)}{$(\mathrm H_0)$ holds: $X^{(0)}\equiv\xi$ is $\mathcal F_0$-measurable with $\phi_0=m<\infty$. Assume
+$(\mathrm H_k)$. $X^{(k)}$ is continuous and adapted, hence progressively measurable, and so are $b(s,X^{(k)}_s)$, $\sigma(s,X^{(k)}_s)$
+($b,\sigma$ Borel). By (2.13) and Fubini,
+\begin{equation}
+E\int_0^T\bigl(\|b(s,X^{(k)}_s)\|^2+\|\sigma(s,X^{(k)}_s)\|^2\bigr)ds\le K^2\int_0^T(1+\phi_k(s))\,ds<\infty .
+\end{equation}
+So the Lebesgue integral in (2.16) exists pathwise (Cauchy--Schwarz) and is continuous and adapted, and the stochastic integral is a continuous
+square-integrable martingale with the Itô isometry $E\|\int_0^t\sigma\,dW\|^2=E\int_0^t\|\sigma\|^2ds$ (the norm is (2.9); the isometry is applied to
+each of the $d$ components and summed, the $r$ independent BMs contributing orthogonally).}
+
+\passo{2 (the recursive bound)}{From $\|v_1+v_2+v_3\|^2\le3(\|v_1\|^2+\|v_2\|^2+\|v_3\|^2)$, Cauchy--Schwarz $\|\int_0^tb\,ds\|^2\le t\int_0^t\|b\|^2ds$, the
+isometry and (2.13): for $0\le t\le T$,
+\begin{equation}
+\phi_{k+1}(t)\le3m+3K^2(T+1)\int_0^t(1+\phi_k(s))\,ds\le C(1+m)+C\int_0^t\phi_k(s)\,ds, \label{q3:rec}
+\end{equation}
+with $C:=3\max\{1,\,K^2(T+1)^2\}$.
+(Indeed $3m+3K^2(T+1)t\le C(1+m)$ and $3K^2(T+1)\le C$.) In particular $\sup_{t\le T}\phi_{k+1}<\infty$, which completes $(\mathrm H_{k+1})$.
+$C$ depends only on $K$ and $T$. (The book uses $9$ in place of $3$, i.e.\ the cruder $\|v_1+\dots+v_k\|^2\le k^2\sum\|v_i\|^2$; any such constant works.)}
+
+\passo{3 (iteration)}{Claim: $\phi_k(t)\le C(1+m)\sum_{j=0}^k\frac{(Ct)^j}{j!}$ for $0\le t\le T$. For $k=0$: $\phi_0=m\le C(1+m)$ since $C\ge3$. If the
+claim holds for $k$, \eqref{q3:rec} gives
+\begin{equation}
+\phi_{k+1}(t)\le C(1+m)\Bigl[1+\int_0^tC\sum_{j=0}^k\frac{(Cs)^j}{j!}\,ds\Bigr]=C(1+m)\sum_{j=0}^{k+1}\frac{(Ct)^j}{j!}.
+\end{equation}
+Bounding the partial sum by $e^{Ct}$ gives (2.17), uniformly in $k$.}
+
+\passo{4 (consequences)}{(i) By Fatou's lemma along the a.s.\ limit $X_t=\lim_kX^{(k)}_t$ of the proof of Theorem 2.9, (2.15) follows from (2.17) with the same
+$C$. (ii) A supremum version holds as well: replacing the isometry by Doob's $L^2$ inequality $E\sup_{s\le t}\|M_s\|^2\le4E\|M_t\|^2$ and Cauchy--Schwarz
+by $\sup_{s\le t}\|\int_0^sb\|^2\le t\int_0^t\|b\|^2$, the same induction gives $E\sup_{s\le t}\|X^{(k)}_s\|^2\le C'(1+m)e^{C't}$ with $C'=3\max\{1,K^2(T+4)(T+1)\}$, which is
+the bound used for the Borel--Cantelli step (2.19)--(2.20).}
+
+\par\smallskip\noindent\textbf{Answer.} With $C=3\max\{1,K^2(T+1)^2\}$: $E\|X^{(k)}_t\|^2\le C(1+E\|\xi\|^2)\sum_{j\le k}(Ct)^j/j!\le C(1+E\|\xi\|^2)e^{Ct}$,
+$0\le t\le T$, $k\ge0$. This agrees with the book's solution (which has $9E\|\xi\|^2+9(T+1)K^2\int_0^t(1+E\|X^{(k)}_s\|^2)ds$ in (9.2)).
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Itô's theorem'' (moment bound, Picard iterates); KS \S5.2.B; LG \S8.2.}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Weak solutions and the two uniquenesses}{KS \S5.3, LG \S8.1 \,\textbullet\, Q4--6}
+
+% ---------------------------------------------------------------- Q4
+\questao{Tanaka's equation.}
+\origem{original exercise on Tanaka's example (weak existence, uniqueness in law, failure of pathwise uniqueness, no strong
+solution), built on \texttt{rules/10\_sde-strong-weak-solutions.md} (``Tanaka's example''), deck \texttt{Aula/class-10}, section
+``Weak solutions and Tanaka's example'', and KS Example 5.3.5, printed pp.~301--302 [PDF pp.~324--325]. The books on disk treat the
+example in the text only.}
+
+Let $\sgn(x)=1$ for $x>0$ and $\sgn(x)=-1$ for $x\le0$, and consider
+\begin{equation}
+X_t=\int_0^t\sgn(X_s)\,dW_s,\qquad0\le t<\infty. \label{q4:sde}
+\end{equation}
+\begin{enumerate}[label=(\alph*)]
+\item Show that for every weak solution $(X,W)$ of \eqref{q4:sde}, $X$ is a BM. Deduce uniqueness in law.
+\item Let $X$ be a BM from $0$ with its augmented filtration $\{\mathcal F^X_t\}$, and $W_t:=\int_0^t\sgn(X_s)\,dX_s$. Show that $(X,W)$ is a weak solution.
+\item In the setting of (b), show that $(-X,W)$ is also a weak solution, on the same space and with the same $W$. Conclude that pathwise
+uniqueness fails.
+\item Tanaka's formula for a BM $X$ from $0$ reads $|X_t|=\int_0^t\sgn(X_s)\,dX_s+L_t$, where $L_t=\lim_{\varepsilon\downarrow0}\frac1{2\varepsilon}\int_0^t\1_{\{|X_s|<\varepsilon\}}ds$ a.s.
+Show that \eqref{q4:sde} has no strong solution.
+\item Replace $\sgn$ by $\sgn_0$ with $\sgn_0(0)=0$ (and $\sgn_0=\sgn$ elsewhere). Does uniqueness in law hold? Pathwise uniqueness?
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item A weak solution is a filtered space $(\Omega,\mathcal F,P,\{\mathcal F_t\})$ with an $\{\mathcal F_t\}$-BM $W$ and a continuous adapted $X$ satisfying \eqref{q4:sde};
+``$X$ is a BM'' means an $\{\mathcal F_t\}$-BM from $0$.
+\end{notacao}
+
+\passo{1 (a)}{$\sgn(X_s)$ is progressive and bounded, so $X=\int\sgn(X)\,dW$ is a continuous square-integrable martingale with $X_0=0$ and
+$\langle X\rangle_t=\int_0^t\sgn^2(X_s)\,ds=t$, because $\sgn^2\equiv1$. By Lévy's characterisation $X$ is an $\{\mathcal F_t\}$-BM. So every weak solution
+has the Wiener measure as its law on $C[0,\infty)$: uniqueness in law holds.}
+
+\passo{2 (b)}{$W=\int\sgn(X)\,dX$ is a continuous $\{\mathcal F^X_t\}$-local martingale with $\langle W\rangle_t=\int_0^t\sgn^2(X_s)\,ds=t$, hence an
+$\{\mathcal F^X_t\}$-BM (Lévy). By associativity of stochastic integrals, $\int_0^t\sgn(X_s)\,dW_s=\int_0^t\sgn^2(X_s)\,dX_s=X_t$. So $(X,W)$ on
+$(\Omega,\mathcal F,P,\{\mathcal F^X_t\})$ is a weak solution: weak existence holds.}
+
+\passo{3 (c)}{$\sgn(-x)=-\sgn(x)$ for $x\neq0$, while $\sgn(-0)=\sgn(0)=-1$; hence $\sgn(-x)=-\sgn(x)-2\1_{\{x=0\}}$ for all $x$. Hence
+\begin{equation}
+\int_0^t\sgn(-X_s)\,dW_s=-X_t-2\int_0^t\1_{\{X_s=0\}}\,dW_s .
+\end{equation}
+The last integral is a continuous martingale with $E\langle\cdot\rangle_t=4E\int_0^t\1_{\{X_s=0\}}ds=4\int_0^tP(X_s=0)\,ds=0$ (Fubini; $X_s\sim N(0,s)$),
+so it vanishes identically a.s. Thus $-X_t=\int_0^t\sgn(-X_s)\,dW_s$: $(-X,W)$ is a weak solution on the same space, same filtration, same BM, same
+initial value $0$. But $P(X_t=-X_t\ \forall t)=P(X\equiv0)=0$, so the two solutions are not indistinguishable: pathwise uniqueness fails.}
+
+\passo{4 (d), $W$ is a functional of $|X|$}{Let $(X,W)$ be any solution. By (a) $X$ is a BM, and $\int\sgn(X)\,dX=\int\sgn^2(X)\,dW=W$. Tanaka's formula gives
+\begin{equation}
+W_t=|X_t|-L_t,\qquad L_t=\lim_{n\to\infty}\frac n2\int_0^t\1_{\{|X_s|<1/n\}}ds\ \text{a.s.}
+\end{equation}
+The right side is $\sigma(|X_s|;s\le t)$-measurable up to a null set, so $\mathcal F^W_t\subseteq\mathcal F^{|X|}_t$ (augmented filtrations).
+(The convention at $0$ is irrelevant: $\int\1_{\{X=0\}}dX\equiv0$ as in Step 3.)}
+
+\passo{5 (d), the contradiction}{Suppose $X$ were a strong solution, i.e.\ $X_t$ is $\mathcal F^W_t$-measurable, hence $\mathcal F^{|X|}_t$-measurable, for every $t$.
+By (a), $-X$ is also a BM, and $(X,|X|)$ and $(-X,|-X|)=(-X,|X|)$ have the same law on $C[0,\infty)^2$. So for every $A\in\sigma(|X_s|;s\le t)$,
+$E[X_t\1_A]=E[-X_t\1_A]$, i.e.\ $E[X_t\1_A]=0$; adding null sets changes nothing, so this holds for all $A\in\mathcal F^{|X|}_t$. Taking
+$A=\{X_t>0\}$ gives $E[X_t^+]=0$, and $A=\{X_t<0\}$ gives $E[X_t^-]=0$: $X_t=0$ a.s., contradicting $X_t\sim N(0,t)$ for $t>0$. Hence no strong solution
+exists: the solution of (b) satisfies $\mathcal F^W_t\subseteq\mathcal F^{|X|}_t\subsetneq\mathcal F^X_t$, the opposite of what a strong solution requires.}
+
+\passo{6 (e)}{With $\sgn_0$, $X\equiv0$ is a solution for every BM $W$ (the integrand $\sgn_0(0)=0$). The construction of (b) still works:
+$W=\int\sgn_0(X)\,dX$ has $\langle W\rangle_t=\int_0^t\1_{\{X_s\neq0\}}ds=t$, so it is a BM, and $\int\sgn_0(X)\,dW=\int\1_{\{X\neq0\}}dX=X-\int\1_{\{X=0\}}dX=X$. So there
+are solutions with law $\delta_0$ and with the Wiener law: uniqueness in law fails. On the space of (b), $X$ and $0$ are two solutions with the same
+$W$ and initial value: pathwise uniqueness fails too. A change of the coefficient on the Lebesgue-null set $\{0\}$ thus destroys uniqueness in law
+--- because a solution can sit on that set.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) every solution is a BM, so uniqueness in law holds; (b) weak existence via $W=\int\sgn(X)dX$; (c) $-X$ solves with the
+same $W$, so no pathwise uniqueness; (d) $W=|X|-L$ is $\mathcal F^{|X|}$-adapted and $|X|$ cannot carry the sign of $X$: no strong solution; (e) with
+$\sgn_0(0)=0$ both uniquenesses fail ($X\equiv0$ and BM both solve). Tanaka's equation shows that uniqueness in law does not imply pathwise uniqueness
+and weak existence does not imply strong existence.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Two uniquenesses'', ``Tanaka's example'', pitfall 2; KS Example 5.3.5; LG Remark after Definition 8.2; Unit 13 (Tanaka's formula).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The Yamada--Watanabe uniqueness criterion.}
+\fonte{J.-F. Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus} (Springer, GTM 274, 2016), ch.~8, Exercise 8.14,
+printed pp.~231--232 [PDF pp.~243--244]; no answer in the book.}
+
+\textbf{Exercise 8.14} (\textit{Yamada--Watanabe uniqueness criterion}) The goal of the exercise is to get pathwise uniqueness for the
+one-dimensional stochastic differential equation
+\[dX_t=\sigma(X_t)dB_t+b(X_t)dt\]
+when the functions $\sigma$ and $b$ satisfy the conditions
+\[|\sigma(x)-\sigma(y)|\le K\sqrt{|x-y|}\,,\qquad|b(x)-b(y)|\le K\,|x-y|\,,\]
+for every $x,y\in\R$, with a constant $K<\infty$.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Preliminary question. Let $Z$ be a semimartingale such that $\langle Z,Z\rangle_t=\int_0^th_s\,ds$, where $0\le h_s\le C\,|Z_s|$, with a constant
+$C<\infty$. Show that, for every $t\ge0$,
+\[\lim_{n\to\infty}n\,E\Bigl[\int_0^t\1_{\{0<|Z_s|\le1/n\}}\,d\langle Z,Z\rangle_s\Bigr]=0.\]
+(\textit{Hint}: Observe that, for every $n\ge1$,
+\[E\Bigl[\int_0^t|Z_s|^{-1}\1_{\{0<|Z_s|\le1\}}\,d\langle Z,Z\rangle_s\Bigr]\le Ct<\infty.\ )\]
+\item For every integer $n\ge1$, let $\varphi_n$ be the function defined on $\R$ by
+\[\varphi_n(x)=\begin{cases}0&\text{if }|x|\ge1/n,\\2n(1-nx)&\text{if }0\le x\le1/n,\\2n(1+nx)&\text{if }-1/n\le x\le0.\end{cases}\]
+Also write $F_n$ for the unique twice continuously differentiable function on $\R$ such that $F_n(0)=F_n'(0)=0$ and $F_n''=\varphi_n$. Note that, for every
+$x\in\R$, one has $F_n(x)\longrightarrow|x|$ and $F_n'(x)\longrightarrow\sgn(x):=\1_{\{x>0\}}-\1_{\{x<0\}}$ when $n\to\infty$.
+
+Let $X$ and $X'$ be two solutions of $E(\sigma,b)$ on the same filtered probability space and with the same Brownian motion $B$. Infer from question
+\textbf{1.} that
+\[\lim_{n\to\infty}E\Bigl[\int_0^t\varphi_n(X_s-X_s')\,d\langle X-X',X-X'\rangle_s\Bigr]=0.\]
+\item Let $T$ be a stopping time such that the semimartingale $X_{t\wedge T}-X'_{t\wedge T}$ is bounded. By applying Itô's formula to $F_n(X_{t\wedge T}-X'_{t\wedge T})$,
+show that
+\[E[|X_{t\wedge T}-X'_{t\wedge T}|]=E[|X_0-X'_0|]+E\Bigl[\int_0^{t\wedge T}(b(X_s)-b(X'_s))\,\sgn(X_s-X'_s)\,ds\Bigr].\]
+\item Using Gronwall's lemma, show that, if $X_0=X'_0$, one has $X_t=X'_t$ for every $t\ge0$, a.s.
+\end{enumerate}
+
+\begin{refmaterial}
+Definition 8.1 (printed pp.~210--211), for the coefficients at hand: a \emph{solution of the stochastic differential equation} $E(\sigma,b)$:
+$dX_t=\sigma(t,X_t)\,dB_t+b(t,X_t)\,dt$ ``consists of: a filtered probability space $(\Omega,\mathcal F,(\mathcal F_t)_{t\in[0,\infty]},P)$ (where the
+filtration is always assumed to be complete); an $m$-dimensional $(\mathcal F_t)$-Brownian motion $B=(B^1,\dots,B^m)$ started from $0$; an $(\mathcal F_t)$-adapted
+process $X=(X^1,\dots,X^d)$ with values in $\R^d$, with continuous sample paths, such that $X_t=X_0+\int_0^t\sigma(s,X_s)\,dB_s+\int_0^tb(s,X_s)\,ds$''.
+Definition 8.2 (printed p.~211): there is ``\emph{pathwise uniqueness} if, whenever the filtered probability space $(\Omega,\mathcal F,(\mathcal F_t),P)$ and the
+$(\mathcal F_t)$-Brownian motion $B$ are fixed, two solutions $X$ and $X'$ such that $X_0=X'_0$ a.s.\ are indistinguishable.''
+Lemma 8.4 (Gronwall's lemma) (printed p.~213): ``Let $T>0$ and let $g$ be a nonnegative bounded measurable function on $[0,T]$. Assume that there exist two
+constants $a\ge0$ and $b\ge0$ such that, for every $t\in[0,T]$, $g(t)\le a+b\int_0^tg(s)\,ds$. Then, we also have, for every $t\in[0,T]$, $g(t)\le a\exp(bt)$.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $Z=X-X'$; $dZ=(\sigma(X)-\sigma(X'))\,dB+(b(X)-b(X'))\,dt$, so $\langle Z,Z\rangle_t=\int_0^th_s\,ds$ with $h_s=(\sigma(X_s)-\sigma(X'_s))^2\le K^2|Z_s|$.
+\end{notacao}
+
+\passo{1 (question 1)}{For every $n$ and $s$, using $h_s\le C|Z_s|$,
+\begin{equation}
+n\1_{\{0<|Z_s|\le1/n\}}h_s\le nC|Z_s|\1_{\{0<|Z_s|\le1/n\}}\le C\1_{\{0<|Z_s|\le1/n\}} .
+\end{equation}
+The right side is bounded by $C$ on $[0,t]\times\Omega$ and tends to $0$ pointwise (for fixed $(s,\omega)$ either $Z_s=0$, or $|Z_s|>1/n$ eventually).
+Dominated convergence on $[0,t]\times\Omega$ gives $nE\int_0^t\1_{\{0<|Z_s|\le1/n\}}h_s\,ds\le CE\int_0^t\1_{\{0<|Z_s|\le1/n\}}ds\to0$. (The hint's route is the
+same: $n\1_{\{0<|z|\le1/n\}}\le|z|^{-1}\1_{\{0<|z|\le1/n\}}$, and $E\int_0^t|Z_s|^{-1}\1_{\{0<|Z_s|\le1\}}h_s\,ds\le Ct$ supplies the dominating function.)}
+
+\passo{2 (properties of $F_n$)}{$\varphi_n\ge0$, is continuous, even, supported in $[-1/n,1/n]$, and $\int_0^{1/n}\varphi_n=2n\bigl(\frac1n-\frac1{2n}\bigr)=1$.
+Hence $F_n'(x)=\int_0^x\varphi_n$ is odd, nondecreasing, $|F_n'|\le1$, $F_n'(x)=\sgn(x)$ for $|x|\ge1/n$ and $F_n'(0)=0=\sgn(0)$; so $F_n'\to\sgn$
+pointwise. $F_n(x)=\int_0^xF_n'$ satisfies $|F_n(x)|\le|x|$ and $F_n(x)\to\int_0^x\sgn=|x|$ by dominated convergence.}
+
+\passo{3 (question 2)}{Since $\varphi_n\le2n\1_{\{|x|\le1/n\}}$ and $h_s=0$ on $\{Z_s=0\}$ (because $h_s\le K^2|Z_s|$),
+\begin{equation}
+E\int_0^t\varphi_n(Z_s)\,d\langle Z,Z\rangle_s\le2\,n\,E\int_0^t\1_{\{0<|Z_s|\le1/n\}}\,d\langle Z,Z\rangle_s\longrightarrow0
+\end{equation}
+by question 1 with $C=K^2$.}
+
+\passo{4 (question 3)}{$Z^T=Z_{\cdot\wedge T}$ is a semimartingale with $|Z^T|\le c$ for a constant $c$. Itô's formula for $F_n\in C^2$:
+\begin{equation}
+\begin{split}
+F_n(Z_{t\wedge T})=F_n(Z_0)&+\int_0^{t\wedge T}F_n'(Z_s)(\sigma(X_s)-\sigma(X'_s))\,dB_s\\
+&+\int_0^{t\wedge T}F_n'(Z_s)(b(X_s)-b(X'_s))\,ds+\frac12\int_0^{t\wedge T}\varphi_n(Z_s)\,d\langle Z,Z\rangle_s .
+\end{split}
+\end{equation}
+The stochastic integral is a true martingale: $E\int_0^{t\wedge T}F_n'(Z_s)^2h_s\,ds\le K^2ct<\infty$. All other terms are integrable: $|F_n(Z_{t\wedge T})|\le c$,
+$|F_n'(Z)(b(X)-b(X'))|\le K|Z|\le Kc$ on $[0,T]$, and the last term has finite mean by question 2's bound. Take expectations and let $n\to\infty$:
+$E F_n(Z_{t\wedge T})\to E|Z_{t\wedge T}|$ and $EF_n(Z_0)\to E|Z_0|$ by Step 2 and dominated convergence (bound $c$); the drift term converges to
+$E\int_0^{t\wedge T}(b(X_s)-b(X'_s))\sgn(Z_s)\,ds$ (bound $Kc$, $F_n'\to\sgn$); the last term tends to $0$ by question 2, since its integrand is
+nonnegative and $\int_0^{t\wedge T}\le\int_0^t$. This is the stated identity.}
+
+\passo{5 (question 4)}{Let $X_0=X'_0$ and $T_m=\inf\{t\ge0:|Z_t|\ge m\}$; then $|Z_{t\wedge T_m}|\le m$. By question 3 and the Lipschitz bound on $b$,
+\begin{equation}
+g(t):=E|Z_{t\wedge T_m}|\le KE\int_0^{t\wedge T_m}|Z_s|\,ds\le K\int_0^tE|Z_{s\wedge T_m}|\,ds=K\int_0^tg(s)\,ds,
+\end{equation}
+because $Z_s=Z_{s\wedge T_m}$ for $s\le T_m$ and the added integrand is nonnegative. $g$ is nonnegative, bounded by $m$ and measurable (continuous, by dominated
+convergence), so Lemma 8.4 with $a=0$ gives $g\equiv0$ on every $[0,T']$. Thus $Z_{t\wedge T_m}=0$ a.s.; continuous paths are bounded on compacts, so $T_m\uparrow\infty$
+and $Z_t=0$ a.s.\ for each $t$. Taking $t\in\mathbb Q_+$ and using continuity, $X$ and $X'$ are indistinguishable: pathwise uniqueness holds.}
+
+\passo{6 (scope)}{The square root is exactly what makes question 1 work: the Itô correction $\frac12\varphi_n(Z)h$ is of size $n\cdot|Z|\le1$ on the band
+$\{|Z|\le1/n\}$, whose occupation time vanishes. The criterion applies to CIR and squared Bessel processes, $\sigma(x)=\sigma\sqrt{x^+}$, since
+$|\sqrt{x^+}-\sqrt{y^+}|\le\sqrt{|x-y|}$. For $\sigma(x)=|x|^\alpha$, $\alpha<\frac12$, pathwise uniqueness fails (KS Example 5.2.15: $X_t=\int_0^t|X_s|^\alpha dW_s$
+has nontrivial solutions besides $0$).}
+
+\par\smallskip\noindent\textbf{Answer.} The Itô formula for the smoothed absolute value $F_n$ gives $E|X_{t\wedge T}-X'_{t\wedge T}|=E|X_0-X'_0|+E\int_0^{t\wedge T}(b(X)-b(X'))\sgn(X-X')\,ds$,
+because the second-order term disappears in the limit thanks to $|\sigma(x)-\sigma(y)|^2\le K^2|x-y|$. Gronwall on the localised $L^1$ distance then
+yields pathwise uniqueness.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Yamada--Watanabe'' (pathwise-uniqueness criterion); KS Proposition 5.2.13 (general $h$ with $\int_{0+}h^{-2}=\infty$); LG \S8.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Comparison with strictly ordered drifts.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~5,
+Exercise 2.19, printed p.~294 [PDF p.~317]; no solution in the book.}
+
+\textbf{2.19 Exercise.} Suppose that in Proposition 2.18 we drop condition (v) but strengthen condition (iv) to
+\[\text{(iv)}'\qquad b_1(t,x)<b_2(t,x);\quad0\le t<\infty,\ x\in\R.\]
+Then the conclusion (2.32) still holds. (\textit{Hint}: For each integer $m\ge3$, construct a Lipschitz-continuous function $b_m(t,x)$ such that
+\[b_1(t,x)\le b_m(t,x)\le b_2(t,x);\quad0\le t\le m,\ |x|\le m.)\tag{2.33}\]
+
+\begin{refmaterial}
+\textbf{2.18 Proposition} (printed p.~293). \emph{Suppose that on a certain probability space $(\Omega,\mathcal F,P)$ equipped with a filtration
+$\{\mathcal F_t\}$ which satisfies the usual conditions, we have a standard, one-dimensional Brownian motion $\{W_t,\mathcal F_t;0\le t<\infty\}$ and two
+continuous, adapted processes $X^{(j)}$; $j=1,2$, such that}
+\[X_t^{(j)}=X_0^{(j)}+\int_0^tb_j(s,X_s^{(j)})\,ds+\int_0^t\sigma(s,X_s^{(j)})\,dW_s;\quad0\le t<\infty\tag{2.31}\]
+\emph{holds a.s.\ for $j=1,2$. We assume that (i) the coefficients $\sigma(t,x)$, $b_j(t,x)$ are continuous, real-valued functions on $[0,\infty)\times\R$,
+(ii) the dispersion matrix $\sigma(t,x)$ satisfies condition (2.24), where $h$ is as described in Proposition 2.13, (iii) $X_0^{(1)}\le X_0^{(2)}$ a.s.,
+(iv) $b_1(t,x)\le b_2(t,x)$, $\forall\,0\le t<\infty$, $x\in\R$, and (v) either $b_1(t,x)$ or $b_2(t,x)$ satisfies condition (2.23). Then}
+\[P[X_t^{(1)}\le X_t^{(2)},\ \forall\,0\le t<\infty]=1.\tag{2.32}\]
+From Proposition 2.13 (printed p.~291): the conditions
+\[|b(t,x)-b(t,y)|\le K|x-y|,\tag{2.23}\]
+\[|\sigma(t,x)-\sigma(t,y)|\le h(|x-y|),\tag{2.24}\]
+``for every $0\le t<\infty$ and $x\in\R$, $y\in\R$, where $K$ is a positive constant and $h:[0,\infty)\to[0,\infty)$ is a strictly increasing function with $h(0)=0$ and''
+\[\int_{(0,\varepsilon)}h^{-2}(u)\,du=\infty;\quad\forall\,\varepsilon>0.\tag{2.25}\]
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\Delta=X^{(1)}-X^{(2)}$; $K_m=[0,m]\times[-m,m]$; $\tau_m=m\wedge\inf\{t:|X^{(1)}_t|\vee|X^{(2)}_t|\ge m\}$.
+\end{notacao}
+
+\passo{1 (Yamada--Watanabe functions, from the proof of Proposition 2.13)}{By (2.25) choose $1=a_0>a_1>\dots\downarrow0$ with $\int_{a_n}^{a_{n-1}}h^{-2}(u)\,du=n$, and
+continuous $\rho_n\ge0$ supported in $(a_n,a_{n-1})$ with $\rho_n(x)\le2/(nh^2(x))$ and $\int\rho_n=1$ (possible since $\int_{a_n}^{a_{n-1}}2/(nh^2)=2>1$). Let
+$\psi_n(x)=\int_0^{|x|}\int_0^y\rho_n(u)\,du\,dy$ and $\phi_n=\psi_n\1_{(0,\infty)}$. Then $\phi_n\in C^2$ ($\psi_n$ vanishes on $[-a_n,a_n]$),
+$0\le\phi_n'\le1$, $\phi_n'=0$ on $(-\infty,0]$, $0\le\phi_n''(x)\le2/(nh^2(x))$ for $x>0$, $0\le\phi_n(x)\le x^+$ and $\phi_n(x)\to x^+$
+(since $\psi_n(x)\ge|x|-a_{n-1}$).}
+
+\passo{2 (a one-sided Lipschitz bound on each $K_m$; this is the hint)}{Fix $m$. $b_1$, $b_2$ are continuous and $b_2-b_1>0$ on the compact $K_m$, so
+$\delta_m:=\min_{K_m}(b_2-b_1)>0$, $M_m:=\max_{K_m}|b_1|<\infty$, and $b_1$ is uniformly continuous on $K_m$: there is $r_m>0$ with $|b_1(t,x)-b_1(t,y)|\le\delta_m$
+whenever $(t,x),(t,y)\in K_m$, $|x-y|\le r_m$. Claim: with $L_m:=2M_m/r_m$,
+\begin{equation}
+b_1(t,x)-b_2(t,y)\le L_m(x-y)\qquad\text{for }(t,x),(t,y)\in K_m,\ x>y. \label{q6:osl}
+\end{equation}
+If $x-y\le r_m$: $b_1(t,x)-b_2(t,y)=[b_1(t,x)-b_1(t,y)]+[b_1(t,y)-b_2(t,y)]\le\delta_m-\delta_m=0$. If $x-y>r_m$:
+$b_1(t,x)-b_2(t,y)<b_1(t,x)-b_1(t,y)\le2M_m\le L_m(x-y)$. (Equivalently, $b_m(t,x)=\inf_{|y|\le m}\{\bar b(t,y)+L|x-y|\}$ with $\bar b=\frac12(b_1+b_2)$ and $L$ large is a
+function as in (2.33), Lipschitz in $x$, and \eqref{q6:osl} follows from $b_1(t,x)-b_2(t,y)\le b_m(t,x)-b_m(t,y)$; only \eqref{q6:osl} is used below.)}
+
+\passo{3 (Itô on $\phi_n(\Delta)$, localised)}{By (2.31), $d\Delta=[b_1(s,X^{(1)})-b_2(s,X^{(2)})]ds+[\sigma(s,X^{(1)})-\sigma(s,X^{(2)})]dW$. Itô's formula and $\phi_n(\Delta_0)=0$ (by (iii)) give
+\begin{align}
+\phi_n(\Delta_{t\wedge\tau_m})={}&\int_0^{t\wedge\tau_m}\phi_n'(\Delta_s)[b_1(s,X^{(1)}_s)-b_2(s,X^{(2)}_s)]\,ds\notag\\
+&+\frac12\int_0^{t\wedge\tau_m}\phi_n''(\Delta_s)[\sigma(s,X^{(1)}_s)-\sigma(s,X^{(2)}_s)]^2ds\notag\\
+&+\int_0^{t\wedge\tau_m}\phi_n'(\Delta_s)[\sigma(s,X^{(1)}_s)-\sigma(s,X^{(2)}_s)]\,dW_s .
+\end{align}
+On $(0,\tau_m]$ both processes lie in $[-m,m]$ and $s\le m$, so the integrand of the stochastic integral is bounded by $2\max_{K_m}|\sigma|$ ($\sigma$ continuous) and the
+integral has mean $0$ (if $\tau_m=0$ everything vanishes). By (2.24) and Step 1 the middle term is at most $\frac12\int_0^t\frac{2}{nh^2(\Delta_s)}h^2(\Delta_s)\1_{\{\Delta_s>0\}}ds\le t/n$.
+In the first term $\phi_n'(\Delta_s)=0$ unless $\Delta_s>0$, and then \eqref{q6:osl} applies: the term is at most $L_m\int_0^{t\wedge\tau_m}\Delta_s^+ds\le L_m\int_0^t\Delta^+_{s\wedge\tau_m}ds$.}
+
+\passo{4 (Gronwall)}{Taking expectations, $E\phi_n(\Delta_{t\wedge\tau_m})\le t/n+L_m\int_0^tE\Delta^+_{s\wedge\tau_m}ds$. On $\{\tau_m>0\}$, $|\Delta_{t\wedge\tau_m}|\le2m$; on $\{\tau_m=0\}$,
+$\Delta_{t\wedge\tau_m}=\Delta_0\le0$. So $n\to\infty$ with dominated convergence gives, for $g_m(t):=E\Delta^+_{t\wedge\tau_m}$ (continuous, bounded by $2m$),
+\begin{equation}
+g_m(t)\le L_m\int_0^tg_m(s)\,ds,\qquad t\ge0,
+\end{equation}
+and Problem 2.7 (Question 1) with $\alpha\equiv0$ yields $g_m\equiv0$. Hence $X^{(1)}_{t\wedge\tau_m}\le X^{(2)}_{t\wedge\tau_m}$ a.s.\ for each $t$. As $m\to\infty$, $\tau_m\uparrow\infty$
+(continuous paths), so $X^{(1)}_t\le X^{(2)}_t$ a.s.\ for each $t$, then for all rational $t$ simultaneously, then for all $t$ by continuity: (2.32).}
+
+\passo{5 (why strictness replaces (v))}{In Proposition 2.18 the Lipschitz bound on one drift controls $b_1(X^{(1)})-b_2(X^{(2)})$ on $\{\Delta>0\}$. Here the strict gap
+$\delta_m$ absorbs the modulus of continuity of $b_1$ at small separations, and large separations are handled by boundedness on $K_m$; the constant $L_m$ may blow up
+with $m$, which is harmless after localisation. Without strictness and without (v) the comparison can fail, since then even uniqueness can fail
+(KS Exercise 2.17: $X_t=3\int_0^tX_s^{1/3}ds+3\int_0^tX_s^{2/3}dW_s$ has the solutions $0$ and $W^3$).}
+
+\par\smallskip\noindent\textbf{Answer.} Under (i)--(iii) and (iv)$'$, $P[X^{(1)}_t\le X^{(2)}_t\ \forall t]=1$: localise to $K_m$, where strict ordering plus continuity gives the
+one-sided bound $b_1(t,x)-b_2(t,y)\le L_m(x-y)$ for $x>y$, and run the Yamada--Watanabe/Gronwall argument for $E\Delta^+$.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Comparison''; KS \S5.2.C (Propositions 2.13, 2.18); Ikeda--Watanabe Theorem VI.1.1 (statement only).}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Explosions and linear equations}{KS \S5.5--5.6 \,\textbullet\, Q7--8}
+
+% ---------------------------------------------------------------- Q7
+\questao{Feller's test for $dX=k\,dt+\ell\sqrt X\,dW$.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~5,
+Exercise 5.35, printed p.~351 [PDF p.~374]; no solution in the book.}
+
+\textbf{5.35 Exercise.} Take $I=(0,\infty)$ and $b(x)\equiv k$, $\sigma(x)=\ell\sqrt x$, where $k$ and $\ell$ are positive constants.
+\begin{enumerate}[label=(\roman*)]
+\item Show that we are in case (a), (b), or (c) of Proposition 5.22 according as $\mu\triangleq(2k/\ell^2)$ is equal to, less than, or greater than one,
+respectively.
+\item In the first and third cases, the solution is nonexploding; in the second case the origin is reached in finite time with probability one.
+\item The cases $\ell=2$, $k=2,3,\dots$ should be familiar; can you relate the solution to a known process?
+\item Solve the stochastic differential equation explicitly in the case $\ell^2=4k$. (\textit{Hint}: Recall Proposition 2.21.)
+\end{enumerate}
+
+\begin{refmaterial}
+Equation (5.1) (printed p.~329): $dX_t=b(X_t)\,dt+\sigma(X_t)\,dW_t$. Set-up of \S5.5.C (printed p.~343): $I=(\ell,r)$, $-\infty\le\ell<r\le\infty$ [here the left end-point
+$\ell=0$ and the dispersion constant $\ell$ share a letter], with
+\[\text{(ND)}'\quad\sigma^2(x)>0;\ \forall x\in I,\qquad\text{(LI)}'\quad\forall x\in I,\ \exists\varepsilon>0\ \text{such that}\ \int_{x-\varepsilon}^{x+\varepsilon}\frac{1+|b(y)|}{\sigma^2(y)}\,dy<\infty;\]
+the scale function (printed p.~339; ``the number $c$ must be in $I$'')
+\[p(x)\triangleq\int_c^x\exp\Bigl\{-2\int_c^\xi\frac{b(\zeta)\,d\zeta}{\sigma^2(\zeta)}\Bigr\}d\xi;\tag{5.42}\]
+the speed measure $m(dx)\triangleq\dfrac{2\,dx}{p'(x)\sigma^2(x)}$; $x\in I$ (5.51). Definition 5.20 (printed pp.~343--344): \emph{a weak solution in the interval $I=(\ell,r)$ of
+equation (5.1) is a triple $(X,W),(\Omega,\mathcal F,P),\{\mathcal F_t\}$, where (i)$'$ condition (i) of Definition 5.1 holds, (ii)$'$ $X=\{X_t,\mathcal F_t;0\le t<\infty\}$ is a continuous,
+adapted, $[\ell,r]$-valued process with $X_0\in I$ a.s., and $\{W_t,\mathcal F_t\}$ is a standard, one-dimensional Brownian motion, (iii)$'$ with $\{\ell_n\}$ and $\{r_n\}$ strictly
+monotone sequences satisfying $\ell<\ell_n<r_n<r$, $\lim\ell_n=\ell$, $\lim r_n=r$, and $S_n\triangleq\inf\{t\ge0:X_t\notin(\ell_n,r_n)\}$, the equations (5.3) and (5.4) hold}
+[(5.3)--(5.4): local integrability of $|b(X)|+\sigma^2(X)$ and the integral form of (5.1), both up to $S_n$]; and
+\[S=\inf\{t\ge0:X_t\notin(\ell,r)\}=\lim_{n\to\infty}S_n.\tag{5.57}\]
+\textbf{5.22 Proposition} (printed p.~345). \emph{Assume that (ND)$'$, (LI)$'$ hold, and let $X$ be a weak solution of (5.1) in $I$, with nonrandom initial condition $X_0=x\in I$.
+Let $p$ be given by (5.42) and $S$ by (5.57). We distinguish four cases:}
+(a) $p(\ell+)=-\infty$, $p(r-)=\infty$. \emph{Then $P[S=\infty]=P[\sup_{0\le t<\infty}X_t=r]=P[\inf_{0\le t<\infty}X_t=\ell]=1$. In particular, the process $X$ is recurrent: for every
+$y\in I$, we have $P[X_t=y;\ \text{some }0\le t<\infty]=1$.}
+(b) $p(\ell+)>-\infty$, $p(r-)=\infty$. \emph{Then $P[\lim_{t\uparrow S}X_t=\ell]=P[\sup_{0\le t<S}X_t<r]=1$.}
+(c) $p(\ell+)=-\infty$, $p(r-)<\infty$. \emph{Then $P[\lim_{t\uparrow S}X_t=r]=P[\inf_{0\le t<S}X_t>\ell]=1$.}
+(d) $p(\ell+)>-\infty$, $p(r-)<\infty$. \emph{Then $P[\lim_{t\uparrow S}X_t=\ell]=1-P[\lim_{t\uparrow S}X_t=r]=\dfrac{p(r-)-p(x)}{p(r-)-p(\ell+)}$.}\\
+\textbf{2.21 Proposition} (printed pp.~295--296). \emph{Suppose that $\sigma$ is of class $C^2(\R)$ with bounded first and second derivatives, and that $b$ is Lipschitz-continuous.
+Then the one-dimensional stochastic differential equation}
+\[X_t=\xi+\int_0^t\Bigl\{b(X_s)+\frac12\sigma(X_s)\sigma'(X_s)\Bigr\}ds+\int_0^t\sigma(X_s)\,dW_s\tag{2.36$'$}\]
+\emph{has a unique, strong solution; this can be written in the form $X_t(\omega)=u(W_t(\omega),Y_t(\omega))$; $0\le t<\infty$, $\omega\in\Omega$ for a suitable, continuous function
+$u:\R^2\to\R$ and a process $Y$ which solves an ordinary differential equation, for every $\omega\in\Omega$.} [In the proof, $u$ solves $\partial u/\partial x=\sigma(u)$, $u(0,y)=y$ (2.37).]
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item Take $c=1$ in (5.42). Feller's test (KS Theorem 5.29): $P[S=\infty]=1$ iff $v(0+)=v(\infty)=\infty$, where $v(x)=\int_c^x(p(x)-p(y))\,m(dy)$ (5.65).
+\item KS Proposition 5.32(iii): if $v(\ell+)<\infty$ and $p(r-)=\infty$, then $P[S<\infty]=1$.
+\end{notacao}
+
+\passo{1 (hypotheses and $p$, $m$)}{$\sigma^2(x)=\ell^2x>0$ on $I$ and $(1+k)/(\ell^2y)$ is integrable near every $x>0$: (ND)$'$, (LI)$'$ hold. With $c=1$,
+\begin{equation}
+p'(x)=\exp\Bigl\{-2\int_1^x\frac{k}{\ell^2\zeta}d\zeta\Bigr\}=x^{-\mu},\qquad p(x)=\begin{cases}\dfrac{x^{1-\mu}-1}{1-\mu},&\mu\ne1,\\[4pt]\ln x,&\mu=1,\end{cases}\qquad m(dx)=\frac2{\ell^2}x^{\mu-1}dx .
+\end{equation}}
+
+\passo{2 (i)}{$\mu=1$: $p(0+)=-\infty$, $p(\infty)=\infty$, case (a). $\mu<1$: $x^{1-\mu}\to0$ at $0$ and $\to\infty$ at $\infty$, so $p(0+)=-1/(1-\mu)>-\infty$, $p(\infty)=\infty$:
+case (b). $\mu>1$: $x^{1-\mu}\to\infty$ at $0$, so $p(0+)=-\infty$ (divide by $1-\mu<0$), and $p(\infty)=1/(\mu-1)<\infty$: case (c).}
+
+\passo{3 (a general implication)}{If $p(r-)=\infty$ then $v(r-)=\infty$ (KS Problem 5.27): for $x>c+1$, $v(x)\ge\int_c^{c+1}(p(x)-p(y))\,m(dy)\ge(p(x)-p(c+1))\,m([c,c+1])\to\infty$.
+Symmetrically, $p(\ell+)=-\infty\Rightarrow v(\ell+)=\infty$.}
+
+\passo{4 (ii), cases (a) and (c)}{Case (a): both $p(0+)=-\infty$ and $p(\infty)=\infty$, so $v(0+)=v(\infty)=\infty$ by Step 3 and Feller's test gives $P[S=\infty]=1$.
+Case (c): $v(0+)=\infty$ by Step 3; for $x>1$, with $p(x)-p(y)=(y^{1-\mu}-x^{1-\mu})/(\mu-1)$,
+\begin{equation}
+v(x)=\frac{2}{\ell^2(\mu-1)}\int_1^x\Bigl(1-\bigl(\tfrac yx\bigr)^{\mu-1}\Bigr)dy=\frac{2}{\ell^2(\mu-1)}\Bigl[x-1-\frac x\mu+\frac{x^{1-\mu}}\mu\Bigr]\longrightarrow\infty,
+\end{equation}
+since $1-1/\mu>0$. Feller's test: $P[S=\infty]=1$. In case (c) the process tends to $\infty$ as $t\to\infty$ (Proposition 5.22(c) with $S=\infty$), but not in finite time.}
+
+\passo{5 (ii), case (b)}{For $x<1$, $v(x)=\int_x^1(p(y)-p(x))\,m(dy)$, which increases as $x\downarrow0$ to (monotone convergence)
+\begin{equation}
+v(0+)=\int_0^1\frac{y^{1-\mu}}{1-\mu}\cdot\frac{2}{\ell^2}y^{\mu-1}\,dy=\frac{2}{\ell^2(1-\mu)}<\infty .
+\end{equation}
+With $p(\infty)=\infty$, Proposition 5.32(iii) gives $P[S<\infty]=1$, and Proposition 5.22(b) gives $\lim_{t\uparrow S}X_t=0$ with $\sup_{t<S}X_t<\infty$. Hence $X_S=0$: the
+origin is reached in finite time a.s. (The script checks $v(0+)$ by quadrature for $k=0.5$, $\ell=2$, and the closed form of $v$ in case (c) for $k=3$, $\ell=2$.)}
+
+\passo{6 (iii)}{$\ell=2$, $k=d\in\{2,3,\dots\}$: $dX=d\,dt+2\sqrt X\,dW$ is the squared Bessel equation of dimension $d$. If $B$ is a $d$-dimensional BM with $|B_0|^2=x>0$, $B$ never hits
+$0$ ($d\ge2$), and Itô's formula gives $d|B|^2=2B\cdot dB+d\,dt=2|B|\,d\tilde W+d\,dt$ with $\tilde W=\int|B|^{-1}B\cdot dB$, a BM by Lévy ($\langle\tilde W\rangle_t=t$). So
+$(|B|^2,\tilde W)$ is a weak solution. Pathwise uniqueness holds (Question 5: $|2\sqrt{x^+}-2\sqrt{y^+}|\le2\sqrt{|x-y|}$), hence uniqueness in law (KS Proposition 3.20),
+so \emph{every} solution is a squared Bessel process $|B|^2$. Consistently, $\mu=d/2$: $d=2$ is case (a) (planar BM is neighbourhood-recurrent and does not hit points),
+$d\ge3$ is case (c) (transience of BM in $d\ge3$, $|B_t|\to\infty$).}
+
+\passo{7 (iv)}{$\ell^2=4k$ means $\mu=\frac12$: case (b). Following Proposition 2.21: $\partial u/\partial w=\ell\sqrt u$, $u(0,y)=y$ gives $u(w,y)=(\sqrt y+\ell w/2)^2$ (while $\sqrt y+\ell w/2\ge0$),
+and the Stratonovich drift $b-\frac12\sigma\sigma'=k-\frac12\ell\sqrt x\cdot\frac{\ell}{2\sqrt x}=k-\frac{\ell^2}4=0$, so $Y\equiv x$. Candidate: with $S=\inf\{t:\sqrt x+\frac\ell2W_t=0\}$,
+\begin{equation}
+X_t=\Bigl(\sqrt x+\frac\ell2W_{t\wedge S}\Bigr)^2 .
+\end{equation}
+Verification: for $t<S$, $Z_t:=\sqrt x+\frac\ell2W_t>0$ and $Z_t=\sqrt{X_t}$; Itô gives $dX=2Z\,dZ+d\langle Z\rangle=\ell\sqrt{X}\,dW+\frac{\ell^2}4dt=k\,dt+\ell\sqrt X\,dW$. So $X$ is a weak
+(indeed strong) solution in $I$ with exit time $S$, $X_S=0$. On $(0,\infty)$ the coefficients are locally Lipschitz, so this is the unique solution up to $S$ (KS Theorem 2.5, localised).
+Proposition 2.21 itself does not apply ($\sigma$ is not $C^2$ at $0$), which is why we verify directly. Here $S$ is the first passage of $W$ to $-2\sqrt x/\ell$: $P[S\le t]=2\Phi\bigl(-2\sqrt x/(\ell\sqrt t)\bigr)$,
+e.g.\ $2\Phi(-1)=0.3173$ for $x=1$, $\ell=2$ ($k=1$), $t=1$ (a 20\,000-path simulation with 2000 monitoring steps gives $0.315$, slightly lower because of discrete monitoring);
+$P[S<\infty]=1$ but $ES=\infty$, consistent with KS Proposition 5.32 ($ES<\infty$ would need $v(\infty)<\infty$).}
+
+\par\smallskip\noindent\textbf{Answer.} $p'(x)=x^{-\mu}$, $\mu=2k/\ell^2$: case (a) iff $\mu=1$, (b) iff $\mu<1$, (c) iff $\mu>1$. Cases (a), (c): $v(0+)=v(\infty)=\infty$, no explosion;
+case (b): $v(0+)=2/(\ell^2(1-\mu))<\infty$, $0$ is hit in finite time a.s. (iii) $\ell=2$, $k=d$: squared Bessel process of dimension $d$, $X=|B|^2$. (iv) $X_t=(\sqrt x+\frac\ell2W_{t\wedge S})^2$.
+For CIR the same computation gives the Feller condition (Question 11).
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Feller's test''; KS \S5.5.C (Theorem 5.29, Propositions 5.22, 5.32, Problem 5.27); LG \S8.4.3 (squared Bessel processes).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{The Brownian bridge as a linear SDE.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~5, Exercise 5.11*, printed p.~79
+[PDF p.~109]; a hint (no full solution) in the book's ``Solutions and Additional Hints to Some of the Exercises'', printed p.~340
+[PDF p.~366].}
+
+\textbf{5.11.*} (\textbf{The Brownian bridge}). For fixed $a,b\in\mathbf R$ consider the following 1-dimensional equation
+\[dY_t=\frac{b-Y_t}{1-t}\,dt+dB_t\,;\qquad0\le t<1\,,\ Y_0=a\,.\tag{5.3.3}\]
+Verify that
+\[Y_t=a(1-t)+bt+(1-t)\int_0^t\frac{dB_s}{1-s}\,;\qquad0\le t<1\tag{5.3.4}\]
+solves the equation and prove that $\lim_{t\to1}Y_t=b$ a.s. The process $Y_t$ is called \emph{the Brownian bridge} (from $a$ to $b$). For other characterizations
+of $Y_t$ see Rogers and Williams (1987, pp.~86--89).
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $M_t=\int_0^t(1-s)^{-1}dB_s$, $0\le t<1$: a continuous martingale on $[0,1)$ with $EM_t^2=\int_0^t(1-s)^{-2}ds=\frac{t}{1-t}$ (Itô isometry).
+\end{notacao}
+
+\passo{1 (well-posedness)}{On $[0,T]$, $T<1$, the drift $(b-y)/(1-t)$ is Lipschitz in $y$ with constant $1/(1-T)$ and has linear growth, and the dispersion is $1$: Itô's theorem
+gives a unique strong solution on each $[0,T]$, hence on $[0,1)$. So it suffices to check that (5.3.4) is a solution.}
+
+\passo{2 (verification)}{$Y_t=a(1-t)+bt+(1-t)M_t$. Product rule ($1-t$ has finite variation): $d[(1-t)M_t]=-M_t\,dt+(1-t)\,dM_t=-M_t\,dt+dB_t$. Hence
+$dY_t=(b-a-M_t)\,dt+dB_t$. On the other hand
+\begin{equation}
+\frac{b-Y_t}{1-t}=\frac{b-a(1-t)-bt-(1-t)M_t}{1-t}=\frac{(b-a)(1-t)}{1-t}-M_t=b-a-M_t .
+\end{equation}
+So (5.3.3) holds, and $Y_0=a$.}
+
+\passo{3 (the limit: a dyadic maximal bound)}{It suffices to show $(1-t)M_t\to0$ a.s.\ as $t\uparrow1$. Let $I_n=[1-2^{-n},1-2^{-n-1}]$, $n\ge0$. On $I_n$, $1-t\le2^{-n}$, so
+$\sup_{t\in I_n}(1-t)|M_t|\le2^{-n}\sup_{t\le1-2^{-n-1}}|M_t|$. Doob's maximal inequality with $EM^2_{1-2^{-n-1}}=2^{n+1}-1$ gives, for $\varepsilon>0$,
+\begin{equation}
+P\Bigl[\sup_{t\in I_n}(1-t)|M_t|>\varepsilon\Bigr]\le P\Bigl[\sup_{t\le1-2^{-n-1}}|M_t|>\varepsilon2^n\Bigr]\le\frac{2^{n+1}-1}{\varepsilon^24^n}\le2\varepsilon^{-2}2^{-n},
+\end{equation}
+which is the inequality of the book's hint.}
+
+\passo{4 (Borel--Cantelli)}{Take $\varepsilon_n=2^{-n/4}$: $P(A_n)\le2\cdot2^{-n/2}$ for $A_n=\{\sup_{I_n}(1-t)|M_t|>2^{-n/4}\}$, a summable sequence. So a.s.\ only finitely many $A_n$
+occur: there is $n(\omega)$ with $\sup_{I_n}(1-t)|M_t|\le2^{-n/4}$ for $n\ge n(\omega)$. Since $\bigcup_{n\ge N}I_n=[1-2^{-N},1)$, $(1-t)M_t\to0$, and
+$Y_t\to a\cdot0+b+0=b$ a.s.}
+
+\passo{5 (law)}{$Y$ is Gaussian with $EY_t=a(1-t)+bt$ and $\operatorname{Var}Y_t=(1-t)^2\frac t{1-t}=t(1-t)$; more generally $\operatorname{Cov}(Y_s,Y_t)=(1-s)(1-t)\frac{s}{1-s}=s(1-t)$ for
+$s\le t$, the covariance of $B$ pinned at time $1$. Setting $Y_1=b$ gives a continuous process on $[0,1]$. (Moments and the dyadic constant $2^{n+1}-1$ are checked in the script.)}
+
+\par\smallskip\noindent\textbf{Answer.} (5.3.4) solves (5.3.3) (product rule), it is the unique solution on $[0,1)$, and $(1-t)\int_0^t\frac{dB_s}{1-s}\to0$ a.s.\ by Doob's inequality on dyadic
+blocks and Borel--Cantelli, so $Y_t\to b$; $Y$ is Gaussian with mean $a(1-t)+bt$ and covariance $s(1-t)$, $s\le t$.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Linear SDEs'' and self-check 6; KS \S5.6.B (Brownian bridge, Problem 6.15); Øksendal \S5.1.}
+\end{sol}
+
+% =============================================================================
+\bloco{4}{Numerical orders and the CIR transition}{KP ch.~9--10 \,\textbullet\, Q9--11}
+
+% ---------------------------------------------------------------- Q9
+\questao{Weak error of the Euler scheme: the mean error.}
+\fonte{P.\,E. Kloeden and E. Platen, \textit{Numerical Solution of Stochastic Differential Equations} (Springer, Applications of Mathematics 23,
+1992), ch.~9, \S9.4, PC-Exercise 9.4.2, printed p.~318 [PDF p.~352]; no worked answer (the book shows its own run in Figure 9.4.2).}
+
+\textbf{PC-Exercise 9.4.2} \textit{Generate $M=20$ batches of $N=100$ trajectories of the Euler approximation as in PC-Exercise 9.4.1. Determine the
+90\% confidence interval for the mean error $\mu$. Then repeat this for step sizes $\Delta=2^{-3}$, $2^{-4}$ and $2^{-5}$, and plot the intervals on $\mu$
+versus $\Delta$ axes.}
+
+\begin{refmaterial}
+PC-Exercise 9.4.1 (printed p.~317): \textit{Generate $M=10$ batches of $N=100$ trajectories of the Euler approximation for the Ito process (4.2) with
+$X_0=1.0$, $a=1.5$, $b=0.1$ for step length $\Delta=2^{-4}$ and terminal time $T=1$. Determine the 90\% confidence interval for the mean error $\mu$. Then
+repeat this for $M=20$, $40$ and $100$ batches using the batches already simulated and plot the intervals on $\mu$ versus $M$ axes.}
+From \S9.4 (printed pp.~316--317): ``the mean error
+\[\mu=E(Y(T))-E(X_T)\tag{4.1}\]
+for the same linear stochastic differential equation as in Section 2
+\[dX_t=a\,X_t\,dt+b\,X_t\,dW_t\tag{4.2}\]
+for $t\in[0,T]$ and its Euler approximation $Y_{n+1}=Y_n+a\,Y_n\Delta_n+b\,Y_n\,\Delta W_n$ for $n=0,1,2,\dots,N-1$. Here, as before, $\Delta_n=\tau_{n+1}-\tau_n$ denotes the
+step size and $\Delta W_n=W_{\tau_{n+1}}-W_{\tau_n}$ the increment of the Wiener process.'' ``$E(X_T)=E(X_0)\exp(aT)$.'' (4.3) The batch statistic
+$\hat\mu_j=\frac1N\sum_{k=1}^NY_{T,k,j}-E(X_T)$ (4.4), $\hat\mu=\frac1M\sum_{j=1}^M\hat\mu_j$ (4.5), $\hat\sigma_\mu^2=\frac1{M-1}\sum_{j=1}^M(\hat\mu_j-\hat\mu)^2$ (4.6), and
+the $100(1-\alpha)\%$ confidence interval $(\hat\mu-\Delta\hat\mu,\hat\mu+\Delta\hat\mu)$ (4.7) with $\Delta\hat\mu=t_{1-\alpha,M-1}\sqrt{\hat\sigma_\mu^2/M}$ (4.8), where (printed p.~312)
+``for $M=20$ and $\alpha=0.1$ we have $t_{1-\alpha,M-1}\approx1.73$''.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $a=1.5$, $b=0.1$, $X_0=1$, $T=1$, $N_\Delta=T/\Delta$ steps; $t_{0.95,19}=1.7291$ (two-sided 90\%).
+\end{notacao}
+
+\passo{1 (the exact mean error)}{$\Delta W_n$ is independent of $\mathcal F_{\tau_n}\ni Y_n$ with mean $0$, so $E[Y_{n+1}\mid\mathcal F_{\tau_n}]=Y_n(1+a\Delta)$ and, by the tower property,
+$E\,Y(T)=X_0(1+a\Delta)^{T/\Delta}$. With (4.3):
+\begin{equation}
+\mu(\Delta)=X_0\bigl[(1+a\Delta)^{T/\Delta}-e^{aT}\bigr]. \label{q9:mu}
+\end{equation}
+$b$ does not enter: the noise averages out exactly at every step.}
+
+\passo{2 (weak order 1)}{$\frac T\Delta\ln(1+a\Delta)=aT-\frac12a^2T\Delta+\frac13a^3T\Delta^2-\dots$, so
+\begin{equation}
+\mu(\Delta)=X_0e^{aT}\bigl(e^{-\frac12a^2T\Delta+O(\Delta^2)}-1\bigr)=-\tfrac12a^2T\,X_0e^{aT}\,\Delta+O(\Delta^2),\qquad-\tfrac12a^2Te^{aT}=-5.0419 .
+\end{equation}
+Exact values from \eqref{q9:mu}: $\mu(2^{-3})=-0.5274$, $\mu(2^{-4})=-0.2871$, $\mu(2^{-5})=-0.1502$; the ratios $1.837$ and $1.911$ approach $2$, the signature of
+order $1$ (the line $\hat\mu(\Delta)=K\Delta$ of (4.9) with $K\approx-5.04$).}
+
+\passo{3 (the simulation)}{Euler as in (4.2)'s scheme, $M=20$ batches of $N=100$ paths, seeds 93, 94, 95 for the three step sizes; batch means (4.4), (4.5), (4.6), interval (4.7)--(4.8):
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}\toprule
+$\Delta$ & $\hat\mu$ & $\Delta\hat\mu$ & exact $\mu$ \\\midrule
+$2^{-3}$ & $-0.5324$ & $0.0128$ & $-0.5274$\\
+$2^{-4}$ & $-0.2936$ & $0.0120$ & $-0.2871$\\
+$2^{-5}$ & $-0.1396$ & $0.0130$ & $-0.1502$\\\bottomrule
+\end{tabular}
+\end{center}
+Each interval contains the exact value. The plot of the intervals against $\Delta$:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=8.5cm,height=5.2cm,xlabel={$\Delta$},ylabel={$\mu$},xmin=0,xmax=0.14,ymin=-0.6,ymax=0,
+  xtick={0.03125,0.0625,0.125},xticklabels={$2^{-5}$,$2^{-4}$,$2^{-3}$},legend pos=south west,legend style={font=\scriptsize}]
+\addplot+[only marks,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(0.125,-0.5324)+-(0,0.0128) (0.0625,-0.2936)+-(0,0.0120) (0.03125,-0.1396)+-(0,0.0130)};
+\addplot[domain=0:0.14,samples=60,thick,gray] {(1+1.5*x)^(1/x)-exp(1.5)};
+\addplot[domain=0:0.14,dashed] {-5.0419*x};
+\legend{90\% intervals,exact $\mu(\Delta)$,$-5.04\,\Delta$}
+\end{axis}
+\end{tikzpicture}
+\end{center}}
+
+\passo{4 (reading the result)}{The systematic part $\mu(\Delta)$ halves with $\Delta$; the half-width does not shrink with $\Delta$: it is $\approx t_{0.95,19}\operatorname{sd}(Y(T))/\sqrt{NM}$, and
+$EY(T)^2=((1+a\Delta)^2+b^2\Delta)^{T/\Delta}$ gives $\operatorname{sd}(Y(T))=0.334,0.384,0.415$, i.e.\ expected half-widths $0.0129$--$0.0160$ (observed $0.012$--$0.013$), so at $\Delta=2^{-5}$ statistical and systematic errors are already comparable and each
+further halving of $\Delta$ needs four times as many paths. No common Brownian path is needed: only the laws of $X_T$ and $Y(T)$ are compared. That the weak order
+($1$) exceeds the strong order ($\frac12$ in general) is because the weak error expands in powers of $\Delta$ through the backward Kolmogorov equation, while the strong
+error is driven by the unbiased but $O(\Delta^{1/2})$ fluctuation $\frac12bb'\sum((\Delta W)^2-\Delta)$ that Euler omits.}
+
+\par\smallskip\noindent\textbf{Answer.} $\mu(\Delta)=(1+1.5\Delta)^{1/\Delta}-e^{1.5}=-0.5274,-0.2871,-0.1502$ for $\Delta=2^{-3},2^{-4},2^{-5}$, i.e.\ $\mu\approx-5.04\,\Delta$: weak order $1$. Simulated
+90\% intervals: $-0.5324\pm0.0128$, $-0.2936\pm0.0120$, $-0.1396\pm0.0130$, all covering the exact values.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Numerical orders''; deck \texttt{Aula/class-10}, in-class Exercise 4; KP \S9.4, \S9.7.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Strong error of the Milstein scheme.}
+\fonte{P.\,E. Kloeden and E. Platen, \textit{Numerical Solution of Stochastic Differential Equations} (Springer, Applications of Mathematics 23,
+1992), ch.~10, \S10.3, PC-Exercise 10.3.2, printed pp.~345--346 [PDF pp.~378--379]; no worked answer (the book shows its own run in Figure 10.3.1).}
+
+\textbf{PC-Exercise 10.3.2} \textit{Consider the Ito process $X$ satisfying the linear stochastic differential equation
+\[dX_t=a\,X_t\,dt+b\,X_t\,dW_t\]
+on the time interval $[0,T]$ with $T=1$ with $X_0=1.0$, $a=1.5$, $b=0.1$, which was investigated in Section 2 of Chapter 9. Generate $M=20$ batches each of $N=100$
+simulations of $X_T$ and of the values $Y^\delta(T)$ of the Milstein approximation (3.1) corresponding to the same sample path of the Wiener process for equidistant
+time steps with $\delta=\Delta=2^{-3}$. Then evaluate the 90\%-confidence interval for the absolute error $\epsilon$. Repeat for step sizes $2^{-4}$, $2^{-5}$ and $2^{-6}$, and
+plot $\log_2\epsilon$ against $\log_2\Delta$.}
+
+\begin{refmaterial}
+The Milstein scheme (printed p.~345): ``If, in the 1-dimensional case with $d=m=1$, we add to the Euler scheme (2.1) the term
+$bb'I_{(1,1)}=\frac12bb'\{(\Delta W)^2-\Delta\}$ from the Ito-Taylor expansion (5.5.3), then we obtain the \emph{Milstein scheme}
+\[Y_{n+1}=Y_n+a\,\Delta+b\,\Delta W+\tfrac12bb'\{(\Delta W)^2-\Delta\}\text{''}\tag{3.1}\]
+(the Euler scheme (2.1): $Y_{n+1}=Y_n+a\Delta+b\Delta W$). Section 9.2 (printed p.~308): for (2.1) ``$dX_t=aX_t\,dt+bX_t\,dW_t$'' the explicit solution is
+$X_t=X_0\exp\bigl((a-\frac12b^2)t+bW_t\bigr)$ (2.4). The absolute error (printed p.~310): ``$\epsilon=E(|X_T-Y(T)|)$'' (3.1 of ch.~9); batches and interval (printed p.~312):
+$\hat\epsilon_j=\frac1N\sum_{k=1}^N|X_{T,k,j}-Y_{T,k,j}|$ (3.3), $\hat\epsilon=\frac1M\sum_{j=1}^M\hat\epsilon_j$ (3.4), $\hat\sigma_\epsilon^2=\frac1{M-1}\sum_{j=1}^M(\hat\epsilon_j-\hat\epsilon)^2$ (3.5), interval
+$(\hat\epsilon-\Delta\hat\epsilon,\hat\epsilon+\Delta\hat\epsilon)$ (3.6) with $\Delta\hat\epsilon=t_{1-\alpha,M-1}\sqrt{\hat\sigma_\epsilon^2/M}$ (3.7); ``for $M=20$ and $\alpha=0.1$ we have $t_{1-\alpha,M-1}\approx1.73$''.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item For $b(x)=bx$: $bb'(x)=b^2x$, so the Milstein factor is $m(\Delta W)=1+a\Delta+b\Delta W+\frac12b^2((\Delta W)^2-\Delta)$ and $Y_{n+1}=Y_n\,m(\Delta W_n)$.
+\item $X_T=X_0\exp((a-\frac12b^2)T+bW_T)$ is computed from the same increments ($W_T=\sum_n\Delta W_n$).
+\end{notacao}
+
+\passo{1 (simulation)}{Seeds 103--106 for $\Delta=2^{-3},\dots,2^{-6}$; $M=20$, $N=100$:
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}\toprule
+$\Delta$ & $\hat\epsilon$ & $\Delta\hat\epsilon$ & $\log_2\hat\epsilon$ & lower bound \eqref{q10:lb}\\\midrule
+$2^{-3}$ & $0.5245$ & $0.0047$ & $-0.93$ & $0.5274$\\
+$2^{-4}$ & $0.2849$ & $0.0024$ & $-1.81$ & $0.2871$\\
+$2^{-5}$ & $0.1513$ & $0.0017$ & $-2.72$ & $0.1502$\\
+$2^{-6}$ & $0.0769$ & $0.0006$ & $-3.70$ & $0.0769$\\\bottomrule
+\end{tabular}
+\end{center}
+The least-squares slope of $\log_2\hat\epsilon$ on $\log_2\Delta$ is $0.922$; the book's Figure 10.3.1 ends at $\log_2\epsilon=-3.7058$ for $\Delta=2^{-6}$, i.e.\ $\epsilon=0.077$, in agreement.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=8.5cm,height=5.2cm,xmode=log,ymode=log,log basis x=2,log basis y=2,xlabel={$\Delta$},ylabel={$\epsilon$},
+  legend pos=north west,legend style={font=\scriptsize}]
+\addplot+[mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(0.125,0.5245)+-(0,0.0047) (0.0625,0.2849)+-(0,0.0024) (0.03125,0.1513)+-(0,0.0017) (0.015625,0.0769)+-(0,0.0006)};
+\addplot[domain=0.015625:0.125,samples=40,dashed,gray] {exp(1.5)-(1+1.5*x)^(1/x)};
+\legend{Milstein: 90\% intervals,bound $e^{aT}-(1+a\Delta)^{T/\Delta}$}
+\end{axis}
+\end{tikzpicture}
+\end{center}}
+
+\passo{2 (a rigorous lower bound of order $\Delta$)}{$E\,m(\Delta W)=1+a\Delta$ (since $E[(\Delta W)^2-\Delta]=0$), and the factors are independent, so $E\,Y(T)=X_0(1+a\Delta)^{T/\Delta}$, while
+$EX_T=X_0e^{aT}$. By $|EZ|\le E|Z|$,
+\begin{equation}
+\epsilon(\Delta)\ge X_0\bigl(e^{aT}-(1+a\Delta)^{T/\Delta}\bigr)=\tfrac12a^2Te^{aT}X_0\,\Delta+O(\Delta^2). \label{q10:lb}
+\end{equation}
+So no scheme with the Euler drift step can have strong error $o(\Delta)$ here; Milstein's theorem (KP Theorem 10.6.3) gives $\epsilon=O(\Delta)$, so the order is exactly $1$.}
+
+\passo{3 (why $\epsilon$ equals the bound to all visible digits)}{$\ln(Y_T/X_T)=\sum_n\xi_n$ with i.i.d.\ $\xi_n=\ln m(\Delta W_n)-(a-\frac12b^2)\Delta-b\Delta W_n$ (note $m=\frac12(1+b\Delta W)^2+\frac12+(a-\frac12b^2)\Delta>0$).
+A second-order expansion gives $E\xi\approx-\frac12a^2\Delta^2$ and $\operatorname{Var}\xi\approx a^2b^2\Delta^3$, so $\sum\xi_n$ has mean $\approx-\frac12a^2T\Delta$ and standard deviation $\approx ab\sqrt T\Delta$:
+its $z$-score is $\approx-a\sqrt T/(2b)=-7.5$, independent of $\Delta$. Computing $E\xi$ and $\operatorname{Var}\xi$ by Gauss--Hermite quadrature gives $z=-7.83$ ($\Delta=2^{-3}$) and $-7.46$
+($\Delta=2^{-6}$). Thus $P(Y_T>X_T)\approx\Phi(-7.46)\approx4\times10^{-14}$ and
+$\epsilon=E(X_T-Y_T)+2E(Y_T-X_T)^+$ coincides with \eqref{q10:lb} up to a negligible term. A $10^6$-path run at $\Delta=2^{-6}$ gives $\epsilon=0.07689\pm0.00002$ (standard error), with no path having
+$Y_T>X_T$.}
+
+\passo{4 (consequences)}{(i) The measured slope $0.922$ is pre-asymptotic: the bound itself has slope $\log_2(0.5274/0.0769)/3=0.93$ on this range, and tends to $1$. (ii) For $b=0.1$ the strong error
+is dominated by the \emph{drift} discretisation, which Euler and Milstein share: the Euler scheme gives the same $\epsilon(2^{-6})=0.0769$ (script). Euler's order-$\frac12$ term,
+$\frac12b^2X\sum((\Delta W)^2-\Delta)$, has size $\approx b^2e^{aT}\sqrt{T\Delta/2}$, which overtakes the drift error $\frac12a^2Te^{aT}\Delta$ only for $\Delta<4\times10^{-5}$. This is why KP's Figure 9.3.3 (Euler, $b=0.1$)
+has slope $(2.737-0.140)/3\approx0.87$ between $\Delta=2^{-5}$ and $2^{-2}$, despite the text's ``slope 1/2''. (iii) With $b=1$ the difference is visible: on $\Delta=2^{-4},2^{-6},2^{-8}$ (40\,000 paths)
+the fitted slopes are $0.51$ for Euler and $0.95$ for Milstein. (iv) The reference $X_T$ must be computed on the \emph{same} path (pitfall 4 of the rules file); otherwise
+$\hat\epsilon$ measures $E|X_T-\tilde X_T|$ for independent copies, which does not vanish.}
+
+\par\smallskip\noindent\textbf{Answer.} 90\% intervals $0.5245\pm0.0047$, $0.2849\pm0.0024$, $0.1513\pm0.0017$, $0.0769\pm0.0006$ for $\Delta=2^{-3},\dots,2^{-6}$; slope of $\log_2\epsilon$ vs $\log_2\Delta$ $\approx0.92\to1$:
+strong order $1$. Here $\epsilon(\Delta)=e^{1.5}-(1+1.5\Delta)^{1/\Delta}$ up to a negligible term, a lower bound valid for every path-matched scheme with Euler's drift step.
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Numerical orders'' and pitfall 4; KP \S9.3, \S10.2--10.3, Theorem 10.2.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q11
+\questao{The CIR process: positivity, exact transition law and Feller's condition.}
+\origem{original exercise on the CIR exact transition and Feller's condition, built on \texttt{rules/10\_sde-strong-weak-solutions.md}
+(``Yamada--Watanabe'', ``Comparison'', ``Feller's test'', ``Numerical orders'': CIR exact transition), deck \texttt{Aula/class-10}, sections
+``Comparison and explosions'' and ``Numerical verification'', and KS \S5.2.C, \S5.5.C. The books on disk have no exercise on the CIR transition law
+(Klebaner Exercise 6.18 only asks about absorption at zero).}
+
+Let $\kappa,\theta,\sigma,r_0>0$ and consider
+\begin{equation}
+r_t=r_0+\int_0^t\kappa(\theta-r_s)\,ds+\int_0^t\sigma\sqrt{r_s^+}\,dW_s . \label{q11:sde}
+\end{equation}
+\begin{enumerate}[label=(\alph*)]
+\item Show that pathwise uniqueness holds for \eqref{q11:sde}. Assuming a weak solution exists, deduce that there is a unique strong solution, and show that
+$r_t\ge0$ for all $t$, a.s.
+\item For $\lambda\ge0$ and $t>0$, show that
+$E\,e^{-\lambda r_t}=(1+2\lambda c_t)^{-2\kappa\theta/\sigma^2}\exp\Bigl(-\dfrac{\lambda e^{-\kappa t}r_0}{1+2\lambda c_t}\Bigr)$, where $c_t=\sigma^2(1-e^{-\kappa t})/(4\kappa)$.
+\item Deduce that $r_t/c_t$ has the non-central $\chi^2$ law with $d=4\kappa\theta/\sigma^2$ degrees of freedom and non-centrality $\lambda_t=r_0e^{-\kappa t}/c_t$, and compute
+$E r_t$ and $\operatorname{Var}r_t$. Evaluate $c_1$, $d$, $\lambda_1$, $Er_1$, $\operatorname{Var}r_1$ and $P(r_1<0.02)$ for $\kappa=2$, $\theta=0.04$, $\sigma=0.3$, $r_0=0.03$.
+\item Using the scale function and Feller's test (Question 7), show that $r$ reaches $0$ in finite time with probability one if $\nu:=2\kappa\theta/\sigma^2<1$, and never if $\nu\ge1$.
+Evaluate $\nu$ for the parameters of (c) and for $\sigma=0.5$.
+\item For the parameters of (c), compare $P(r_1<0.02)$ with the value given by the full-truncation Euler scheme $r_{n+1}=r_n+\kappa(\theta-r_n^+)\Delta+\sigma\sqrt{r_n^+\Delta}\,Z_n$,
+$Z_n$ i.i.d.\ $N(0,1)$, for $\Delta=\frac14$ and $\frac1{16}$.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\nu=2\kappa\theta/\sigma^2$; $c_t$ as in (b); $\chi'^2_d(\lambda)$: non-central $\chi^2$, with Laplace transform $E e^{-sQ}=(1+2s)^{-d/2}\exp(-\lambda s/(1+2s))$, $s\ge0$.
+\end{notacao}
+
+\passo{1 (a) pathwise uniqueness and strong existence}{The drift $\kappa(\theta-x)$ is Lipschitz and $|\sigma\sqrt{x^+}-\sigma\sqrt{y^+}|\le\sigma\sqrt{|x-y|}$, so Question 5 (or KS Proposition 2.13
+with $h(u)=\sigma\sqrt u$, $\int_{0+}h^{-2}=\infty$) gives pathwise uniqueness. Weak existence plus pathwise uniqueness gives a strong solution and uniqueness in law
+(Yamada--Watanabe, KS Proposition 3.20 and Corollary 3.23).}
+
+\passo{2 (a) positivity by comparison}{Apply KS Proposition 2.18 (reproduced in Question 6) with $\sigma(x)=\sigma\sqrt{x^+}$ (continuous, condition (2.24) with $h(u)=\sigma\sqrt u$),
+$b_1(x)=-\kappa x$ (Lipschitz, so (v) holds), $b_2(x)=\kappa(\theta-x)\ge b_1(x)$, $X^{(1)}\equiv0$ (it solves $dX=b_1(X)dt+\sigma(X)dW$ since $b_1(0)=\sigma(0)=0$) and $X^{(2)}=r$ with
+$0\le r_0$. Conclusion (2.32): $r_t\ge0$ for all $t$, a.s. Hence $\sqrt{r^+}=\sqrt r$.}
+
+\passo{3 (b) affine ansatz}{Fix $t$ and $\lambda\ge0$. Look for $u(s,x)=\exp(-A(t-s)-B(t-s)x)$ with $\partial_su+\kappa(\theta-x)\partial_xu+\frac12\sigma^2x\,\partial_{xx}u=0$, $u(t,x)=e^{-\lambda x}$. With $\tau=t-s$,
+$\partial_su=(A'+B'x)u$, $\partial_xu=-Bu$, $\partial_{xx}u=B^2u$, and matching the terms in $x$ and $1$:
+\begin{equation}
+B'=-\kappa B-\tfrac12\sigma^2B^2,\quad B(0)=\lambda;\qquad A'=\kappa\theta B,\quad A(0)=0 .
+\end{equation}
+For $\lambda>0$, $y=1/B$ solves the linear ODE $y'=\kappa y+\frac12\sigma^2$, $y(0)=1/\lambda$, so $y(\tau)=e^{\kappa\tau}/\lambda+\frac{\sigma^2}{2\kappa}(e^{\kappa\tau}-1)$ and
+\begin{equation}
+B(\tau)=\frac{\lambda e^{-\kappa\tau}}{1+2\lambda c_\tau},\qquad A(\tau)=\kappa\theta\int_0^\tau B=\frac{2\kappa\theta}{\sigma^2}\ln(1+2\lambda c_\tau),
+\end{equation}
+using $w=1+2\lambda c_s$, $dw=\frac12\lambda\sigma^2e^{-\kappa s}ds$ in the integral (also valid for $\lambda=0$, where $A=B=0$). Both solve the ODEs (checked symbolically in the script) and $A,B\ge0$.}
+
+\passo{4 (b) martingale argument}{$u\in C^{1,2}([0,t]\times\R)$, so Itô's formula for $M_s=u(s,r_s)$, $s\le t$, and the PDE give $dM_s=-B(t-s)M_s\sigma\sqrt{r_s}\,dW_s$: $M$ is a continuous local
+martingale, and $0<M_s\le1$ because $A,B\ge0$ and $r\ge0$ (Step 2). A bounded local martingale is a martingale, so $E\,e^{-\lambda r_t}=EM_t=M_0=\exp(-A(t)-B(t)r_0)$, which is the
+formula in (b).}
+
+\passo{5 (c) the law}{For $Q\sim\chi'^2_d(\lambda_t)$, $E e^{-\lambda c_tQ}=(1+2\lambda c_t)^{-d/2}\exp(-\lambda_t\lambda c_t/(1+2\lambda c_t))$; with $d/2=2\kappa\theta/\sigma^2$ and $\lambda_tc_t=r_0e^{-\kappa t}$
+this is the transform in (b). Laplace transforms on $[0,\infty)$ determine laws, so $r_t\overset d=c_tQ$. (The script also checks the identity numerically by integrating against the
+$\chi'^2$ density.) From $EQ=d+\lambda$, $\operatorname{Var}Q=2(d+2\lambda)$:
+\begin{equation}
+Er_t=\theta+(r_0-\theta)e^{-\kappa t},\qquad\operatorname{Var}r_t=\frac{r_0\sigma^2}{\kappa}e^{-\kappa t}(1-e^{-\kappa t})+\frac{\theta\sigma^2}{2\kappa}(1-e^{-\kappa t})^2 .
+\end{equation}
+Numbers ($\kappa=2$, $\theta=0.04$, $\sigma=0.3$, $r_0=0.03$, $t=1$): $c_1=0.0097275$, $d=3.5556$, $\lambda_1=0.41738$, $Er_1=0.038647$, $\operatorname{Var}r_1=8.3086\times10^{-4}$, and
+$P(r_1<0.02)=P(Q<0.02/c_1)=0.29715$. A $10^6$-draw exact sample (seed 1111) reproduces the mean, variance and probability within Monte Carlo error.}
+
+\passo{6 (d) Feller's condition}{Up to $S=\inf\{t:r_t=0\}$, $r$ is a weak solution in $I=(0,\infty)$ of (5.1) with $b(x)=\kappa(\theta-x)$, $\sigma(x)=\sigma\sqrt x$; (ND)$'$, (LI)$'$ hold. With $c=1$ in (5.42),
+\begin{equation}
+p'(x)=\exp\Bigl\{-\frac{2\kappa}{\sigma^2}\int_1^x\frac{\theta-\zeta}{\zeta}d\zeta\Bigr\}=x^{-\nu}e^{2\kappa(x-1)/\sigma^2},\qquad m(dx)=\frac2{\sigma^2}x^{\nu-1}e^{-2\kappa(x-1)/\sigma^2}dx .
+\end{equation}
+$p(\infty)=\infty$ always ($p'\to\infty$). $p(0+)=-\infty$ iff $\int_0^1x^{-\nu}dx=\infty$ iff $\nu\ge1$ (the exponential factor lies in $[e^{-2\kappa/\sigma^2},1]$ on $(0,1]$). If $\nu\ge1$: case (a) of
+Proposition 5.22 (Question 7), so $P[S=\infty]=1$ and $0$ is never reached. If $\nu<1$: $p(y)-p(0+)=\int_0^yp'\le y^{1-\nu}/(1-\nu)$ and the density of $m$ is $\le\frac2{\sigma^2}e^{2\kappa/\sigma^2}y^{\nu-1}$ on
+$(0,1]$, so $v(0+)=\int_0^1(p(y)-p(0+))\,m(dy)\le\frac{2e^{2\kappa/\sigma^2}}{\sigma^2(1-\nu)}<\infty$; with $p(\infty)=\infty$, KS Proposition 5.32(iii) gives $P[S<\infty]=1$ and Proposition 5.22(b) gives
+$r_S=0$: zero is reached a.s. Numbers: $\nu=1.7778$ for $\sigma=0.3$ (zero never reached); $\nu=0.64$ for $\sigma=0.5$ (zero reached a.s.; after $S$, \eqref{q11:sde} continues and,
+by Step 2, the solution is instantaneously reflected).}
+
+\passo{7 (e) discretisation bias}{Full-truncation Euler (400\,000 paths, seed 1112) gives $P(r_1<0.02)=0.3305$ for $\Delta=\frac14$ and $0.3052$ for $\Delta=\frac1{16}$, against the exact $0.29715$; the
+biases ($0.033$, $0.008$) are many Monte Carlo standard errors ($\approx0.0007$) and shrink roughly like $\Delta$, as weak order $1$ suggests. The exact sampler $r_{t+h}=c_hQ$, $Q\sim\chi'^2_d(r_te^{-\kappa h}/c_h)$
+(Markov property, step by step) has no bias at any step size and never produces negative values.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) Pathwise uniqueness by Yamada--Watanabe, positivity by comparison with $0$. (b)--(c) $r_t\overset d=c_t\,\chi'^2_{4\kappa\theta/\sigma^2}(r_0e^{-\kappa t}/c_t)$, $c_t=\sigma^2(1-e^{-\kappa t})/(4\kappa)$;
+$Er_1=0.038647$, $\operatorname{Var}r_1=8.3086\times10^{-4}$, $P(r_1<0.02)=0.29715$. (d) $0$ is hit a.s.\ iff $2\kappa\theta<\sigma^2$ ($\nu=1.78$: never; $\nu=0.64$: a.s.). (e) Full truncation:
+$0.3305$ ($\Delta=\frac14$), $0.3052$ ($\Delta=\frac1{16}$).
+\refbib{\texttt{rules/10\_sde-strong-weak-solutions.md}, ``Yamada--Watanabe'', ``Comparison'', ``Feller's test'', ``Numerical orders'', pitfall 3; Glasserman \S3.4 (not on disk); KS \S5.2.C, \S5.5.C.}
+\end{sol}
+
+\end{document}

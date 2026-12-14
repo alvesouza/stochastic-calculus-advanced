@@ -1,0 +1,275 @@
+Class 05, part 2 of 4: quadratic variation, nowhere differentiability, the law of the iterated logarithm, and the worked examples.
+
+This file is one track of the full narration of class 05. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+Part five: quadratic variation. This part covers the deck's fifth section: quadratic variation in L two, quadratic variation almost surely, and infinite variation.
+
+Quadratic variation in L two. Le Gall Proposition 2.16; Karatzas and Shreve Problem 2.9.8.
+
+The proposition. Let capital Pi n be a sequence of partitions of the interval from zero to t: zero equals t n zero, strictly less than t n one, and so on, up to t n p n, which equals t. Assume the mesh of capital Pi n, the length of its largest cell, tends to zero. Define V two of capital Pi n as the sum, over i from one to p n, of the squared increment B at t n i minus B at t n i minus one. Then V two of capital Pi n converges to t in L two.
+
+The proof. Write capital Delta i, the increment, for B at t i minus B at t i minus one, and small delta i, the cell length, for t i minus t i minus one. The variables "squared increment minus cell length" are independent and centred. Each has variance equal to the variance of the squared increment, which is two times small delta i squared. That uses the fact that the fourth moment of a standard normal Z is three: the squared increment is small delta i times Z squared, and the variance of Z squared is three minus one, which is two.
+
+Hence the expectation of V two of capital Pi n minus t, squared, equals the sum over i of two small delta i squared. Bound each small delta i by the mesh: the sum is at most two t times the mesh of capital Pi n, which tends to zero. End of proof.
+
+For the uniform partition with n cells, the variance of V two is exactly two t squared over n. That is the target of part a of Lab 05.
+
+Quadratic variation almost surely. Karatzas and Shreve Problem 2.9.8, second part.
+
+The proposition. If the sum over n of the mesh of capital Pi n is finite, for example for dyadic partitions, whose mesh is t times two to the minus n, then V two of capital Pi n converges to t almost surely.
+
+The proof. Chebyshev's inequality with the variance bound gives: the probability that the absolute value of V two of capital Pi n minus t exceeds epsilon is at most two t times the mesh of capital Pi n, over epsilon squared. This is summable in n. By the Borel–Cantelli lemma, almost surely the absolute value of V two of capital Pi n minus t is at most epsilon for all n large enough. Take epsilon equal to one over k, for k a natural number: countably many values, so the exceptional null sets combine into one. End of proof.
+
+Two remarks. First, without summability, L two convergence still gives almost sure convergence along a subsequence. Second, for nested partitions, almost sure convergence holds with no rate condition at all, by a backward martingale argument. The deck notes that this is not needed here.
+
+Infinite variation and unbounded two-variation. Le Gall Corollary 2.17.
+
+The corollary: almost surely, t maps to B t has infinite variation on every nontrivial interval.
+
+The proof. On the interval from zero to t, take a subsequence of partitions along which V two converges almost surely. Then V two of capital Pi n is at most the maximum over i of the absolute increment, times the sum over i of the absolute increments. The maximum tends to zero, by uniform continuity of the path on a compact interval. The left side tends to t, which is strictly positive. So the sum of absolute increments must tend to infinity. The simple Markov property and rational endpoints give all intervals at once. End of proof.
+
+A careful remark. The true two-variation, the supremum over all partitions capital Pi of the sum of squared increments, is plus infinity almost surely. That is a theorem of Lévy. The limit t is taken along deterministic partitions whose mesh tends to zero. Partitions chosen after seeing the path can make the sum arbitrarily large.
+
+The rule file puts this in the language of p-variation: the p-variation of the Brownian path is finite if and only if p is strictly greater than two. That is the setting of rough paths, which the rule file places in Unit 15b and the deck in Unit 15.
+
+The key idea: this is why the integral of f of s against d B s cannot be a pathwise Stieltjes integral, as Le Gall notes right after Corollary 2.17. And it is why the Itô integral is defined as an L two limit, in class 07.
+
+Checklist for part five. You should be able to prove L two convergence of the sum of squared increments to t, computing the variance two times the sum of the squared cell lengths, and using the fourth moment three of a standard normal. You should be able to prove almost sure convergence when the meshes are summable, by Chebyshev and Borel–Cantelli. You should be able to deduce infinite variation on every interval. And you should be able to explain the difference between quadratic variation along deterministic partitions and the two-variation over all partitions.
+
+Part six: nowhere differentiability. This part covers the deck's sixth section: non-differentiability at a fixed time, the Paley–Wiener–Zygmund theorem with its two-step proof, and local maxima and points of increase.
+
+Fixed-time non-differentiability. Le Gall Exercise 2.29.
+
+For a fixed time s the statement is this. The lim sup, as t decreases to zero, of B t over the square root of t is plus infinity almost surely, and the lim inf is minus infinity. So B has no right derivative at zero, and by the simple Markov property, none at any fixed time s.
+
+The proof. The event "the lim sup of B t over the square root of t, as t decreases to zero, is at least c" belongs to F zero plus, because it depends only on arbitrarily small times. Its probability is at least the lim sup over n of the probability that B at time one over n is at least c over the square root of n. By scaling, each of those probabilities equals the probability that B one is at least c, which is strictly positive. The inequality used is Fatou for sets: the probability of the lim sup of events A n is at least the lim sup of the probabilities of A n. So the event has strictly positive probability, and by Blumenthal its probability is one. Let c tend to infinity along the natural numbers. End of proof.
+
+The pitfall on this slide. This proves: for each s, almost surely, the path is not differentiable at s. It does not prove: almost surely, for all s, the path is not differentiable at s. The exceptional null set depends on s. That is Karatzas and Shreve Remark 2.9.15.
+
+The Paley–Wiener–Zygmund theorem. Karatzas and Shreve Theorem 2.9.18.
+
+The statement. For almost every omega, the map t to W t of omega is nowhere differentiable. Precisely: the set of omega such that, for every t at least zero, either the upper right Dini derivative of W at t is plus infinity, or the lower right Dini derivative of W at t is minus infinity, contains an event of probability one.
+
+Here D superscript plus and D subscript plus are the upper and lower right Dini derivatives: the lim sup and the lim inf, as h decreases to zero, of the difference quotient W at t plus h minus W t, over h.
+
+Three remarks. First, "or" cannot be replaced by "and": at a local maximum, the upper right Dini derivative is at most zero. That is Karatzas and Shreve Remark 2.9.19.
+
+Second, Karatzas and Shreve do not know whether the set in their display 9.15 is itself measurable. The theorem says it contains a measurable event of full probability.
+
+Third, the proof strategy. If the derivative were bounded near some time t, then three consecutive grid increments near t would be small. Three independent small increments are rare enough to beat a union over n positions.
+
+The proof, step one: from a derivative bound to small increments.
+
+Work on the interval from zero to one. For integers j and k at least one, define the set A j k as the union over t in the interval from zero to one of the intersection over h in the interval from zero to one over k of the events "the absolute value of W at t plus h, minus W t, is at most j times h". In words: there is a time t at which every increment over a step h up to one over k is bounded by j times h.
+
+If, at some time t, the lower right Dini derivative is strictly greater than minus infinity and the upper one is strictly less than plus infinity, then omega belongs to A j k for some j and k. So it suffices to show that each A j k is contained in a null event.
+
+Fix omega in A j k, the corresponding time t, and an integer n at least four k. Take the index i with i minus one over n at most t, and t strictly less than i over n. For v equal to one, two and three, the distance from t to the grid point i plus v over n is at most v plus one over n, which is at most one over k. So the bound j h applies to each of these grid points.
+
+Then the first increment is bounded by the triangle inequality: the absolute value of W at i plus one over n, minus W at i over n, is at most the absolute value of W at i plus one over n minus W t, plus the absolute value of W at i over n minus W t. That is at most two j over n plus j over n, which equals three j over n.
+
+Similarly, the second increment, W at i plus two over n minus W at i plus one over n, is at most five j over n in absolute value. And the third, W at i plus three over n minus W at i plus two over n, is at most seven j over n.
+
+The proof, step two: three independent small increments.
+
+Hence A j k is contained in the union, over i from one to n, of the events C n i, for every n at least four k. Here C n i is the intersection, over v from one to three, of the events "the absolute value of W at i plus v over n, minus W at i plus v minus one over n, is at most two v plus one, over n, times j".
+
+Four steps.
+
+One. The scaled increments Z v, equal to the square root of n times W at i plus v over n minus W at i plus v minus one over n, for v equal to one, two and three, are independent standard normals. And the probability that the absolute value of a standard normal is at most a is at most a, because the normal density is at most one over the square root of two pi, which is less than one half.
+
+Two. So the probability of C n i is at most the product over v from one to three of two v plus one, times j, over the square root of n. The product of three, five and seven is 105. So the bound is 105 j cubed over n to the three halves. That is Karatzas and Shreve display 9.17.
+
+Three. Take the union over i up to n: the probability of the union of the C n i is at most 105 j cubed times n to the minus one half, which tends to zero.
+
+Four. The event C, the intersection over n at least four k of the union over i of C n i, contains A j k. And the probability of C is at most the infimum over n of 105 j cubed times n to the minus one half, which is zero. End of proof.
+
+The key idea: why three increments? One increment gives n times n to the minus one half, which tends to infinity. Two give n times n to the minus one, which is not small. Three give n times n to the minus three halves, which tends to zero. Karatzas and Shreve Exercise 2.9.21 uses the same idea with m increments to show that the path is nowhere gamma-Hölder for every gamma greater than one half.
+
+The rule file sketches the same proof with a derivative bound M in place of j: three consecutive increments of length one over n near s would all be at most seven M over n, and the probability of this for some index up to n is at most n times C M over the square root of n, cubed, which tends to zero. The deck's version is sharper, with the separate bounds three, five and seven, and the explicit constant 105.
+
+Local maxima and points of increase. Karatzas and Shreve section 2.9 C.
+
+The theorems. For almost every omega, three things hold.
+
+One. W of omega is monotone in no interval. Karatzas and Shreve Theorem 2.9.9, and Le Gall Corollary 2.15.
+
+Two. The set of points of local maximum is countable and dense in the half-line from zero to infinity, and all local maxima are strict. Karatzas and Shreve Theorem 2.9.12. Moreover, local maxima are distinct, that is, no two local maxima have the same value. Le Gall Exercise 2.28.
+
+Three. A theorem of Dvoretzky, Erdős and Kakutani from 1961: the path has no point of increase or decrease. Karatzas and Shreve Theorem 2.9.13.
+
+Two remarks. A point of increase is a time t with a delta such that W s is at most W t for s in the interval from t minus delta to t, and W t is at most W u for u in the interval from t to t plus delta. That is not the same as being increasing on an interval.
+
+Karatzas and Shreve prove the Dvoretzky–Erdős–Kakutani theorem through local time, in their section 6.4 B, because reducing "point of increase" to countably many coordinates is hard. That is their Remark 2.9.15 again.
+
+Checklist for part six. You should be able to prove non-differentiability at a fixed time from Blumenthal and Fatou for sets, and explain why it does not give nowhere differentiability. You should be able to state the Paley–Wiener–Zygmund theorem with Dini derivatives, and say why "or" cannot be "and". You should be able to prove it: the sets A j k, the three increment bounds three, five and seven j over n, the bound 105 j cubed over n to the three halves, and the union bound. You should be able to say why exactly three increments are needed. And you should be able to state the results on monotonicity, local maxima, and points of increase.
+
+Part seven: the law of the iterated logarithm and the modulus of continuity. This part covers the deck's seventh section: the statement of the law of the iterated logarithm, the proof of its upper and lower bounds, Lévy's modulus of continuity, and the regularity summary.
+
+The law of the iterated logarithm. Khinchin, 1933; Karatzas and Shreve Theorem 2.9.23.
+
+The statement. For almost every omega, two limits hold. First, the lim sup, as t decreases to zero, of W t divided by the square root of two t times log log of one over t, equals one. Second, the lim sup, as t tends to infinity, of W t divided by the square root of two t times log log t, equals one. And the corresponding lim infs are minus one.
+
+Three remarks on the strategy.
+
+First, reductions. By symmetry, replacing W by minus W, the lim infs follow from the lim sups. By time inversion, t times W at time one over t, the statement at infinity follows from the one at zero. That is Karatzas and Shreve Remark 2.9.24. So it is enough to prove that the lim sup, as t decreases to zero, of W t over h of t equals one, where h of t is the square root of two t times log log of one over t.
+
+Second, the tool for the upper bound: Doob's maximal inequality for the exponential martingale X s, equal to the exponential of alpha W s minus alpha squared s over two. That martingale is from class 03.
+
+Third, the tool for the lower bound: the second Borel–Cantelli lemma, for independent increments.
+
+The proof of the upper bound, in four steps.
+
+Step one. Doob's submartingale inequality for X. For alpha and beta strictly positive, the probability that the maximum over s up to t of W s minus alpha over two times s exceeds beta equals the probability that the maximum over s up to t of X s exceeds e to the alpha beta. By Doob, since X starts at one and has expectation one, that probability is at most e to the minus alpha beta.
+
+Step two. Fix theta and delta in the open interval from zero to one. Take t equal to theta to the n, alpha equal to one plus delta, times theta to the minus n, times h of theta to the n, and beta equal to one half of h of theta to the n. Then e to the minus alpha beta equals n times log of one over theta, all to the power minus one plus delta. That is summable in n. By Borel–Cantelli, almost surely, for all n at least some N of omega, W s minus alpha s over two is at most beta for every s up to theta to the n. Since alpha s over two is at most alpha theta to the n over two, which is one plus delta over two times h of theta to the n, this gives: the maximum over s up to theta to the n of W s is at most one plus delta over two, times h of theta to the n.
+
+Step three. For t between theta to the n plus one, exclusive, and theta to the n, inclusive: W t is at most one plus delta over two, times h of theta to the n, which is at most one plus delta over two, times theta to the minus one half, times h of t. This uses that h is increasing near zero, and that t is at least theta times theta to the n. So the lim sup of W t over h of t is at most one plus delta over two, times theta to the minus one half.
+
+Step four. Let delta decrease to zero and theta increase to one along rationals, so only countably many null sets are discarded. The lim sup, as t decreases to zero, of W t over h of t is at most one, almost surely.
+
+The proof of the lower bound, in three steps.
+
+Step five. Fix theta in the open interval from zero to one. Define the events A n: W at theta to the n, minus W at theta to the n plus one, is at least the square root of one minus theta, times h of theta to the n. These events are independent, because they concern increments over disjoint time intervals. Use the Gaussian tail bound: the probability that a standard normal Z exceeds x is at least x over one plus x squared, times e to the minus x squared over two, over the square root of two pi. That is Karatzas and Shreve Problem 2.9.22. It gives: the probability of A n is at least a constant over n times the square root of log n, which is not summable. By the second Borel–Cantelli lemma, almost surely A n happens infinitely often.
+
+Step six. Apply the upper bound to minus W: for large n, minus W at theta to the n plus one is at most two h of theta to the n plus one, which is at most four times theta to the one half times h of theta to the n. Karatzas and Shreve, display 9.24, use this constant.
+
+Step seven. So infinitely often, W at theta to the n is at least the square root of one minus theta, times h of theta to the n, minus four theta to the one half times h of theta to the n. Hence the lim sup of W t over h of t is at least the square root of one minus theta, minus four times the square root of theta. Let theta decrease to zero: the lower bound is one. End of proof.
+
+The key idea: the upper bound uses a maximal inequality plus geometric blocks. The lower bound uses independence on a sparser geometric grid. The template recurs for every law of the iterated logarithm.
+
+Lévy's modulus of continuity. Lévy, 1937; Karatzas and Shreve Theorem 2.9.25.
+
+The statement. Let g of delta be the square root of two delta times log of one over delta. Then, with probability one, the lim sup, as delta decreases to zero, of one over g of delta, times the maximum of the absolute value of W t minus W s over all s and t with zero at most s strictly less than t at most one and t minus s at most delta, equals one.
+
+Four remarks.
+
+First, c times g is a modulus of continuity for almost every path if c is greater than one, and for almost no path if c is less than one. So g is the exact modulus.
+
+Second, the idea of the lower bound. The two to the n dyadic increments at level n are independent. By the Gaussian tail, the probability that the maximum over j of the absolute value of the increments is at most the square root of one minus theta, times g of two to the minus n, is at most the exponential of minus a times two to the n theta, for a constant a. That is summable.
+
+Third, the upper bound is harder: a union bound over all pairs i and j with j minus i at most two to the n epsilon, then a chaining argument from dyadic points to all s and t.
+
+Fourth, compare. The law of the iterated logarithm gives the square root of two h times log log of one over h, at a fixed time t. Lévy needs the square root of two h times log of one over h, uniformly. The gap is attained at random exceptional times, called fast points.
+
+The rule file states the modulus the same way, with a supremum over pairs at distance at most delta in the unit interval. It adds the reading: paths are gamma-Hölder for gamma less than one half, not for gamma equal to one half; at a typical point the iterated-logarithm scale applies, and at exceptional points the modulus scale.
+
+The regularity summary. The slide is a table with three columns: the statement, its scope, and its source. Seven rows.
+
+Row one: gamma-Hölder, for gamma less than one half, locally. Scope: all t, almost surely. Source: Kolmogorov–Čentsov, class 04.
+
+Row two: nowhere gamma-Hölder, for gamma greater than one half. Scope: all t, almost surely. Source: Karatzas and Shreve Exercise 2.9.21.
+
+Row three: nowhere differentiable. Scope: all t, almost surely. Source: Karatzas and Shreve Theorem 2.9.18.
+
+Row four: the law of the iterated logarithm, the lim sup of the absolute value of W at t plus h minus W t, over the square root of two h log log of one over h, equals one. Scope: each t, almost surely. Source: Karatzas and Shreve Theorem 2.9.23.
+
+Row five: the exact modulus, the square root of two delta log of one over delta. Scope: uniform on the unit interval. Source: Karatzas and Shreve Theorem 2.9.25.
+
+Row six: the sum of squared increments tends to t, along deterministic partitions. Scope: each t, almost surely if the sum of the meshes is finite. Source: Karatzas and Shreve Problem 2.9.8.
+
+Row seven: infinite variation. Scope: every interval. Source: Le Gall Corollary 2.17.
+
+The slide's closing line: the scope column is where most mistakes happen. "For each t, almost surely" is not "almost surely, for all t".
+
+Checklist for part seven. You should be able to state the law of the iterated logarithm at zero and at infinity, and reduce it to the lim sup at zero. You should be able to prove the upper bound with the exponential martingale, Doob's inequality, the choices of alpha and beta, and the geometric blocks theta to the n. You should be able to prove the lower bound with independent increments, the Gaussian lower tail bound, the second Borel–Cantelli lemma, and the constant four. You should be able to state Lévy's modulus and say why it carries log instead of log log. And you should be able to recite the seven rows of the regularity summary with their scopes.
+
+Part eight: worked examples. This part covers the deck's eighth section: five worked examples, each with its source, the problem, every step, the answer, and the interpretation.
+
+Worked example 1: the running maximum. The source is Le Gall, Theorem 2.21 and formula 2.2, printed pages 35 to 37, PDF pages 48 to 50; it is solved in the text.
+
+The problem. For a Brownian motion started from zero, find: part a, the law of S one, the maximum of B s over s up to one; part b, the probability that S one is at least one; part c, the probability that S one is at least one and B one is at most zero; and part d, the expectation of S one.
+
+The method: the reflection principle with t equal to one.
+
+Part a. S one has the same law as the absolute value of B one. Its density is two times small phi of a, for a at least zero, where small phi is the standard normal density.
+
+Part b. The probability that S one is at least one equals the probability that the absolute value of B one is at least one, which is two times one minus capital Phi of one. Numerically, 0.31731, computed by the course script d05.py.
+
+Part c. Use the reflection identity with a equal to one and b equal to zero. The answer is the probability that B one is at least two, which is one minus capital Phi of two, equal to 0.02275.
+
+Part d. The expectation of S one equals the expectation of the absolute value of B one, which is the square root of two over pi, approximately 0.7979.
+
+The interpretation. For part c: paths that reach one and end below zero are exactly as likely as paths that end above two. And a maximum monitored only at discrete times underestimates S one; that is worked example 4.
+
+Worked example 2: no right derivative. The source is Le Gall, Exercise 2.29, printed page 39, PDF page 52; the book gives no solution.
+
+The statement, quoted: "(Non-differentiability) Using the zero-one law, show that, a.s.," the lim sup, as t decreases to zero, of B t over the square root of t is plus infinity, and the lim inf, as t decreases to zero, of B t over the square root of t is minus infinity. "Infer that, for every s greater than or equal to 0, the function t maps to B t has a.s. no right derivative at s."
+
+The solution, in four steps.
+
+Step one. Define E c as the event "the lim sup, as t decreases to zero, of B t over the square root of t, is at least c". It belongs to F zero plus.
+
+Step two. E c contains the lim sup over n of the events "B at time one over n is at least c over the square root of n". By scaling, the probability that B at one over n is at least c over the square root of n equals the probability that B one is at least c, which we call p c. It is strictly positive, and the same for every n. By the reverse Fatou inequality, the probability of E c is at least p c, which is strictly positive.
+
+Step three. By Blumenthal, the probability of E c is one. Intersect over c in the natural numbers to get a lim sup of plus infinity. Symmetry gives the lim inf.
+
+Step four. At a time s, the process B at s plus a running time, minus B s, is a Brownian motion. A right derivative D at s would give B at s plus t minus B s of order t, hence little o of the square root of t, which contradicts the lim sup of plus infinity.
+
+Worked example 3: the zero set. The source is Le Gall, Exercise 2.30, printed page 39, PDF page 52; there is no solution in the book, but Karatzas and Shreve Theorem 2.9.6 has a proof.
+
+The statement, quoted: "(Zero set of Brownian motion) Let H be the set of t in the interval from 0 to 1 such that B t equals 0. Using Proposition 2.14 and the strong Markov property, show that H is a.s. a compact subset of" the unit interval "with no isolated point and zero Lebesgue measure."
+
+The solution map, four items.
+
+Compact: H is closed, by continuity, and bounded.
+
+Zero Lebesgue measure: by Fubini, as in part four.
+
+Zero is not isolated: by Proposition 2.14, part one, the path changes sign on every interval from zero to epsilon.
+
+No isolated point in the interval from zero, exclusive, to one: use the strong Markov property at d q, the first time at or after q at which B is zero, for rational q. Then apply Proposition 2.14, part one, to the restarted Brownian motion: d q is not isolated from the right. Every zero that is not some d q is a limit of zeros from the left.
+
+The interpretation. The zero set is a perfect set of measure zero: uncountable but Lebesgue-null, like a Cantor set. Its natural "size" is Brownian local time at zero, which comes in Unit 13.
+
+Worked example 4: discrete monitoring of a barrier. This is part b of Lab 05.
+
+The problem. Estimate p, the probability that T one is at most one, which equals two times one minus capital Phi of one, which is 0.31731, from paths observed at m equally spaced times.
+
+Three estimators.
+
+One, discrete: the indicator that the maximum over k of W at time k over m is at least one. It misses excursions between grid points.
+
+Two, shifted barrier: the indicator that the maximum over k of W at time k over m is at least one minus beta times the square root of one over m. Here beta is minus zeta of one half, over the square root of two pi, approximately 0.5826, with zeta the Riemann zeta function. This is the correction of Broadie, Glasserman and Kou; see Glasserman, section 6.4.
+
+Three, Brownian bridge: given W at t k equal to x, strictly below one, and W at t k plus one equal to y, strictly below one, the bridge between them crosses one with probability the exponential of minus two times one minus x, times one minus y, over delta t. That formula is reflection applied to the bridge. The estimator is one minus the product over k of one minus p k, where p k is that crossing probability on step k; the slide notes "zero if some W at t k is at least one": the survival product is set to zero, so the estimator records a sure crossing, when some grid value is at least one. This estimator is exact in expectation.
+
+Worked example 4, results and interpretation. The computation is from d05.py, with ten to the five paths per value of m, and a binomial standard error of approximately 0.0015.
+
+The table has four rows, one for each m, with three estimates and their biases. Read it row by row.
+
+For m equal to 16: discrete 0.2540, bias minus 0.0633; shifted 0.3188, bias plus 0.0015; bridge 0.3157, bias minus 0.0016.
+
+For m equal to 64: discrete 0.2844, bias minus 0.0329; shifted 0.3184, bias plus 0.0011; bridge 0.3175, bias plus 0.0002.
+
+For m equal to 256: discrete 0.2995, bias minus 0.0178; shifted 0.3169, bias minus 0.0004; bridge 0.3166, bias minus 0.0007.
+
+For m equal to 1024: discrete 0.3096, bias minus 0.0078; shifted 0.3178, bias plus 0.0005; bridge 0.3178, bias plus 0.0005.
+
+Four observations.
+
+First, the discrete bias roughly halves when m quadruples: minus 0.063, then minus 0.033, then minus 0.018, then minus 0.008. That is the signature of a bias of order the square root of delta t.
+
+Second, the shifted and bridge estimators leave residuals within about one standard error. That is below 10 per cent of the uncorrected bias at every m, which is the Lab 05 target.
+
+Third, the Broadie–Glasserman–Kou formula read the other way predicts the discrete probability: two times one minus capital Phi of one plus beta over the square root of m. It gives 0.2519, 0.2833, 0.3000 and 0.3086 for m equal to 16, 64, 256 and 1024, against the observed 0.2540, 0.2844, 0.2995 and 0.3096.
+
+Fourth, the bridge correction is a theorem, reflection for the bridge. The shift is an asymptotic expansion.
+
+The rule file explains the shift in its own terms: on a grid of step delta, the discrete probability that the maximum reaches a is approximately the continuous probability of reaching the shifted level a plus beta times the square root of delta, and beta is the mean asymptotic overshoot of a Gaussian random walk. The reference is Broadie, Glasserman and Kou, Mathematical Finance, volume 7, issue 4, pages 325 to 349, 1997.
+
+Worked example 5: dyadic quadratic variation of one path. The source is Karatzas and Shreve, Problem 2.9.8, printed page 106, PDF page 129; a solution is in Karatzas and Shreve section 2.10, not checked.
+
+The statement, quoted: "Let" capital Pi n, for n from 1 to infinity, "be a sequence of partitions of the interval" from 0 to t "with" the limit as n tends to infinity of the norm of capital Pi n equal to 0. "Then the quadratic variations" V t two of capital Pi n, defined as the sum over k from 1 to m of the squared absolute increments of W over the cells, "of the Brownian motion W over these partitions converge to t in" L two, "as n tends to infinity. If, furthermore, the partitions become so fine that" the sum over n of the norms of capital Pi n is finite, "the preceding convergence takes place also with probability one."
+
+This was solved in part five. The deck adds a computation on one path, simulated at resolution two to the 20, with t equal to one, by d05.py. The table has three rows across the levels n equal to 4, 8, 12, 16 and 20.
+
+The sum of squared increments: 0.5739 at level 4; 0.8815 at level 8; 0.9991 at level 12; 0.9945 at level 16; and 1.0011 at level 20.
+
+The sum of absolute increments: 2.6 at level 4; 11.8 at level 8; 51.4 at level 12; 203.7 at level 16; and 817.4 at level 20.
+
+The reference value, the square root of two to the n times two over pi: 3.2, 12.8, 51.1, 204.3 and 817.0 at the same levels.
+
+The reading. The first variation grows like its expectation, the expected sum of absolute increments, which is two to the n, times the square root of two to the minus n, times the square root of two over pi. The quadratic one settles at one.
+
+Checklist for part eight. You should be able to compute the law of S one, the probabilities 0.31731 and 0.02275, and the mean 0.7979. You should be able to solve Le Gall Exercises 2.29 and 2.30. You should be able to describe the three barrier estimators, explain why the discrete bias halves when m quadruples, and say why the bridge correction is exact. And you should be able to explain why the first variation of one path grows like the square root of two to the n while the quadratic variation settles at t.

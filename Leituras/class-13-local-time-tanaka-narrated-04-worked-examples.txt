@@ -1,0 +1,121 @@
+Class 13, local time, Tanaka's formula and reflected Brownian motion, split file 4: part eight, the worked examples.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part eight. Worked examples.
+
+Example one: three estimators of L at zero, time one. The problem and the method.
+
+The problem. Estimate L at zero, time one, for Brownian motion in three ways, and check them against the exact mean, the square root of two over pi, which is 0.7979.
+
+Estimator one, epsilon-occupation, from Proposition 9.9 with the symmetric window: one over two epsilon times the integral from zero to one of the indicator that the absolute value of W s is less than epsilon, d s.
+
+Estimator two, crossings, from Proposition 9.11: two epsilon times D epsilon, where D epsilon is the number of downcrossings of the interval from zero to epsilon.
+
+Estimator three, Tanaka, from Proposition 9.2: the absolute value of W one, minus the sum over the grid points t j of the sign of W at t j times the increment Delta W j. The sign is taken at the left point of each step, as an Itô sum requires.
+
+The setup. Two to the sixteen time steps on the interval from zero to one, and epsilon equal to two to the minus five. So the square root of Delta t is 0.0039, much smaller than epsilon, which is 0.031. The scripts are d13 nums, with seed 13, and d13 nums2, with seed 131.
+
+Example one: results and interpretation. The deck's table has three rows, with 2000 paths unless noted; for each row, the mean, the standard error, and the z-score against 0.7979.
+
+Row one, epsilon-occupation: mean 0.7823, standard error 0.0130, z equal to minus 1.20.
+
+Row two, Tanaka: mean 0.7992, standard error 0.0135, z equal to 0.09.
+
+Row three, downcrossings on the full grid, with 1000 paths: mean 0.6453, standard error 0.0158, z equal to minus 9.7.
+
+Four readings.
+
+First. Epsilon-occupation against Tanaka, on the same paths: minus 2.1 per cent. The epsilon window still smooths; the gap shrinks as epsilon shrinks.
+
+Second. Downcrossings against Tanaka, on the same paths: minus 15.7 per cent raw. With the band widened to epsilon plus two beta times the square root of Delta t, where beta is 0.5826, the discrete-monitoring shift from class 05, the gap falls to minus 2.4 per cent; script d13 nums3. The rest is the last, incomplete crossing, which is of order epsilon. Here beta is the discrete-monitoring constant, not the Brownian motion beta of Tanaka's formula.
+
+Third, a common trap. Counting downcrossings on a coarsened grid, two to the twelve points, where the square root of Delta t is 0.016, half of epsilon, gave a mean of 0.483, about 40 per cent low. A discrete path misses crossings of a band that is not wide compared with the square root of Delta t.
+
+Fourth. The Tanaka estimator, refined from two to the eight steps up to two to the fourteen steps, has root-mean-square distance to the value at two to the sixteen steps of 0.332, 0.238, 0.164, and 0.104. The fitted slope against the number of steps, on log scales, is minus 0.28, close to minus one quarter. Convergence is slow because the sign function is discontinuous exactly where L at zero lives.
+
+Example two, Le Gall Proposition 9.13, part one: local time at a hitting time.
+
+The problem. Let T 1 be the first time B hits one. Show that L at zero, time T 1, of B, is exponentially distributed with mean two.
+
+Step one: L at zero, time infinity, is infinite. Scaling gives that L at zero at infinity is equal in law to lambda times itself, for every lambda positive. And L at zero at infinity is positive almost surely. A positive random variable whose law is unchanged by every scaling must be infinite. So L at zero, time infinity, is infinite.
+
+Step two: memorylessness. Fix s positive. Let gamma be the first time t at which L at zero, time t, reaches s. By step one, gamma is finite. It is a stopping time, and B at gamma is zero, by the support property. By the strong Markov property, B prime t, equal to B at gamma plus t, is a Brownian motion from zero, independent of F gamma, and its local time at zero, time t, equals L at zero of B at time gamma plus t, minus s; this uses Proposition 9.9, which shows the local time is a functional of the path. On the event that L at zero, time T 1, is at least s, which equals the event that gamma is at most T 1, and which lies in F gamma: L at zero, time T 1, of B, minus s, equals the local time at zero of B prime at time T 1 prime, where T 1 prime is the first time B prime hits one.
+
+So the conditional law of L at zero, time T 1, minus s, given that L at zero, time T 1, is at least s, equals the law of L at zero, time T 1. That is memorylessness, and a memoryless law on the positive half-line is exponential.
+
+Step three: the mean. Take Tanaka's formula for the positive part at time t wedge T 1, and take expectations. The stochastic integral, the integral of the indicator that B is positive, d B, has a bounded integrand and is stopped, so it is a martingale in L 2, and its expectation is zero. This gives: one half the expectation of L at zero, time t wedge T 1, equals the expectation of the positive part of B at t wedge T 1.
+
+Let t go to infinity. On the left, monotone convergence. On the right, the positive part of B at t wedge T 1 lies between zero and one, and B at t wedge T 1 converges to one, so dominated convergence applies. So one half the expectation of L at zero, time T 1, equals one, and the expectation is two. End of proof.
+
+Three remarks. By scaling and symmetry, L at zero, time T a, is exponential with mean two times the absolute value of a.
+
+The interpretation. Each return to zero is a fresh start, by strong Markov. Measured in local time, the number of excursions before one of them reaches height one is "geometric in continuous time", which is an exponential. Excursion theory makes this a Poisson statement.
+
+And it is consistent with Ray–Knight: the expectation of a squared Bessel process of dimension two at time one is two.
+
+Example three: the local time of the absolute value of W jumps at zero.
+
+The problem. Let X be the absolute value of W. Compute the local time of X at zero, time t, and its left limit at zero, and check Theorem 9.4.
+
+Step one. Tanaka: X equals beta plus L at zero of W. So X has finite-variation part V equal to L at zero of W, and this part is carried by the set where X is zero.
+
+Step two. Levels a below zero are never visited by X, so the local time of X at a is zero for those levels, and the left limit of the local time of X at zero is zero.
+
+Step three. Theorem 9.4: the local time of X at zero minus its left limit at zero equals two times the integral from zero to t of the indicator that X s is zero, d V s, which is two times L at zero, time t, of W. So the local time of the absolute value of W at zero equals two times the local time of W at zero.
+
+Step four, a direct check with Tanaka at a equal to zero and the sign of zero equal to minus one. The integral of the sign of X, d X, equals the integral of the indicator that X is positive, d X, minus the integral of the indicator that X is zero, d X. This is beta minus L at zero of W. Two facts are used: the integral of the indicator that W is zero, d beta, is zero, and d L at zero of W lives on the zero set. Then the local time of X at zero equals X minus beta plus L at zero of W, which is two times L at zero of W. It checks.
+
+The interpretation. The symmetric local time of the absolute value of W at zero is one half of the sum two L at zero plus zero, which is L at zero of W. The convention, the sign of zero and left versus symmetric local time, decides which of the two you get. Le Gall Exercise 9.16 is the general rule for f of X with f increasing.
+
+The rules file asks the same as its self-check question six: why does X equal to the absolute value of W have a jump in the local time as a function of a at a equal to zero, and of what size. The answer is this example: a jump of size two L at zero of W.
+
+Tanaka's stochastic differential equation revisited, from class 10.
+
+The claim. d X t equals the sign of X t, d W t, with X zero equal to zero, has no strong solution.
+
+Step one. Any solution is a Brownian motion, by Lévy's characterisation, since its bracket is the integral of the square of the sign, which is t. And W t equals the integral from zero to t of the sign of X s, d X s, because the square of the sign is one.
+
+Step two. Tanaka's formula for the Brownian motion X: the absolute value of X t equals the integral from zero to t of the sign of X s, d X s, plus L at zero, time t, of X. That is W t plus the local time of X at zero.
+
+Step three. The local time of X at zero, time t, is the limit as epsilon decreases to zero of one over two epsilon times the integral from zero to t of the indicator that the absolute value of X s is less than epsilon, d s. That is a functional of the absolute value of X. Hence W, which equals the absolute value of X minus the local time of X at zero, is adapted to the filtration generated by the absolute value of X.
+
+Step four. A strong solution would give: the filtration of X is contained in the filtration of W, which is contained in the filtration of the absolute value of X. But the sign of a Brownian motion is not measurable with respect to the filtration of its absolute value. Contradiction. End of proof.
+
+The lesson. Local time is exactly the information lost when passing from X to the absolute value of X and back to the noise: the driving Brownian motion "forgets" the sign of every excursion. Karatzas–Shreve Example 5.3.5 writes the same identity with two times the Karatzas–Shreve local time.
+
+Example four, Le Gall Exercise 9.23: additive functionals grow like the square root of t.
+
+The problem. Let g be integrable on the real line and A t the integral from zero to t of g of B s, d s. Show that A t over the square root of t converges in distribution to the integral of g times the absolute value of N, where N is standard normal.
+
+Step one. The occupation formula: A t equals the integral of g of a times L at a, time t, d a. It is finite, because the map from a to L at a, time t, is bounded with compact support.
+
+Step two, scaling. The family L at a, time t, indexed by a, is equal in law to the family square root of t times L at a over the square root of t, time one. This comes from Brownian scaling, B at t times s equal in law to the square root of t times B s, together with the epsilon-occupation approximation. So A t over the square root of t is equal in law to the integral of g of a times L at a over the square root of t, time one, d a. As t goes to infinity, this converges almost surely to the integral of g, times L at zero, time one. The reasons: continuity of the map from a to L at a, time one, at zero, and dominated convergence, since L at level dot, time one, is bounded.
+
+Step three. Lévy: L at zero, time one, is equal in law to the absolute value of B one, which is the absolute value of N. End of proof.
+
+Example four: numbers and interpretation. Take g equal to the indicator of the interval from zero to one, so its integral is one, and the limit mean is the expectation of the absolute value of N, the square root of two over pi, 0.7979.
+
+Exactly, the expectation of A t is the integral from zero to t of the probability that B s lies between zero and one, d s, which is the integral from zero to t of Phi of one over the square root of s, minus one half, d s. Phi is the standard normal distribution function. It is computed by quadrature in d13 nums.
+
+The deck's table gives the expectation of A t over the square root of t at three times. At t equal to one: 0.4247. At t equal to 100: 0.7492. At t equal to ten to the four: 0.7929.
+
+Three readings. Convergence to 0.7979 is slow, with a correction of order t to the minus one half: the time spent in a fixed bounded set grows like the square root of t, not like t. That is null recurrence.
+
+The randomness of the limit is entirely the randomness of L at zero, time one: all bounded integrable functionals see the same local time.
+
+Le Gall section 9.5, "The Kallianpur–Robbins Law", does the planar analogue, with the logarithm of t in place of the square root of t.
+
+Example five: Meyer's formula for a call-type function.
+
+The problem. Write the positive part of W T minus K as a stochastic integral plus local time, and compute the expectation of one half L at K, time T, for K equal to 0.5 and T equal to one. This is the rules file's self-check question five.
+
+Step one. f of x is the positive part of x minus K. Its left derivative is the indicator of the open half-line above K, and f double prime is the Dirac mass at K. Theorem 9.6, or Tanaka directly, gives: the positive part of W T minus K equals the positive part of minus K, plus the integral from zero to T of the indicator that W s is greater than K, d W s, plus one half L at K, time T.
+
+Step two. The integral is a true martingale, because the integrand is bounded. So the expectation of one half L at K, time T, equals the expectation of the positive part of W T minus K, minus the positive part of minus K.
+
+Step three, the numbers. For K equal to 0.5 and T equal to one: the expectation of the positive part of W one minus 0.5 equals phi of 0.5 minus 0.5 times one minus Phi of 0.5, where phi is the standard normal density. That is 0.1978. The positive part of minus 0.5 is zero. So one half the expectation of L at 0.5, time one, is 0.1978, and the expectation of L at 0.5, time one, is 0.3956.
+
+The interpretation. The "hedge" given by the indicator that W is greater than K, which is the delta of the payoff, replicates everything except one half L at K, time T: the cost of re-hedging at the kink. This is structure only; there is no pricing in this course.
+
+Checklist for part eight. You should be able to describe the three estimators and recite their means and z-scores; explain the downcrossing bias and its correction and the coarse-grid trap; prove that L at zero at the hitting time of one is exponential with mean two in three steps; compute the jump of the local time of the absolute value of W at zero two ways; prove that Tanaka's stochastic differential equation has no strong solution; derive the square-root-of-t law for additive functionals and recite its three numbers; and do the Meyer computation for K equal to 0.5.

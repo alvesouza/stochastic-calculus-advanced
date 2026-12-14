@@ -1,0 +1,1163 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 10 --- Stochastic Differential Equations: Strong and Weak Solutions}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: non-uniqueness and explosion already for ODEs; what ``solution'' should mean
+    \item Definitions: solution of $E(\sigma,b)$, weak/strong existence, uniqueness in law, pathwise uniqueness
+    \item It\^o's theorem: Lipschitz coefficients $\Rightarrow$ pathwise uniqueness and strong solutions (full proof)
+    \item Weak solutions: Tanaka's equation; Girsanov's construction
+    \item Yamada--Watanabe: pathwise uniqueness + weak existence $\Rightarrow$ strong; the H\"older-$\frac12$ criterion
+    \item Comparison theorem; Feller's test for explosions; linear SDEs and Gauss--Markov processes
+    \item Surveys: Engelbert--Schmidt, stochastic flows
+    \item Worked examples, numerical verification (Euler--Maruyama vs Milstein, exact CIR), pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 09):} martingale representation and Girsanov; weak existence for bounded
+      measurable drift (Le Gall \S5.6).
+    \item \textbf{This class:} the existence and uniqueness theory of $\dd X=\sigma(t,X)\,\dd B+b(t,X)\,\dd t$, and the
+      orders of the two basic discretisation schemes.
+    \item \textbf{Next (Class 11):} SDE solutions as Markov processes; generators; the Stroock--Varadhan martingale
+      problem, which is the weak-solution theory in law form.
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L19--L20 (strong and weak solutions, Tanaka's example,
+      Girsanov weak existence); CMU 21-880 (Geng 2017) \S3.6 (Yamada--Watanabe, comparison, Bessel); Princeton MAT 486
+      Nov 4--13 (KS 5.2, 5.3).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Define strong and weak solutions, pathwise uniqueness and uniqueness in law, and place them in the
+      Yamada--Watanabe diagram.
+    \item Prove It\^o's existence and uniqueness theorem (Gronwall, Picard iteration, BDG, Borel--Cantelli).
+    \item Prove that Tanaka's equation $\dd X=\sgn(X)\,\dd W$ has a weak solution, uniqueness in law, no pathwise
+      uniqueness and no strong solution.
+    \item Prove pathwise uniqueness under a H\"older-$\frac12$ diffusion coefficient and apply it to CIR and
+      squared Bessel processes.
+    \item State the comparison theorem and Feller's test; classify boundary behaviour by the scale function.
+    \item Implement Euler--Maruyama and Milstein, and measure strong order $\frac12$ vs $1$ and weak order $1$.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: ODEs already misbehave (KS \S5.2.B)}
+  \begin{itemize}
+    \item \textbf{Non-uniqueness.} $X_t=\int_0^t|X_s|^\alpha\,\dd s$. For $\alpha\ge1$ only $X\equiv0$. For
+      $0<\alpha<1$, every
+      \[
+        X_t=\begin{cases}0,&0\le t\le s,\\ \bigl(\frac{t-s}{\beta}\bigr)^{\beta},&t\ge s,\end{cases}
+        \qquad\beta=\frac1{1-\alpha},
+      \]
+      is a solution, for any $s\in[0,\infty]$ (KS (2.7)).
+    \item \textbf{Explosion.} $X_t=1+\int_0^tX_s^2\,\dd s$ has the unique solution $X_t=1/(1-t)$, which explodes at
+      $t=1$ (KS Remark 5.2.8).
+    \item Local Lipschitz $\Rightarrow$ uniqueness; linear growth $\Rightarrow$ no explosion. Both carry over to SDEs.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 2: noise can restore or destroy uniqueness}
+  \begin{itemize}
+    \item \textbf{Noise restores uniqueness (KS Example 5.2.4).} $\dd X=b(t,X)\,\dd t+\dd W$ with $b$ bounded,
+      measurable, nonincreasing in $x$: strong uniqueness holds, although $b$ may be discontinuous. With
+      $\Delta=X^{(1)}-X^{(2)}$ the noise cancels and
+      \[
+        \Delta_t^2=2\int_0^t\Delta_s\bigl[b(s,X^{(1)}_s)-b(s,X^{(2)}_s)\bigr]\dd s\le0 .
+      \]
+    \item \textbf{Noise destroys pathwise uniqueness (Tanaka).} $\dd X=\sgn(X)\,\dd W$: if $X$ solves it, so does
+      $-X$ (from $X_0=0$). Every solution is a BM, so the \emph{law} is unique, the \emph{path} is not.
+    \item Questions of this class: given $(\Omega,\F,(\F_t),\PP,W)$, is there a solution adapted to $W$? Is it
+      unique? If we may choose the space, is the law unique?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 3: simulation needs a theory}
+  \begin{itemize}
+    \item Euler--Maruyama: $Y_{n+1}=Y_n+b(t_n,Y_n)h+\sigma(t_n,Y_n)\Delta W_n$. Converges to \emph{what}?
+    \item Strong convergence compares $Y$ with the solution driven by the \emph{same} $W$: it presupposes a
+      strong solution $X=F(X_0,W)$.
+    \item Weak convergence compares laws only: it needs uniqueness in law.
+    \item For CIR, $\dd X=\kappa(\theta-X)\dd t+\sigma\sqrt{X}\,\dd W$: $\sqrt x$ is not Lipschitz at $0$, Euler can go
+      negative. Which theorem gives a unique strong solution? (Yamada--Watanabe.)
+  \end{itemize}
+  \keyidea{Existence and uniqueness theory decides what a numerical scheme can converge to, and in which sense.}
+\end{frame}
+
+% ------------------------------------------------------------ setup
+\section{Formal setup}
+
+\begin{frame}{Solutions of $E(\sigma,b)$ (Le Gall Def.~8.1)}
+  \begin{definition}
+    Let $\sigma:\R_+\times\R^d\to\R^{d\times m}$, $b:\R_+\times\R^d\to\R^d$ be locally bounded measurable. A
+    \emph{solution} of
+    \[
+      E(\sigma,b):\qquad \dd X_t=\sigma(t,X_t)\,\dd B_t+b(t,X_t)\,\dd t
+    \]
+    consists of a filtered probability space $(\Omega,\F,(\F_t),\PP)$ (complete filtration), an $m$-dimensional
+    $(\F_t)$-BM $B$ with $B_0=0$, and an adapted continuous $X$ with
+    \[
+      X_t=X_0+\int_0^t\sigma(s,X_s)\,\dd B_s+\int_0^tb(s,X_s)\,\dd s .
+    \]
+    If $X_0=x$, $X$ solves $E_x(\sigma,b)$.
+  \end{definition}
+  \begin{itemize}
+    \item The space and the BM are \emph{part of the solution}; they are not fixed in advance.
+    \item KS Def.~5.3.1 calls the triple $(X,W),(\Omega,\F,\PP),\{\F_t\}$ a \emph{weak solution}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Existence and uniqueness notions (Le Gall Def.~8.2)}
+  \begin{definition}
+    For $E(\sigma,b)$ we say there is
+    \begin{itemize}
+      \item \textbf{weak existence} if for every $x$ a solution of $E_x(\sigma,b)$ exists;
+      \item \textbf{weak uniqueness} (uniqueness in law) if all solutions of $E_x(\sigma,b)$ have the same law;
+      \item \textbf{pathwise uniqueness} if, on a fixed space with a fixed BM, two solutions with $X_0=X'_0$ a.s.\
+        are indistinguishable.
+    \end{itemize}
+    A solution is \textbf{strong} if $X$ is adapted to the completed canonical filtration of $B$ (and $X_0$).
+  \end{definition}
+  \begin{itemize}
+    \item KS distinguishes \emph{strong uniqueness} (Def.~5.2.3, among strong solutions) from \emph{pathwise
+      uniqueness} (Def.~5.3.2, among weak solutions on a common space); KS Remark 5.3.3: the Lipschitz proofs give both.
+    \item Strong solution $\Leftrightarrow$ $X=F(X_0,B)$ for a measurable ``input--output'' map $F$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Input--output picture and the implication diagram}
+  \begin{center}
+  \begin{tikzpicture}[font=\small,node distance=0.6cm and 1.0cm,
+      box/.style={draw,rounded corners,align=center,minimum height=0.8cm}]
+    \node[box,fill=accent!10] (in) {input: $X_0$, $(W_s)_{s\le t}$};
+    \node[box,right=1.2cm of in] (sys) {coefficients $(b,\sigma)$};
+    \node[box,right=1.2cm of sys,fill=ok!10] (out) {output $X_t$};
+    \draw[->,thick] (in) -- (sys); \draw[->,thick] (sys) -- (out);
+    \node[box,below=1.0cm of in] (wp) {weak existence\\ $+$ pathwise uniqueness};
+    \node[box,below=1.0cm of out,fill=ok!10] (st) {strong solution\\ $X=F(X_0,W)$};
+    \node[box,below=0.5cm of wp] (pu) {pathwise uniqueness};
+    \node[box,below=0.5cm of st,fill=ok!10] (ul) {uniqueness in law};
+    \draw[->,thick] (wp) -- node[above,font=\scriptsize] {YW, KS Cor.~5.3.23} (st);
+    \draw[->,thick] (pu) -- node[above,font=\scriptsize] {KS Prop.~5.3.20} (ul);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Causality: $X_t$ depends only on $X_0$ and $(W_s)_{s\le t}$ (KS \S5.2: the ``principle of causality'').
+    \item Uniqueness in law does \emph{not} imply pathwise uniqueness (Tanaka).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Assumptions of It\^o's theory}
+  \begin{block}{Global Lipschitz and linear growth (KS (2.12)--(2.13))}
+    There is $K$ with, for all $t\ge0$, $x,y\in\R^d$,
+    \begin{gather*}
+      \|b(t,x)-b(t,y)\|+\|\sigma(t,x)-\sigma(t,y)\|\le K\|x-y\|,\\
+      \|b(t,x)\|^2+\|\sigma(t,x)\|^2\le K^2(1+\|x\|^2).
+    \end{gather*}
+  \end{block}
+  \begin{itemize}
+    \item Le Gall \S8.2 assumes $\sigma,b$ continuous on $\R_+\times\R^d$ and Lipschitz in $x$; continuity in $t$
+      gives boundedness of $\sigma(\cdot,0),b(\cdot,0)$ on $[0,T]$, hence linear growth on $[0,T]$.
+    \item Matrix norm: $\|\sigma\|^2=\sum_{i,j}\sigma_{ij}^2$ (KS Remark 5.2.6).
+    \item \textbf{Local version:} Lipschitz on balls with constant $K_n$ gives uniqueness (KS Thm.~5.2.5); existence
+      for all time needs linear growth in addition.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Gronwall's lemma (Le Gall Lemma 8.4)}
+  \begin{lemma}
+    Let $g\ge0$ be bounded measurable on $[0,T]$ with $g(t)\le a+b\int_0^tg(s)\,\dd s$ for $t\in[0,T]$, $a,b\ge0$.
+    Then $g(t)\le a\,e^{bt}$.
+  \end{lemma}
+  \textbf{Proof.} Iterate the inequality $n$ times:
+  \[
+    g(t)\le a\Bigl(1+bt+\frac{(bt)^2}{2!}+\dots+\frac{(bt)^n}{n!}\Bigr)
+    +b^{n+1}\int_0^t\!\!\int_0^{s_1}\!\!\cdots\!\int_0^{s_n}g(s_{n+1})\,\dd s_{n+1}\cdots\dd s_1 .
+  \]
+  With $0\le g\le A$, the remainder is at most $A(bt)^{n+1}/(n+1)!\to0$. \hfill$\square$
+  \begin{itemize}
+    \item With $a=0$: $g\equiv0$. This is how uniqueness is proved.
+    \item KS Problem 5.2.7 has the version with $a(t)$ integrable: $g(t)\le a(t)+b\int_0^ta(s)e^{b(t-s)}\dd s$.
+    \item Boundedness of $g$ is essential; it is obtained by localisation.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Ito theory
+\section{It\^o's theorem}
+
+\begin{frame}{It\^o's existence and uniqueness theorem}
+  \begin{theorem}[Le Gall Thm.~8.3; KS Thm.~5.2.9]
+    Under the Lipschitz assumptions, pathwise uniqueness holds for $E(\sigma,b)$, and for every filtered space,
+    every $(\F_t)$-BM $B$ and every $x\in\R^d$ there is a (unique) strong solution of $E_x(\sigma,b)$.
+    If $X_0=\xi$ is independent of $B$ with $\E\|\xi\|^2<\infty$ then, for every $T$, (KS (2.15))
+    \[
+      \E\|X_t\|^2\le C(1+\E\|\xi\|^2)e^{Ct},\qquad 0\le t\le T,
+    \]
+    with $C$ depending only on $K$ and $T$.
+  \end{theorem}
+  Proof plan (case $d=m=1$; general case identical with matrix norms):
+  \begin{enumerate}
+    \item uniqueness: localise, isometry, Gronwall;
+    \item existence: Picard iterates, BDG/Doob bound, factorial decay, Borel--Cantelli;
+    \item the limit solves the equation; it is adapted to $B$'s filtration.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof (1/5): pathwise uniqueness}
+  Let $X,X'$ solve the equation with the same $B$ and $X_0=X'_0$. Fix $M$ and
+  $\tau=\inf\{t:|X_t|\ge M\text{ or }|X'_t|\ge M\}$. For $t\le T$, using $(u+v)^2\le2u^2+2v^2$, the isometry and
+  Cauchy--Schwarz:
+  \begin{align*}
+    \E\bigl[(X_{t\wedge\tau}-X'_{t\wedge\tau})^2\bigr]
+    &\le2\,\E\Bigl[\Bigl(\int_0^{t\wedge\tau}(\sigma(s,X_s)-\sigma(s,X'_s))\dd B_s\Bigr)^2\Bigr]\\
+    &\quad+2\,\E\Bigl[\Bigl(\int_0^{t\wedge\tau}(b(s,X_s)-b(s,X'_s))\dd s\Bigr)^2\Bigr]\\
+    &\le2K^2(1+T)\,\E\int_0^{t}(X_{s\wedge\tau}-X'_{s\wedge\tau})^2\,\dd s .
+  \end{align*}
+  \begin{itemize}
+    \item $h(t)=\E[(X_{t\wedge\tau}-X'_{t\wedge\tau})^2]\le4M^2$ is bounded and $h(t)\le C\int_0^th$.
+    \item Gronwall with $a=0$: $h\equiv0$. Let $M\to\infty$: $X_t=X'_t$ a.s.\ for each $t$; continuity gives
+      indistinguishability.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof (2/5): Picard iteration}
+  Define on the given space, with the given $B$:
+  \[
+    X^0_t=x,\qquad X^{n}_t=x+\int_0^t\sigma(s,X^{n-1}_s)\,\dd B_s+\int_0^tb(s,X^{n-1}_s)\,\dd s,\quad n\ge1 .
+  \]
+  \begin{itemize}
+    \item By induction each $X^n$ is continuous and adapted to the completed filtration of $B$: the integrals are
+      well defined.
+    \item Fix $T$ and set
+      \[
+        g_n(t)=\E\Bigl[\sup_{0\le s\le t}|X^n_s-X^{n-1}_s|^2\Bigr],\qquad t\in[0,T].
+      \]
+    \item $g_1(t)\le C'_T$: $\sigma(\cdot,x),b(\cdot,x)$ are bounded on $[0,T]$; use Doob's $L^2$ inequality for the
+      stochastic integral.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof (3/5): the recursive bound}
+  $X^{n+1}_t-X^n_t=\int_0^t(\sigma(u,X^n_u)-\sigma(u,X^{n-1}_u))\dd B_u+\int_0^t(b(u,X^n_u)-b(u,X^{n-1}_u))\dd u$.
+  BDG with $p=2$ (constant $C_{(2)}$) and Cauchy--Schwarz:
+  \begin{align*}
+    \E\Bigl[\sup_{s\le t}|X^{n+1}_s-X^n_s|^2\Bigr]
+    &\le2C_{(2)}\E\int_0^t(\sigma(u,X^n_u)-\sigma(u,X^{n-1}_u))^2\dd u\\
+    &\quad+2T\,\E\int_0^t(b(u,X^n_u)-b(u,X^{n-1}_u))^2\dd u\\
+    &\le2(C_{(2)}+T)K^2\,\E\int_0^t\sup_{r\le u}|X^n_r-X^{n-1}_r|^2\,\dd u .
+  \end{align*}
+  So with $C_T=2(C_{(2)}+T)K^2$:
+  \[
+    g_{n+1}(t)\le C_T\int_0^tg_n(u)\,\dd u .\tag{8.1}
+  \]
+\end{frame}
+
+\begin{frame}{Proof (4/5): factorial decay and a.s.\ uniform convergence}
+  \begin{enumerate}
+    \item Induction on (8.1) from $g_1\le C'_T$:
+      \[
+        g_n(t)\le C'_T\,\frac{(C_Tt)^{n-1}}{(n-1)!},\qquad t\in[0,T].
+      \]
+    \item Hence $\sum_n g_n(T)^{1/2}<\infty$, so $\E\sum_n\sup_{t\le T}|X^{n+1}_t-X^n_t|<\infty$ and
+      \[
+        \sum_{n}\sup_{0\le t\le T}|X^{n+1}_t-X^n_t|<\infty\quad\text{a.s.}
+      \]
+    \item So $X^n\to X$ uniformly on $[0,T]$ a.s.; $X$ is continuous and adapted to the completed filtration of $B$.
+    \item (KS does the same with Chebyshev: $\PP[\max_t|X^{(k+1)}-X^{(k)}|>2^{-(k+1)}]\le4C^*(4LT)^k/k!$, then
+      Borel--Cantelli.)
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof (5/5): the limit solves the equation}
+  \begin{itemize}
+    \item Lipschitz: $|\sigma(s,X_s)-\sigma(s,X^n_s)|\le K\sup_{r\le T}|X_r-X^n_r|\to0$ uniformly on $[0,T]$, a.s.
+    \item Stochastic dominated convergence (Le Gall Prop.~5.8, Class 07), with the dominating process
+      $K\sum_k\sup_{r\le s}|X^{k+1}_r-X^k_r|$:
+      \[
+        \int_0^t\sigma(s,X^n_s)\,\dd B_s\to\int_0^t\sigma(s,X_s)\,\dd B_s,\qquad
+        \int_0^tb(s,X^n_s)\,\dd s\to\int_0^tb(s,X_s)\,\dd s
+      \]
+      in probability.
+    \item Pass to the limit in the defining recursion: $X$ solves $E_x(\sigma,b)$ on $[0,T]$.
+    \item Uniqueness glues the solutions on $[0,T]$, $T\in\N$, into one on $\R_+$. \hfill$\square$
+    \item Moment bound (2.15): the same estimates give $\E\|X^{(k)}_t\|^2\le C(1+\E\|\xi\|^2)e^{Ct}$ uniformly in
+      $k$ (KS Problem 5.2.10); Fatou passes it to $X$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The solution as a functional of the Brownian path (Le Gall Thm.~8.5)}
+  \begin{theorem}
+    Under the Lipschitz assumptions there is, for each $x\in\R^d$, a map $F_x:C(\R_+,\R^m)\to C(\R_+,\R^d)$,
+    measurable for the $W$-completed Borel $\sigma$-field, such that
+    \begin{enumerate}
+      \item[(i)] $F_x(w)_t$ coincides $W$-a.s.\ with a measurable function of $(w(r))_{r\le t}$;
+      \item[(ii)] for every $w$, $x\mapsto F_x(w)$ is continuous;
+      \item[(iii)] on any filtered space with any BM $B$, $X=F_x(B)$ is the unique solution of $E_x(\sigma,b)$, and
+        $F_U(B)$ is the unique solution with $X_0=U$ for $U$ $\F_0$-measurable.
+    \end{enumerate}
+  \end{theorem}
+  \begin{itemize}
+    \item (iii) gives \textbf{weak uniqueness}: the law of every solution is $W\circ F_x^{-1}$.
+    \item Proof of (ii): BDG + H\"older + Gronwall give $\E\sup_{s\le t}|X^x_s-X^y_s|^p\le C|x-y|^p e^{Ct}$, then
+      Kolmogorov's continuity lemma in the parameter $x$ --- the first step towards \emph{stochastic flows}.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ weak solutions
+\section{Weak solutions and Tanaka's example}
+
+\begin{frame}{Weak solutions (KS Def.~5.3.1)}
+  \begin{definition}
+    A \emph{weak solution} of $\dd X=b(t,X)\dd t+\sigma(t,X)\dd W$ is a triple $(X,W)$, $(\Omega,\F,\PP)$,
+    $\{\F_t\}$ with $\{\F_t\}$ satisfying the usual conditions, $X$ continuous adapted, $W$ an $(\F_t)$-BM, and the
+    integral equation holding a.s. The law $\mu=\PP\circ X_0^{-1}$ is the \emph{initial distribution}.
+  \end{definition}
+  \begin{itemize}
+    \item $\{\F_t\}$ need not be generated by $W$ and $X_0$: $X_t$ may use extra randomness, but that extra
+      randomness must be independent of the future increments $W_\theta-W_t$, $\theta\ge t$.
+    \item A weak solution on one space does not give a solution driven by a \emph{prescribed} BM on another space.
+    \item Strong solvability $\Rightarrow$ weak solvability.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tanaka's equation (KS Example 5.3.5; Le Gall Remark after Def.~8.2)}
+  \[
+    X_t=\int_0^t\sgn(X_s)\,\dd W_s,\qquad\sgn(x)=\begin{cases}1,&x>0\\-1,&x\le0\end{cases}
+  \]
+  \textbf{Uniqueness in law.} Any solution $X$ is a continuous local martingale with
+  $\br{X}_t=\int_0^t\sgn^2(X_s)\,\dd s=t$, so $X$ is a BM by L\'evy's characterisation.
+
+  \textbf{Weak existence.} Start from a BM $X$ with $X_0=0$ and \emph{define}
+  \[
+    W_t=\int_0^t\sgn(X_s)\,\dd X_s .
+  \]
+  $W$ is a continuous local martingale with $\br{W}_t=t$, hence a BM, and by associativity
+  $\int_0^t\sgn(X_s)\dd W_s=\int_0^t\sgn^2(X_s)\dd X_s=X_t$. So $(X,W)$ is a weak solution.
+  \begin{itemize}
+    \item Here $\F^W_t\subset\F^X_t$: the \emph{opposite} of what a strong solution needs (KS).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tanaka's equation: no pathwise uniqueness}
+  \begin{itemize}
+    \item With $(X,W)$ as above, consider $-X$:
+      \[
+        \int_0^t\sgn(-X_s)\,\dd W_s=-\int_0^t\sgn(X_s)\,\dd W_s+2\int_0^t\1_{\{X_s=0\}}\dd W_s .
+      \]
+    \item The last integral has bracket $4\int_0^t\1_{\{X_s=0\}}\dd s=0$ a.s.\ (BM spends zero Lebesgue time at $0$),
+      so it vanishes. Hence $-X_t=\int_0^t\sgn(-X_s)\,\dd W_s$.
+    \item $X$ and $-X$ solve the equation with the same $W$ and the same initial value $0$, and they are not
+      indistinguishable: pathwise uniqueness fails.
+  \end{itemize}
+  \pitfall{The convention $\sgn(0)=-1$ (or $+1$) matters for this computation only through
+  $\int\1_{\{X=0\}}\dd W=0$; with $\sgn(0)=0$ the zero process is a further solution and uniqueness in law fails too.}
+\end{frame}
+
+\begin{frame}{Tanaka's equation: no strong solution}
+  Suppose $X$ solves the equation with $\F^X_t\subset\F^W_t$ (completed).
+  \begin{enumerate}
+    \item $X$ is a BM (uniqueness in law), and $W_t=\int_0^t\sgn(X_s)\,\dd X_s$.
+    \item Tanaka's formula (Class 13): $|X_t|=\int_0^t\sgn(X_s)\,\dd X_s+L^0_t(X)$, with local time
+      \[
+        L^0_t(X)=\lim_{\varepsilon\downarrow0}\frac1{2\varepsilon}\int_0^t\1_{\{|X_s|<\varepsilon\}}\dd s .
+      \]
+    \item Therefore $W_t=|X_t|-L^0_t(X)$ is $\F^{|X|}_t$-measurable: $\F^W_t\subset\F^{|X|}_t$.
+    \item Combining: $\F^X_t\subset\F^W_t\subset\F^{|X|}_t$. Absurd: for the BM $X$, the sign of $X_t$ is not a
+      function of $(|X_s|)_{s\le t}$ (by symmetry, $\PP(X_t>0\mid\F^{|X|}_t)=\frac12$). \hfill$\square$
+  \end{enumerate}
+  \keyidea{Weak existence + uniqueness in law, yet no strong solution: the solution needs more information than the
+  driving noise contains.}
+\end{frame}
+
+\begin{frame}{Weak existence by Girsanov (KS Prop.~5.3.6)}
+  \begin{proposition}
+    Let $T>0$, $W$ a $d$-dimensional BM, $b$ Borel on $[0,T]\times\R^d$ with $\|b(t,x)\|\le K(1+\|x\|)$. For every
+    initial law $\mu$, $\dd X_t=b(t,X_t)\,\dd t+\dd W_t$, $0\le t\le T$, has a weak solution.
+  \end{proposition}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Start from a BM $X$ with $X_0=x$ under $\PP^x$.
+    \item $Z_t=\exp\bigl(\int_0^tb(s,X_s)\cdot\dd X_s-\frac12\int_0^t\|b(s,X_s)\|^2\dd s\bigr)$ is a martingale by
+      Bene\v{s} (KS Cor.~3.5.16, Class 09).
+    \item Under $\dd\QQ^x=Z_T\,\dd\PP^x$, $W_t=X_t-X_0-\int_0^tb(s,X_s)\dd s$ is a BM (Girsanov).
+    \item Rewrite: $X_t=X_0+\int_0^tb(s,X_s)\dd s+W_t$. Mix over $x$ with $\mu$. \hfill$\square$
+  \end{enumerate}
+  Uniqueness in law also holds here: continuous solutions have $\int_0^T\|b(t,X_t)\|^2\dd t<\infty$ a.s., which is the
+  hypothesis of KS Prop.~5.3.10 (proof again by Girsanov).
+\end{frame}
+
+% ------------------------------------------------------------ Yamada-Watanabe
+\section{Yamada--Watanabe}
+
+\begin{frame}{Yamada--Watanabe theorem}
+  \begin{theorem}[KS Prop.~5.3.20 and Cor.~5.3.23; Le Gall \S8.1]
+    \begin{enumerate}
+      \item Pathwise uniqueness implies uniqueness in the sense of probability law.
+      \item If $E(\sigma,b)$ has a weak solution with initial law $\mu$ and pathwise uniqueness holds, there is a
+        measurable $h:\R^d\times C[0,\infty)^r\to C[0,\infty)^d$, $\mathcal B(\R^d)\otimes\mathcal B_t/\mathcal B_t$-measurable
+        for each $t$, with
+        \[
+          X=h(X_0,W)\quad\text{a.s.}
+        \]
+        Hence on every space carrying a BM and an independent $\xi\sim\mu$, $h(\xi,W)$ is a strong solution.
+    \end{enumerate}
+  \end{theorem}
+  \begin{itemize}
+    \item Le Gall states it and omits the proof; KS \S5.3.D gives it via regular conditional probabilities (KS
+      Thms.~5.3.18--5.3.19).
+    \item Use: prove weak existence (compactness, Girsanov, time change) and pathwise uniqueness (local times,
+      H\"older criteria) separately, then conclude strong existence for free.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Yamada--Watanabe: proof idea (KS \S5.3.D)}
+  \begin{center}
+  \begin{tikzpicture}[font=\scriptsize,node distance=0.4cm and 1.0cm,
+      box/.style={draw,rounded corners,align=center}]
+    \node[box,fill=accent!10] (s1) {solution 1\\ $(X^{(1)},W^{(1)})$ on $\Omega_1$};
+    \node[box,fill=accent!10,below=0.3cm of s1] (s2) {solution 2\\ $(X^{(2)},W^{(2)})$ on $\Omega_2$};
+    \node[box,right=0.8cm of s1,yshift=-0.5cm] (pr) {one space $\Omega=\R^d\times C^r\times C^d\times C^d$\\
+      law: $\mu(\dd x)\,W(\dd w)\,Q_1(x,w;\dd y_1)\,Q_2(x,w;\dd y_2)$};
+    \node[box,fill=ok!10,right=0.6cm of pr] (c) {pathwise uniq.\\ $\Rightarrow y_1=y_2$ a.s.};
+    \draw[->,thick] (s1) -- (pr); \draw[->,thick] (s2) -- (pr); \draw[->,thick] (pr) -- (c);
+  \end{tikzpicture}
+  \end{center}
+  \small
+  \begin{enumerate}
+    \item Disintegrate each solution's law given $(X_0,W)$: regular conditional distributions $Q_j(x,w;\cdot)$ of
+      $Y_j=X^{(j)}-X^{(j)}_0$.
+    \item Glue: on the product space, $y_1$ and $y_2$ are conditionally independent given $(x,w)$; both $(x+y_j,w)$ are
+      weak solutions with the \emph{same} BM $w$.
+    \item Pathwise uniqueness: $y_1=y_2$ a.s. Two conditionally independent variables that are a.s.\ equal are
+      a.s.\ equal to a measurable function of $(x,w)$: $Q_j(x,w;\cdot)=\delta_{h(x,w)}$.
+    \item Hence the laws coincide and $X^{(j)}=h(X_0^{(j)},W^{(j)})$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{H\"older-$\frac12$ criterion (KS Prop.~5.2.13)}
+  \begin{proposition}[Yamada--Watanabe 1971]
+    For $d=r=1$, assume
+    \[
+      |b(t,x)-b(t,y)|\le K|x-y|,\qquad|\sigma(t,x)-\sigma(t,y)|\le h(|x-y|),
+    \]
+    with $h:[0,\infty)\to[0,\infty)$ strictly increasing, $h(0)=0$ and $\int_0^\varepsilon h^{-2}(u)\,\dd u=\infty$
+    for every $\varepsilon>0$. Then strong (pathwise) uniqueness holds.
+  \end{proposition}
+  \begin{itemize}
+    \item KS Example 5.2.14: $h(u)=u^\alpha$ with $\alpha\ge\frac12$; in particular H\"older-$\frac12$ diffusion
+      coefficients.
+    \item KS Remark 5.2.16: the Lipschitz condition on $b$ can be weakened to an Osgood-type modulus $\kappa$ with
+      $\int_{0+}\dd u/\kappa(u)=\infty$.
+    \item Le Gall Exercise 8.14 proves the same criterion (for $|\sigma(x)-\sigma(y)|\le K\sqrt{|x-y|}$) with explicit
+      $C^2$ approximations $F_n$ of $|x|$, $F_n''=\varphi_n$ supported in $[-1/n,1/n]$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof (1/3): smooth approximations of $|x|$}
+  \begin{columns}
+  \begin{column}{0.55\textwidth}
+  \begin{enumerate}
+    \item Pick $1=a_0>a_1>\dots\downarrow0$ with $\int_{a_n}^{a_{n-1}}h^{-2}(u)\,\dd u=n$ (possible since
+      $\int_{0+}h^{-2}=\infty$).
+    \item Pick continuous $\rho_n\ge0$ supported in $(a_n,a_{n-1})$ with $\rho_n(x)\le\frac{2}{nh^2(x)}$ and
+      $\int\rho_n=1$.
+    \item $\psi_n(x)=\int_0^{|x|}\int_0^y\rho_n(u)\,\dd u\,\dd y$: even, $C^2$, $|\psi_n'|\le1$,
+      $\psi_n(x)\uparrow|x|$.
+  \end{enumerate}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+  \begin{tikzpicture}[xscale=1.1,yscale=1.1]
+    \draw[->] (-2,0) -- (2.2,0) node[right] {\small $x$};
+    \draw[->] (0,-0.2) -- (0,1.9);
+    \draw[gray,dashed] (-1.8,1.8) -- (0,0) -- (1.8,1.8) node[right] {\small $|x|$};
+    \draw[accent,thick,domain=0.4:1.8] plot (\x,{\x-0.4+0.0});
+    \draw[accent,thick,domain=-1.8:-0.4] plot (\x,{-\x-0.4});
+    \draw[accent,thick] (-0.4,0) -- (0.4,0);
+    \node[accent] at (1.5,0.6) {\small $\psi_n$};
+    \draw[warn,thick] (0.15,0) -- (0.15,0.5) -- (0.4,0.5) -- (0.4,0);
+    \node[warn,font=\scriptsize] at (-0.9,1.3) {$\rho_n=\psi_n''$};
+    \draw[warn,->] (-0.6,1.15) -- (0.25,0.55);
+  \end{tikzpicture}
+
+  {\scriptsize (schematic: $\psi_n$ is $|x|$ minus a constant outside $(-a_{n-1},a_{n-1})$, flat near 0.)}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Proof (2/3): It\^o's formula on $\psi_n(\Delta)$}
+  Let $X^{(1)},X^{(2)}$ solve the equation with the same $W$, $X^{(1)}_0=X^{(2)}_0$; localise so that
+  $\E\int_0^t|X^{(i)}_s|^2\dd s<\infty$. Put $\Delta=X^{(1)}-X^{(2)}$. It\^o:
+  \begin{align*}
+    \psi_n(\Delta_t)&=\int_0^t\psi_n'(\Delta_s)\bigl[b(s,X^{(1)}_s)-b(s,X^{(2)}_s)\bigr]\dd s\\
+    &\quad+\frac12\int_0^t\psi_n''(\Delta_s)\bigl[\sigma(s,X^{(1)}_s)-\sigma(s,X^{(2)}_s)\bigr]^2\dd s\\
+    &\quad+\int_0^t\psi_n'(\Delta_s)\bigl[\sigma(s,X^{(1)}_s)-\sigma(s,X^{(2)}_s)\bigr]\dd W_s .
+  \end{align*}
+  \begin{itemize}
+    \item The stochastic integral has mean zero.
+    \item The second-order term is \emph{the} point: $\psi_n''(\Delta)[\sigma-\sigma]^2\le\rho_n(|\Delta|)h^2(|\Delta|)\le\frac2n$.
+      Its expectation is at most $t/n$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof (3/3): limit and Gronwall}
+  \begin{enumerate}
+    \item Taking expectations and using $|\psi_n'|\le1$ and the Lipschitz drift:
+      \[
+        \E\psi_n(\Delta_t)\le K\int_0^t\E|\Delta_s|\,\dd s+\frac tn .
+      \]
+    \item Monotone convergence $\psi_n\uparrow|\cdot|$, $n\to\infty$:
+      \[
+        \E|\Delta_t|\le K\int_0^t\E|\Delta_s|\,\dd s .
+      \]
+    \item Gronwall: $\E|\Delta_t|=0$ for all $t$; continuity of paths gives indistinguishability. \hfill$\square$
+  \end{enumerate}
+  \begin{itemize}
+    \item Why $\frac12$: $\int_{0+}u^{-2\alpha}\,\dd u=\infty$ iff $\alpha\ge\frac12$; the quadratic-variation term can
+      be absorbed exactly when the diffusion coefficient is at least H\"older-$\frac12$.
+    \item The argument is genuinely one-dimensional: it uses $\psi_n$ approximating $|x|$ on $\R$ (Le Gall, Notes:
+      the criteria ``can be weakened significantly'' in dimension one, ``no longer the case in higher dimensions'').
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Sharpness: two counterexamples}
+  \begin{block}{Girsanov's example (KS Example 5.2.15, Remark 5.5.6)}
+    $X_t=\int_0^t|X_s|^\alpha\,\dd W_s$. For $\alpha\ge\frac12$ strong uniqueness holds and $X\equiv0$ is the
+    solution. For $0<\alpha<\frac12$, $X\equiv0$ still solves it, but there are non-trivial solutions and even
+    uniqueness in law fails.
+  \end{block}
+  \begin{block}{It\^o--Watanabe (KS Exercise 5.2.17)}
+    $X_t=3\int_0^tX_s^{1/3}\,\dd s+3\int_0^tX_s^{2/3}\,\dd W_s$ has uncountably many strong solutions:
+    $\sigma(x)=3x^{2/3}$ satisfies (2.24), but $b(x)=3x^{1/3}$ fails even the Osgood condition. Worked in Example 2.
+  \end{block}
+  \begin{itemize}
+    \item Moral: H\"older-$\frac12$ is about $\sigma$; the drift still needs (near-)Lipschitz control.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ comparison
+\section{Comparison and explosions}
+
+\begin{frame}{Comparison theorem (KS Prop.~5.2.18)}
+  \begin{proposition}
+    On one filtered space with one BM $W$, let $X^{(j)}_t=X^{(j)}_0+\int_0^tb_j(s,X^{(j)}_s)\dd s+\int_0^t\sigma(s,X^{(j)}_s)\dd W_s$,
+    $j=1,2$, with
+    \begin{enumerate}
+      \item[(i)] $\sigma,b_1,b_2$ continuous; (ii) $\sigma$ satisfies the Yamada--Watanabe condition (2.24);
+      \item[(iii)] $X^{(1)}_0\le X^{(2)}_0$ a.s.; (iv) $b_1\le b_2$ everywhere;
+      \item[(v)] $b_1$ or $b_2$ is Lipschitz in $x$.
+    \end{enumerate}
+    Then $\PP\bigl[X^{(1)}_t\le X^{(2)}_t\ \forall t\ge0\bigr]=1$.
+  \end{proposition}
+  \textbf{Proof idea.} Apply the $\psi_n$ argument to $\psi_n(\Delta)\1_{\{\Delta>0\}}$, $\Delta=X^{(1)}-X^{(2)}$: the
+  drift difference contributes $\le K\Delta^+$ on $\{\Delta>0\}$ (using (iv)--(v)); Gronwall gives $\E\Delta_t^+=0$.
+  \begin{itemize}
+    \item Same diffusion coefficient for both; ordered drifts and ordered starts give ordered paths.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Scale, speed and the explosion function (KS \S5.5)}
+  One-dimensional, time-homogeneous $\dd X=b(X)\dd t+\sigma(X)\dd W$ on an interval $I=(\ell,r)$, $\sigma\ne0$
+  and $(1+|b|)/\sigma^2$ locally integrable (KS (ND)$'$, (LI)$'$). Fix $c\in I$.
+  \begin{definition}
+    \[
+      p(x)=\int_c^x\exp\Bigl(-2\int_c^\xi\frac{b(z)}{\sigma^2(z)}\dd z\Bigr)\dd\xi,\qquad
+      m(\dd x)=\frac{2\,\dd x}{p'(x)\sigma^2(x)},
+    \]
+    \[
+      v(x)=\int_c^xp'(y)\int_c^y\frac{2\,\dd z}{p'(z)\sigma^2(z)}\,\dd y=\int_c^x(p(x)-p(y))\,m(\dd y).
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item $p$ is the \emph{scale function}: $p(X)$ is a local martingale ($\frac12\sigma^2p''+bp'=0$).
+    \item Exit probabilities: $\PP_x[X_{T_{a,b}}=a]=\frac{p(b)-p(x)}{p(b)-p(a)}$ (KS (5.61)).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Feller's test for explosions (KS Thm.~5.5.29)}
+  \begin{theorem}[Feller 1952]
+    Under (ND)$'$, (LI)$'$, let $X$ be a weak solution in $I=(\ell,r)$ with $X_0=x\in I$ and $S$ its exit time from
+    $I$ (explosion time). Then
+    \[
+      \PP[S=\infty]=1\iff v(\ell+)=v(r-)=\infty .
+    \]
+  \end{theorem}
+  \textbf{Proof idea.}
+  \begin{enumerate}
+    \item Build $u=\sum_nu_n$ with $u_0=1$, $u_n(x)=\int_c^xp'(y)\int_c^yu_{n-1}\,\dd m\,\dd y$; then
+      $\frac12\sigma^2u''+bu'=u$, $u(c)=1$, and $1+v\le u\le e^v$ (KS Lemma 5.5.26).
+    \item $e^{-t\wedge S}u(X_{t\wedge S})$ is a nonnegative local martingale, hence a supermartingale with a finite
+      limit.
+    \item If $v=\infty$ at both ends, $u=\infty$ there, so the limit would be $\infty$ on $\{S<\infty\}$: $\PP[S<\infty]=0$.
+      If $v(r-)<\infty$, a bounded-martingale argument gives $\PP[S=\infty]<1$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Feller's test: the textbook cases (KS Examples 5.5.30, 5.5.24--25 continued)}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    Process & $v$ (with KS's choice of $c$) & Conclusion\\
+    \midrule
+    BM on $\R$ & $v(x)=x^2$ & $v(\pm\infty)=\infty$: no explosion\\
+    BM with drift $\mu>0$, var.\ $\sigma^2$ & $v(+\infty)=\infty$ & no explosion\\
+    Bessel, dim.\ $d\ge2$, on $(0,\infty)$ & $v(0+)=v(\infty)=\infty$ & never hits $0$, never explodes\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Linear growth of $b,\sigma$ (KS Remark 5.5.19) is sufficient for non-explosion; Feller's test is
+      \emph{necessary and sufficient} in one dimension.
+    \item Combine with KS Prop.~5.5.22 (scale-function classification) for recurrence/transience and limits:
+      Example 4 below.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ linear SDEs
+\section{Linear SDEs}
+
+\begin{frame}{Linear SDEs (KS \S5.6; Le Gall \S8.4)}
+  Scalar linear equation with deterministic coefficients:
+  \[
+    \dd X_t=\bigl(a(t)X_t+\beta(t)\bigr)\dd t+\gamma(t)\,\dd W_t .
+  \]
+  \begin{itemize}
+    \item Integrating factor $\Phi(t)=\exp\int_0^ta(s)\,\dd s$; It\^o for $\Phi(t)^{-1}X_t$ (no second-order term,
+      $\Phi$ has finite variation):
+      \[
+        X_t=\Phi(t)\Bigl[X_0+\int_0^t\Phi(s)^{-1}\beta(s)\,\dd s+\int_0^t\Phi(s)^{-1}\gamma(s)\,\dd W_s\Bigr].
+      \]
+    \item If $X_0$ is Gaussian (or constant) and independent of $W$, $X$ is a \textbf{Gaussian process}, and Markov:
+      a \emph{Gauss--Markov} process.
+    \item Mean $m(t)=\Phi(t)[\E X_0+\int_0^t\Phi^{-1}\beta]$; covariance
+      $\mathrm{Cov}(X_s,X_t)=\Phi(s)\Phi(t)\bigl[\mathrm{Var}X_0+\int_0^{s\wedge t}\Phi(u)^{-2}\gamma(u)^2\dd u\bigr]$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Ornstein--Uhlenbeck process (Le Gall \S8.4.1)}
+  $\dd X_t=-\lambda X_t\,\dd t+\dd B_t$, $\lambda>0$:
+  \[
+    X_t=e^{-\lambda t}X_0+\int_0^te^{-\lambda(t-s)}\dd B_s .
+  \]
+  \begin{itemize}
+    \item Given $X_0=x$: $X_t\sim N\bigl(xe^{-\lambda t},\frac{1-e^{-2\lambda t}}{2\lambda}\bigr)$ --- exact simulation
+      on any grid.
+    \item If $X_0\sim N(0,\frac1{2\lambda})$ independent of $B$: stationary, with covariance
+      $\mathrm{Cov}(X_s,X_t)=\frac{1}{2\lambda}e^{-\lambda|t-s|}$.
+    \item Multiplicative linear noise, $\dd X=\mu X\dd t+\sigma X\dd W$: $X_t=X_0\exp\bigl((\mu-\frac12\sigma^2)t+\sigma W_t\bigr)$
+      (geometric BM, Le Gall \S8.4.2) --- log-normal, not Gaussian.
+  \end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[xscale=1.6,yscale=0.8]
+    \draw[->] (0,0) -- (5.2,0) node[right] {\small $t$};
+    \draw[->] (0,-1.2) -- (0,1.8);
+    \draw[accent,thick,domain=0:5,smooth] plot (\x,{1.5*exp(-0.8*\x)});
+    \draw[accent!50,domain=0:5,smooth] plot (\x,{1.5*exp(-0.8*\x)+0.79*sqrt(1-exp(-1.6*\x))});
+    \draw[accent!50,domain=0:5,smooth] plot (\x,{1.5*exp(-0.8*\x)-0.79*sqrt(1-exp(-1.6*\x))});
+    \node[font=\scriptsize,accent] at (4.6,1.0) {mean $\pm$ sd};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Surveys: Engelbert--Schmidt and stochastic flows}
+  \begin{block}{Engelbert--Schmidt (KS Thms.~5.5.4, 5.5.7)}
+    For $\dd X=\sigma(X)\,\dd W$ (no drift), with $Z(\sigma)=\{\sigma=0\}$ and $I(\sigma)$ the set of $x$ where
+    $\sigma^{-2}$ is not locally integrable: a non-exploding weak solution exists for every initial value iff
+    $I(\sigma)\subset Z(\sigma)$; uniqueness in law holds for every initial law iff $I(\sigma)=Z(\sigma)$. The proof is
+    a time change of BM, $X_t=W_{A^{-1}_t}$ with $A_t=\int_0^t\sigma^{-2}(W_s)\dd s$.
+  \end{block}
+  \begin{block}{Stochastic flows (Kunita Ch.~4; Le Gall Thm.~8.5(ii))}
+    Under smooth Lipschitz coefficients, $(s,t,x)\mapsto\Phi_{s,t}(x)$ (solution at $t$ started from $x$ at $s$)
+    has a version that is a flow of homeomorphisms (diffeomorphisms under more smoothness), with
+    $\Phi_{s,u}=\Phi_{t,u}\circ\Phi_{s,t}$. Survey level only; Kunita is a scan, read Ch.~4 for statements.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------ worked examples
+\section{Worked examples}
+
+\begin{frame}{Example 1: Picard iteration for $\dd X=X\,\dd W$ --- problem and method}
+  \textbf{Problem.} Compute the Picard iterates for $X_t=1+\int_0^tX_s\,\dd W_s$ and the exact $L^2$ error
+  $\E|X^n_t-X_t|^2$. Compare with the factorial bound of the proof.
+
+  \textbf{Method.} Hermite polynomials $H_k(x,t)$ from the generating function
+  \[
+    e^{\lambda x-\lambda^2t/2}=\sum_{k\ge0}\frac{\lambda^k}{k!}H_k(x,t),\qquad
+    H_0=1,\ H_1=x,\ H_2=x^2-t,\ H_3=x^3-3tx .
+  \]
+  \begin{itemize}
+    \item The left side is $\Exp(\lambda W)_t$ when $x=W_t$; it solves $\dd Z=\lambda Z\,\dd W$.
+    \item Matching powers of $\lambda$: $\dd H_k(W_t,t)=k\,H_{k-1}(W_t,t)\,\dd W_t$.
+    \item Hence $\int_0^t\frac{H_{k-1}(W_s,s)}{(k-1)!}\dd W_s=\frac{H_k(W_t,t)}{k!}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 1: steps}
+  \begin{enumerate}
+    \item $X^0=1=H_0$. If $X^{n-1}_t=\sum_{k=0}^{n-1}H_k(W_t,t)/k!$, then
+      \[
+        X^n_t=1+\int_0^tX^{n-1}_s\,\dd W_s=1+\sum_{k=1}^{n}\frac{H_k(W_t,t)}{k!}=\sum_{k=0}^n\frac{H_k(W_t,t)}{k!}.
+      \]
+    \item The limit is the generating function at $\lambda=1$: $X_t=e^{W_t-t/2}=\Exp(W)_t$.
+    \item The $H_k(W_t,t)$ are orthogonal in $L^2$ with $\E[H_k(W_t,t)^2]=k!\,t^k$ (iterated It\^o isometry). So
+      \[
+        \E|X_t-X^n_t|^2=\sum_{k>n}\frac{\E H_k^2}{(k!)^2}=\sum_{k>n}\frac{t^k}{k!}=e^t-\sum_{k=0}^n\frac{t^k}{k!}.
+      \]
+  \end{enumerate}
+  \textbf{Answer} ($t=1$, script \texttt{d10/nums.py}):
+  \begin{center}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    $n$ & 0 & 1 & 2 & 3 & 5 & 8\\
+    $\E|X^n_1-X_1|^2$ & $1.718$ & $0.718$ & $0.218$ & $5.16\times10^{-2}$ & $1.62\times10^{-3}$ & $3.06\times10^{-6}$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Example 1: interpretation}
+  \begin{itemize}
+    \item The error is the tail of the exponential series: exactly the $\frac{(Ct)^{n}}{n!}$ shape of the bound
+      $g_n(t)\le C'_T(C_Tt)^{n-1}/(n-1)!$ in It\^o's proof.
+    \item Picard iteration for a linear SDE \emph{is} the Wiener chaos expansion: $X^n$ is the projection of $X_t$ on
+      the first $n$ chaoses (Class 15).
+    \item The iterates are polynomials in $W_t$: never positive for odd $n$ on all paths, while $X>0$. Convergence is
+      in $L^2$ and a.s.\ uniformly on compacts, not monotone.
+    \item Picard is a proof device, not a numerical method: each iterate needs a stochastic integral of the previous
+      one over the whole path.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 2 (KS Exercise 5.2.17): uncountably many strong solutions}
+  \textbf{Problem.} Show that
+  \[
+    X_t=3\int_0^tX_s^{1/3}\,\dd s+3\int_0^tX_s^{2/3}\,\dd W_s
+  \]
+  has the strong solutions $X^{(\theta)}_t=0$ for $t<\beta_\theta$ and $X^{(\theta)}_t=W_t^3$ for $t\ge\beta_\theta$, where
+  $0\le\theta\le\infty$ and $\beta_\theta=\inf\{s\ge\theta:W_s=0\}$ (real cube roots).
+
+  \textbf{Method.} It\^o on $W^3$; glue at a stopping time where both pieces vanish.
+\end{frame}
+
+\begin{frame}{Example 2: steps and interpretation}
+  \begin{enumerate}
+    \item It\^o: $\dd(W_t^3)=3W_t^2\,\dd W_t+3W_t\,\dd t$. With $x=W^3$: $x^{1/3}=W$, $x^{2/3}=W^2$. So $W^3$ solves the
+      equation on any interval, from any starting point where it equals the solution.
+    \item $X\equiv0$ solves it trivially.
+    \item $\beta_\theta$ is a stopping time of $\F^W$ and $W_{\beta_\theta}=0$, so the glued path is continuous, adapted to
+      $\F^W$, and on $[\beta_\theta,\infty)$: $X_t=X_{\beta_\theta}+\int_{\beta_\theta}^t(3X^{1/3}\dd s+3X^{2/3}\dd W)$ with
+      $X_{\beta_\theta}=0$.
+    \item Different $\theta$ give different processes (BM leaves $0$ immediately after $\beta_\theta$).
+  \end{enumerate}
+  \textbf{Interpretation.} $\sigma(x)=3x^{2/3}$ satisfies the Yamada--Watanabe condition ($\frac23\ge\frac12$); the culprit
+  is the drift $3x^{1/3}$, which violates even the Osgood condition of KS Remark 5.2.16. Exactly the ODE phenomenon of
+  Motivation 1.
+\end{frame}
+
+\begin{frame}{Example 3 (Le Gall \S8.4.3): squared Bessel processes --- existence and uniqueness}
+  \textbf{Problem.} For $m\ge0$, show the squared Bessel equation $\dd X_t=2\sqrt{X_t}\,\dd B_t+m\,\dd t$, $X_0=x\ge0$, has a
+  unique strong solution, and decide when it hits $0$.
+
+  \textbf{Uniqueness and strong existence.}
+  \begin{itemize}
+    \item Replace $\sqrt x$ by $\sqrt{|x|}$. $|2\sqrt{|x|}-2\sqrt{|y|}|\le2\sqrt{|x-y|}$: H\"older-$\frac12$, so
+      pathwise uniqueness (KS Prop.~5.2.13 with $h(u)=2\sqrt u$; Le Gall Exercise 8.14).
+    \item Weak existence: for integer $m=d$, $|\beta_t|^2$ with $\beta$ a $d$-dim BM solves it (Le Gall Exercise 5.33);
+      for general $m$ (sketch): Skorokhod's theorem (KS Thm.~5.4.22, bounded continuous coefficients, Class 11) for
+      the truncation $2\sqrt{|x|\wedge n}$, then $n\to\infty$ using linear growth.
+    \item Yamada--Watanabe $\Rightarrow$ unique strong solution. Comparison (KS Prop.~5.2.18) with the solution
+      started at $0$, $m=0$ ($X\equiv0$): $X\ge0$.
+    \item Comparison in $m$: $m\le m'$ $\Rightarrow$ $\mathrm{BESQ}^m\le\mathrm{BESQ}^{m'}$ pathwise.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 3: hitting $0$}
+  For $m>0$, $x>0$, $T_r=\inf\{t:X_t=r\}$, $0<\varepsilon<x<A$. It\^o: $M_t=X_t^{1-m/2}$ ($m\ne2$) or $\log X_t$ ($m=2$) is a
+  continuous local martingale up to $T_\varepsilon$, bounded on $[0,T_\varepsilon\wedge T_A]$, and $T_A<\infty$ a.s. Optional stopping:
+  \[
+    \PP(T_\varepsilon<T_A)=\frac{A^{1-m/2}-x^{1-m/2}}{A^{1-m/2}-\varepsilon^{1-m/2}}\ (m\ne2),\qquad
+    \frac{\log A-\log x}{\log A-\log\varepsilon}\ (m=2).
+  \]
+  \begin{itemize}
+    \item $m\ge2$: let $\varepsilon\to0$: $\PP(T_0<\infty)=0$. For $m>2$, let $A\to\infty$:
+      $\PP(T_\varepsilon<\infty)=(\varepsilon/x)^{m/2-1}$, and $X_t\to\infty$.
+    \item $m=2$: $\PP(T_\varepsilon<\infty)=1$ for all $\varepsilon>0$ but $T_0=\infty$: neighbourhood-recurrent, point-polar.
+    \item \textbf{CIR link:} $\dd X=\kappa(\theta-X)\dd t+\sigma\sqrt X\dd W$ has $p'(x)\propto x^{-2\kappa\theta/\sigma^2}e^{2\kappa x/\sigma^2}$,
+      so $p(0+)=-\infty$ iff $2\kappa\theta\ge\sigma^2$ (Feller's condition); then $v(0+)=v(\infty)=\infty$ (KS Problem
+      5.5.27) and $0$ is never reached.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 4 (KS Exercise 5.5.31): boundary behaviour of geometric BM}
+  \textbf{Problem.} $X_t=x+\mu\int_0^tX_s\,\dd s+\nu\int_0^tX_s\,\dd W_s$, $x>0$, on $I=(0,\infty)$. Use the scale function
+  and Feller's test to show $X_t\in(0,\infty)$ for all $t$ and
+  \begin{enumerate}
+    \item[(i)] $\mu<\nu^2/2$: $\lim_tX_t=0$, $\sup_tX_t<\infty$;
+    \item[(ii)] $\mu>\nu^2/2$: $\inf_tX_t>0$, $\lim_tX_t=\infty$;
+    \item[(iii)] $\mu=\nu^2/2$: $\inf_tX_t=0$, $\sup_tX_t=\infty$.
+  \end{enumerate}
+  \textbf{Method.} With $c=1$ and $\gamma=2\mu/\nu^2$:
+  \[
+    p'(y)=\exp\Bigl(-2\int_1^y\frac{\mu z}{\nu^2z^2}\dd z\Bigr)=y^{-\gamma},\qquad
+    p(x)=\begin{cases}\frac{x^{1-\gamma}-1}{1-\gamma},&\gamma\ne1,\\ \log x,&\gamma=1.\end{cases}
+  \]
+\end{frame}
+
+\begin{frame}{Example 4: steps, answer, interpretation}
+  \begin{enumerate}
+    \item $\gamma<1$ ($\mu<\nu^2/2$): $p(0+)=-\frac1{1-\gamma}>-\infty$, $p(\infty)=\infty$: KS Prop.~5.5.22(b),
+      $\lim X_t=0$ and $\sup X<\infty$.
+    \item $\gamma>1$: $p(0+)=-\infty$, $p(\infty)=\frac1{\gamma-1}<\infty$: case (c), $\lim X_t=\infty$, $\inf X>0$.
+    \item $\gamma=1$: $p=\log$, both ends infinite: case (a), recurrent, $\inf=0$, $\sup=\infty$.
+    \item No exit in finite time: $v(0+)=v(\infty)=\infty$ (check with $m(\dd y)=2y^{\gamma-2}\dd y/\nu^2$, or KS Problem
+      5.5.27 where $p$ is infinite). Feller: $\PP[S=\infty]=1$.
+  \end{enumerate}
+  \textbf{Check} with the explicit solution $X_t=x\exp((\mu-\frac12\nu^2)t+\nu W_t)$: the sign of $\mu-\frac12\nu^2$ is the
+  drift of $\log X$; BM with drift $\to\pm\infty$, and with zero drift oscillates.
+
+  \textbf{Interpretation.} The scale function reads the long-run behaviour off the coefficients without solving the
+  equation --- the method that works when no explicit solution exists (CIR, Bessel).
+\end{frame}
+
+% ------------------------------------------------------------ numerics
+\section{Numerical verification}
+
+\begin{frame}{Schemes and convergence orders (Kloeden--Platen)}
+  Grid $t_n=nh$, $h=T/N$, $\Delta W_n=W_{t_{n+1}}-W_{t_n}$, scalar SDE $\dd X=a(X)\dd t+b(X)\dd W$.
+  \[
+    \text{Euler--Maruyama: }Y_{n+1}=Y_n+a(Y_n)h+b(Y_n)\Delta W_n,
+  \]
+  \[
+    \text{Milstein: }Y_{n+1}=Y_n+a(Y_n)h+b(Y_n)\Delta W_n+\tfrac12b(Y_n)b'(Y_n)\bigl((\Delta W_n)^2-h\bigr).
+  \]
+  \begin{definition}
+    Strong order $\gamma$: $\E|X_T-Y_N|\le Ch^\gamma$. Weak order $\beta$: $|\E f(X_T)-\E f(Y_N)|\le C_fh^\beta$ for smooth $f$.
+  \end{definition}
+  \begin{itemize}
+    \item KP Thm.~10.2.2: under Lipschitz, linear growth and $\frac12$-H\"older-in-$t$ coefficients, Euler has strong order
+      $\gamma=0.5$.
+    \item KP Thm.~10.3.5: under the corresponding conditions on $a,b,L^1b$, Milstein has strong order $\gamma=1.0$.
+    \item KP Thm.~14.1.5: under smoothness and growth conditions, Euler has weak order $\beta=1.0$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where the Milstein term comes from (It\^o--Taylor)}
+  On $[t_n,t_{n+1}]$, expand $b(X_s)$ by It\^o around $X_{t_n}$:
+  \[
+    b(X_s)=b(X_{t_n})+\int_{t_n}^sb'(X_u)b(X_u)\,\dd W_u+O(s-t_n)\ \text{terms}.
+  \]
+  Insert into $\int_{t_n}^{t_{n+1}}b(X_s)\,\dd W_s$:
+  \[
+    \int_{t_n}^{t_{n+1}}b(X_s)\dd W_s\approx b(X_{t_n})\Delta W_n+b(X_{t_n})b'(X_{t_n})\int_{t_n}^{t_{n+1}}\!\!\int_{t_n}^s\dd W_u\,\dd W_s ,
+  \]
+  and the double integral equals $\frac12((\Delta W_n)^2-h)$ (Class 07: $\int W\dd W=\frac12(W^2-t)$).
+  \begin{itemize}
+    \item Euler drops a term of $L^2$ size $h$ per step; summing $N$ independent such errors gives $\sqrt{N}h=\sqrt{Th}$:
+      order $\frac12$.
+    \item In $d\ge2$ with non-commuting noise the double integrals $\int\!\int\dd W^i\dd W^j$ involve the \emph{L\'evy area};
+      KP (10.3.17)--(10.3.18): replacing it by $\frac12\Delta W^1\Delta W^2$ falls back to order $0.5$ (Clark--Cameron).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 1: strong errors for geometric BM}
+\begin{lstlisting}[language=Python]
+import numpy as np
+rng = np.random.default_rng(10)
+mu, sig, T, P, Ns = 0.5, 1.0, 1.0, 20000, [2**k for k in range(3, 10)]
+Nf = 4 * Ns[-1]
+dWf = rng.standard_normal((P, Nf)) * np.sqrt(T / Nf)   # one fine path per sample
+XT = np.exp((mu - 0.5*sig**2)*T + sig*dWf.sum(1))      # exact solution, same W
+eE, eM = [], []
+for N in Ns:
+    dW, h = dWf.reshape(P, N, Nf // N).sum(2), T / N   # coarsen the SAME increments
+    ye = ym = np.ones(P)
+    for i in range(N):
+        ye = ye + mu*ye*h + sig*ye*dW[:, i]
+        ym = ym + mu*ym*h + sig*ym*dW[:, i] + 0.5*sig**2*ym*(dW[:, i]**2 - h)
+    eE.append(np.abs(XT - ye).mean()); eM.append(np.abs(XT - ym).mean())
+slope = lambda e: np.polyfit(np.log(T / np.array(Ns)), np.log(e), 1)[0]
+\end{lstlisting}
+  \begin{itemize}
+    \item Strong error needs the exact solution driven by the \emph{same} Brownian increments: coarsen one fine path.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: CIR --- exact transition vs full-truncation Euler}
+\begin{lstlisting}[language=Python]
+def cir_exact(x, h, k, th, s, rng):
+    """One exact step: X_{t+h} = c * noncentral chi^2(d, lam) given X_t = x."""
+    c = s**2 * (1 - np.exp(-k*h)) / (4*k)
+    d = 4 * k * th / s**2                      # degrees of freedom
+    lam = x * np.exp(-k*h) / c                 # non-centrality
+    return c * rng.noncentral_chisquare(d, lam)
+
+def cir_euler_ft(x, h, k, th, s, dW):
+    """Full-truncation Euler: use max(x,0) in both coefficients."""
+    xp = np.maximum(x, 0.0)
+    return x + k*(th - xp)*h + s*np.sqrt(xp)*dW
+\end{lstlisting}
+  \begin{itemize}
+    \item Check of the sampler: $\kappa=\theta=\sigma=X_0=1$, $T=1$: $\E e^{-X_1}=(1+2c)^{-d/2}e^{-\lambda c/(1+2c)}=0.436566$;
+      $10^6$ exact draws give $0.43653\pm0.00022$ (\texttt{d10/nums.py}).
+    \item Weak error of full truncation for $f(x)=e^{-x}$: fit the slope against $h$ in the lab (target $\ge0.9$ when
+      $2\kappa\theta\ge\sigma^2$, GL \S3.4).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results (GBM, $\mu=0.5$, $\sigma=1$, $T=1$, $2\times10^4$ paths)}
+  \begin{center}
+  \small
+  \begin{tabular}{lccccccc}
+    \toprule
+    $N$ & 8 & 16 & 32 & 64 & 128 & 256 & 512\\
+    \midrule
+    EM $\E|X_T-Y_N|$ & .3185 & .2329 & .1666 & .1156 & .0812 & .0583 & .0411\\
+    Milstein & .0918 & .0496 & .0262 & .0132 & .0066 & .0033 & .0017\\
+    EM weak, $f(x)=x$ & 2.46e-2 & 1.26e-2 & 6.36e-3 & 3.20e-3 & 1.61e-3 & 8.04e-4 & 4.02e-4\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Fitted slopes in $h$: EM strong $0.497$, Milstein strong $0.967$, EM weak $0.990$ (targets $0.5\pm0.05$,
+      $1.0\pm0.05$, $1.0\pm0.1$).
+    \item The weak row is exact, not Monte Carlo: $\E Y_N=(1+\mu h)^N$, $\E X_T=e^{\mu T}$ (Exercise 4).
+    \item Script: \texttt{d10/nums.py} in the course-build scratch folder (seed 10).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \begin{itemize}
+    \item \textbf{Monte Carlo noise in weak errors:} the bias at small $h$ is below the MC standard error unless the
+      number of paths grows like $h^{-2}$. Use exact means where available, or common random numbers / Richardson
+      extrapolation, and report SEs.
+    \item \textbf{Range of $h$:} slopes are asymptotic; fit on at least 5 step sizes in the asymptotic range and show the
+      log--log plot.
+    \item \textbf{Non-Lipschitz coefficients:} CIR, Bessel and $\sqrt{x}$ models break the KP hypotheses. Euler may leave
+      the domain; the observed order can degrade near the boundary (when $2\kappa\theta<\sigma^2$).
+    \item \textbf{Multidimensional noise:} Milstein without L\'evy area is only order $0.5$ when the noise does not commute.
+    \item \textbf{Coupling mistakes:} comparing with an exact solution driven by different increments measures nothing.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfalls (1/4): weak versus strong}
+  \pitfall{``The SDE has a unique solution'' without saying in which sense.}
+  \begin{itemize}
+    \item Tanaka's equation: unique in law, not pathwise unique, no strong solution.
+    \item Girsanov's construction gives weak solutions only; strong existence needs pathwise uniqueness on top
+      (Yamada--Watanabe) --- for bounded measurable drift with additive noise this is a separate (Zvonkin--Veretennikov)
+      theorem, not covered here.
+    \item Strong convergence of a scheme only makes sense for strong solutions.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (2/4): local Lipschitz is not enough}
+  \pitfall{Local Lipschitz gives uniqueness up to explosion, not global existence.}
+  \begin{itemize}
+    \item $X_t=1+\int_0^tX_s^2\,\dd s$ explodes at $t=1$; adding noise does not automatically prevent it.
+    \item Linear growth is a sufficient condition; Feller's test is the sharp one-dimensional criterion.
+    \item Super-linear drifts (e.g.\ $-X^3$) are fine for the SDE (no explosion) but make explicit Euler diverge in
+      moments; ``the SDE is well posed'' does not mean ``Euler converges''.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (3/4): the H\"older-$\frac12$ criterion is one-dimensional}
+  \pitfall{Using Yamada--Watanabe's H\"older-$\frac12$ condition for a multidimensional SDE.}
+  \begin{itemize}
+    \item The proof uses $\psi_n\approx|x|$ on $\R$ and the scalar It\^o formula; Le Gall's notes: the weakening ``is no
+      longer the case in higher dimensions''.
+    \item The condition is on $\sigma$; the drift still needs Lipschitz (or Osgood) control (Example 2).
+    \item For $\alpha<\frac12$ uniqueness fails even in law (Girsanov's example $|X|^\alpha$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (4/4): discretising square roots}
+  \pitfall{Running plain Euler on CIR: $X$ goes negative and $\sqrt{X}$ is undefined.}
+  \begin{itemize}
+    \item Fixes: absorption, reflection, partial or full truncation; or the exact non-central $\chi^2$ transition.
+    \item Each fix is a \emph{different} scheme with its own bias; report which one you used.
+    \item Feller's condition $2\kappa\theta\ge\sigma^2$ concerns the SDE (zero is inaccessible), not the scheme: the discrete
+      chain can still cross $0$.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ in-class exercises
+\section{In-class exercises}
+
+\begin{frame}{Exercise 1 (KS Exercise 5.2.27)}
+  Solve explicitly the one-dimensional equation
+  \[
+    \dd X_t=\Bigl(\sqrt{1+X_t^2}+\tfrac12X_t\Bigr)\dd t+\sqrt{1+X_t^2}\,\dd W_t .
+  \]
+  \vspace{1em}
+  \emph{Hint:} look for $X_t=\sinh(Y_t)$ with $Y$ a BM with drift.
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \begin{itemize}
+    \item Try $\dd Y=\dd t+\dd W$ and $X=\sinh Y$. It\^o:
+      \[
+        \dd X=\cosh Y\,(\dd t+\dd W)+\tfrac12\sinh Y\,\dd t=\Bigl(\sqrt{1+X^2}+\tfrac12X\Bigr)\dd t+\sqrt{1+X^2}\,\dd W,
+      \]
+      using $\cosh Y=\sqrt{1+\sinh^2Y}$.
+    \item So $X_t=\sinh\bigl(\operatorname{arsinh}X_0+t+W_t\bigr)$.
+    \item Coefficients are Lipschitz with linear growth, so this is \emph{the} strong solution. The method is the
+      Lamperti transform: $Y=\int\dd x/\sigma(x)$ makes the noise additive.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 2 (KS Exercise 5.2.28(ii))}
+  Find the unique strong solution of
+  \[
+    \dd X_t=\Bigl[\frac{2X_t}{1+t}+a(1+t)^2\Bigr]\dd t+a(1+t)^2\,\dd W_t,\qquad0\le t<\infty .
+  \]
+  \vspace{1em}
+  \emph{Hint:} the equation is linear; use the integrating factor $\Phi(t)=\exp\int_0^t\frac{2}{1+s}\dd s$.
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  \begin{itemize}
+    \item $\Phi(t)=(1+t)^2$. Set $Z=X/(1+t)^2$; since $\Phi$ has finite variation,
+      \[
+        \dd Z=\frac{\dd X}{(1+t)^2}-\frac{2X}{(1+t)^3}\dd t=a\,\dd t+a\,\dd W_t .
+      \]
+    \item Hence $X_t=(1+t)^2\bigl(X_0+at+aW_t\bigr)$.
+    \item Check against the linear-SDE formula with $a(t)=\frac2{1+t}$, $\beta(t)=\gamma(t)=a(1+t)^2$:
+      $\Phi^{-1}\beta=\Phi^{-1}\gamma=a$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 3 (KS Example 5.2.4)}
+  Let $b:[0,\infty)\times\R\to\R$ be bounded, Borel, and nonincreasing in $x$. Show that strong uniqueness holds for
+  \[
+    \dd X_t=b(t,X_t)\,\dd t+\dd W_t .
+  \]
+  \vspace{1em}
+  \emph{Hint:} the difference of two solutions has no martingale part.
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \begin{enumerate}
+    \item Two solutions with the same $W$ and $X_0$: $\Delta_t=X^{(1)}_t-X^{(2)}_t=\int_0^t[b(s,X^{(1)}_s)-b(s,X^{(2)}_s)]\dd s$ is
+      absolutely continuous.
+    \item Chain rule (no It\^o correction): $\Delta_t^2=2\int_0^t\Delta_s\bigl[b(s,X^{(1)}_s)-b(s,X^{(2)}_s)\bigr]\dd s$.
+    \item Monotonicity: $(x-y)(b(s,x)-b(s,y))\le0$, so $\Delta_t^2\le0$, i.e.\ $\Delta\equiv0$.
+  \end{enumerate}
+  \textbf{Remark.} No continuity of $b$ is needed: additive noise plus a one-sided Lipschitz (dissipative) drift.
+\end{frame}
+
+\begin{frame}{Exercise 4: Euler's weak error for geometric BM, exactly}
+  For $\dd X=\mu X\dd t+\sigma X\dd W$, $X_0=1$, Euler with $h=T/N$ gives $Y_{n+1}=Y_n(1+\mu h+\sigma\Delta W_n)$.
+  \begin{enumerate}
+    \item Compute $\E Y_N$ and the weak error $e(h)=e^{\mu T}-\E Y_N$ for $f(x)=x$.
+    \item Find the leading term of $e(h)$ as $h\to0$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \begin{enumerate}
+    \item Independence of the factors: $\E Y_N=\prod_n\E(1+\mu h+\sigma\Delta W_n)=(1+\mu h)^N$.
+    \item $N\log(1+\mu h)=\mu T-\frac12\mu^2Th+O(h^2)$, so
+      \[
+        e(h)=e^{\mu T}\bigl(1-e^{-\mu^2Th/2+O(h^2)}\bigr)=\tfrac12\mu^2T\,e^{\mu T}\,h+O(h^2).
+      \]
+  \end{enumerate}
+  \begin{itemize}
+    \item Weak order exactly $1$; with $\mu=0.5$, $T=1$ the constant is $\frac18e^{0.5}\approx0.206$, and
+      $0.206\times\frac1{512}\approx4.0\times10^{-4}$, matching the last entry of the results table.
+    \item $\sigma$ does not enter: for $f(x)=x$ the noise averages out exactly at each step.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ closing
+\section{Wrap-up}
+
+\begin{frame}{Lab 10}
+  \labbox{\texttt{Labs/lab-10-sde-strong-weak-solutions/} --- strong/weak orders, Milstein, exact simulation
+  \begin{enumerate}
+    \item[(a)] GBM: Euler--Maruyama strong order $0.5\pm0.05$, Milstein strong order $1.0\pm0.05$, Euler weak order
+      $1.0\pm0.1$ (KP 9.6--9.7, 10.2--10.3, 14.1).
+    \item[(b)] CIR: exact transition (scaled non-central $\chi^2$; GL \S3.4) vs full-truncation Euler; weak error for
+      $f(x)=e^{-x}$ with fitted slope $\ge0.9$ when $2\kappa\theta\ge\sigma^2$.
+    \item[(c)] Comparison theorem: zero ordering violations in $10^5$ coupled paths.
+    \item[(d)] Tanaka: $X$ and $-X$ are both weak solutions of $\dd X=\sgn(X)\dd W$ (same law, KS test $p>0.01$), while $W$
+      cannot be recovered pathwise from $|X|$ alone (demonstrate with a coupling).
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{\textbf{P} Karatzas--Shreve, 2nd ed., \S5.1--5.3}{PDF pp.~304--333}
+    \reading{\textbf{P} Karatzas--Shreve, \S5.5--5.6}{PDF pp.~352--385}
+    \reading{\textbf{S} Le Gall \S8.1--8.2, \S8.4}{PDF pp.~221--231, 237--245}
+    \reading{\textbf{S} \O ksendal \S5.1--5.3}{PDF pp.~95--114}
+    \reading{\textbf{S} Klebaner \S5.4, 5.7, 6.6; Arguin \S7.5}{}
+    \reading{\textbf{S} Kunita \S3.4, Ch.~4 (scan; flows)}{}
+    \reading{\textbf{Num.} Kloeden--Platen \S4.5--4.7, 9.6--9.7, 10.2--10.3, 14.1; Glasserman \S3.4, \S6.1}{}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \begin{enumerate}
+    \item Define pathwise uniqueness and uniqueness in law; give an equation with the second but not the first.
+    \item Where in It\^o's proof is BDG used, and where Gronwall? Why must $g$ be bounded in Gronwall?
+    \item Why does Tanaka's equation have no strong solution? Which filtration inclusion fails?
+    \item State the Yamada--Watanabe theorem. What does it give that weak existence alone does not?
+    \item Why is $\frac12$ the critical H\"older exponent in Yamada--Watanabe's criterion?
+    \item What do $p(0+)$ and $v(0+)$ tell you about the boundary $0$?
+    \item Why is Euler's strong order $\frac12$ and Milstein's $1$? When does Milstein fall back to $\frac12$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item Two kinds of solution (strong: $X=F(X_0,W)$; weak: space chosen with the solution) and two kinds of uniqueness
+      (pathwise, in law).
+    \item Lipschitz + linear growth: unique strong solution with moments; Picard converges factorially; the solution
+      is a continuous functional of $(x,W)$.
+    \item Tanaka: weak existence and uniqueness in law without strong existence.
+    \item Yamada--Watanabe: weak existence + pathwise uniqueness $\Rightarrow$ strong; H\"older-$\frac12$ suffices for $\sigma$ in
+      $d=1$ (CIR, BESQ); comparison theorem.
+    \item Scale/speed and Feller's test classify boundaries and explosions in one dimension.
+    \item Numerics: Euler strong $\frac12$/weak $1$, Milstein strong $1$; exact simulation for linear, OU and CIR.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class: Markov processes, generators and the martingale problem}
+  \begin{itemize}
+    \item Transition kernels, Feller semigroups, generators and resolvents; Hille--Yosida (statement).
+    \item Dynkin's formula; strong Markov property of Feller processes.
+    \item The Stroock--Varadhan martingale problem; weak solutions $\Leftrightarrow$ solutions of the martingale problem
+      (KS \S5.4.B); well-posedness $\Rightarrow$ strong Markov.
+    \item One-dimensional diffusions: today's scale and speed reappear as the generator's natural coordinates.
+    \item Read ahead: Le Gall Ch.~6, \S8.3; KS \S5.4.
+  \end{itemize}
+\end{frame}
+
+\end{document}

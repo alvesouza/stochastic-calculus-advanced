@@ -1,0 +1,515 @@
+% =============================================================================
+% L03 --- Continuous-time martingales, stopping times and the Doob--Meyer decomposition: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L03-continuous-time-martingales.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L03-continuous-time-martingales-gabarito
+%                         "\def\buildkey{}\input{lista-L03-continuous-time-martingales.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L03-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L03 --- Continuous-time martingales, stopping times and the Doob--Meyer decomposition}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L03\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Ten exercises on Class 03 (\texttt{rules/03\_continuous-time-martingales.md},
+deck \texttt{Aula/class-03/}\allowbreak\texttt{class-03-continuous-time-martingales.tex}): modifications and
+indistinguishability, stopping times and $\F_T$, hitting times, the compensated Poisson process and its brackets, the
+characterisation of submartingales by bounded stopping times, absorption of nonnegative supermartingales, maximal
+identities, Laplace transforms of exit times by optional stopping, and closedness of stopped exponential martingales.
+Nine are book exercises (Karatzas--Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.; Le Gall,
+\textit{Brownian Motion, Martingales, and Stochastic Calculus}), reproduced verbatim after a source line; anything a
+statement refers to follows it in a \emph{Referenced material} block. One (Question~8) is original and marked as such.
+Difficulty: Questions 1--3 basic, 4--8 medium, 9--10 hard. Solutions are written as full proofs; every number in the answer key
+is reproduced by \texttt{Listas/check/L03-check.py} (closed forms, a boundary-value solver and seeded simulation). Show every
+step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{Right-continuous modifications are indistinguishable.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., GTM 113, Springer 1991
+(corrected printing 1996), Ch.~1, \S1.1, Problem 1.5, printed p.~2 [PDF p.~25]; no solution in the book (not among the
+``Solutions to Selected Problems'', \S1.6). Basic.}
+\textbf{1.5 Problem.} Let $Y$ be a modification of $X$, and suppose that both processes have a.s.\ right-continuous sample paths.
+Then $X$ and $Y$ are indistinguishable.
+\begin{refmaterial}
+KS, p.~2 [PDF p.~25]: ``\textbf{1.1 Definition.} $Y$ is a \emph{modification} of $X$ if, for every $t\ge0$, we have
+$P[X_t=Y_t]=1$.'' ``\textbf{1.3 Definition.} $X$ and $Y$ are called \emph{indistinguishable} if almost all their sample paths
+agree: $P[X_t=Y_t;\ \forall\,0\le t<\infty]=1$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\Q_+=\Q\cap[0,\infty)$; $\Omega_X,\Omega_Y$: events of probability one on which the paths of $X$, resp.\ $Y$, are right-continuous.
+\end{notacao}
+\passo{1 --- countably many times}{$\Omega_0:=\Omega_X\cap\Omega_Y\cap\bigcap_{q\in\Q_+}\{X_q=Y_q\}$ is a countable intersection of
+events of probability one, so $P(\Omega_0)=1$.}
+\passo{2 --- all times}{Fix $\omega\in\Omega_0$ and $t\ge0$; choose $q_n\in\Q_+$ with $q_n\downarrow t$. By right-continuity of both
+paths, $X_t(\omega)=\lim_nX_{q_n}(\omega)=\lim_nY_{q_n}(\omega)=Y_t(\omega)$. Hence
+$\Omega_0\subseteq\{X_t=Y_t\ \forall t\ge0\}$, so the latter set contains an event of probability one (and is itself an event of
+probability one if the space is complete).}
+\passo{3 --- answer and what fails without regularity}{$X$ and $Y$ are indistinguishable. The proof used right-continuity
+to pass from the countable set $\Q_+$ to all of $[0,\infty)$. Without it the conclusion fails (KS Example 1.4: $X\equiv0$ and
+$Y_t=\ind_{\{t=T\}}$ for $T$ with a continuous law are modifications of each other, yet $P[X_t=Y_t\ \forall t]=0$).}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Processes and versions'', Self-check 1; KS \S1.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{The $\sigma$-field $\F_T$.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.2, Problem 2.13,
+printed p.~8 [PDF p.~31]; no solution in the book. Basic.}
+\textbf{2.13 Problem.} Verify that $\F_T$ is actually a $\sigma$-field and $T$ is $\F_T$-measurable. Show that if $T(\omega)=t$ for some
+constant $t\ge0$ and every $\omega\in\Omega$, then $\F_T=\F_t$.
+\begin{refmaterial}
+KS, p.~6 [PDF p.~29]: ``\textbf{2.1 Definition.} Let us consider a measurable space $(\Omega,\F)$ equipped with a filtration
+$\{\F_t\}$. A random time $T$ is a \emph{stopping time} of the filtration, if the event $\{T\le t\}$ belongs to the $\sigma$-field
+$\F_t$, for every $t\ge0$.'' KS, p.~8 [PDF p.~31]: ``\textbf{2.12 Definition.} Let $T$ be a stopping time of the filtration $\{\F_t\}$.
+The $\sigma$-field $\F_T$ \emph{of events determined prior to the stopping time} $T$ consists of those events $A\in\F$ for which
+$A\cap\{T\le t\}\in\F_t$ for every $t\ge0$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $T$ takes values in $[0,\infty]$; $\F_\infty=\sigma(\bigcup_t\F_t)$ is not needed.
+\end{notacao}
+\passo{1 --- $\sigma$-field}{$\Omega\in\F_T$ because $\Omega\cap\{T\le t\}=\{T\le t\}\in\F_t$. If $A\in\F_T$, then
+$A^c\cap\{T\le t\}=\{T\le t\}\setminus\bigl(A\cap\{T\le t\}\bigr)\in\F_t$. If $A_n\in\F_T$, then
+$\bigl(\bigcup_nA_n\bigr)\cap\{T\le t\}=\bigcup_n\bigl(A_n\cap\{T\le t\}\bigr)\in\F_t$. So $\F_T$ is a $\sigma$-field.}
+\passo{2 --- $T$ is $\F_T$-measurable}{It suffices to check $\{T\le s\}\in\F_T$ for every $s\ge0$ (these sets generate the Borel
+sets of $[0,\infty]$ together with $\{T=\infty\}=\bigcap_n\{T\le n\}^c$). For every $t$,
+$\{T\le s\}\cap\{T\le t\}=\{T\le s\wedge t\}\in\F_{s\wedge t}\subseteq\F_t$.}
+\passo{3 --- constant times}{If $T\equiv t_0$, then $\{T\le t\}=\emptyset$ for $t<t_0$ and $=\Omega$ for $t\ge t_0$. So $A\in\F_T$ iff
+$A\in\F_t$ for all $t\ge t_0$, iff $A\in\F_{t_0}$ (the filtration increases). Hence $\F_T=\F_{t_0}$.}
+\passo{4 --- answer}{$\F_T$ is a $\sigma$-field, $T\in\F_T$, and $\F_T=\F_t$ for $T\equiv t$: the notation is consistent with the
+deterministic case.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Stopping and optional times'', Self-check 3; KS \S1.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{The compensated Poisson process.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.3, Problem 3.4,
+printed p.~12 [PDF p.~35]; no solution in the book. Basic.}
+\textbf{3.4 Problem.} Prove that a compensated Poisson process $\{M_t,\F_t;t\ge0\}$ is a martingale.
+\begin{refmaterial}
+KS, p.~12 [PDF p.~35]: ``\textbf{3.3 Definition} A \emph{Poisson process with intensity} $\lambda>0$ is an adapted,
+integer-valued RCLL process $N=\{N_t,\F_t;0\le t<\infty\}$ such that $N_0=0$ a.s., and for $0\le s<t$, $N_t-N_s$ is independent of
+$\F_s$ and is Poisson distributed with mean $\lambda(t-s)$. [\dots] Given a Poisson process $N$ with intensity $\lambda$, we define the
+\emph{compensated Poisson process} $M_t\triangleq N_t-\lambda t,\ \F_t;\ 0\le t<\infty$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $0\le s<t$; $\Delta:=N_t-N_s\sim\mathrm{Poisson}(\lambda(t-s))$, independent of $\F_s$.
+\end{notacao}
+\passo{1 --- adapted and integrable}{$M_t=N_t-\lambda t$ is $\F_t$-measurable since $N$ is adapted, and
+$E|M_t|\le E N_t+\lambda t=2\lambda t<\infty$ ($N_t=N_t-N_0\sim\mathrm{Poisson}(\lambda t)$ a.s.).}
+\passo{2 --- martingale property}{$E[M_t-M_s\mid\F_s]=E[\Delta\mid\F_s]-\lambda(t-s)=E\Delta-\lambda(t-s)=0$, using independence of
+$\Delta$ from $\F_s$.}
+\passo{3 --- answer}{$M$ is a (right-continuous) martingale; $N=M+\lambda t$ is its Doob--Meyer decomposition with the
+continuous, hence predictable, compensator $A_t=\lambda t$ (KS Remark 3.5). Second-order structure: Question~8.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Compensators --- the Poisson example''; KS \S1.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{Hitting times of closed sets by continuous processes.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.2, Problem 2.7,
+printed p.~7 [PDF p.~30]; solution in the book, \S1.6, printed p.~39 [PDF p.~62]. Medium.}
+\textbf{2.7 Problem.} If the set $\Gamma$ in Example 2.5 is closed and the sample paths of the process $X$ are continuous, then $H_\Gamma$
+is a stopping time.
+\begin{refmaterial}
+KS, pp.~6--7 [PDF pp.~29--30]: ``\textbf{2.5 Example.} Consider a stochastic process $X$ with right-continuous paths, which is
+adapted to a filtration $\{\F_t\}$. Consider a subset $\Gamma\in\mathscr B(\R^d)$ of the state space of the process, and define the
+\emph{hitting time} $H_\Gamma(\omega)=\inf\{t\ge0;X_t(\omega)\in\Gamma\}$. We employ the standard convention that the infimum of the empty
+set is infinity.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\rho(x,\Gamma)=\inf\{\|x-y\|:y\in\Gamma\}$, a $1$-Lipschitz function of $x$, with $\rho(x,\Gamma)=0\iff x\in\Gamma$ ($\Gamma$ closed).
+\item $D_t:=(\Q\cap[0,t])\cup\{t\}$, countable and dense in $[0,t]$.
+\end{notacao}
+\passo{1 --- the infimum is attained}{Suppose $H:=H_\Gamma(\omega)<\infty$. There are $t_n\downarrow H$ (or $t_n=H$) with
+$X_{t_n}(\omega)\in\Gamma$; by continuity $X_{t_n}\to X_H$, and $\Gamma$ is closed, so $X_H(\omega)\in\Gamma$.}
+\passo{2 --- the key identity}{For $t\ge0$,
+\begin{equation}
+\{H_\Gamma\le t\}=\Bigl\{\inf_{s\in D_t}\rho(X_s,\Gamma)=0\Bigr\}.\label{q4:id}
+\end{equation}
+If $H_\Gamma\le t$, then by Step~1 $\rho(X_{H},\Gamma)=0$ for some $H\le t$, and $s\mapsto\rho(X_s,\Gamma)$ is continuous on $[0,t]$,
+so its infimum over the dense set $D_t$ equals its minimum over $[0,t]$, which is $0$. Conversely, if the infimum over $D_t$ is
+$0$, the continuous function $s\mapsto\rho(X_s,\Gamma)$ attains the value $0$ on the compact $[0,t]$ at some $s$, so
+$X_s\in\Gamma$ and $H_\Gamma\le s\le t$.}
+\passo{3 --- measurability}{Each $\rho(X_s,\Gamma)$, $s\le t$, is $\F_s\subseteq\F_t$-measurable (continuous function of the
+$\F_s$-measurable $X_s$), and the infimum of countably many is $\F_t$-measurable. By \eqref{q4:id}, $\{H_\Gamma\le t\}\in\F_t$.}
+\passo{4 --- answer and comparison}{$H_\Gamma$ is a stopping time; no right-continuity of the filtration and no completion are
+needed. The book's solution (Wentzell) argues differently: it approximates $\Gamma$ by the open sets $\Gamma_n=\{\rho(\cdot,\Gamma)<1/n\}$,
+uses that the $H_{\Gamma_n}$ are optional (Problem 2.6) and increase to $H_\Gamma$, and shows $\{H_\Gamma\le t\}=\bigcap_n\{H_{\Gamma_n}<t\}\cup\{X_t\in\Gamma\}$;
+both arguments rest on the attainment of Step~1. For open $\Gamma$ and right-continuous paths one only gets an optional time
+(Problem 2.6), which is a stopping time when the filtration is right-continuous.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Stopping and optional times'' (hitting times); KS \S1.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{Submartingales characterised by bounded stopping times.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.3, Problems 3.25
+and 3.26, printed p.~20 [PDF p.~43]; solution of 3.26 in the book, \S1.6, printed p.~42 [PDF p.~65]; none for 3.25. Medium.}
+\textbf{3.25 Problem.} A submartingale of constant expectation, i.e., with $E(X_t)=E(X_0)$ for every $t\ge0$, is a martingale.
+
+\textbf{3.26 Problem.} A right-continuous process $X=\{X_t,\F_t;0\le t<\infty\}$ with $E|X_t|<\infty$; $0\le t<\infty$ is a
+submartingale if and only if for every pair $S\le T$ of bounded stopping times of the filtration $\{\F_t\}$ we have
+\[
+E(X_T)\ge E(X_S).\qquad(3.2)
+\]
+\begin{refmaterial}
+KS, p.~20 [PDF p.~43]: ``\textbf{3.23 Problem.} Establish the optional sampling theorem for a right-continuous submartingale
+$\{X_t,\F_t;0\le t<\infty\}$ and optional times $S\le T$ under either of the following two conditions: (i) $T$ is a \emph{bounded}
+optional time (there exists a number $a>0$, such that $T\le a$); (ii) there exists an integrable random variable $Y$, such that
+$X_t\le E(Y\mid\F_t)$ a.s.\ $P$, for every $t\ge0$.'' (The optional sampling theorem, KS Theorem 3.22: $E(X_T\mid\F_{S+})\ge X_S$ a.s.)
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $0\le s<t$, $A\in\F_s$; $T_A:=t\ind_A+s\ind_{A^c}$.
+\end{notacao}
+\passo{1 --- 3.25}{For $A\in\F_s$ the submartingale property gives $E[(X_t-X_s)\ind_A]\ge0$ and $E[(X_t-X_s)\ind_{A^c}]\ge0$. Their sum is
+$E X_t-E X_s=0$, so both vanish: $E[X_t\ind_A]=E[X_s\ind_A]$ for all $A\in\F_s$, i.e.\ $E(X_t\mid\F_s)=X_s$.}
+\passo{2 --- 3.26, necessity}{Let $S\le T\le a$ be stopping times. By optional sampling for bounded times (Problem 3.23(i)), $E(X_T\mid\F_{S+})\ge X_S$;
+taking expectations, $E X_T\ge E X_S$. (Right-continuity is used here, to pass from the dyadic approximations $S_n\downarrow S$,
+$T_n\downarrow T$ to the limit.)}
+\passo{3 --- 3.26, sufficiency}{$T_A$ is a bounded stopping time: $\{T_A\le u\}$ is $\emptyset$ for $u<s$, $A^c\in\F_s\subseteq\F_u$
+for $s\le u<t$, and $\Omega$ for $u\ge t$. Apply (3.2) to the pair $S\equiv s\le T_A$:
+\[
+E[X_t\ind_A]+E[X_s\ind_{A^c}]=E X_{T_A}\ge E X_s=E[X_s\ind_A]+E[X_s\ind_{A^c}],
+\]
+so $E[X_t\ind_A]\ge E[X_s\ind_A]$ for every $A\in\F_s$, which is the submartingale property (adaptedness is part of the
+notation $\{X_t,\F_t\}$). Sufficiency used only deterministic and two-valued stopping times; no right-continuity.}
+\passo{4 --- answer}{3.25: constant expectation turns a submartingale into a martingale. 3.26: the equivalence holds. Applied to
+$X$ and $-X$: a right-continuous adapted integrable $X$ is a martingale iff $E X_T=E X_0$ for every bounded stopping time $T$.
+The book's solution of 3.26 proceeds the same way (optional sampling for necessity, two-valued stopping times for
+sufficiency); we agree with it.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Optional sampling''; KS \S1.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{A continuous nonnegative supermartingale stays at $0$ once it gets there.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~1, \S1.3, Problem 3.29,
+printed p.~21 [PDF p.~44]; no solution in the book. Medium.}
+\textbf{3.29 Problem.} Let $\{X_t,\F_t;0\le t<\infty\}$ be a continuous, nonnegative supermartingale and $T=\inf\{t\ge0;X_t=0\}$.
+Show that
+\[
+X_{T+t}=0;\quad0\le t<\infty\quad\text{holds a.s.\ on }\{T<\infty\}.
+\]
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $X_\infty:=\lim_{t\to\infty}X_t$ (exists a.s.\ for a nonnegative right-continuous supermartingale).
+\end{notacao}
+\passo{1 --- $T$ is a stopping time and $X_T=0$ on $\{T<\infty\}$}{$\{0\}$ is closed and $X$ is continuous, so $T$ is a stopping time
+(Question~4), and the infimum is attained: $X_T=0$ on $\{T<\infty\}$.}
+\passo{2 --- a last element}{$-X$ is a submartingale with $\sup_tE(-X_t)^+=0$, so $X_t\to X_\infty\ge0$ a.s. By Fatou, for $s\le t$,
+$E(X_\infty\mid\F_s)\le\liminf_tE(X_t\mid\F_s)\le X_s$. So $\{X_t;0\le t\le\infty\}$ is a supermartingale with last element $X_\infty$, and
+the optional sampling theorem applies to arbitrary stopping times $S\le R$: $E(X_R\mid\F_S)\le X_S$ (KS Theorem 3.22 applied to $-X$).}
+\passo{3 --- one fixed $t$}{Apply Step~2 with $S=T$, $R=T+t$ ($T+t$ is a stopping time, KS Lemma 2.8/2.9). Since $\{T<\infty\}\in\F_T$,
+\[
+0\le E\bigl[X_{T+t}\ind_{\{T<\infty\}}\bigr]\le E\bigl[X_T\ind_{\{T<\infty\}}\bigr]=0 .
+\]
+Hence $X_{T+t}=0$ a.s.\ on $\{T<\infty\}$.}
+\passo{4 --- all $t$ simultaneously}{Intersect over $t\in\Q_+$: a.s.\ on $\{T<\infty\}$, $X_{T+q}=0$ for all rational $q\ge0$, and by
+continuity of paths $X_{T+t}=0$ for all $t\ge0$.}
+\passo{5 --- answer}{Zero is absorbing for continuous nonnegative supermartingales. Examples: a stopped Brownian motion
+$B_{t\wedge T_0}$ started at $x>0$; $\mathcal E(M)$ cannot reach $0$ at all since it is strictly positive. (For c\`adl\`ag
+nonnegative supermartingales the same holds with $T=\inf\{t:X_t=0\text{ or }X_{t-}=0\}$.)}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Optional sampling'', ``Convergence, inequalities''; KS \S1.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{The supremum of a nonnegative continuous martingale.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, GTM 274, Springer 2016, Ch.~3, Exercise
+3.26, printed pp.~65--66 [PDF pp.~78--79]; no answer in the book. Medium.}
+\emph{In the following exercises, processes are defined on a probability space $(\Omega,\F,P)$ equipped with a complete filtration
+$(\F_t)_{t\in[0,\infty]}$.}
+
+\textbf{Exercise 3.26}
+\begin{enumerate}[label=\arabic*.]
+\item Let $M$ be a martingale with continuous sample paths such that $M_0=x\in\R_+$. We assume that $M_t\ge0$ for every $t\ge0$, and that
+$M_t\to0$ when $t\to\infty$, a.s. Show that, for every $y>x$,
+\[
+P\Bigl(\sup_{t\ge0}M_t\ge y\Bigr)=\frac xy .
+\]
+\item Give the law of
+\[
+\sup_{t\le T_0}B_t
+\]
+when $B$ is a Brownian motion started from $x>0$ and $T_0=\inf\{t\ge0:B_t=0\}$.
+\item Assume now that $B$ is a Brownian motion started from $0$, and let $\mu>0$. Using an appropriate exponential martingale, show that
+\[
+\sup_{t\ge0}(B_t-\mu t)
+\]
+is exponentially distributed with parameter $2\mu$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\tau_y=\inf\{t\ge0:M_t\ge y\}$ (stopping time: hitting time of the closed set $[y,\infty)$, Question~4); $S=\sup_{t\ge0}M_t$.
+\end{notacao}
+\passo{1 --- part 1, $\{S\ge y\}=\{\tau_y<\infty\}$}{If $\tau_y<\infty$, $M_{\tau_y}=y$ by continuity, so $S\ge y$. Conversely, a.s.\ the
+path is continuous and tends to $0<y$, so if $S\ge y$ the supremum over $[0,\infty)$ is the maximum over a compact $[0,R]$
+(outside which $M<y/2$) and is attained: $\tau_y<\infty$.}
+\passo{2 --- part 1, optional stopping}{$M^{\tau_y}=M_{\cdot\wedge\tau_y}$ is a martingale (stopped martingale) with $0\le M_{t\wedge\tau_y}\le y$. Hence
+$E M_{t\wedge\tau_y}=x$. As $t\to\infty$, $M_{t\wedge\tau_y}\to y\ind_{\{\tau_y<\infty\}}+0\cdot\ind_{\{\tau_y=\infty\}}$ a.s.\ (on $\{\tau_y=\infty\}$
+use $M_t\to0$). Bounded convergence gives $x=yP(\tau_y<\infty)$, i.e.\ $P(S\ge y)=x/y$.}
+\passo{3 --- part 2}{$T_0<\infty$ a.s.\ (recurrence of linear BM), and $M_t=B_{t\wedge T_0}$ is a continuous nonnegative martingale with
+$M_0=x$ and $M_t\to B_{T_0}=0$. Since $\sup_{t\le T_0}B_t=\sup_{t\ge0}M_t$, part~1 gives
+\[
+P\Bigl(\sup_{t\le T_0}B_t\ge y\Bigr)=\frac xy\quad(y\ge x),\qquad\text{density }\frac{x}{y^2}\ind_{\{y>x\}}:
+\]
+a Pareto law; in particular $E\sup_{t\le T_0}B_t=\infty$.}
+\passo{4 --- part 3}{$M_t=\exp\bigl(2\mu B_t-\tfrac12(2\mu)^2t\bigr)=\exp\bigl(2\mu(B_t-\mu t)\bigr)$ is the exponential martingale with parameter
+$2\mu$: continuous, positive, $M_0=1$. Since $B_t/t\to0$ a.s.\ (law of large numbers, or time inversion), $B_t-\mu t\to-\infty$ and $M_t\to0$.
+By part~1 with $x=1$, for $z>0$,
+\[
+P\Bigl(\sup_{t\ge0}(B_t-\mu t)\ge z\Bigr)=P\Bigl(\sup_tM_t\ge e^{2\mu z}\Bigr)=e^{-2\mu z}.
+\]}
+\passo{5 --- answer}{1.\ $P(\sup M\ge y)=x/y$. 2.\ $\sup_{t\le T_0}B_t$ has $P(\cdot\ge y)=x/y$, $y\ge x$. 3.\ $\sup_t(B_t-\mu t)\sim\mathrm{Exp}(2\mu)$, mean
+$1/(2\mu)$. \texttt{L03-check.py} simulates part~3 for $\mu=1$ on a fine grid with the Brownian-bridge correction for the maximum between
+grid points and checks the survival function at $z\in\{0.25,0.5,1\}$ against $e^{-2z}$.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Optional sampling'', ``Convergence, inequalities''; LG \S3.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Doob--Meyer decompositions and the two brackets of the compensated Poisson process.}
+\origem{original exercise on Doob--Meyer decompositions and the predictable vs optional bracket, built on
+\texttt{rules/03\_continuous-time-martingales.md}, ``Class D and Doob--Meyer'', ``Compensators --- the Poisson example'', Self-checks
+4 and 7; deck class 03; KS \S1.4.}
+Let $N$ be a Poisson process with intensity $\lambda>0$ (Question~3), $M_t=N_t-\lambda t$, and $W$ a Brownian motion.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $M_t^2-\lambda t$ and $M_t^2-N_t$ are martingales. Which of $\lambda t$, $N_t$ is the Doob--Meyer compensator of the
+submartingale $M^2$, and why is the other not?
+\item Find the Doob--Meyer decomposition of $N_t^2$ and of $W_t^2$.
+\item For $k\in\N$ and $T>0$ let $\tau=\inf\{t:N_t=k\}\wedge T$. Show $E[N_\tau-\lambda\tau]=0$ and deduce $E\inf\{t:N_t=k\}=k/\lambda$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $0\le s<t$, $\Delta=N_t-N_s\sim\mathrm{Poisson}(\lambda(t-s))$ independent of $\F_s$; $E\Delta=\Var\Delta=\lambda(t-s)$.
+\end{notacao}
+\passo{1 --- (a), $M^2-\lambda t$}{$M_t-M_s=\Delta-\lambda(t-s)$ is independent of $\F_s$ with mean $0$ and variance $\lambda(t-s)$. Hence
+$E[M_t^2-M_s^2\mid\F_s]=E[(M_t-M_s)^2\mid\F_s]+2M_sE[M_t-M_s\mid\F_s]=\lambda(t-s)$. Integrability: $E M_t^2=\lambda t$.}
+\passo{2 --- (a), $M^2-N$}{$M^2-N=(M^2-\lambda t)-(N-\lambda t)=(M^2-\lambda t)-M$ is a difference of martingales.}
+\passo{3 --- (a), which compensator}{$M^2$ is a submartingale of class DL (on $[0,a]$, $M_\tau^2\le(N_a+\lambda a)^2$, integrable). The
+Doob--Meyer theorem gives a unique \emph{natural} (equivalently predictable) increasing $A$ with $M^2-A$ a martingale. $A_t=\lambda t$ is
+continuous and deterministic, hence natural: $\langle M\rangle_t=\lambda t$. $N$ is increasing and $M^2-N$ is a martingale, but $N$ is not
+natural: naturality requires $E\int_0^t\Delta Y_s\,dA_s=0$ for bounded martingales $Y$; with $Y=M^{\sigma}$ (bounded on $[0,t]$), $\sigma$ the first jump time, and
+$A=N$, $E\int_0^t\Delta M^{\sigma}_s\,dN_s=E[\ind_{\{\sigma\le t\}}]=P(\sigma\le t)>0$. (Equivalently: if both were natural, uniqueness would force
+$N_t=\lambda t$.) $N=[M]$ is the optional bracket, $\sum_{s\le t}(\Delta M_s)^2$.}
+\passo{4 --- (b)}{$E[N_t^2-N_s^2\mid\F_s]=E[\Delta^2+2N_s\Delta\mid\F_s]=\lambda(t-s)+\lambda^2(t-s)^2+2\lambda N_s(t-s)$. The continuous adapted
+increasing process $A_t=\lambda t+2\lambda\int_0^tN_u\,du$ satisfies
+\[
+E[A_t-A_s\mid\F_s]=\lambda(t-s)+2\lambda\int_s^t\bigl(N_s+\lambda(u-s)\bigr)du=\lambda(t-s)+2\lambda N_s(t-s)+\lambda^2(t-s)^2,
+\]
+so $N^2-A$ is a martingale, and $A$ is natural (continuous): $N_t^2=\bigl(N_t^2-\lambda t-2\lambda\int_0^tN_u\,du\bigr)+\bigl(\lambda t+2\lambda\int_0^tN_u\,du\bigr)$.
+For BM, $E[W_t^2-W_s^2\mid\F_s]=t-s$, so $W_t^2=(W_t^2-t)+t$ with compensator $A_t=t=\langle W\rangle_t$.}
+\passo{5 --- (c)}{$\tau\le T$ is a bounded stopping time and $M$ is a right-continuous martingale, so optional sampling (Question~5)
+gives $E M_\tau=E M_0=0$, i.e.\ $E N_\tau=\lambda E\tau$. Let $\sigma_k=\inf\{t:N_t=k\}$ (a.s.\ finite, a sum of $k$ independent
+$\mathrm{Exp}(\lambda)$ interarrival times). As $T\to\infty$, $N_{\sigma_k\wedge T}\uparrow k$ (bounded by $k$) and $\sigma_k\wedge T\uparrow\sigma_k$, so
+$k=\lambda E\sigma_k$ by bounded and monotone convergence: $E\sigma_k=k/\lambda$.}
+\passo{6 --- answer}{(a) both are martingales; $\langle M\rangle_t=\lambda t$ (predictable), $[M]_t=N_t$ (optional, not natural). (b)
+$A^{N^2}_t=\lambda t+2\lambda\int_0^tN_u\,du$, $A^{W^2}_t=t$. (c) $E[N_\tau-\lambda\tau]=0$; $E\sigma_k=k/\lambda$. \texttt{L03-check.py} checks $E N_t^2=\lambda t+\lambda^2t^2=E A_t$ and
+$E\sigma_k=k/\lambda$ by seeded simulation.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Class D and Doob--Meyer'', ``Compensators'', ``Common pitfalls''; KS \S1.4 (Theorem 4.10).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Laplace transform of the exit time from an interval.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~3, Exercise 3.27, printed p.~66
+[PDF p.~79]; no answer in the book. Hard.}
+\textbf{Exercise 3.27} Let $B$ be an $(\F_t)$-Brownian motion started from $0$. Recall the notation $T_x=\inf\{t\ge0:B_t=x\}$, for every
+$x\in\R$. We fix two real numbers $a$ and $b$ with $a<0<b$, and we set
+\[
+T=T_a\wedge T_b .
+\]
+\begin{enumerate}[label=\arabic*.]
+\item Show that, for every $\lambda>0$,
+\[
+E[\exp(-\lambda T)]=\frac{\cosh(\frac{b+a}2\sqrt{2\lambda})}{\cosh(\frac{b-a}2\sqrt{2\lambda})}.
+\]
+(\emph{Hint}: One may consider a martingale of the form
+\[
+M_t=\exp\Bigl(\sqrt{2\lambda}(B_t-\alpha)-\lambda t\Bigr)+\exp\Bigl(-\sqrt{2\lambda}(B_t-\alpha)-\lambda t\Bigr)
+\]
+with a suitable choice of $\alpha$.)
+\item Show similarly that, for every $\lambda>0$,
+\[
+E[\exp(-\lambda T)\,\ind_{\{T=T_a\}}]=\frac{\sinh(b\sqrt{2\lambda})}{\sinh((b-a)\sqrt{2\lambda})}.
+\]
+\item Recover the formula for $P(T_a<T_b)$ from question (2).
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $c:=\sqrt{2\lambda}$, so $\tfrac12c^2=\lambda$; $\mathcal E^{\theta}_t:=\exp(\theta B_t-\tfrac12\theta^2t)$, a martingale for every real $\theta$.
+\end{notacao}
+\passo{1 --- $T<\infty$ a.s.}{$\limsup_tB_t=+\infty$ a.s.\ (e.g.\ by scaling and the 0-1 law), so $T_b<\infty$ a.s.\ and $T\le T_b$. $T$ is a
+stopping time (hitting time of the closed set $\{a,b\}$). On $[0,T]$, $a\le B_t\le b$.}
+\passo{2 --- part 1}{With $\alpha=\frac{a+b}2$, $M_t=e^{-c\alpha}\mathcal E^{c}_t+e^{c\alpha}\mathcal E^{-c}_t=2\cosh\bigl(c(B_t-\alpha)\bigr)e^{-\lambda t}$ is a martingale. Since
+$|B_{t\wedge T}-\alpha|\le\frac{b-a}2$, the stopped martingale $M^T$ is bounded by $2\cosh(c\frac{b-a}2)$, so $E M_{t\wedge T}=M_0=2\cosh(c\alpha)$ and, letting
+$t\to\infty$ (bounded convergence, $T<\infty$), $E M_T=2\cosh(c\alpha)$. At time $T$, $B_T\in\{a,b\}$ and $|B_T-\alpha|=\frac{b-a}2$ in both cases, so
+$M_T=2\cosh(c\frac{b-a}2)e^{-\lambda T}$ and
+\[
+E e^{-\lambda T}=\frac{\cosh(\frac{b+a}2\sqrt{2\lambda})}{\cosh(\frac{b-a}2\sqrt{2\lambda})}.
+\]}
+\passo{3 --- part 2}{$N_t:=\sinh\bigl(c(b-B_t)\bigr)e^{-\lambda t}=\tfrac12\bigl(e^{cb}\mathcal E^{-c}_t-e^{-cb}\mathcal E^{c}_t\bigr)$ is a martingale, bounded on $[0,T]$ by
+$\sinh(c(b-a))$. Optional stopping as in Step~2: $E N_T=N_0=\sinh(cb)$. On $\{T=T_b\}$, $N_T=\sinh(0)=0$; on $\{T=T_a\}$,
+$N_T=\sinh(c(b-a))e^{-\lambda T}$. Hence $E[e^{-\lambda T}\ind_{\{T=T_a\}}]=\sinh(b\sqrt{2\lambda})/\sinh((b-a)\sqrt{2\lambda})$.}
+\passo{4 --- part 3}{As $\lambda\downarrow0$, $e^{-\lambda T}\ind_{\{T=T_a\}}\uparrow\ind_{\{T=T_a\}}$ (monotone convergence, $T<\infty$), and
+$\sinh(bc)/\sinh((b-a)c)\to b/(b-a)$. Since $\{T=T_a\}=\{T_a<T_b\}$ ($T_a\ne T_b$ as $a\ne b$),
+\[
+P(T_a<T_b)=\frac{b}{b-a}.
+\]}
+\passo{5 --- consistency and numbers}{Symmetrically $E[e^{-\lambda T}\ind_{\{T=T_b\}}]=\sinh(-ac)/\sinh((b-a)c)$; the sum of the two equals the formula of
+part~1 by the identity $\sinh u+\sinh v=2\sinh\frac{u+v}2\cosh\frac{u-v}2$ with $u=bc$, $v=-ac$ and $\sinh((b-a)c)=2\sinh(\frac{b-a}2c)\cosh(\frac{b-a}2c)$. For
+$a=-1$, $b=2$, $\lambda=\frac12$: $E e^{-T/2}=\cosh(0.5)/\cosh(1.5)=0.479349$, $E[e^{-T/2};T=T_a]=\sinh 2/\sinh 3=0.362039$, $P(T_a<T_b)=\frac23$.
+\texttt{L03-check.py} reproduces these from the boundary-value problem $\frac12u''=\lambda u$ on $(a,b)$ (scipy \texttt{solve\_bvp}), and by seeded simulation.}
+\passo{6 --- answer}{1.\ $\cosh(\frac{b+a}2\sqrt{2\lambda})/\cosh(\frac{b-a}2\sqrt{2\lambda})$; 2.\ $\sinh(b\sqrt{2\lambda})/\sinh((b-a)\sqrt{2\lambda})$; 3.\ $P(T_a<T_b)=b/(b-a)$.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Optional sampling''; LG \S3.4; rules 05, ``Passage times''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{First passage below a moving line, and a stopped exponential martingale that is closed iff $\mu\le1$.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~3, Exercise 3.28, printed pp.~66--67
+[PDF pp.~79--80]; no answer in the book. Hard.}
+\textbf{Exercise 3.28} Let $(B_t)_{t\ge0}$ be an $(\F_t)$-Brownian motion started from $0$. Let $a>0$ and
+\[
+\sigma_a=\inf\{t\ge0:B_t\le t-a\}.
+\]
+\begin{enumerate}[label=\arabic*.]
+\item Show that $\sigma_a$ is a stopping time and that $\sigma_a<\infty$ a.s.
+\item Using an appropriate exponential martingale, show that, for every $\lambda\ge0$,
+\[
+E[\exp(-\lambda\sigma_a)]=\exp\bigl(-a(\sqrt{1+2\lambda}-1)\bigr).
+\]
+The fact that this formula remains valid for $\lambda\in[-\frac12,0[$ can be obtained via an argument of analytic continuation.
+\item Let $\mu\in\R$ and $M_t=\exp(\mu B_t-\frac{\mu^2}2t)$. Show that the stopped martingale $M_{\sigma_a\wedge t}$ is closed if and only if $\mu\le1$.
+(\emph{Hint}: This martingale is closed if and only if $E[M_{\sigma_a}]=1$.)
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $X_t:=t-B_t$, a BM with drift $+1$; $\sigma_a=\inf\{t:X_t\ge a\}=\inf\{t:X_t=a\}$ (continuity, $X_0=0<a$).
+\item $\mathcal E^{\theta}_t=\exp(\theta B_t-\frac12\theta^2t)$; ``closed'' = uniformly integrable = of the form $E[Z\mid\F_t]$.
+\end{notacao}
+\passo{1 --- part 1}{$\sigma_a$ is the hitting time of the closed set $[a,\infty)$ by the continuous adapted process $X$, hence a stopping time
+(Question~4). Since $B_t/t\to0$ a.s., $X_t/t\to1$, so $X_t\to\infty$ and $\sigma_a<\infty$ a.s. On $[0,\sigma_a]$, $X\le a$, i.e.\ $B_t\ge t-a$; and
+$B_{\sigma_a}=\sigma_a-a$.}
+\passo{2 --- part 2}{For $\theta\le0$, on $[0,\sigma_a]$ we have $\theta B_t\le\theta(t-a)$, so
+$0<\mathcal E^\theta_{t\wedge\sigma_a}\le e^{-\theta a}\exp\bigl((\theta-\frac12\theta^2)(t\wedge\sigma_a)\bigr)\le e^{-\theta a}$ because $\theta-\frac12\theta^2\le0$. The stopped
+martingale is bounded and $\sigma_a<\infty$, so bounded convergence in $E\mathcal E^\theta_{t\wedge\sigma_a}=1$ gives $E\mathcal E^\theta_{\sigma_a}=1$, i.e.\
+$1=E\exp\bigl(\theta(\sigma_a-a)-\tfrac12\theta^2\sigma_a\bigr)$. Given $\lambda\ge0$ choose the root $\theta=1-\sqrt{1+2\lambda}\le0$ of
+$\frac12\theta^2-\theta=\lambda$. Then $1=e^{-\theta a}E e^{-\lambda\sigma_a}$, i.e.
+\[
+E e^{-\lambda\sigma_a}=e^{\theta a}=\exp\bigl(-a(\sqrt{1+2\lambda}-1)\bigr),\qquad\lambda\ge0 .
+\]}
+\passo{3 --- the law of $\sigma_a$ and $\lambda\in[-\frac12,0)$}{Let $f(t)=\frac{a}{\sqrt{2\pi t^3}}e^{-(a-t)^2/(2t)}$, $t>0$. Expanding the square,
+$f(t)=e^{a}\,\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/(2t)}e^{-t/2}$, and the Laplace transform of the L\'evy density
+$\int_0^\infty\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/(2t)}e^{-\beta t}\,dt=e^{-a\sqrt{2\beta}}$, valid for every $\beta\ge0$ (it is $E e^{-\beta T_a}$ for a BM, by
+Step~2 with drift $0$, or LG Corollary 2.22), gives with $\beta=\lambda+\frac12\ge0$:
+\begin{equation}
+\int_0^\infty e^{-\lambda t}f(t)\,dt=e^{a}e^{-a\sqrt{1+2\lambda}}\qquad(\lambda\ge-\tfrac12).\label{q10:ig}
+\end{equation}
+For $\lambda\ge0$ this coincides with Step~2; a probability law on $[0,\infty)$ is determined by its Laplace transform on $[0,\infty)$, so
+$\sigma_a$ has density $f$ (inverse Gaussian), and then \eqref{q10:ig} shows $E e^{-\lambda\sigma_a}=\exp(-a(\sqrt{1+2\lambda}-1))$ for all
+$\lambda\ge-\frac12$. This replaces the analytic continuation mentioned in the statement.}
+\passo{4 --- part 3, the hint}{$M^{\sigma_a}$ is a nonnegative martingale, so it converges a.s.\ to $M_{\sigma_a}$ ($\sigma_a<\infty$). If it is
+closed (UI), $E M_{\sigma_a}=\lim E M_{\sigma_a\wedge t}=1$. Conversely, if $E M_{\sigma_a}=1$: Fatou gives
+$E[M_{\sigma_a}\mid\F_t]\le\liminf_sE[M_{\sigma_a\wedge s}\mid\F_t]=M_{\sigma_a\wedge t}$, and the nonnegative difference
+$M_{\sigma_a\wedge t}-E[M_{\sigma_a}\mid\F_t]$ has expectation $1-1=0$, so $M_{\sigma_a\wedge t}=E[M_{\sigma_a}\mid\F_t]$: closed.}
+\passo{5 --- part 3, the computation}{Using $B_{\sigma_a}=\sigma_a-a$,
+$E M_{\sigma_a}=e^{-\mu a}E\exp\bigl(-(\tfrac{\mu^2}2-\mu)\sigma_a\bigr)$. Here $\lambda:=\frac{\mu^2}2-\mu=\frac12(\mu-1)^2-\frac12\ge-\frac12$, and
+$\sqrt{1+2\lambda}=|\mu-1|$. By Step~3,
+\[
+E M_{\sigma_a}=\exp\bigl(-\mu a-a(|\mu-1|-1)\bigr)=\exp\bigl(-a(\mu+|1-\mu|-1)\bigr)=
+\begin{cases}1,&\mu\le1,\\ e^{-2a(\mu-1)}<1,&\mu>1.\end{cases}
+\]
+So $M^{\sigma_a}$ is closed iff $\mu\le1$.}
+\passo{6 --- answer and interpretation}{1.\ $\sigma_a$ is an a.s.\ finite stopping time; 2.\ $E e^{-\lambda\sigma_a}=e^{-a(\sqrt{1+2\lambda}-1)}$ for $\lambda\ge-\frac12$; 3.\
+closed iff $\mu\le1$. For $\mu>1$, $M^{\sigma_a}$ is a nonnegative martingale converging a.s.\ but not in $L^1$: under the measure with density
+$M_t$ the process $B$ acquires drift $\mu>1$ and escapes above the line $t-a$ with positive probability $1-e^{-2a(\mu-1)}$ (Girsanov, Class
+09). Numbers ($a=1$): $E e^{-\sigma_1}=e^{-(\sqrt3-1)}=0.480922$; $E M_{\sigma_1}=e^{-2}=0.135335$ for $\mu=2$; checked by quadrature of $f$ in
+\texttt{L03-check.py}.}
+\refbib{\texttt{rules/03\_continuous-time-martingales.md}, ``Optional sampling'', ``Convergence''; LG \S3.4; rules 05, ``Passage times''.}
+\end{sol}
+
+\end{document}

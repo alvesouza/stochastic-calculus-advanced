@@ -1,0 +1,887 @@
+Class 08 narration: Itô's Formula, Lévy's Characterisation, DDS and BDG.
+
+How to listen. This is the spoken version of the slides for class 08 of the self-study course Advanced Stochastic Calculus, measure-theoretic. It is not a summary. Every definition, every theorem with all of its hypotheses, every proof step, every worked example and every number on the slides is said out loud, in words.
+
+The narration has twenty parts. Parts one to thirteen follow the thirteen sections of the deck, in order: motivation; Itô's formula; stochastic exponentials; Lévy's characterisation; Dambis–Dubins–Schwarz; Burkholder–Davis–Gundy; Bessel processes; worked examples; computation; numerical verification; pitfalls; in-class exercises; and the wrap-up.
+
+Parts fourteen to twenty are support parts, made for revision: the pitfalls said as errors and corrections, a spoken formula sheet, the lab routines described in words, the reading route, a self-test, a glossary, and the whole topic in five lines. The five lines are the last thing you hear, and the piece worth replaying.
+
+All mathematics is spoken in words. "B t" or "W t" means the Brownian motion at time t. "F t" means the sigma-algebra of the filtration at time t. "The bracket of M", written on the slides as M in angle brackets, is the quadratic variation process of M, and "the bracket of X i and X j" is their quadratic covariation. "M star T" is the running maximum: the supremum over t up to T of the absolute value of M t. "Script E of M" is the stochastic exponential of M. "H two" is the space of continuous martingales bounded in L two and started at zero. "Partial i of F" is the partial derivative of F in its i-th coordinate, and "partial i j of F" the second partial derivative in coordinates i and j. "Delta i j", the Kronecker delta, is one when i equals j and zero otherwise. "Almost surely" means with probability one. "UI" is said in full as "uniformly integrable", "FV" as "finite variation", "BM" as "Brownian motion", "DDS" as "Dambis–Dubins–Schwarz", and "BDG" as "Burkholder–Davis–Gundy".
+
+Book abbreviations, as on the slides: LG is Le Gall, the primary text for this class; KS is Karatzas and Shreve, second edition. A number like "LG Theorem 5.10" or "KS Exercise 3.3.17" is the book's own numbering. One warning: in the computation and verification parts, "KS test" means the Kolmogorov–Smirnov test, not Karatzas and Shreve; the narration says Kolmogorov–Smirnov in full there.
+
+The in-class exercises come with a pause cue. When you hear "Pause the audio here and work it out before you go on", stop the player, work the question on paper, and then come back for the answer exactly as the slide gives it.
+
+This narration also comes split into four track files, numbered 01 to 04, each of which can be heard on its own. Track one: the framing slides, the motivation, and Itô's formula. Track two: stochastic exponentials, Lévy's characterisation, Dambis–Dubins–Schwarz, Burkholder–Davis–Gundy, and Bessel processes. Track three: worked examples, computation, numerical verification, pitfalls, in-class exercises, and the wrap-up. Track four: the support parts for revision.
+
+Before part one, three framing slides: the agenda, where this class sits, and the learning goals.
+
+The agenda has nine items. One: motivation, a chain rule with a second-order term. Two: Itô's formula for continuous semimartingales, with proof; the product rule; the time-dependent version. Three: functions defined on open sets, by localisation. Four: stochastic exponentials. Five: Lévy's characterisation of Brownian motion, with proof. Six: Dambis–Dubins–Schwarz, continuous martingales are time-changed Brownian motions, with proof; and Knight's theorem. Seven: the Burkholder–Davis–Gundy inequalities, with the upper bound proved for all p greater than zero. Eight: Bessel processes, recurrence and transience. Nine: worked examples, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 07, built the integral of H against d X for continuous semimartingales X; the stochastic dominated convergence theorem; left-point Riemann sums; and the identity X t squared equals X zero squared, plus two times the integral of X against d X, plus the bracket of X at t.
+
+This class is the calculus: Itô's formula and its first consequences.
+
+The next unit, unit 09, is martingale representation and Girsanov's theorem, built on the stochastic exponential and on Lévy's theorem.
+
+The model courses: Karatzas's Columbia course G4153, lecture 21, on Burkholder–Gundy and time-changed Brownian motion, and lecture 23, on exponential martingales and Lévy; CMU 21-880, taught by Geng in 2017, section 3.5; and CMU 21-880, taught by Iyer in 2013, lectures 10 to 11.
+
+The primary text: Le Gall sections 5.2 to 5.3, PDF pages 125 to 138; and Karatzas and Shreve sections 3.3 to 3.4.C.
+
+The learning goals are six. One: prove and apply the multidimensional Itô formula for continuous semimartingales. Two: use the stochastic exponential of M, and know why solving d Z equals Z d M does not make it a martingale. Three: prove Lévy's characterisation and the Dambis–Dubins–Schwarz theorem. Four: prove the Burkholder–Davis–Gundy upper bound for all p greater than zero, by Itô plus Doob for p at least 2, and by a Lenglart-type argument for p less than 2; and know the lower bound. Five: classify Bessel processes by recurrence and transience. Six: measure Burkholder–Davis–Gundy ratios, test the Dambis–Dubins–Schwarz increments, and check Itô's formula pathwise.
+
+Part one: motivation. This part covers the deck's first section, three motivation slides.
+
+Motivation one: the chain rule fails for Brownian paths.
+
+For a continuously differentiable path x, f of x t minus f of x zero equals the integral from zero to t of f prime of x s against d x s. For Brownian motion, apply Taylor's formula on a partition: f of B t minus f of B zero equals the sum over i of f prime of B at t i times the increment Delta i B, plus one half the sum over i of f double prime of xi i times Delta i B squared, where xi i is an intermediate point.
+
+Three observations. First, the first sum tends to the integral from zero to t of f prime of B against d B: these are left-point Riemann sums, from class 07.
+
+Second, the second sum does not vanish. Delta B squared is approximately Delta t, so the second sum tends to one half the integral from zero to t of f double prime of B s d s.
+
+Third, the third-order terms vanish: the sum of the absolute values of Delta B cubed is at most the maximum of the absolute value of Delta B times the sum of Delta B squared, and that tends to zero.
+
+The key idea of the slide: Itô's formula is Taylor to second order, with d B squared equal to d t; that is, d X squared equals d of the bracket of X.
+
+Motivation two: what the formula buys. Once Itô's formula is available, five things follow.
+
+First, martingales from partial differential equations: F of the bracket of M and M is a local martingale when the partial derivative of F in r plus one half the second partial derivative of F in x is zero. That gives exponential martingales, and later Feynman–Kac, in unit 12.
+
+Second, identification of Brownian motion: a continuous local martingale with bracket at time t equal to t is a Brownian motion. That is Lévy's theorem.
+
+Third, universality: every continuous local martingale is a Brownian motion run with the clock given by its bracket. That is Dambis–Dubins–Schwarz.
+
+Fourth, moment control: the expectation of the supremum of the absolute value of M to the power p is comparable, up to constants, with the expectation of the bracket of M to the power p over two, for every p greater than zero. That is Burkholder–Davis–Gundy, the workhorse estimate for stochastic differential equations in unit 10.
+
+Fifth, the geometry of Brownian motion: the absolute value of B is a Bessel process; there is recurrence in dimension d at most 2, and transience in dimension d at least 3.
+
+Motivation three: one picture of the time change.
+
+Let M t be the integral from zero to t of sigma s against d W s. It moves fast when the absolute value of sigma is large, and slowly when it is small. Its clock, the bracket of M at time t, equal to the integral from zero to t of sigma s squared d s, measures exactly that.
+
+Two points. First, read M at the times tau u when the clock shows u: beta u equals M at tau u. Second, Dambis–Dubins–Schwarz says that beta is a Brownian motion and that M t equals beta evaluated at the bracket of M at time t.
+
+The figure on the right of the slide plots the bracket of M at time t against t, as an increasing curve from zero to one. Three equally spaced levels u are drawn on the vertical axis, at 0.25, 0.5 and 0.75, and dashed lines run from each level across to the curve and down to the time axis, landing at about 0.39, 0.47 and 0.81. The first and third are labelled tau u one and tau u three. The caption: a schematic clock; equally spaced levels u correspond to unequally spaced real times tau u.
+
+Checklist for part one. You should be able to explain, with the Taylor expansion on a partition, why the second-order term survives for Brownian motion and the third-order terms do not. You should be able to list the five things Itô's formula buys. And you should be able to describe the time change: the clock, the inverse times tau u, and beta u equal to M at tau u.
+
+Part two: Itô's formula. This part covers the deck's second section: the theorem; its proof for p equal to one in two steps; the proof for p at least 2 and the polynomial route; special cases; first computations; space–time harmonic functions; functions defined only on an open set; and Itô's formula in Stratonovich form.
+
+Itô's formula. The theorem, LG Theorem 5.10; KS Theorems 3.3.3 and 3.3.6.
+
+Let X one up to X p be continuous semimartingales, and let F be twice continuously differentiable on p-dimensional space. Then, almost surely, for every t at least zero: F of X t equals F of X zero, plus the sum, for i from 1 to p, of the integral from zero to t of partial i of F at X s against d X i s, plus one half the sum, over i and j from 1 to p, of the integral from zero to t of partial i j of F at X s against d of the bracket of X i and X j at s.
+
+Three remarks. First, F of X is again a continuous semimartingale, and its canonical decomposition is read off directly: the martingale part is the sum over i of the integral of partial i of F at X against d M i, where M i is the martingale part of X i; the finite-variation part is the rest.
+
+Second, the differential shorthand: d F of X equals the gradient of F dotted with d X, plus one half the sum of partial i j of F times d of the bracket of X i and X j.
+
+Third, twice continuously differentiable suffices. For a convex F that is not twice continuously differentiable, for example the absolute value of x, the correction becomes local time, in unit 13.
+
+Proof for p equal to one, step one: Taylor along a subdivision.
+
+Fix t, and increasing subdivisions zero equals t n zero, less than and so on, up to t n p n equals t, with mesh tending to zero. Telescope, and apply Taylor–Lagrange to the function of theta given by F of X at t i plus theta times the increment X at t i plus one minus X at t i. The result: F of X t minus F of X zero equals the sum over i of F prime of X at t i times Delta i X, plus one half the sum over i of f n i times Delta i X squared. Here f n i is F double prime evaluated at X at t i plus c times Delta i X, for some c in the closed interval from zero to one.
+
+Item one, the first sum. By LG Proposition 5.9 with H equal to F prime of X, which is continuous and adapted, the sum over i of F prime of X at t i times Delta i X tends to the integral from zero to t of F prime of X s against d X s, in probability.
+
+Item two, replace f n i by F double prime of X at t i. The supremum over i of the absolute value of f n i minus F double prime of X at t i tends to zero almost surely, by uniform continuity of F double prime on the compact range of the path, and uniform continuity of the path itself. And the sum over i of Delta i X squared converges in probability, by LG Proposition 4.21. So the difference of the two second-order sums tends to zero in probability.
+
+Proof for p equal to one, step two: the second-order sum.
+
+It remains to show, LG 5.16, that the sum over i of F double prime of X at t i times Delta i X squared tends to the integral from zero to t of F double prime of X s against d of the bracket of X at s, in probability.
+
+Item three. Introduce random measures mu n on the interval from zero to t: mu n is the sum over i of Delta i X squared times the point mass at t i. Then the sum is the integral of F double prime of X s against mu n.
+
+Item four. For each r in the countable set D of all subdivision points, mu n of the interval from zero to r tends to the bracket of X at r, in probability, by LG Proposition 4.21.
+
+Item five, diagonal extraction. There is a subsequence along which mu n of the interval from zero to r tends to the bracket of X at r almost surely, for all r in D simultaneously. Then mu n converges weakly to the indicator of the interval from zero to t times d of the bracket of X, almost surely.
+
+Item six. The function sending s to F double prime of X s is continuous and bounded on the interval from zero to t, so weak convergence gives the limit, almost surely along the subsequence.
+
+To conclude: every subsequence has a further subsequence with the same limit, and that implies convergence in probability. Both sides of Itô's formula are continuous in t, so the formula holds almost surely for every t. That ends the proof.
+
+The proof for p at least 2, and the polynomial route.
+
+General p, as in Le Gall. Use the same Taylor expansion of the function of theta given by F of X at t i plus theta times Delta i X, now in p-dimensional space. The first-order terms are handled by Proposition 5.9. The mixed terms, f k l n i times Delta i X k times Delta i X l, are handled by the same random-measure argument, with measures mu n k l built from the products Delta X k times Delta X l. These are signed measures, but of bounded total mass by Cauchy–Schwarz, and they converge to d of the bracket of X k and X l.
+
+The alternative, from the rule file, in the style of Karatzas and Shreve, in four steps.
+
+Step one: the product rule, X Y equals X zero Y zero, plus the integral of X against d Y, plus the integral of Y against d X, plus the bracket of X and Y. It follows by polarising the identity X squared equals X zero squared plus two times the integral of X against d X plus the bracket of X, from class 07.
+
+Step two: by induction, the formula is true for all polynomials.
+
+Step three: localise so that X stays in a compact set K; by Weierstrass, polynomials F n converge to F in the twice-continuously-differentiable norm on K.
+
+Step four: the stochastic dominated convergence theorem, from class 07, passes the formula to the limit.
+
+Special cases. Three of them.
+
+Integration by parts, with F of x and y equal to x y: X t Y t equals X zero Y zero, plus the integral from zero to t of X s against d Y s, plus the integral from zero to t of Y s against d X s, plus the bracket of X and Y at t. With X and Y both equal to a continuous local martingale M: M squared minus the bracket of M equals M zero squared plus two times the integral of M against d M. That is the local martingale of class 06, now identified.
+
+Brownian motion in dimension d, with the bracket of B i and B j equal to delta i j times t, by LG Proposition 4.16: F of B t equals F of B zero, plus the integral from zero to t of the gradient of F at B s dotted with d B s, plus one half the integral from zero to t of the Laplacian of F at B s, d s.
+
+The time-dependent version, with X one t equal to t, X two equal to B, and F once continuously differentiable in time and twice in space: F of t and B t equals F of zero and B zero, plus the integral from zero to t of the partial derivative of F in x at s and B s against d B s, plus the integral from zero to t of the partial derivative in t plus one half the second partial derivative in x, applied to F at s and B s, d s.
+
+First computations. Five of them.
+
+First. d of W t cubed equals three W t squared d W t plus three W t d t. So W cubed minus three times the integral from zero to t of W s d s is a martingale, because the expectation of the integral from zero to t of W to the fourth d s is finite.
+
+Second. Geometric Brownian motion: S t equal to S zero times the exponential of sigma W t plus mu minus one half sigma squared, times t, satisfies d S equals S times mu d t plus sigma d W.
+
+Third. d of the logarithm of X t equals d X t over X t, minus d of the bracket of X at t over two X t squared, for a positive semimartingale; this uses the open-set localisation described below.
+
+Fourth. For a d-dimensional Brownian motion and F harmonic, meaning the Laplacian of F is zero: F of B t equals F of B zero plus the integral of the gradient of F at B dotted with d B, which is a local martingale.
+
+Fifth. The bracket of X, for X equal to the integral of H against d W plus the integral of b d s: d of the bracket of X is H squared d t. The drift never enters.
+
+The key idea of the slide, the recipe: expand F to second order; replace d X i d X j by d of the bracket of X i and X j; and replace d X d t, and d t squared, by zero.
+
+Space–time harmonic functions. For F once continuously differentiable in its first variable and twice in its second, on the half-line times the real line, and a continuous local martingale M, Itô's formula for the pair, bracket of M at t and M t, gives: F of the bracket of M at t and M t equals F of zero and M zero, plus the integral from zero to t of the partial derivative of F in x against d M, plus the integral from zero to t of the partial derivative of F in r plus one half the second partial derivative of F in x, against d of the bracket of M.
+
+So F of the bracket of M and M is a local martingale whenever the partial derivative in r plus one half the second partial derivative in x is zero. That is the backward heat equation. Two families of solutions.
+
+First, x; x squared minus r; x cubed minus three r x; and x to the fourth minus six r x squared plus three r squared. These are the Hermite polynomials, r to the n over two times h n of x over the square root of r.
+
+Second, the exponential of lambda x minus lambda squared over two times r: the generating function of the Hermite family, used in the next frames.
+
+With M equal to W: W to the fourth minus six t W squared plus three t squared is a martingale. Optional stopping at exit times gives the expectation of tau squared for the exit from the interval from minus a to a: it equals five thirds a to the fourth, the value quoted in class 07.
+
+F defined only on an open set; this is Le Gall's "important remark".
+
+Often F is twice continuously differentiable only on an open set U; for example the logarithm of x on the positive half-line, or the absolute value of y to the power two minus d on d-dimensional space minus the origin. Four steps.
+
+Step one. Take an open set V with X zero in V almost surely, and the closure of V contained in U; for example, the points at distance greater than epsilon from the complement of U.
+
+Step two. T V, the infimum of the times t at which X t is not in V, is a stopping time. Choose G twice continuously differentiable on the whole space with G equal to F on the closure of V.
+
+Step three. Itô's formula for G of X stopped at T V, which equals F of X stopped at T V: only derivatives of F on V appear.
+
+Step four. If X almost surely never leaves U, let V increase to U: the formula holds for F of X t in the usual form.
+
+The pitfall on the slide: step four needs "X never leaves U" as a separate fact. For one over the absolute value of B in dimension 3, that fact is LG Exercise 5.33, part 5, from class 06. Applying Itô's formula to the logarithm of the absolute value of B for one-dimensional Brownian motion, which hits zero, gives nonsense.
+
+Itô's formula in Stratonovich form. Recall from class 07 that the Stratonovich integral of Y, circle, d X, equals the Itô integral of Y against d X plus one half the bracket of Y and X. Take Y equal to partial i of F at X. Itô's formula for partial i of F gives that the bracket of partial i of F at X and X i equals the sum over j of the integral of partial i j of F at X against d of the bracket of X j and X i. Hence, for F three times continuously differentiable: F of X t equals F of X zero plus the sum over i of the Stratonovich integral from zero to t of partial i of F at X s, circle, d X i s. That is the ordinary chain rule.
+
+Two remarks. First, the price: F must be three times continuously differentiable, one more derivative, and the integral is not a local martingale. Second, this is why Stratonovich calculus is used on manifolds and for Wong–Zakai limits, Øksendal section 3.3, and Itô calculus for martingale arguments.
+
+Checklist for part two. You should be able to state the multidimensional Itô formula with all its hypotheses, and read off the canonical decomposition of F of X. You should be able to prove the one-dimensional case: Taylor–Lagrange, the first sum by Proposition 5.9, the replacement of the intermediate points, the random measures, the diagonal extraction and weak convergence, and the subsequence argument. You should be able to outline the polynomial route in four steps. You should be able to write the product rule, the Brownian and the time-dependent versions, and the five first computations. You should be able to list the space–time harmonic polynomials and derive the exponential martingale. And you should be able to explain the open-set localisation, and why "never leaves U" must be proved separately.
+
+Part three: stochastic exponentials. This part covers the deck's third section: exponential local martingales, and the stochastic exponential's uniqueness and the martingale question.
+
+Exponential local martingales. The proposition, LG Proposition 5.11.
+
+Let M be a continuous local martingale and lambda a complex number. Then script E of lambda M at time t, defined as the exponential of lambda M t minus lambda squared over two times the bracket of M at t, is a complex continuous local martingale. And script E of lambda M at time t equals e to the lambda M zero, plus lambda times the integral from zero to t of script E of lambda M at s against d M s.
+
+The proof. Apply Itô's formula for a function F of r and x to the pair, the bracket of M at t and M t: F of the bracket of M at t and M t equals F of zero and M zero, plus the integral from zero to t of the partial derivative of F in x against d M s, plus the integral from zero to t of the partial derivative of F in r plus one half the second partial derivative of F in x, against d of the bracket of M at s. The function F of r and x equal to the exponential of lambda x minus lambda squared over two times r solves the equation, partial in r plus one half the second partial in x equals zero, for the real and imaginary parts separately. And its partial derivative in x is lambda times F. That ends the proof.
+
+The stochastic exponential: uniqueness, and the martingale question. Five points.
+
+First, uniqueness, as the rule file puts it: script E of M is the unique solution of Z equals one plus the integral of Z against d M. If Z prime is another solution, Itô's formula gives d of Z prime over script E of M equals zero.
+
+Second, real lambda. Script E of lambda M is positive, so it is a positive local martingale, hence a supermartingale, by LG Proposition 4.7. So the expectation of script E of lambda M at time t is at most one.
+
+Third. It is a true martingale if and only if the expectation of script E of lambda M at time t equals one for all t; that is class 06, in-class exercise 1. Sufficient conditions are Novikov's, the expectation of e to the one half the bracket of M at infinity being finite, and Kazamaki's, both in unit 09.
+
+Fourth, bounded bracket on compacts, for example M equal to lambda W. Then script E of lambda W at time t, equal to e to the lambda W t minus lambda squared t over two, is a martingale, by a direct Gaussian computation.
+
+Fifth, imaginary lambda, equal to i u. The absolute value of script E of i u M at time t is e to the u squared times the bracket of M at t over two. It is bounded on the interval from zero to a whenever the bracket of M at a is bounded. This is the key to Lévy's theorem.
+
+The pitfall on the slide: "Z solves d Z equals Z d M, so Z is a martingale" is false in general. Unit 09 treats strict local martingale densities.
+
+Checklist for part three. You should be able to state and prove Proposition 5.11, naming the backward heat equation. You should be able to prove uniqueness of the solution of Z equals one plus the integral of Z against d M. You should be able to explain why the real stochastic exponential is a supermartingale with mean at most one, and when it is a martingale. And you should be able to say why the imaginary exponential is bounded on compacts when the bracket is.
+
+Part four: Lévy's characterisation. This part covers the deck's fourth section: the theorem, its proof, and its applications.
+
+Lévy's characterisation of Brownian motion. The theorem, LG Theorem 5.12; KS Theorem 3.3.16.
+
+Let X, equal to X one up to X d, be adapted with continuous paths. The following are equivalent. Statement one: X is a d-dimensional F t Brownian motion. Statement two: X one up to X d are continuous local martingales, and the bracket of X i and X j at time t equals delta i j times t.
+
+In particular, a continuous local martingale M is an F t Brownian motion if and only if the bracket of M at time t equals t, if and only if M t squared minus t is a continuous local martingale.
+
+The slide's comment: this is striking. Second-order information, the bracket, together with the martingale property, determines the whole law. Gaussianity and independence of increments are consequences.
+
+The rule file states the theorem with X zero equal to zero, and concludes that X is a d-dimensional F t Brownian motion. The deck allows any X zero, and concludes, in the proof, that X minus X zero is a Brownian motion independent of X zero.
+
+The proof of Lévy's theorem. Statement one implies statement two: that was shown in class 06, LG Proposition 4.16. Now assume statement two, and fix a vector xi in d-dimensional space. Five steps.
+
+Step one. Xi dotted with X, the sum over j of xi j times X j, is a continuous local martingale, and its bracket at time t is the sum over j and k of xi j times xi k times the bracket of X j and X k at t, which equals the squared norm of xi times t.
+
+Step two. By Proposition 5.11, Z t, the exponential of i times xi dotted with X t, plus one half the squared norm of xi times t, is a complex continuous local martingale. Its absolute value is at most e to the squared norm of xi times a over two, on the interval from zero to a. So it is bounded, hence a true martingale, by LG Proposition 4.7, part two.
+
+Step three. So the conditional expectation, given F s, of e to the i xi dotted with X t minus X s, equals e to the minus the squared norm of xi times t minus s, over two. Equivalently, for every A in F s: the expectation of the indicator of A times e to the i xi dotted with X t minus X s equals the probability of A times e to the minus the squared norm of xi times t minus s, over two.
+
+Step four. With A equal to Omega: X t minus X s is normal with mean zero and covariance t minus s times the identity matrix of size d. For A with positive probability, under the conditional probability P A, equal to P of the intersection with A divided by P of A, the increment has the same characteristic function, hence the same law. So X t minus X s is independent of F s.
+
+Step five. Independent Gaussian increments with continuous paths: X minus X zero is a d-dimensional Brownian motion, independent of X zero, adapted, and with increments independent of the filtration. So it is an F t Brownian motion. That ends the proof.
+
+Applications of Lévy's theorem. Four of them.
+
+First. Beta t, the integral from zero to t of the sign of W s against d W s, has bracket at time t equal to the integral from zero to t of the sign of W s squared, d s, which equals t, because W s is nonzero for Lebesgue almost every s, by the zero set of class 05. So beta is a Brownian motion. Yet beta is a functional of W; that is Tanaka's formula, in unit 13.
+
+Second, rotations, KS Problem 3.3.18: Q W for an orthogonal matrix Q; more generally, the integral from zero to t of O s against d B s, with O s a progressive process taking values in the orthogonal matrices.
+
+Third, the radial part. For a d-dimensional Brownian motion started from x different from zero, beta t, the integral from zero to t of B s dotted with d B s, over the absolute value of B s, has bracket at time t equal to the integral from zero to t of the absolute value of B s squared over the absolute value of B s squared, d s, which is t. So it is a Brownian motion: the one that drives the Bessel process, below.
+
+Fourth, correlated Brownian motions, from class 06: rho W one plus the square root of one minus rho squared times W two is a Brownian motion.
+
+The pitfall on the slide: statement two requires the joint bracket condition, the bracket of X i and X j equals delta i j times t. Pairwise Brownian components are not enough; that is worked example 2, KS Exercise 3.3.17.
+
+Checklist for part four. You should be able to state Lévy's characterisation in both forms, the d-dimensional one and the one-dimensional "bracket equals t". You should be able to prove it in five steps, naming where the boundedness of the complex exponential is used and how independence of increments follows from conditional characteristic functions. And you should be able to apply it to the sign integral, to rotations, to the radial part, and to correlated Brownian motions.
+
+Part five: Dambis–Dubins–Schwarz. This part covers the deck's fifth section: the theorem, the lemma that M is constant exactly where its bracket is, the proof, the consequences, and orthogonal martingales.
+
+The theorem, LG Theorem 5.13; KS Theorem 3.4.6. Let M be a continuous local martingale with the bracket of M at infinity equal to infinity, almost surely. Then there is a Brownian motion beta such that, almost surely, M t equals beta evaluated at the bracket of M at t, for all t at least zero.
+
+Four remarks.
+
+First. Beta r equals M at tau r, where tau r is the infimum of the times t at which the bracket of M at t is at least r, as in Le Gall; equivalently, with "strictly greater than r", after the lemma below.
+
+Second. Beta is a Brownian motion for the time-changed filtration, G r equal to F at tau r, not for the original filtration F t. That is LG Remark two.
+
+Third. If the probability that the bracket of M at infinity is finite is positive, the same conclusion holds after enlarging the probability space with an independent Brownian motion. That is LG Remark one, and KS Problem 3.4.7.
+
+Fourth, Knight's theorem, KS Theorem 3.4.13, statement only: for M one up to M d pairwise orthogonal, with the bracket of each M i at infinity equal to infinity, the separately time-changed processes are independent Brownian motions. LG Proposition 5.15 proves the case d equal to 2 with the bracket of M equal to the bracket of N.
+
+The rule file defines the inverse clock with the strict inequality: tau s is the infimum of the times t at which the bracket of M at t is strictly greater than s. The deck follows Le Gall's "at least" version, and notes that the two give the same beta once the lemma is proved.
+
+The lemma, LG Lemma 5.14: M is constant exactly where its bracket is. Almost surely, for every a and b with zero at most a less than b: M t equals M a for all t in the interval from a to b if and only if the bracket of M at b equals the bracket of M at a.
+
+The proof. Fixed a and b suffice, by continuity. The forward direction: sums of squares, LG Theorem 4.9. The backward direction, in four steps.
+
+Step one. N t, equal to M t minus M at the minimum of t and a, has bracket at time t equal to the bracket of M at t minus the bracket of M at the minimum of t and a.
+
+Step two. Let T epsilon be the infimum of the times t at which the bracket of N at t is at least epsilon. Then N stopped at T epsilon is in H two, and the expectation of N squared at the minimum of t and T epsilon equals the expectation of the bracket of N at the minimum of t and T epsilon, which is at most epsilon.
+
+Step three. On the event A, where the bracket of M at b equals the bracket of M at a, which is contained in the event that T epsilon is at least b, and for t in the interval from a to b: the expectation of the indicator of A times N t squared equals the expectation of the indicator of A times N squared at the minimum of t and T epsilon, which is at most epsilon.
+
+Step four. Let epsilon tend to zero: N t is zero almost surely on A. That ends the proof.
+
+The slide's comment: this is what makes the map sending r to M at tau r continuous across the flat stretches of the bracket of M.
+
+The proof of Dambis–Dubins–Schwarz. Assume M zero equals zero, and on the null set where the bracket of M at infinity is finite, set tau r equal to zero. Five steps.
+
+Step one. Tau r is a stopping time. The map sending r to tau r is nondecreasing and left-continuous, with right limits tau r plus, equal to the infimum of the times t at which the bracket of M at t is strictly greater than r.
+
+Step two. Beta r, equal to M at tau r, is adapted to G r, equal to F at tau r, by LG Theorem 3.7. Since the bracket of M at tau r equals the bracket of M at tau r plus, the lemma gives M at tau r equals M at tau r plus. So beta has continuous paths.
+
+Step three. M stopped at tau n, and M stopped at tau n squared minus the bracket of M stopped at tau n, are uniformly integrable martingales, because the bracket of M stopped at tau n, at infinity, equals n; that is LG Theorem 4.13. Optional stopping at tau r at most tau s, for s at most n, gives: the conditional expectation of beta s given G r is beta r; and the conditional expectation of beta s squared minus s given G r is beta r squared minus r.
+
+Step four. Lévy's theorem in dimension one: beta is a G r Brownian motion.
+
+Step five. Tau evaluated at the bracket of M at t is at most t, which is at most tau plus evaluated at the bracket of M at t, and the bracket of M is constant on that interval. By the lemma, M t equals M at tau of the bracket of M at t, which is beta evaluated at the bracket of M at t. That ends the proof.
+
+Consequences of Dambis–Dubins–Schwarz. Four of them.
+
+First, oscillation. On the event where the bracket of M at infinity is infinite, the limit superior of M t as t tends to infinity is plus infinity, and the limit inferior is minus infinity, because Brownian motion hits all levels, class 05. On the event where the bracket of M at infinity is finite, M converges; that is class 06, LG Exercise 4.24.
+
+Second, the law of the iterated logarithm in the intrinsic clock: the limit superior, as t tends to infinity, of M t over the square root of two times the bracket of M at t times the log log of the bracket of M at t, is one, on the event where the bracket of M at infinity is infinite.
+
+Third, distribution-free statements. Anything about the supremum over t up to T of the absolute value of M t, compared with the bracket of M at T, is a statement about Brownian motion up to the random time, the bracket of M at T. That is the reason the Burkholder–Davis–Gundy constants are universal.
+
+Fourth, Gaussian martingales, LG Exercise 4.23 from class 06, have a deterministic bracket, equal to a function f; so M equals beta evaluated at f of t, a deterministically time-changed Brownian motion.
+
+The pitfall on the slide: beta is not adapted to the filtration F t. Claims of the type "beta s is independent of F t" need the time-changed filtration.
+
+Orthogonal martingales give independent time-changed Brownian motions. The proposition, LG Proposition 5.15. Let M and N be continuous local martingales with M zero and N zero equal to zero, the bracket of M equal to the bracket of N, the bracket of M and N equal to zero, and the bracket of M at infinity equal to infinity, almost surely. Then the Dambis–Dubins–Schwarz Brownian motions, beta of M and gamma of N, are independent.
+
+The proof. Both use the same clock tau r. Beta and gamma are G r Brownian motions. M times N is a local martingale, because the bracket of M and N is zero. By LG Proposition 4.15, part five, M stopped at tau n times N stopped at tau n is a uniformly integrable martingale, and optional stopping gives that beta r times gamma r is a G r martingale. So the bracket of beta and gamma is zero. Lévy's theorem in dimension 2: the pair beta and gamma is a planar Brownian motion, so beta and gamma are independent. That ends the proof.
+
+Two remarks. Knight's theorem, KS Theorem 3.4.13, removes the condition that the brackets of M and N are equal: each component gets its own clock. And a use: the real and imaginary parts of f of B, for a planar Brownian motion B and a holomorphic function f; that is conformal invariance, LG chapter 7.
+
+Checklist for part five. You should be able to state the Dambis–Dubins–Schwarz theorem with its hypothesis that the bracket at infinity is infinite, and say for which filtration beta is a Brownian motion. You should be able to prove Lemma 5.14 in four steps. You should be able to prove the theorem in five steps: the inverse clock, continuity of beta through the lemma, optional stopping for beta and beta squared minus r, Lévy, and the identification of M t. You should be able to state the four consequences. And you should be able to prove Proposition 5.15 and state Knight's theorem.
+
+Part six: Burkholder–Davis–Gundy. This part covers the deck's sixth section: the inequalities; the proof of the upper bound for p at least 2; the proof for p between zero and 2; the lower bound and why the maximal function matters; Burkholder–Davis–Gundy in pictures; and moment bounds for stochastic differential equations.
+
+The theorem, LG Theorem 5.16; KS Theorem 3.3.28.
+
+For every p greater than zero there are constants c p and C p, both greater than zero and depending only on p, such that, for every continuous local martingale M with M zero equal to zero and every stopping time T, with M star T defined as the supremum over t up to T of the absolute value of M t: c p times the expectation of the bracket of M at T to the power p over two, is at most the expectation of M star T to the power p, which is at most C p times the expectation of the bracket of M at T to the power p over two.
+
+Four remarks.
+
+First, both sides are finite, or both are infinite; that is Le Gall's remark.
+
+Second, for p equal to 2: the expectation of the bracket of M at T is at most the expectation of M star T squared, which is at most four times the expectation of the bracket of M at T. That is the isometry plus Doob.
+
+Third. Le Gall proves the upper bound for all p, and refers to Revuz and Yor for the lower one, except for p at least 4, which is LG Exercise 4.26, part 4. Karatzas and Shreve prove both: KS Proposition 3.3.26 for m greater than one half, then Lenglart's inequality for small m.
+
+Fourth, the corollary, LG Corollary 5.17: if the expectation of the square root of the bracket of M at infinity is finite, then M is a uniformly integrable martingale. This is the case p equal to 1: M star infinity is integrable, and it dominates M.
+
+The rule file writes the constants as zero less than c p at most C p, less than infinity.
+
+Proof of the upper bound, p at least 2.
+
+Reduce to T equal to infinity, by replacing M with M stopped at T, and to M bounded, by stopping at T n, the first time the absolute value of M equals n, then letting n tend to infinity. Four steps.
+
+Step one. Itô's formula for the absolute value of x to the power p, which is twice continuously differentiable for p at least 2: the absolute value of M t to the p equals the integral from zero to t of p times the absolute value of M s to the p minus 1, times the sign of M s, against d M s, plus one half the integral from zero to t of p times p minus 1, times the absolute value of M s to the p minus 2, against d of the bracket of M at s.
+
+Step two. M is bounded, so the stochastic integral is in H two and has mean zero. Hence the expectation of the absolute value of M t to the p equals p times p minus 1 over two, times the expectation of the integral from zero to t of the absolute value of M s to the p minus 2 against d of the bracket of M. And this is at most p times p minus 1 over two, times the expectation of M star t to the p minus 2, times the bracket of M at t.
+
+Step three. Hölder's inequality with exponents p over p minus 2, and p over 2: this is at most p times p minus 1 over two, times the expectation of M star t to the p, raised to the power p minus 2 over p, times the expectation of the bracket of M at t to the p over two, raised to the power 2 over p.
+
+Step four. Doob's inequality in L p: the expectation of M star t to the p is at most p over p minus 1, to the power p, times the expectation of the absolute value of M t to the p. Combine and solve for the expectation of M star t to the p. The result is: the expectation of M star t to the p is at most p over p minus 1 to the power p squared over two, times p times p minus 1 over two to the power p over two, times the expectation of the bracket of M at t to the power p over two. That ends the proof.
+
+Why the exponent is p squared over two. The slide spells out the "combine and solve" step: dividing by the expectation of M star t to the p, to the power p minus 2 over p, and then raising to the power p over two, turns Doob's factor p over p minus 1 to the power p into p over p minus 1 to the power p squared over two. Le Gall's own display prints this exponent as p; carrying out the step gives p squared over two. For p equal to 4 the constant is four thirds to the eighth times 6 squared, which is six times four thirds to the fourth, squared: the constant 359.6 of worked example 4.
+
+Proof of the upper bound, for p strictly between zero and 2, following Le Gall.
+
+M is bounded, so M is in H two, and the expectation of M T squared equals the expectation of the bracket of M at T, for every stopping time T. Three steps.
+
+Step one, domination. For x greater than zero, let T x be the infimum of the times t at which M t squared is at least x, and let T be a bounded stopping time. Then the probability that M star T squared is at least x equals the probability that T x is at most T. That is at most one over x times the expectation of M squared at the minimum of T x and T, which equals one over x times the expectation of the bracket of M at the minimum of T x and T, which is at most one over x times the expectation of the bracket of M at T.
+
+Step two, truncate the clock. Let S x be the infimum of the times t at which the bracket of M at t is at least x. The event that M star t squared is at least x is contained in the union of two events: that M star at the minimum of S x and t, squared, is at least x; and that S x is at most t. So the probability that M star t squared is at least x is at most one over x times the expectation of the minimum of the bracket of M at t and x, plus the probability that the bracket of M at t is at least x. And that equals one over x times the expectation of the bracket of M at t times the indicator that it is less than x, plus two times the probability that the bracket of M at t is at least x.
+
+Step three, integrate against q times x to the q minus 1, d x, with q equal to p over two, a number strictly between zero and one. The left side gives the expectation of M star t to the power two q. The last term gives two times the expectation of the bracket of M at t to the power q. And the middle term gives the expectation of the bracket of M at t times the integral, from the bracket of M at t to infinity, of q x to the q minus 2, d x; that equals q over one minus q, times the expectation of the bracket of M at t to the power q.
+
+The result, as in Le Gall: the expectation of M star t to the power two q is at most two plus q over one minus q, times the expectation of the bracket of M at t to the power q. Let t tend to infinity. That ends the proof.
+
+The slide's remark: step two is Lenglart's inequality, KS Remark 1.4.17 and class 06, in disguise.
+
+The rule file describes the case p less than 2 through Lenglart's domination inequality, or a good-lambda argument. The deck gives Le Gall's direct argument above and identifies its step two as Lenglart's inequality.
+
+The lower bound, and why the maximal function matters. Three points about the lower bound.
+
+First, p equal to 2: the expectation of the bracket of M at T equals the expectation of M T squared, which is at most the expectation of M star T squared.
+
+Second, p at least 4, LG Exercise 4.26, part 4. Start from: the expectation of the bracket of M at infinity to the power q plus one is at most q plus one times the expectation of the bracket of M at infinity to the power q, times M infinity squared. With Hölder, this gives: the expectation of the bracket of M at infinity to the power p is at most p to the p times the expectation of the absolute value of M infinity to the power two p, for p at least 2, that is, exponent two p at least 4. And the absolute value of M infinity is at most M star infinity.
+
+Third, general p: KS Proposition 3.3.26 and Theorem 3.3.28. Itô's formula is applied to quantities weighted by powers of epsilon plus the bracket of M, then Lenglart's inequality is used for p less than one.
+
+Why M star and not the absolute value of M T. For p at least one, Doob turns the expectation of the absolute value of M T to the p into the expectation of M star to the p, up to constants, when M stopped at T is a uniformly integrable martingale. For p less than one, or for local martingales, the expectation of the absolute value of M T to the p can be much smaller. For example, W stopped at the minimum of T 1 and T minus n, the hitting times of 1 and of minus n, has the absolute value of M T at most n, but the probability that M star is at least 1 is one. The rule file's pitfall: Burkholder–Davis–Gundy with the terminal value on the left fails for p less than one.
+
+Burkholder–Davis–Gundy in pictures: what is universal.
+
+By Dambis–Dubins–Schwarz, M star T equals the supremum over u up to the bracket of M at T of the absolute value of beta u. So Burkholder–Davis–Gundy compares two things: the running maximum of a Brownian motion up to a random time tau, equal to the bracket of M at T; and the square root of tau. And it does so for any random time tau that is a stopping time in the time-changed filtration. The constants cannot depend on M.
+
+The example: a deterministic tau equal to one. The expectation of the supremum over u up to one of the absolute value of beta u is the square root of pi over two, approximately 1.2533. In the Burkholder–Davis–Gundy run of d08.py, this was computed as the p equal to 1 ratio for M equal to W: 1.236, biased low by the grid.
+
+The figure on the right of the slide is a schematic Brownian path beta in the intrinsic clock u, run up to the bracket of M at T, which is marked by a dashed vertical line. A dotted horizontal line marks the path's maximum, labelled M star T.
+
+Burkholder–Davis–Gundy at work: moment bounds for solutions of stochastic differential equations, a preview of unit 10.
+
+Let X t equal x, plus the integral from zero to t of b of X s d s, plus the integral from zero to t of sigma of X s against d W s, where the absolute values of b and sigma have linear growth, at most K times one plus the absolute value of x; and let p be at least 2. Then the expectation of the supremum over s up to t of the absolute value of X s to the p is at most three to the p minus 1, times the sum of three terms: the absolute value of x to the p; the expectation of the integral from zero to t of the absolute value of b of X s d s, to the power p; and C p times the expectation of the integral from zero to t of sigma of X s squared d s, to the power p over two.
+
+Three steps follow. First, Burkholder–Davis–Gundy converts the martingale term into a bracket term; Hölder then gives a bound by a constant C times one plus the integral from zero to t of the expectation of the supremum over r up to s of the absolute value of X r to the p, d s. Second, Gronwall's lemma closes the bound: the expectation of the supremum over s up to T of the absolute value of X s to the p is at most C T times one plus the absolute value of x to the p. Third, the same structure for the difference of two solutions gives pathwise uniqueness and Picard convergence, LG section 8.2.
+
+The key idea of the slide: Burkholder–Davis–Gundy is used far more often as an upper bound on the supremum of the absolute value of M than as a two-sided comparison, which is why Le Gall proves only that half.
+
+Checklist for part six. You should be able to state the Burkholder–Davis–Gundy inequalities with all hypotheses, the case p equal to 2 with the constants 1 and 4, and Corollary 5.17. You should be able to prove the upper bound for p at least 2: localise, Itô for the p-th power, mean zero, Hölder, Doob, and solve. You should be able to prove the upper bound for p less than 2: domination, truncation of the clock, and integration against q x to the q minus 1, with the constant two plus q over one minus q. You should be able to explain why the maximal function, not the terminal value, must appear. And you should be able to explain the universality of the constants through Dambis–Dubins–Schwarz, and sketch the moment bound for stochastic differential equations.
+
+Part seven: Bessel processes. This part covers the deck's seventh section: the radial part of Brownian motion, and recurrence and transience.
+
+The radial part of Brownian motion. Let B be a d-dimensional Brownian motion from x different from zero, with d at least 2, and let R be the absolute value of B. This is KS Definition 3.3.19 and LG Exercise 5.33. Three steps.
+
+Step one. Itô's formula for the absolute value of y squared: the absolute value of B t squared equals the absolute value of x squared, plus two times the integral from zero to t of B s dotted with d B s, plus d times t. LG Exercise 5.33, part 3, writes the integral as two times the integral of the absolute value of B s against d beta s.
+
+Step two. Beta t, the integral from zero to t of B s dotted with d B s, over the absolute value of B s, is a Brownian motion, by Lévy, since its bracket at time t is t.
+
+Step three. B does not hit zero for d at least 2; that is KS Proposition 3.3.22 and LG Exercise 5.33, part 5. So Itô's formula applies on the open set, d-dimensional space minus the origin, to the absolute value of y: R t equals the absolute value of x, plus beta t, plus d minus 1 over two, times the integral from zero to t of d s over R s. That is LG Exercise 5.33, part 6.
+
+R is the Bessel process of dimension d. Its law depends on x only through the absolute value of x, by rotation invariance, KS equation 3.15. The squared Bessel process Z, equal to R squared, satisfies d Z equals two times the square root of Z d beta, plus d times d t; it is written BESQ d, and Yamada–Watanabe applies to it, in unit 10.
+
+Recurrence and transience. Let f of a be the logarithm of a in dimension 2, and a to the power two minus d in dimension d at least 3. Then f of the absolute value of y is harmonic off the origin. So f of R at the minimum of t, T epsilon and S R is a bounded martingale, where T epsilon and S R are the hitting times of the spheres of radius epsilon and radius R. Optional stopping, LG Exercise 5.33, part 5, gives: the probability, starting from x, that T epsilon is less than S R, equals f of R minus f of the absolute value of x, over f of R minus f of epsilon.
+
+Three cases.
+
+Dimension 2. Let epsilon tend to zero: the probability tends to zero, so points are polar. Let R tend to infinity: the probability tends to one, so every disc is hit. Brownian motion is neighbourhood recurrent.
+
+Dimension at least 3. Let R tend to infinity: the probability, starting from x, that T epsilon is finite is epsilon over the absolute value of x, to the power d minus 2, which is less than one. And the absolute value of B t tends to infinity almost surely, since the absolute value of B to the power two minus d is a nonnegative supermartingale, LG Exercise 5.33, part 7. Brownian motion is transient.
+
+Dimension 1: recurrent, every point is hit, from class 05.
+
+The key idea of the slide: recurrence versus transience is decided by whether the radial harmonic function f is bounded at infinity.
+
+Checklist for part seven. You should be able to derive the Bessel equation, R t equals the absolute value of x plus beta t plus d minus 1 over two times the integral of d s over R s, naming where Lévy's theorem and the non-hitting of the origin are used. You should be able to write the squared Bessel equation. And you should be able to derive the exit probability from an annulus and classify recurrence and transience in dimensions 1, 2, and 3 and above.
+
+Part eight: worked examples. This part covers the deck's eighth section: five worked examples, each with its source, the problem, every step, the answer, and the interpretation.
+
+Worked example 1: Le Gall, Exercise 5.26, parts 1 to 2. The problem.
+
+The source: Le Gall, Exercise 5.26, printed pages 141 to 142, PDF pages 153 to 154; there is no solution in the book.
+
+The statement, quoted: "1. Let B be a one-dimensional" F t "Brownian motion with" B zero equal to zero. "Let f be a twice continuously differentiable function on" the real line, "and let g be a continuous function on" the real line. "Verify that the process" X t, equal to f of B t times the exponential of minus the integral from zero to t of g of B s d s, "is a semimartingale, and give its decomposition as the sum of a continuous local martingale and a finite variation process. 2. Prove that X is a continuous local martingale if and only if the function f satisfies the differential equation" f double prime equals two g f.
+
+The slide's note: the sign in the exponent is reconstructed from part 2, which requires it; the extracted text lost the minus sign.
+
+The method: the product rule for f of B t times E t, where E t is the exponential of minus the integral from zero to t of g of B s d s. E is of finite variation, so there is no bracket term.
+
+Worked example 1: the solution and the interpretation. Three steps.
+
+Step one. Itô's formula: f of B t equals f of zero, plus the integral from zero to t of f prime of B against d B, plus one half the integral from zero to t of f double prime of B d s. E is of finite variation, with d E t equal to minus g of B t times E t d t, so the bracket of f of B and E is zero.
+
+Step two, the product rule. X t equals f of zero, plus the integral from zero to t of E s times f prime of B s against d B s, which is the local martingale part, plus the integral from zero to t of E s times one half f double prime of B s minus g of B s times f of B s, d s, which is the finite-variation part.
+
+Step three. X is a local martingale if and only if the finite-variation part vanishes identically, by uniqueness of the decomposition, class 06. That holds if and only if one half f double prime of B s equals g of B s times f of B s for almost every s, almost surely. Since B visits every open set and both sides are continuous, this holds if and only if f double prime equals two g f on the whole real line.
+
+The interpretation. This is Feynman–Kac in embryo: the potential g "kills" the process at rate g, and f solves the stationary Schrödinger-type equation one half f double prime minus g f equals zero. Part 3 of the exercise turns it into the formula: the expectation of the exponential of minus the integral from zero to T a of g of B s d s equals one over f one of a. That is unit 12.
+
+Worked example 2: Karatzas and Shreve, Exercise 3.3.17. The problem.
+
+The source: Karatzas and Shreve, Exercise 3.3.17, printed page 158, PDF page 181. The statement was checked on the rendered page; no solution in KS section 3.8 was checked.
+
+The statement, quoted: "Let" W t, equal to the triple W t one, W t two, W t three, "be a three-dimensional Brownian motion starting at the origin, and define" X as the product, for i from 1 to 3, of the sign of W t i; M t one equal to W t one; M t two equal to W t two; "and" M t three equal to X times W t three. "Show that each of the pairs" M one and M two, M one and M three, "and" M two and M three "is a two-dimensional Brownian motion, but" the triple M one, M two, M three "is not a three-dimensional Brownian motion. Explain why this does not provide a counterexample to Theorem 3.16, i.e., a three-dimensional process which is not a Brownian motion but which has components in" the class of continuous local martingales "and satisfies (3.11)."
+
+The slide's note: M three at time t equals the sign of W t one times the sign of W t two times the absolute value of W t three. It is a product, not a stochastic integral.
+
+Worked example 2: what can be shown. Three points.
+
+First, not a three-dimensional Brownian motion. The product M one t times M two t times M three t equals the absolute value of W t one times the absolute value of W t two times the absolute value of W t three, which is nonnegative; while for a three-dimensional Brownian motion the product of the coordinates is negative with probability one half.
+
+Second, the pairs at a fixed time. Given W t one, the variable sign of W t two times the absolute value of W t three is normal with mean zero and variance t, and independent of W t one; multiplying by the sign of W t one keeps it so. So the pair M one t and M three t is normal with mean zero and covariance t times the two by two identity. The same holds for M two and M three.
+
+Third, why there is no contradiction. M three is not a continuous local martingale jointly with the others. In fact its paths jump, by minus or plus two times the absolute value of W three, whenever W one or W two crosses zero while W three is not zero. So it is not even continuous, and Lévy's theorem does not apply.
+
+A caveat, flagged on the slide: point three also shows that the pairs involving M three cannot be Brownian motions as processes, because their paths are discontinuous. Only the fixed-time, one-dimensional marginal statement in point two is verified here.
+
+The lesson. Lévy needs every component to be a continuous local martingale in one filtration, and the full bracket matrix. Gaussian marginals, even pairwise, prove nothing.
+
+Worked example 3: the Bessel equation and exit probabilities.
+
+The source: Le Gall, Exercise 5.33, questions 2, 3, 5 and 6, printed page 148, PDF page 160; and KS section 3.3.C.
+
+The problem. For a three-dimensional Brownian motion from a point x with the absolute value of x equal to one: part a, the equation of R, the absolute value of B; part b, the probability that T one half is less than S 2; part c, the probability that T one half is finite. Here T one half is the hitting time of the sphere of radius one half, and S 2 that of the sphere of radius 2.
+
+The solution.
+
+Part a. R t equals one, plus beta t, plus the integral from zero to t of d s over R s. This is the Bessel process of dimension 3, where d minus 1 over two equals one.
+
+Part b. Take f of a equal to one over a. The probability that T one half is less than S 2 is f of 2 minus f of 1, over f of 2 minus f of one half. That is one half minus one, over one half minus two, which is one third.
+
+Part c. Let S R tend to infinity: the probability that T one half is finite is one over, one over one half, times one; that is one half, which equals epsilon over the absolute value of x, to the power d minus 2.
+
+The interpretation. The drift, d minus 1 over two R, pushes R away from zero, strongly near zero: strongly enough in dimension at least 2 to avoid the origin, and in dimension at least 3 to escape to infinity. Lab 06's one over the absolute value of B, which is one over R, is a function of this process.
+
+Worked example 4, from the rule file's self-check question 5: Burkholder–Davis–Gundy for p equal to 4.
+
+The problem. For a continuous local martingale with M zero equal to zero, prove that the expectation of M star infinity to the fourth is at most C times the expectation of the bracket of M at infinity squared, with an explicit C.
+
+The steps, for bounded M, then localise. Four steps.
+
+Step one. Itô's formula for x to the fourth: M t to the fourth equals four times the integral of M cubed against d M, plus six times the integral of M squared against d of the bracket of M. The stochastic integral has mean zero. So the expectation of M infinity to the fourth equals six times the expectation of the integral of M s squared against d of the bracket of M at s.
+
+Step two. That is at most six times the expectation of M star infinity squared times the bracket of M at infinity, which, by Cauchy–Schwarz, is at most six times the square root of the expectation of M star infinity to the fourth, times the square root of the expectation of the bracket of M at infinity squared.
+
+Step three. Doob in L four: the expectation of M star to the fourth is at most four thirds to the fourth times the expectation of M infinity to the fourth, which is at most four thirds to the fourth times six, times the square root of the expectation of M star to the fourth, times the square root of the expectation of the bracket of M squared.
+
+Step four. Divide and square: the expectation of M star infinity to the fourth is at most six times four thirds to the fourth, squared, times the expectation of the bracket of M at infinity squared. That constant is approximately 359.6.
+
+The slide adds that this is the general formula with p equal to 4: four thirds to the eighth times 6 squared, equal to 359.6. The exponent on four thirds is p squared over two, which is 8.
+
+The computed ratios R 4, from d08.py: 5.76 for W; 6.38 for the integral of one plus one half the sine of W, against d W; 0.64 for W stopped at tau; and 12.6 for the integral of W against d W. All are an order of magnitude below the proof's constant.
+
+Worked example 5: the Laplace transform of a passage time through the stochastic exponential of lambda W.
+
+The problem, from the rule file's self-check question 2. Show that script E of lambda W is a martingale, and compute the expectation of e to the minus mu tau a, where tau a is the infimum of the times t at which W t equals a, with a and mu greater than zero.
+
+The steps. Three of them.
+
+Step one. The expectation of script E of lambda W at time t equals e to the minus lambda squared t over two times the expectation of e to the lambda W t, which is one, for every t. So it is a positive local martingale with constant mean, hence a martingale; that is class 06, in-class exercise 1.
+
+Step two. For lambda greater than zero, script E of lambda W stopped at tau a is at most e to the lambda a, so it is bounded, and uniformly integrable. On the event that tau a is infinite, which is null, there is nothing to check.
+
+Step three, optional stopping: one equals the expectation of the exponential of lambda a minus lambda squared over two times tau a. With lambda equal to the square root of two mu: the expectation of e to the minus mu tau a equals e to the minus a times the square root of two mu.
+
+The interpretation. This agrees with class 03, LG application c, and with class 05, the density of tau a. Here the martingale property of the stochastic exponential came from an explicit Gaussian computation; for a general M this is exactly what Novikov's criterion replaces.
+
+Checklist for part eight. You should be able to decompose f of B times the exponential of minus the integral of g of B, and derive the condition f double prime equals two g f. You should be able to explain why the triple in KS Exercise 3.3.17 is not a Brownian motion, and why that is no counterexample to Lévy. You should be able to compute the exit probabilities one third and one half for the three-dimensional Bessel process. You should be able to prove Burkholder–Davis–Gundy for p equal to 4 with the constant 359.6. And you should be able to derive the Laplace transform e to the minus a times the square root of two mu.
+
+Part nine: computation. This part covers the deck's ninth section, three code slides. The code is never read aloud. Each routine is described by its inputs, its order of operations, and the trap that breaks it.
+
+Routine one: Itô's formula as a pathwise identity.
+
+The setup: seed 8; n equal to two to the fourteen fine steps; P equal to 2000 paths; horizon T equal to 1, so the step d t is T over n.
+
+The order of operations. First, draw the Brownian increments, the square root of d t times standard normals, and build W by cumulative sums with a zero prepended. Second, compute sigma at each left point as one plus one half the sine of W. Third, build X by cumulative sums of sigma times the Brownian increment plus W times d t, so that d X equals sigma of W d W plus W d t. Fourth, build A, the bracket of X, by cumulative sums of sigma squared times d t. Fifth, take f equal to the sine, with first derivative the cosine and second derivative minus the sine.
+
+Then, for k from 6 to 14, on the same paths but coarser grids: subsample X and A every two to the fourteen minus k steps. Form the residual E: f of X at the end, minus f of X at the start, minus the sum of f prime of X at the left points times the increments of X, minus one half the sum of f double prime of X at the left points times the increments of A. Print two to the k and the root mean square of E. The target slope is minus one half.
+
+The slide's remark: using the true increments of the bracket of X, not the sum of the squared increments of X, makes the residual the sum of the quadratic-variation error and the Taylor remainder.
+
+The rule file's code pattern differs. It uses seed 23, 20,000 paths, T equal to 1, and n equal to 32, 64, 128, 256 and 512. It simulates X by an Euler scheme for d X equal to sigma of X d W, with sigma of x equal to one plus one half the sine of x, so with no drift; it takes f equal to the cosine; and it uses the realised squared increments of X as the bracket. With the realised sum, the residual is a pure Taylor remainder; using the sum of sigma squared d t adds the quadratic-variation error, of the same order. The expected L two residual decays like n to the minus one half. The deck's numbers come from the deck's own routine, with seed 8.
+
+Routine two: Burkholder–Davis–Gundy ratios with a delta-method standard error.
+
+The routine, called BDG ratio, takes paired samples of M star T and of the bracket of M at T, and the power p. It returns R p, the mean of M star T to the p divided by the mean of the bracket of M at T to the p over two, and its standard error.
+
+The order of operations. Form a, the maximum to the power p, and b, the bracket to the power p over two. Compute R as the mean of a over the mean of b. Compute the influence function g, equal to a over the mean of b, minus R times b over the mean of b. Return R, and the sample standard deviation of g, with the unbiased divisor, over the square root of the number of samples. This is the delta method for a ratio of means of paired samples.
+
+Then the stopped example, M equal to W stopped at tau, the first time the absolute value of W reaches 0.5, frozen at the first grid hit. Flag the grid points where the absolute value of W is at least 0.5. For each path, find the index of the first flagged point, or n if there is none. Build, for each path, the index sequence equal to the minimum of the grid index and that first index, and read W along it: that is the stopped path. The stopped bracket is the minimum of the first index and n, times d t.
+
+Two remarks from the slide. M star from a grid underestimates the true maximum, as in class 05, so R p is biased low, by an amount of order the square root of d t. And pairing numerator and denominator on the same paths is what makes the delta-method standard error small.
+
+Routine three: Dambis–Dubins–Schwarz by inverting the clock.
+
+The inputs: a clock step delta equal to 0.0025, and the clock levels u from zero to 0.25 in steps of delta. Build M by cumulative sums of sigma times the Brownian increment, and A, the bracket of M, by cumulative sums of sigma squared d t.
+
+Then, path by path: find, for each level u, the first grid index at which A exceeds u, by a sorted search with ties sent to the right, capped at n. This is T of u, the infimum of the times t at which the bracket of M at t is strictly greater than u. Read M at those indices: that is beta u, M at T of u. Take the differences of beta across consecutive levels and divide by the square root of delta; these should be independent standard normals. Finally, pool them across paths.
+
+Two remarks from the slide. First, one plus one half the sine of W, squared, is at least one quarter; so the bracket of M at time 1 is at least 0.25 on every path, and T of u is at most 1 for u up to 0.25. There is no extrapolation. Second, the test: a Kolmogorov–Smirnov test against the standard normal, and the lag-one autocorrelation within plus or minus three over the square root of N.
+
+Checklist for part nine. You should be able to describe the pathwise Itô check, why it reuses the same paths on coarser grids, and what the residual measures when the true bracket is used. You should be able to describe the delta-method ratio estimator and the grid-stopping construction. And you should be able to describe the clock inversion, and why the lower bound on sigma squared guarantees no extrapolation.
+
+Part ten: numerical verification. This part covers the deck's tenth section, four slides: from theorem to test, the Burkholder–Davis–Gundy results, the results for Itô, Dambis–Dubins–Schwarz and Lévy, and the threats.
+
+From theorem to test. The slide is a table with three columns: the theorem, the estimator, and the test or target, from Lab 08. Six rows.
+
+Row one. Theorem: Itô's formula. Estimator: the L two norm of the residual E n, on grids. Target: a slope of minus 0.5, plus or minus 0.1, in n.
+
+Row two. Theorem: Burkholder–Davis–Gundy, p equal to 2. Estimator: R 2, the sample mean of M star squared over the sample mean of the bracket of M at T. Target: one minus 3 standard errors, at most R 2, at most four plus 3 standard errors.
+
+Row three. Theorem: Burkholder–Davis–Gundy, p equal to 4. Estimator: R 4. Target: at most six times four thirds to the fourth, squared, approximately 359.6.
+
+Row four. Theorem: Burkholder–Davis–Gundy, p less than 2. Estimators: R 0.5 and R 1. Target: reported, with the spread across examples.
+
+Row five. Theorem: Dambis–Dubins–Schwarz. Estimator: the normalised increments of M at T of u. Target: a Kolmogorov–Smirnov p-value above 0.01, and the absolute lag-one autocorrelation at most three over the square root of N.
+
+Row six. Theorem: Lévy. Estimator: beta one, the integral from zero to one of the sign of W against d W. Target: a Kolmogorov–Smirnov p-value above 0.01 against the standard normal.
+
+The slide's caveat: the deck's runs use smaller grids than the lab, n equal to two to the ten and 40,000 paths for Burkholder–Davis–Gundy. The numbers below are illustrations, not the lab's pass or fail runs.
+
+The results for Burkholder–Davis–Gundy: R p with its delta-method standard error, from d08.py, with seed 8, n equal to two to the ten, 40,000 paths, and T equal to 1. The slide's table has four rows, one per martingale, and four columns, p equal to 0.5, 1, 2 and 4. Each value is followed by its standard error.
+
+M equal to W: 1.090, standard error 0.001; 1.236, standard error 0.003; 1.792, standard error 0.008; and 5.763, standard error 0.064.
+
+M equal to the integral of one plus one half the sine of W, against d W: 1.089, standard error 0.001; 1.229, standard error 0.003; 1.779, standard error 0.009; and 6.375, standard error 0.094.
+
+M equal to W stopped at tau, the first time the absolute value of W equals 0.5: 1.056, standard error 0.001; 1.076, standard error 0.002; 1.010, standard error 0.004; and 0.639, standard error 0.005.
+
+M equal to the integral of W against d W: 1.074, standard error 0.001; 1.205, standard error 0.003; 1.949, standard error 0.018; and 12.622, standard error 0.518.
+
+Three conclusions. First, R 2 lies between 1 and 4 for all four, as Doob and the isometry require. Second, for M equal to W, R 1 is the expectation of the supremum over t up to one of the absolute value of W t, whose exact value is the square root of pi over two, approximately 1.2533, slightly underestimated on a grid; and R 2 is the expectation of the supremum of the absolute value of W, squared. Third, the ratios stay bounded above and below for every p, but the spread grows with p: from 1.06 to 1.09 at p equal to 0.5, and from 0.64 to 12.6 at p equal to 4. Burkholder–Davis–Gundy asserts bounded ratios, not equal ones. W stopped at tau is bounded by 0.5, so its R 4 below 1 is allowed, since c p can be less than 1.
+
+The results for Itô, Dambis–Dubins–Schwarz and Lévy.
+
+The Itô residual, with 2000 paths, a fine grid of two to the fourteen steps, subsampled: the L two norm of E n, from n equal to 64 to n equal to 16384. For X equal to W: with f equal to x cubed, from 0.3816 to 0.0241, slope minus 0.501; with f equal to the sine, from 0.0465 to 0.0030, slope minus 0.493. For X equal to the integral of one plus one half the sine of W against d W, plus the integral of W d s: with x cubed, from 0.982 to 0.054, slope minus 0.524; with the sine, from 0.067 to 0.0044, slope minus 0.488.
+
+Dambis–Dubins–Schwarz, for M equal to the integral of one plus one half the sine of W against d W: N equal to 200,000 pooled increments; mean 0.0010; variance 0.9970; Kolmogorov–Smirnov statistic D equal to 0.0012, with p-value 0.920; and pooled lag-one correlation minus 0.0036, against the bound three over the square root of N, which is 0.0067.
+
+Lévy, for beta equal to the integral of the sign of W against d W, with 20,000 paths and n equal to two to the twelve: mean minus 0.0008; variance 1.0043; Kolmogorov–Smirnov p-value 0.874. The correlation of beta one with W one is minus 0.002, but the correlation of beta one with the absolute value of W one is 0.83.
+
+The key idea of the slide: beta passes every Gaussian test although it is a deterministic functional of W. It is uncorrelated with W one, but strongly dependent on the absolute value of W, through local time, in unit 13.
+
+The threats. Five of them.
+
+Grid maxima underestimate M star by an amount of order the square root of d t. This biases R p down, more for large p.
+
+Grid stopping, for W stopped at tau, detects tau late, so both M star and the bracket of M at tau are biased.
+
+Heavy tails at large p. R 4 involves fourth powers of maxima and squares of brackets, so the standard errors grow quickly, and for the integral of W against d W even more.
+
+Clock inversion. T of u on a grid is quantised to multiples of d t, so the increments of beta over clock steps delta must satisfy: delta much larger than the maximum of sigma squared times d t.
+
+Universality claims from four examples are illustrations, not tests: the Burkholder–Davis–Gundy constants are suprema over all martingales.
+
+Checklist for part ten. You should be able to match each theorem to its estimator and its target. You should be able to recall the Burkholder–Davis–Gundy table's pattern: R 2 between 1 and 4, spread growing with p, and R 4 for the stopped Brownian motion below 1. You should be able to recall the Itô slopes near minus 0.5, the Dambis–Dubins–Schwarz test results, and the Lévy correlations minus 0.002 and 0.83. And you should be able to name the five threats.
+
+Part eleven: pitfalls. This part covers the deck's eleventh section, four pitfall slides. The support part on pitfalls, near the end, repeats them in the "error and correction" form together with the rule file's list.
+
+Pitfall one: missing cross terms, and the wrong bracket. Three points. First, for correlated components, d F of X contains the terms partial i j of F times d of the bracket of X i and X j, for i different from j. Example: X equal to W one, and Y equal to rho W one plus the square root of one minus rho squared times W two. Then d of X Y equals X d Y plus Y d X plus rho d t. Second, the bracket of a semimartingale is that of its martingale part: drift terms never enter d of the bracket of X. Third, for a time-dependent F of t and X t, the term partial t of F d t appears, but there is no term in d of the bracket of t and X, because t is of finite variation.
+
+Pitfall two: functions with singularities. Three points. First, the logarithm of the absolute value of B for planar Brownian motion is fine, because Brownian motion avoids zero; for one-dimensional Brownian motion, the logarithm of the absolute value of W is not even finite at the zeros. Second, the absolute value of x, and the positive part of x minus K, are not twice continuously differentiable. Naive Itô gives d of the absolute value of W equals the sign of W d W, missing the local-time term d L zero. The expectation of the absolute value of W t, equal to the square root of two t over pi, which is not zero, shows that the naive formula is wrong; that is Tanaka, unit 13. Third, always: localise before the singularity, then argue that the process never reaches it; or use the generalised formula.
+
+The slide's warning: Itô's formula holds for F twice continuously differentiable on an open set the process never leaves. "Almost surely never hits" must be proved separately.
+
+Pitfall three: the stochastic exponential and Dambis–Dubins–Schwarz without their hypotheses. Four points. First, script E of M solves d Z equals Z d M but may be a strict local martingale; check that its expectation at time t is one, or check Novikov. Second, Dambis–Dubins–Schwarz with a positive probability that the bracket of M at infinity is finite: beta r is defined only for r less than the bracket of M at infinity, and extending it to all r needs an independent Brownian motion on an enlarged space. Third, the Dambis–Dubins–Schwarz Brownian motion is adapted to F at tau r, not to F t. Fourth, Lévy's theorem needs the processes to be local martingales in the given filtration. A bracket at time t equal to t alone, for a process that is a local martingale only in a smaller filtration, gives a Brownian motion in that smaller filtration.
+
+Pitfall four: misuses of Burkholder–Davis–Gundy. Four points. First, the terminal value instead of the maximum for p less than 1, as in the rule file: false in general. Second, Burkholder–Davis–Gundy for càdlàg martingales holds with the square bracket of M, not the angle bracket, and with different constants; that is unit 14. Third, the constants C p from the proof are far from sharp, since our R 4 is an order of magnitude below 359.6; do not treat them as estimates. Fourth, integrability: Burkholder–Davis–Gundy says both sides are finite or both infinite. It does not say that a local martingale with the expectation of the bracket of M at T to the p over two finite is a martingale for p less than 1; for p at least 1 it does, by LG Corollary 5.17 with p equal to 1.
+
+Checklist for part eleven. You should be able to give the cross-term example with the rho d t correction; to explain why the naive formula for the absolute value of W fails; to list the hypotheses that the stochastic exponential, Dambis–Dubins–Schwarz and Lévy each need; and to list the four misuses of Burkholder–Davis–Gundy.
+
+Part twelve: in-class exercises. This part covers the deck's twelfth section, five exercises. Each question is read in full, then comes a pause cue, then the answer as the slide gives it.
+
+In-class exercise 1, from the rule file's self-check question 1.
+
+The statement. Prove Itô's formula for F of x equal to x to the n, by induction from the product rule.
+
+Pause the audio here and work it out before you go on.
+
+The answer. The case n equal to 1 is trivial; n equal to 2 is X squared equals X zero squared plus two times the integral of X against d X plus the bracket of X, from class 07. If the formula is true for n, apply the product rule to X to the n times X: d of X to the n plus 1 equals X to the n d X, plus X d of X to the n, plus d of the bracket of X to the n and X. With d of X to the n equal to n X to the n minus 1 d X, plus n times n minus 1 over two, times X to the n minus 2, d of the bracket of X, we get d of the bracket of X to the n and X equal to n X to the n minus 1 d of the bracket of X. So d of X to the n plus 1 equals n plus 1 times X to the n d X, plus n times n minus 1 over two plus n, times X to the n minus 1, d of the bracket of X. And n times n minus 1 over two, plus n, equals n plus 1 times n, over two. That ends the proof.
+
+In-class exercise 2: Karatzas and Shreve, Exercise 3.3.25.
+
+The source: Karatzas and Shreve, Exercise 3.3.25, printed page 163, PDF page 186.
+
+The statement, quoted: "With W" equal to the family W t, F t, for t from zero to infinity, "a standard, one-dimensional Brownian motion and X a measurable, adapted process satisfying" the expectation of the integral from zero to T of the absolute value of X t to the power two m, d t, finite, "for some real numbers" T greater than zero "and" m at least 1, "show that" the expectation of the absolute value of the integral from zero to T of X t d W t, to the power two m, is at most m times two m minus 1, to the power m, times T to the m minus 1, times the expectation of the integral from zero to T of the absolute value of X t to the power two m, d t. "(Hint: Consider the martingale" M t, equal to the integral from zero to t of X s d W s, for t from zero to T, "and apply Itô's rule to the submartingale" the absolute value of M t to the power two m. That ends the hint and the quotation.
+
+Pause the audio here and work it out before you go on.
+
+The answer, as a sketch. By Itô, after localising: the expectation of the absolute value of M t to the two m equals m times two m minus 1, times the expectation of the integral from zero to t of the absolute value of M s to the two m minus 2, times X s squared, d s. Apply Hölder with exponents m over m minus 1, and m, for the measure d P times d s: this is at most m times two m minus 1, times the expectation of the integral from zero to T of the absolute value of M s to the two m, d s, to the power m minus 1 over m, times the expectation of the integral from zero to T of the absolute value of X s to the two m, d s, to the power one over m. Since the expectation of the absolute value of M s to the two m is nondecreasing, the expectation of the integral from zero to T of the absolute value of M s to the two m, d s, is at most T times the expectation of the absolute value of M T to the two m. Divide by the expectation of the absolute value of M T to the two m, to the power m minus 1 over m, and raise to the power m.
+
+In-class exercise 3, from the rule file's self-check question 6.
+
+The statement. Show that planar Brownian motion from x different from zero never hits zero, but comes arbitrarily close to it.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Take f of a equal to the logarithm of a. The probability, from x, that T epsilon is less than S R equals the logarithm of R minus the logarithm of the absolute value of x, over the logarithm of R minus the logarithm of epsilon. Fix R and let epsilon tend to zero: the probability tends to zero, so the probability, from x, that T zero is less than S R is zero; then let R tend to infinity: zero is never hit. Fix epsilon and let R tend to infinity: the probability tends to one, so every disc of radius epsilon around zero is hit almost surely; and by the strong Markov property it is hit at arbitrarily large times. Planar Brownian motion is neighbourhood recurrent, and points are polar.
+
+In-class exercise 4, from the rule file's self-check question 7.
+
+The statement. If M is a continuous local martingale with M zero equal to zero, and the expectation of the bracket of M at infinity to the power one half is finite, is M a uniformly integrable martingale? What about the expectation of the bracket of M at infinity to the power one quarter being finite?
+
+Pause the audio here and work it out before you go on.
+
+The answer. Yes for one half: Burkholder–Davis–Gundy with p equal to 1 gives that the expectation of M star infinity is at most C 1 times the expectation of the bracket of M at infinity to the power one half, which is finite; and a continuous local martingale dominated by an integrable variable is a uniformly integrable martingale, LG Corollary 5.17 and Proposition 4.7, part two. For one quarter, that is p equal to one half, Burkholder–Davis–Gundy only gives that the expectation of M star infinity to the power one half is finite: there is no domination in L one, and the conclusion can fail.
+
+In-class exercise 5: Karatzas and Shreve, Problem 3.3.18.
+
+The source: Karatzas and Shreve, Problem 3.3.18, printed page 158, PDF page 181.
+
+The statement, quoted: "Let W" equal to the family W t, equal to W t one up to W t d, with F t, for t from zero to infinity, "be a d-dimensional Brownian motion starting at the origin, and let Q be a" d by d "orthogonal matrix" (Q transposed equals Q inverse). "Show that" W tilde t, defined as Q W t, "is also a d-dimensional Brownian motion."
+
+Pause the audio here and work it out before you go on.
+
+The answer. Each component W tilde i, the sum over k of Q i k times W k, is a continuous local martingale, indeed a martingale, and the bracket of W tilde i and W tilde j at time t equals the sum over k and l of Q i k times Q j l times the bracket of W k and W l at time t, which is the i j entry of Q times Q transposed, times t, which is delta i j times t. By Lévy's theorem, W tilde is an F t Brownian motion. One can also see it directly: it is Gaussian with covariance Q Q transposed times t, which is t times the identity. The Lévy route extends to a progressive orthogonal Q s: the integral from zero to t of Q s against d W s.
+
+Checklist for part twelve. You should be able to run the induction for x to the n; to prove the moment bound of KS Exercise 3.3.25 with its constant m times two m minus 1, to the m, times T to the m minus 1; to show that planar Brownian motion is point-polar and neighbourhood recurrent; to decide uniform integrability from the bracket's moments of order one half and one quarter; and to prove rotation invariance through Lévy.
+
+Part thirteen: wrap-up. This part covers the deck's last section: Lab 08, the readings, the self-check questions, the summary, and the next unit. The readings and the self-check questions are listed briefly here and treated fully in the support parts.
+
+Lab 08, in the folder Labs, lab-08-ito-formula-levy-bdg. The settings: T equal to 1, n equal to two to the twelve steps, and 100,000 paths. The martingales M: W; the integral of one plus one half the sine of W against d W; W stopped at tau, with tau the first time the absolute value of W equals 0.5; and the integral of W against d W. Four tasks.
+
+Task a, Burkholder–Davis–Gundy. One minus 3 standard errors, at most R 2, at most four plus 3 standard errors. R 4 at most six times four thirds to the fourth, squared, approximately 359.6; derive the constant. Report R 0.5 and R 1, and the maximum and minimum spread across examples.
+
+Task b, Dambis–Dubins–Schwarz, for the integral of one plus one half the sine of W against d W: a Kolmogorov–Smirnov p-value above 0.01 for the increments of M at T of u, with step delta equal to 0.0025 on the interval from zero to 0.25; and the absolute lag-one autocorrelation at most three over the square root of N.
+
+Task c, Itô pathwise, for f equal to x cubed and to the sine, and for X equal to W and X equal to the integral of one plus one half the sine of W against d W, plus the integral of W d s: a slope of minus 0.5, plus or minus 0.1.
+
+Task d, Lévy: beta one, the integral from zero to one of the sign of W against d W, is standard normal, with a Kolmogorov–Smirnov p-value above 0.01; and the correlation of beta one with W one is approximately zero.
+
+The readings: Le Gall sections 5.2 to 5.3, primary, and Karatzas and Shreve sections 3.3 to 3.4.C, with supporting texts; the full addresses are in the reading route, part seventeen. The exercises listed on the slide: Le Gall 4.26 to 4.27, 5.26, and 5.33; KS 3.3.17, 3.3.18, 3.3.25, and 3.4.7.
+
+The self-check questions are seven; they are read, each with a pause, in the self-test, part eighteen.
+
+The summary has six points.
+
+One. Itô: d F of X equals the gradient of F dotted with d X, plus one half the sum of partial i j of F times d of the bracket of X i and X j; the product rule; open sets by localisation.
+
+Two. Script E of lambda M, the exponential of lambda M minus lambda squared over two times the bracket of M, is a local martingale and solves Z equals one plus lambda times the integral of Z against d M; it is a martingale only under conditions.
+
+Three. Lévy: continuous local martingales with the bracket of X i and X j equal to delta i j times t are Brownian motions, through bounded complex exponentials.
+
+Four. Dambis–Dubins–Schwarz: M equals beta evaluated at the bracket of M; Knight's theorem for orthogonal families.
+
+Five. Burkholder–Davis–Gundy: the expectation of M star T to the p is comparable with the expectation of the bracket of M at T to the p over two, for all p greater than zero; by Itô plus Doob for p at least 2, and a Lenglart-type argument for p less than 2.
+
+Six. Bessel: d R equals d beta plus d minus 1 over two R, d t; recurrent for d at most 2, transient for d at least 3.
+
+The next unit, unit 09: martingale representation and Girsanov. Four topics: the representation of Brownian martingales as stochastic integrals, and Clark–Ocone, statement only; Girsanov's theorem for continuous local martingales; the Novikov and Kazamaki criteria, and strict-local-martingale densities; and Cameron–Martin, Brownian motion with drift and its passage times, and weak existence by Girsanov.
+
+Today's tools that reappear: the stochastic exponential; Lévy's theorem, which identifies the Girsanov-shifted Brownian motion; and Burkholder–Davis–Gundy, for the integrability of densities.
+
+Checklist for part thirteen. You should be able to state the four lab targets with their thresholds. And you should be able to recite the six summary points from memory.
+
+Part fourteen: pitfalls, said as errors and corrections. This support part collects every pitfall on the deck and every pitfall in the rule file for this unit.
+
+One. The error is to forget the cross terms, partial i j of F times d of the bracket of X i and X j, for correlated components. The correction is to keep the full bracket matrix; for X equal to W one and Y equal to rho W one plus the square root of one minus rho squared times W two, d of X Y contains rho d t.
+
+Two. The error is to let drift terms enter the bracket. The correction is that the bracket of a semimartingale is the bracket of its martingale part: for X equal to the integral of H against d W plus the integral of b d s, d of the bracket of X is H squared d t.
+
+Three. The error is to add a bracket between t and X in a time-dependent formula. The correction is that t is of finite variation: only partial t of F d t appears.
+
+Four. The error is to apply Itô to a function that is twice continuously differentiable only on an open set the process may leave, for example the logarithm of the absolute value of x at zero. The correction is to stop before the exit, and pass to the limit only after proving separately that the process never leaves the open set; for one-dimensional Brownian motion, the logarithm of the absolute value of W gives nonsense.
+
+Five. The error is to use the naive formula, d of the absolute value of W equals the sign of W d W. The correction is that the absolute value is not twice continuously differentiable and a local-time term is missing; the expectation of the absolute value of W t is the square root of two t over pi, not zero. Use Tanaka's formula, unit 13.
+
+Six. The error is to claim that the stochastic exponential of M is a martingale because it solves d Z equals Z d M. The correction is that it is only a positive local martingale, hence a supermartingale; check that its mean is one, or Novikov's or Kazamaki's criterion.
+
+Seven. The error is to apply Dambis–Dubins–Schwarz when the bracket at infinity is finite with positive probability, without enlarging the probability space. The correction is that beta is then defined only up to the bracket at infinity, and must be continued by an independent Brownian motion on an enlarged space.
+
+Eight. The error is to treat the Dambis–Dubins–Schwarz Brownian motion as adapted to F t. The correction is that it is a Brownian motion for the time-changed filtration, F at tau r.
+
+Nine. The error is to apply Lévy's theorem in the wrong filtration, or with only pairwise conditions. The correction is that all components must be continuous local martingales in the given filtration, with the full bracket matrix equal to delta i j times t; pairwise Gaussian marginals prove nothing, as KS Exercise 3.3.17 shows.
+
+Ten. The error is to assume Burkholder–Davis–Gundy holds with the terminal value, the absolute value of M T to the p, on the left, for p less than 1. The correction is that the maximal function is essential; W stopped at the minimum of T 1 and T minus n has terminal value at most n in absolute value, but its maximum is at least 1 with probability one.
+
+Eleven. The error is to use Burkholder–Davis–Gundy with the angle bracket for càdlàg martingales. The correction is the square bracket, with different constants, in unit 14.
+
+Twelve. The error is to treat the proof's constants as estimates. The correction is that they are far from sharp: the measured R 4 is an order of magnitude below 359.6.
+
+Thirteen. The error is to deduce the martingale property from a finite moment of the bracket of order p over two with p less than 1. The correction is that only p at least 1 gives domination in L one and hence a uniformly integrable martingale, by Corollary 5.17.
+
+Fourteen. The error, in simulation, is to ignore grid effects. The correction is that grid maxima underestimate M star, grid stopping detects tau late, large p ratios have heavy tails, and clock inversion needs delta much larger than the maximum of sigma squared times d t.
+
+Part fifteen: the spoken formula sheet. Use it for active recall: pause after the formula number, say the formula yourself, then hear the answer.
+
+Formula 1, Itô's formula. F of X t equals F of X zero, plus the sum over i of the integral from zero to t of partial i of F at X s against d X i s, plus one half the sum over i and j of the integral from zero to t of partial i j of F at X s against d of the bracket of X i and X j at s.
+
+Formula 2, the product rule. X t Y t equals X zero Y zero, plus the integral of X against d Y, plus the integral of Y against d X, plus the bracket of X and Y at t.
+
+Formula 3, Itô for Brownian motion. F of B t equals F of B zero, plus the integral of the gradient of F at B dotted with d B, plus one half the integral of the Laplacian of F at B, d s.
+
+Formula 4, the time-dependent version. F of t and B t equals F of zero and B zero, plus the integral of the partial derivative of F in x against d B, plus the integral of the partial derivative in t plus one half the second partial derivative in x, applied to F, d s.
+
+Formula 5, the cube. d of W t cubed equals three W t squared d W t plus three W t d t.
+
+Formula 6, the logarithm. d of the log of X t equals d X t over X t, minus d of the bracket of X at t over two X t squared.
+
+Formula 7, space–time harmonic polynomials. x; x squared minus r; x cubed minus three r x; x to the fourth minus six r x squared plus three r squared.
+
+Formula 8, the exit-time moment. For the exit from the interval from minus a to a, the expectation of tau squared is five thirds a to the fourth.
+
+Formula 9, Itô in Stratonovich form. For F three times continuously differentiable, F of X t equals F of X zero plus the sum over i of the Stratonovich integral of partial i of F at X, circle, d X i.
+
+Formula 10, the exponential local martingale. Script E of lambda M at t equals the exponential of lambda M t minus lambda squared over two times the bracket of M at t, and equals e to the lambda M zero plus lambda times the integral of script E of lambda M against d M.
+
+Formula 11, Lévy. Continuous local martingales with the bracket of X i and X j equal to delta i j times t form a d-dimensional Brownian motion; the key martingale is the exponential of i xi dotted with X t plus one half the squared norm of xi times t.
+
+Formula 12, Dambis–Dubins–Schwarz. Tau r is the infimum of times with the bracket of M at least r; beta r equals M at tau r; M t equals beta at the bracket of M at t.
+
+Formula 13, the law of the iterated logarithm in the intrinsic clock. The limit superior of M t over the square root of two times the bracket times the log log of the bracket is one.
+
+Formula 14, Burkholder–Davis–Gundy. c p times the expectation of the bracket of M at T to the p over two is at most the expectation of M star T to the p, which is at most C p times the expectation of the bracket of M at T to the p over two.
+
+Formula 15, the case p equal to 2. The expectation of the bracket of M at T is at most the expectation of M star T squared, which is at most four times the expectation of the bracket of M at T.
+
+Formula 16, Doob in L p. The expectation of M star t to the p is at most p over p minus 1, to the p, times the expectation of the absolute value of M t to the p.
+
+Formula 17, the constant for p less than 2. The expectation of M star to the two q is at most two plus q over one minus q, times the expectation of the bracket to the q, with q equal to p over two.
+
+Formula 18, the constant for p equal to 4. Six times four thirds to the fourth, squared, approximately 359.6.
+
+Formula 19, the Bessel equation. R t equals the absolute value of x, plus beta t, plus d minus 1 over two times the integral from zero to t of d s over R s; and the squared Bessel process satisfies d Z equals two times the square root of Z d beta plus d times d t.
+
+Formula 20, the annulus exit probability. The probability from x that T epsilon is less than S R is f of R minus f of the absolute value of x, over f of R minus f of epsilon, with f the logarithm in dimension 2 and a to the two minus d in dimension at least 3.
+
+Formula 21, the transience probability. In dimension at least 3, the probability from x of ever hitting the sphere of radius epsilon is epsilon over the absolute value of x, to the power d minus 2.
+
+Formula 22, the Laplace transform of a passage time. The expectation of e to the minus mu tau a equals e to the minus a times the square root of two mu.
+
+Formula 23, the moment bound of KS Exercise 3.3.25. The expectation of the absolute value of the integral from zero to T of X against d W, to the two m, is at most m times two m minus 1, to the m, times T to the m minus 1, times the expectation of the integral from zero to T of the absolute value of X to the two m.
+
+Formula 24, the stochastic differential equation moment bound. The expectation of the supremum of the absolute value of X to the p is at most C T times one plus the absolute value of x to the p.
+
+Part sixteen: implementation. The lab routines, described, never read as code.
+
+Routine one, the pathwise Itô check. Simulate fine paths once, with two to the fourteen steps in the deck's run and two to the twelve in the lab; build X and its bracket; then for each coarser grid, subsample, form the residual of Itô's formula, and take its root mean square. Fit the slope against n; the lab target is minus 0.5, plus or minus 0.1, for f equal to x cubed and the sine, and X equal to W or to the integral of one plus one half the sine of W against d W plus the integral of W d s. The trap: forgetting that using the true bracket increments adds the quadratic-variation error to the Taylor remainder.
+
+Routine two, the Burkholder–Davis–Gundy ratios. For each martingale, compute the grid maximum and the bracket at T on the same paths, form R p for p equal to 0.5, 1, 2 and 4, and attach the delta-method standard error from the influence function. Check R 2 between one minus 3 standard errors and four plus 3 standard errors, and R 4 below 359.6. The trap: grid maxima and grid stopping bias R p downward, and large p brings heavy tails.
+
+Routine three, the clock inversion. Build M and its bracket; for clock levels from zero to 0.25 in steps of 0.0025, find the first grid time the bracket exceeds each level, read M there, and normalise the increments by the square root of the step. Run a Kolmogorov–Smirnov test against the standard normal and check the lag-one autocorrelation. The trap: a clock step too small relative to sigma squared times d t, or levels beyond the smallest bracket at time 1.
+
+Routine four, Lévy's example. Compute beta one as the left-point sum of the sign of W times the increments of W, with two to the twelve steps; test it against the standard normal, and compute its correlations with W one and with the absolute value of W one. The trap: concluding independence from zero correlation; the correlation with the absolute value is 0.83.
+
+The rule file's code pattern, as described earlier: seed 23, 20,000 paths, n from 32 to 512, an Euler scheme for d X equal to one plus one half the sine of X, times d W, f equal to the cosine, and the realised squared increments as the bracket, so the residual is a pure Taylor remainder decaying like n to the minus one half.
+
+Part seventeen: the reading route. Addresses only.
+
+The primary source is Le Gall, sections 5.2, "Itô's Formula", and 5.3, "A Few Consequences of Itô's Formula", PDF pages 125 to 138.
+
+Second, Karatzas and Shreve, second edition, section 3.3, "The Change-of-Variable Formula", including 3.3.D, "Martingale moment inequalities"; and sections 3.4.A to C of "Representations of Continuous Martingales in Terms of Brownian Motion", including 3.4.B, "Continuous local martingales as time-changed Brownian motions"; PDF pages 171 to 202.
+
+Supporting: Steele, chapter 8 and sections 12.4 to 12.5. Klebaner, third edition, section 8.6. Arguin, sections 5.4 and 6.2 to 6.3. Schilling and Partzsch, Brownian Motion, chapters 16 to 17.
+
+The specific addresses used in class. Le Gall Exercise 5.26: printed pages 141 to 142, PDF pages 153 to 154. Le Gall Exercise 5.33: printed page 148, PDF page 160. KS Exercise 3.3.17 and Problem 3.3.18: printed page 158, PDF page 181. KS Exercise 3.3.25: printed page 163, PDF page 186.
+
+The exercises, as addresses: Le Gall 4.26 to 4.27, 5.26 and 5.33; KS 3.3.17, 3.3.18, 3.3.25 and 3.4.7.
+
+Part eighteen: self-test. Fourteen questions: the seven self-check questions from the deck, then the seven from the rule file. After each, pause and answer out loud before going on.
+
+Question 1. In Le Gall's proof of Itô's formula, why is a diagonal subsequence needed, and why does it suffice?
+
+Pause the audio here and answer before you go on.
+
+Question 2. Derive the time-dependent formula for F of t and B t from the multidimensional one.
+
+Pause the audio here and answer before you go on.
+
+Question 3. Why is the exponential of i xi dotted with X t plus one half the squared norm of xi times t a true martingale in the proof of Lévy's theorem?
+
+Pause the audio here and answer before you go on.
+
+Question 4. In Dambis–Dubins–Schwarz, where is Lemma 5.14 used, and what would go wrong without it?
+
+Pause the audio here and answer before you go on.
+
+Question 5. Prove the Burkholder–Davis–Gundy upper bound for p equal to 4 with an explicit constant.
+
+Pause the audio here and answer before you go on.
+
+Question 6. Why can the Burkholder–Davis–Gundy constants not depend on M? The hint: Dambis–Dubins–Schwarz.
+
+Pause the audio here and answer before you go on.
+
+Question 7. For which dimensions d is Brownian motion recurrent, and which function decides it?
+
+Pause the audio here and answer before you go on.
+
+Question 8. Prove Itô's formula for F of x equal to x to the n by induction from the product rule.
+
+Pause the audio here and answer before you go on.
+
+Question 9. Show that the stochastic exponential of lambda W is a martingale, and use it to compute the expectation of e to the minus mu tau a.
+
+Pause the audio here and answer before you go on.
+
+Question 10. Use Lévy's theorem to show that beta t, the integral from zero to t of B s dotted with d B s over the absolute value of B s, is a Brownian motion, and derive the Bessel equation.
+
+Pause the audio here and answer before you go on.
+
+Question 11. Prove Dambis–Dubins–Schwarz when the bracket of M is strictly increasing and the bracket at infinity is infinite.
+
+Pause the audio here and answer before you go on.
+
+Question 12. Prove Burkholder–Davis–Gundy for p equal to 4 with an explicit constant.
+
+Pause the audio here and answer before you go on.
+
+Question 13. Show that planar Brownian motion does not hit a fixed point x different from zero, but comes arbitrarily close to it.
+
+Pause the audio here and answer before you go on.
+
+Question 14. If M is a continuous local martingale with the expectation of the square root of the bracket at infinity finite, is M a uniformly integrable martingale? Use Burkholder–Davis–Gundy with p equal to 1.
+
+Pause the audio here and answer before you go on.
+
+Part nineteen: glossary. One sentence per term.
+
+Itô's formula: the chain rule for continuous semimartingales, Taylor to second order with d X i d X j replaced by d of the bracket of X i and X j.
+
+Product rule: the special case of Itô's formula for x times y, which adds the bracket of the two factors.
+
+Space–time harmonic function: a function of the clock r and the position x solving the backward heat equation, so that it turns a local martingale and its bracket into a local martingale.
+
+Hermite polynomials: the polynomial space–time harmonic functions, generated by the exponential of lambda x minus lambda squared r over two.
+
+Stochastic exponential: the exponential of M minus one half its bracket, the unique solution of Z equals one plus the integral of Z against d M.
+
+Strict local martingale: a local martingale that is not a true martingale.
+
+Novikov's criterion: a finite expectation of e to the one half the bracket at infinity makes the stochastic exponential a martingale.
+
+Lévy's characterisation: continuous local martingales whose bracket matrix is the identity times t form a Brownian motion.
+
+Dambis–Dubins–Schwarz theorem: every continuous local martingale with infinite total bracket is a Brownian motion run at the clock given by its bracket.
+
+Time-changed filtration: the filtration F at tau r, for which the Dambis–Dubins–Schwarz Brownian motion is a Brownian motion.
+
+Knight's theorem: pairwise orthogonal continuous local martingales, each time-changed by its own bracket, give independent Brownian motions.
+
+Running maximum: M star T, the supremum over times up to T of the absolute value of M.
+
+Burkholder–Davis–Gundy inequalities: for every p greater than zero, the p-th moment of the running maximum is comparable with the moment of order p over two of the bracket, with universal constants.
+
+Lenglart's inequality: a domination inequality bounding the tail of a process's maximum by the expectation of a controlling increasing process, used for p less than 2.
+
+Delta method: a first-order linearisation giving the standard error of a ratio of means from its influence function.
+
+Bessel process: the absolute value of a d-dimensional Brownian motion, solving d R equals d beta plus d minus 1 over two R d t.
+
+Squared Bessel process: the square of a Bessel process, solving d Z equals two times the square root of Z d beta plus d times d t.
+
+Recurrence: returning arbitrarily close to every point at arbitrarily large times; neighbourhood recurrence in dimension 2.
+
+Polar point: a point that the process almost surely never hits.
+
+Transience: escaping to infinity, so that the absolute value of B t tends to infinity almost surely, in dimension at least 3.
+
+Part twenty: the whole topic in five lines.
+
+One. Itô's formula is Taylor to second order with d X i d X j replaced by d of the bracket of X i and X j; it holds for twice continuously differentiable functions, on open sets the process never leaves.
+
+Two. The stochastic exponential, the exponential of M minus one half its bracket, is a positive local martingale, hence a supermartingale, and a true martingale only under extra conditions.
+
+Three. Lévy: a continuous local martingale whose bracket is t, or whose bracket matrix is the identity times t, is a Brownian motion, proved with bounded complex exponentials.
+
+Four. Dambis–Dubins–Schwarz: every continuous local martingale with infinite bracket is a Brownian motion run at its bracket, so its maximum compared with its bracket is a statement about Brownian motion, which is why the Burkholder–Davis–Gundy constants are universal.
+
+Five. Burkholder–Davis–Gundy bounds the p-th moment of the maximum by the moment of order p over two of the bracket, for every p greater than zero, by Itô and Doob above 2 and a Lenglart-type argument below; and the Bessel process shows that Brownian motion is recurrent in dimensions 1 and 2 and transient from dimension 3 on.

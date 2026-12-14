@@ -1,0 +1,267 @@
+Class 05, part 1 of 4: the Markov property, Blumenthal's law, the strong Markov property and reflection, and the zero set.
+
+This file is one track of the full narration of class 05. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+How to listen. This is the spoken version of the slides for class 05 of the self-study course Advanced Stochastic Calculus, measure-theoretic. It is not a summary. Every definition, every theorem with all of its hypotheses, every proof step, every worked example and every number on the slides is said out loud, in words.
+
+The narration has twenty parts. Parts one to thirteen follow the thirteen sections of the deck, in order: motivation; the Markov property and the invariances; the strong Markov property; the zero set; quadratic variation; nowhere differentiability; the law of the iterated logarithm and the modulus of continuity; worked examples; computation; numerical verification; pitfalls; in-class exercises; and the wrap-up.
+
+Parts fourteen to twenty are support parts, made for revision: the pitfalls said as errors and corrections, a spoken formula sheet, the lab routines described in words, the reading route, a self-test, a glossary, and the whole topic in five lines. The five lines are the last thing you hear, and the piece worth replaying.
+
+All mathematics is spoken in words. "B t" means the Brownian motion at time t. "F t" means the sigma-algebra of the filtration at time t, the information available at time t. "Almost surely" means with probability one. "In distribution" or "equal in law" means the two random objects have the same distribution. A "stopping time" T is a random time such that the event "T is at most t" belongs to F t for every t.
+
+Two book abbreviations are used throughout, as on the slides. KS is Karatzas and Shreve, second edition. LG is Le Gall. When a number like "KS Theorem 2.9.18" is spoken, it is the book's own numbering.
+
+The in-class exercises come with a pause cue. When you hear "Pause the audio here and work it out before you go on", stop the player, work the question on paper, and then come back for the answer exactly as the slide gives it.
+
+Before part one, three framing slides: the agenda, where this class sits, and the learning goals.
+
+The agenda has ten items. One: motivation, how rough a Brownian path is and why it matters. Two: the Markov property, the invariances, and Brownian filtrations. Three: Blumenthal's zero-one law and its first consequences, with proofs. Four: the strong Markov property, with proof, and the reflection principle. Five: passage times, and Brownian motion on a half-line and on an interval. Six: the zero set. Seven: quadratic variation, almost surely along dyadic partitions, and infinite variation. Eight: nowhere differentiability, the theorem of Paley, Wiener and Zygmund, with proof. Nine: the law of the iterated logarithm, with proof, Lévy's modulus of continuity, and Hölder exponents. Ten: worked examples, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 04, constructed Brownian motion three ways: by the Kolmogorov–Čentsov theorem, by the Lévy–Ciesielski series, and by Donsker's invariance principle. It showed that the paths are gamma-Hölder for every gamma strictly less than one half.
+
+This class studies the fine structure of the paths, together with the strong Markov property, which drives almost every Brownian computation.
+
+The next class, class 06, is about continuous local martingales and their quadratic variation, written as M in angle brackets. Today's fact that the quadratic variation of B at time t equals t is the model case.
+
+The model course is CMU 21-880, taught by Iyer in 2013, lectures 14 to 16; and Karatzas's Columbia course G4153, lecture 26, for the law of the iterated logarithm and reflection.
+
+On overlap: the applied course, in its Unit 03, simulated these paths. Here are the theorems behind the pictures.
+
+The learning goals are six. One: prove Blumenthal's zero-one law and deduce that Brownian motion oscillates immediately and visits every level. Two: state and prove the strong Markov property, and derive from it the reflection principle and the joint law of W t and its running maximum M t. Three: prove convergence in L two, and almost sure convergence, of the quadratic variation along refining partitions, and deduce infinite variation. Four: prove nowhere differentiability, the Paley–Wiener–Zygmund theorem. Five: prove the law of the iterated logarithm and place it against the Lévy modulus and the Hölder exponents. Six: measure all of this by simulation and understand the bias that comes from monitoring a path only at discrete times.
+
+The rule file for this unit adds one goal of its own, worth keeping in mind from the start: separate "quadratic variation along refining partitions" from "unbounded two-variation over all partitions". Those are two different statements, and confusing them is one of the classic errors.
+
+Part one: motivation. This part covers the deck's first section, three motivation slides.
+
+Motivation one: the path is the object.
+
+Stochastic calculus integrates along paths. Which classical tools survive depends on exactly how rough the map that sends t to W t of omega is, for a fixed outcome omega.
+
+Three tools are at stake. First, finite variation. If the path had finite variation, we could use the Stieltjes integral. This fails: the Brownian path has infinite variation on every interval.
+
+Second, differentiability. If the path were differentiable, we would have the ordinary chain rule: the differential of f of W equals f prime of W times d W. This fails: the path is nowhere differentiable.
+
+Third, the sum of squared increments. The sum of the squares of the increments of W tends to t. That fact produces a correction term, one half times f double prime of W, times d t. This is Itô's formula, which arrives in class 08.
+
+The key idea of the slide: roughness is not a nuisance. Quadratic variation equal to t is the reason stochastic calculus differs from ordinary calculus.
+
+Motivation two: barriers and first passages.
+
+Many questions have a stopping time inside them. The probability that the maximum over s up to T of W s is at least a: that is a question about first passage, the running maximum, and barrier events. The law of T a, defined as the infimum of the times t at which W t equals a; and how long Brownian motion stays inside an interval. And the joint law of the pair: W at time T, together with the maximum over s up to T of W s.
+
+The answer to all of them: restart the Brownian motion at the stopping time, which is the strong Markov property, and use symmetry, which is the reflection principle. In one line: the probability that M t is at least a equals two times the probability that W t is at least a.
+
+In simulation there is a catch. A path observed only on a grid misses the crossings that happen between grid points. The resulting bias is of order the square root of delta t, not of order delta t. The Brownian-bridge law, which is itself a reflection result, removes that bias.
+
+Motivation three: exact scales.
+
+Three different questions, three different gauges.
+
+First, Hölder continuity. The inequality "the absolute value of W t minus W s is at most C times the absolute value of t minus s, to the power gamma" holds for gamma less than one half, and fails everywhere for gamma greater than one half.
+
+Second, the behaviour at a fixed time, given by the law of the iterated logarithm. The lim sup, as h decreases to zero, of W at time t plus h, minus W t, divided by the square root of two h times log log of one over h, equals one.
+
+Third, the behaviour uniformly in time, given by Lévy's modulus. The maximum, over pairs s and t with the absolute value of t minus s at most delta, of the absolute value of W t minus W s, behaves like the square root of two delta times log of one over delta.
+
+Compare the second and third gauges. The extra log, in place of log log, is the price of uniformity over uncountably many times t.
+
+The picture on the right of the slide is an axis for gamma running from zero to one, with marks at zero, one half and one. Below one half the band is labelled "gamma-Hölder almost surely". Above one half the band is labelled "nowhere gamma-Hölder". At exactly gamma equal to one half there is a vertical line, labelled "only up to log corrections".
+
+Checklist for part one. You should be able to state the three classical tools that fail for Brownian paths, and the fact that replaces each. You should be able to say why a grid-monitored barrier is biased, and of which order. And you should be able to state the three gauges, Hölder, the iterated logarithm at a fixed time, and Lévy's modulus uniformly, and explain why the uniform one carries a log instead of a log log.
+
+Part two: the Markov property and the invariances. This part covers the deck's second section: the setting, the simple Markov property, the invariances, Blumenthal's zero-one law with its full proof, the first consequences, and Brownian filtrations.
+
+The setting. Let B t, for t at least zero, be a real Brownian motion started from zero. Three sigma-algebras are fixed. F t is the sigma-algebra generated by B s for s up to t. F zero plus is the intersection, over all s strictly greater than zero, of F s: the information available "an instant after time zero". And F infinity is the sigma-algebra generated by B s for all s at least zero. This is Le Gall, section 2.3.
+
+Brownian motion started from a point x is x plus B. Its law is written P with superscript x, and its expectation E with superscript x. This is the Brownian family of Karatzas and Shreve, section 2.5.
+
+The simple Markov property, Le Gall Proposition 2.5, part three. For every s at least zero, the process B superscript s, defined at time t as B at time s plus t, minus B s, is a Brownian motion, and it is independent of F s.
+
+An equivalent form uses the freezing lemma from class 01. For every bounded Borel function f, the conditional expectation of f of B at time s plus t, given F s, equals P t f evaluated at B s.
+
+Here P t is the heat semigroup. P t f at x is the integral of f of y times p t of x and y, d y. And p t of x and y is the Gaussian transition density: e to the minus y minus x squared over two t, all divided by the square root of two pi t.
+
+Karatzas and Shreve, Theorem 2.5.12: a d-dimensional Brownian motion is a Markov process, and in fact a Markov family.
+
+The rule file states the same property in a slightly stronger form, and it is worth hearing once. The shifted process W at time s plus t, minus W s, is a Brownian motion independent of F s plus, the right limit of the filtration, and hence independent of F s. Equivalently, for every bounded measurable functional capital Phi on path space, the conditional expectation, under the law started at x, of Phi of the path shifted by s, given F s plus, equals the expectation of Phi under the law started at W s.
+
+The invariances. This slide cites Le Gall Proposition 2.5 and Exercises 2.25 and 2.31. Each of the following five processes is again a Brownian motion started from zero.
+
+One, symmetry: minus B.
+
+Two, scaling: for lambda strictly positive, B superscript lambda at time t equals one over lambda, times B at time lambda squared t.
+
+Three, time shift: B at time s plus t, minus B s. This is the simple Markov property again.
+
+Four, time inversion: W zero equals zero, and for t positive, W t equals t times B at time one over t. This is Le Gall Exercise 2.25.
+
+Five, time reversal on the interval from zero to one: B one minus B at time one minus t. This is Le Gall Exercise 2.31.
+
+The proof pattern is the same for all five. Each is a centred Gaussian process with continuous paths, and with covariance function the minimum of s and t. For time inversion, continuity at time zero needs a separate argument. Finite-dimensional distributions determine the law on the space of continuous functions on zero to infinity, by the pi-lambda theorem from class 01. So a centred Gaussian process with continuous paths and covariance s minimum t is a Brownian motion.
+
+The key idea of the slide: scaling turns statements as t tends to infinity into statements as t decreases to zero, and vice versa. The law of the iterated logarithm at zero and at infinity are the same theorem. That is Karatzas and Shreve, Remark 2.9.24.
+
+Now Blumenthal's zero-one law. Le Gall Theorem 2.13; Karatzas and Shreve Theorem 2.7.17.
+
+The statement: F zero plus is trivial. That is, for every event A in F zero plus, the probability of A is either zero or one.
+
+The proof has seven steps. Fix an event A in F zero plus. Fix times zero strictly less than t one, strictly less than and so on, up to t k. Fix a bounded continuous function g from R to the k into R.
+
+Step one. By continuity of paths and dominated convergence, the expectation of the indicator of A times g of B at t one, through B at t k, equals the limit, as epsilon decreases to zero, of the expectation of the indicator of A times g of the shifted vector: B at t one minus B epsilon, through B at t k minus B epsilon. Path continuity gives B epsilon tending to B zero, which is zero; continuity of g carries this inside; and boundedness of g gives the dominated convergence.
+
+Step two. For epsilon strictly between zero and t one, the increments B at t i minus B epsilon are independent of F epsilon, by the simple Markov property. And F epsilon contains F zero plus. So the expectation factorises: it equals the probability of A, times the expectation of g of the increments B at t one minus B epsilon, and so on.
+
+Step three. Let epsilon decrease to zero again. The expectation of the indicator of A times g of B at t one through B at t k equals the probability of A times the expectation of g of B at t one through B at t k.
+
+Step four. Step three holds for all bounded continuous g. Therefore F zero plus is independent of the vector B at t one through B at t k, for every choice of times zero strictly less than t one, up to t k.
+
+Step five. Such vectors generate the sigma-algebra generated by B t for t strictly positive. By the pi-lambda theorem, F zero plus is independent of the sigma-algebra generated by B t for t strictly positive.
+
+Step six. B zero is the limit of B t as t decreases to zero. So the sigma-algebra generated by B t for t strictly positive equals the one generated by B t for t at least zero, and that sigma-algebra contains F zero plus.
+
+Step seven. So F zero plus is independent of itself. For A in F zero plus, the probability of A equals the probability of A intersected with A, which by independence equals the probability of A squared. A number equal to its own square is zero or one. End of proof.
+
+The consequence. F t plus and F t differ only by null sets. So the completed Brownian filtration satisfies the usual conditions, right-continuity and completeness, Karatzas and Shreve section 2.7. Everything from class 03 applies to it.
+
+First consequences: Le Gall Proposition 2.14 and Corollary 2.15.
+
+The proposition has two parts. Part one: almost surely, for every epsilon strictly positive, the supremum of B s over s between zero and epsilon is strictly positive, and the infimum over the same interval is strictly negative. Part two: almost surely, T a is finite for every real level a. Hence the lim sup of B t as t tends to infinity is plus infinity, and the lim inf is minus infinity.
+
+Proof of part one. Take a sequence epsilon p decreasing to zero. Let A be the intersection over p of the events "the supremum of B s over s up to epsilon p is strictly positive". This is a decreasing intersection, so A belongs to F zero plus. Each event in the intersection has probability at least the probability that B at epsilon p is strictly positive, which is one half. So the probability of A is at least one half. Blumenthal says it is zero or one, so it is one. For the infimum, replace B by minus B.
+
+Proof of part two. By part one and scaling: one equals the probability that the supremum of B s over s up to one is strictly positive. That equals the limit, as delta decreases to zero, of the probability that the supremum of B s over s up to one over delta squared exceeds one. And that limit is the probability that the supremum over all s at least zero of B s exceeds one. So level one is reached almost surely. Scale again for any level M.
+
+Corollary 2.15: almost surely, B is monotone on no interval. To see it, apply part one after every rational time q, using the simple Markov property. That is countably many null sets, and a countable union of null sets is null.
+
+The rule file lists the same consequences in its own words, and adds two. First: the time tau, defined as the infimum of times t strictly positive with W t strictly positive, equals zero almost surely. Second: by time inversion, the same zero-one law becomes a statement at infinity: the lim sup of W t over the square root of t, as t tends to infinity, is plus infinity.
+
+Brownian filtrations, Karatzas and Shreve section 2.7. Three points.
+
+First. The raw filtration, F superscript B at time t, the sigma-algebra generated by B s for s up to t, is left-continuous, because paths are continuous. But it need not be right-continuous: F superscript B at t plus may contain events that look an instant into the future.
+
+Second. The augmentation: F t is the sigma-algebra generated by F superscript B at time t together with the collection N of all P-null sets. Karatzas and Shreve Theorem 2.7.9: relative to the augmented filtration, B is still a Brownian motion. Augmentation does not disturb the independence of increments.
+
+Third. Blumenthal, applied after every time s through the simple Markov property, shows that F s plus is contained in F s up to null sets. So the augmented Brownian filtration is right-continuous and complete. The usual conditions hold.
+
+The key idea: every result of class 03, càdlàg modifications, the equality of optional times and stopping times, the début theorem, is available for the Brownian filtration at no cost.
+
+Checklist for part two. You should be able to state the simple Markov property in its two forms, with the transition density. You should be able to list the five invariances and give the common proof pattern, including why time inversion needs an extra argument at zero. You should be able to prove Blumenthal's zero-one law in seven steps, naming where path continuity enters. You should be able to deduce immediate oscillation, the finiteness of every passage time, and the absence of monotone pieces. And you should be able to explain why the augmented Brownian filtration satisfies the usual conditions.
+
+Part three: the strong Markov property. This part covers the deck's third section: the statement and full proof of the strong Markov property, the reflection principle, the joint law of the Brownian motion and its running maximum, the law of the passage time, the passage-time process, Brownian motion on a half-line, and Brownian motion on an interval.
+
+The statement. Le Gall Theorem 2.20; Karatzas and Shreve Theorems 2.6.15 and 2.6.16.
+
+Let T be a stopping time with the probability that T is finite strictly positive. Define, for t at least zero, B superscript T at time t as the indicator of the event "T is finite", times the increment B at time T plus t, minus B T.
+
+Then, under the conditional probability given that T is finite, B superscript T is a Brownian motion, and it is independent of F T, the sigma-algebra of events known at the stopping time T.
+
+In one phrase: Brownian motion restarts afresh at stopping times. The property was proved by Hunt in the 1950s. Lévy used it earlier, without a precise justification. That remark is in Le Gall's notes to chapter 2.
+
+The key equation to prove is labelled equation 2.1. Take an event A in F T, times zero at most t one, strictly less than and so on up to t p, and a function F that is non-negative, bounded and continuous. Then the expectation of the indicator of A times F of B superscript T at t one, through B superscript T at t p, equals the probability of A times the expectation of F of B at t one, through B at t p.
+
+The proof, first in the case where T is finite almost surely. Six steps.
+
+Step one: discretise. Let T bracket n be the smallest multiple k times two to the minus n that is at least T. That is, T rounded up to the dyadic grid of level n. By continuity of paths and dominated convergence, the expectation of the indicator of A times F of B superscript T at the times t i equals the limit, as n tends to infinity, of the same expectation with T replaced by T bracket n.
+
+Step two: split on the value of T bracket n. The expectation with T bracket n equals the sum, over k from zero upward, of the expectation of the indicator of the event "A, and T strictly greater than k minus one times two to the minus n, and T at most k times two to the minus n", times F of the increments B at time k two to the minus n plus t one, minus B at time k two to the minus n, and so on for the other times.
+
+Step three: measurability. Because A belongs to F T, the event "A, and T strictly between k minus one over two to the n and at most k over two to the n" can be written as the intersection of two pieces. The first piece is "A and T at most k times two to the minus n". The second piece is the complement of "T at most k minus one times two to the minus n". Both pieces belong to F at time k two to the minus n. The first by the definition of F T; the second because T is a stopping time. So the whole event lies in F at time k two to the minus n.
+
+Step four: simple Markov at the deterministic time k two to the minus n. The increments after that time form a Brownian motion independent of F at that time. So each summand equals the probability of the event "A and T in that dyadic cell" times the expectation of F of B at t one, through B at t p.
+
+Step five: sum over k. The sum of the probabilities over all cells is the probability of A. So the expectation equals the probability of A times the expectation of F of B at t one through B at t p. This no longer depends on n, so the limit in step one is the same number. This is equation 2.1.
+
+Step six: read off the conclusion. Take A equal to the whole space omega. Then B superscript T has the finite-dimensional distributions of Brownian motion, and continuous paths, so it is a Brownian motion. For a general A, each vector of values B superscript T at the times t i is independent of F T. The pi-lambda theorem then gives independence of the whole process from F T. If the probability that T is infinite is strictly positive, replace A by A intersected with the event "T is finite" throughout. End of proof.
+
+The key idea: the proof has the same structure as optional stopping in class 03. Discretise the stopping time from above, use the deterministic-time result on each atom, and pass to the limit with path continuity. Rounding up, not down, matters: the rounded-up time is still a stopping time, and the rounded-down one is not.
+
+The reflection principle. Le Gall Theorem 2.21.
+
+Let S t be the supremum of B s over s up to t. For every level a at least zero, and every b at most a, the probability that S t is at least a and B t is at most b equals the probability that B t is at least two a minus b.
+
+In particular, S t has the same law as the absolute value of B t. To see it, take b equal to a: the probability that S t is at least a and B t is at most a equals the probability that B t is at least a. Add the probability that B t is strictly above a, an event on which S t is certainly at least a. The total, the probability that S t is at least a, is twice the probability that B t is at least a, which is the probability that the absolute value of B t is at least a.
+
+The proof. The event "S t at least a" equals the event "T a at most t". On that event, B t minus a equals B superscript T a evaluated at time t minus T a. By the strong Markov property, B prime, defined as B superscript T a, is a Brownian motion independent of T a. By symmetry, the pair T a and B prime has the same law as the pair T a and minus B prime.
+
+Now define a set H of pairs: a time s and a path w, such that s is at most t and w at time t minus s is at most b minus a. The probability that the pair T a and B prime lies in H equals the probability that the pair T a and minus B prime lies in H. The first is the probability that S t is at least a and B t is at most b. The second equals the probability that T a is at most t and B t is at least two a minus b. Finally, the event "B t at least two a minus b" is contained, almost surely, in the event "T a at most t", because two a minus b is at least a, and a path ending above a must have crossed a. So the second probability is just the probability that B t is at least two a minus b. End of proof.
+
+The picture on the slide: a path starts at zero, climbs to the level a at the time T a. After that, two continuations are drawn. The original path, in blue, wanders down and ends below the level b. Its mirror image in the level a, red and dashed, wanders up and ends above the level two a minus b. After T a both continuations are equally likely. Ending at or below b corresponds one to one with ending at or above two a minus b.
+
+The joint law of B t and S t, and the law of T a.
+
+Differentiating the reflection identity in a and in b gives the joint density. This is Le Gall equation 2.2, and Karatzas and Shreve Proposition 2.8.1. The probability that S t lies in d a and B t lies in d b equals two times two a minus b, divided by the square root of two pi t cubed, times the exponential of minus two a minus b squared over two t, times the indicator that a is strictly positive and b is strictly less than a, d a d b.
+
+The rule file writes the same density with the inequalities a at least zero and b at most a, and states the reflection principle for a strictly positive rather than a at least zero. The difference is a set of measure zero; follow the deck.
+
+Corollary, Le Gall 2.22. For a strictly positive, T a has the same law as a squared over B one squared. Its density is f of t equals a over the square root of two pi t cubed, times e to the minus a squared over two t, for t strictly positive. In particular, the expectation of T a is infinite.
+
+The proof is one chain. The probability that T a is at most t equals the probability that S t is at least a, which equals the probability that the absolute value of B t is at least a, which by scaling equals the probability that t times B one squared is at least a squared, which equals the probability that a squared over B one squared is at most t.
+
+The rule file adds the explicit distribution function: the probability that tau a is at most t equals two times one minus capital Phi of a over the square root of t, where capital Phi is the standard normal distribution function. It also names this law: Lévy's distribution, the stable law of index one half.
+
+Two remarks. First, a cross-check with class 03. Optional stopping of the exponential martingale gave the Laplace transform: the expectation of e to the minus lambda T a equals e to the minus a times the square root of two lambda. That is exactly the Laplace transform of this density.
+
+Second, the expectation of T a is infinite, while T a is finite almost surely. The reason is the heavy tail: f of t behaves like a times t to the minus three halves, over the square root of two pi, for large t.
+
+The passage-time process. Le Gall Exercise 2.26; Karatzas and Shreve Proposition 2.8.5.
+
+The proposition: the process T a, indexed by levels a at least zero, has stationary independent increments. For zero at most a at most b, T b minus T a is independent of the sigma-algebra generated by T c for c up to a, and it has the law of T at level b minus a.
+
+The proof: use the strong Markov property at T a, which is finite almost surely. T b minus T a is the infimum of times t at which B superscript T a at time t equals b minus a. So it is a functional of B superscript T a, which is a Brownian motion independent of F at time T a. And F at time T a contains the sigma-algebra generated by T c for c up to a, because each T c with c up to a is at most T a and is therefore F T a measurable. End of proof.
+
+Two remarks. With scaling, T at level lambda a has the same law as lambda squared times T a. So the passage-time process is a stable subordinator of index one half, a Lévy process; these return in Unit 14. Its paths are increasing, with jumps. Each jump is an excursion of B below its running maximum.
+
+Brownian motion on a half-line, absorbed and reflected.
+
+Absorbed at zero, Karatzas and Shreve Problem 2.8.6. For x and y strictly positive, by reflection: the probability, under P superscript x, that B t lies in d y and T zero is strictly greater than t, equals p t of x and y, minus p t of x and minus y, times d y.
+
+The proof: paths from x that hit zero and end at a point y above zero correspond one to one, by reflecting after T zero, to paths that end at minus y. So subtract them.
+
+Reflected, Karatzas and Shreve Problem 2.8.7. The absolute value of B, under P superscript x, is a Markov process with transition density p t of x and y, plus p t of x and minus y, for y at least zero.
+
+Lévy's identity, a preview of Unit 13: S minus B has the same law as the absolute value of B, as processes. The pathwise version uses Skorokhod's reflection lemma.
+
+The pitfall on this slide: the absorbed density integrates to the probability, under P superscript x, that T zero exceeds t, which is strictly less than one. It is a sub-probability kernel. Forgetting this gives a "density" that is not normalised, and a wrong boundary condition in the Feynman–Kac formula, in class 12.
+
+Brownian motion on an interval. Take x strictly between zero and a, and let T be the minimum of T zero and T a, the exit time from the interval.
+
+First: the probability, starting from x, that T a comes before T zero is x over a. This is optional stopping, from class 03.
+
+Second: the expected exit time, starting from x, is x times a minus x. This is Karatzas and Shreve Problem 2.8.14, and it is in-class exercise 1 below.
+
+Third: the transition density with absorption at both ends comes from reflecting repeatedly in zero and in a: the method of images, Karatzas and Shreve Proposition 2.8.10. The probability, under P superscript x, that B t lies in d y and T exceeds t, equals the sum over all integers n of: p t of x and y plus two n a, minus p t of x and minus y plus two n a, all times d y.
+
+The rule file states the exit result for a different interval: from zero, exiting the interval from minus a to b, the probability of hitting b first is a over a plus b, and the expected exit time is a times b, both by optional stopping applied to W and to W squared minus t. Shift the starting point and these are the same formulas as the deck's.
+
+Two computing methods, Karatzas and Shreve section 2.8. The strong Markov property plus reflection give densities. Optional sampling of exponential martingales gives Laplace transforms. As the book puts it: "The reader should be acquainted with both methods."
+
+Checklist for part three. You should be able to state the strong Markov property with all its hypotheses, and prove it in six steps, explaining why T is rounded up to the dyadic grid. You should be able to state and prove the reflection principle, including why b must be at most a, and deduce that S t has the law of the absolute value of B t. You should be able to write the joint density of S t and B t, the density of T a, and show that the expectation of T a is infinite. You should be able to prove that the passage-time process has stationary independent increments. And you should be able to write the absorbed and reflected densities on a half-line, and the exit probability, expected exit time and image series on an interval.
+
+Part four: the zero set. This part covers the deck's fourth section, two slides on the set of times at which the path is zero.
+
+Define the zero set, script Z, as the set of times t at least zero at which W t equals zero.
+
+The theorem: Karatzas and Shreve Theorem 2.9.6, and Le Gall Exercise 2.30. Almost surely, the zero set has five properties. One: it has Lebesgue measure zero. Two: it is closed and unbounded. Three: it accumulates at zero. Four: it has no isolated point in the open half-line from zero to infinity. Hence five: it is perfect, and so uncountable.
+
+Proof of property one, by Fubini. The expectation of the Lebesgue measure of the zero set equals the integral from zero to infinity of the probability that W t equals zero, d t. Each of those probabilities is zero, because W t is Gaussian with positive variance for t positive. So the integral is zero, and a non-negative random variable with zero mean is zero almost surely. This needs the map from the pair t and omega to W t of omega to be jointly measurable, which holds because the process is progressive.
+
+Proof of property two. The zero set is the preimage of the single point zero under a continuous map, so it is closed. It is unbounded because the lim sup of W t as t tends to infinity is plus infinity and the lim inf is minus infinity, so the path crosses zero at arbitrarily large times.
+
+Proof of property three. By Blumenthal, Brownian motion changes sign on every interval from zero to epsilon. By continuity it has a zero between each sign change, so zeros accumulate at zero.
+
+Proof of property four: no isolated points. An isolated zero in the open half-line would lie in some interval a to b with rational endpoints containing exactly one zero. So the event "there is an isolated zero" is contained in the union, over pairs of non-negative rationals a less than b, of the events "there is exactly one s in the interval a to b with W s equal to zero". The proof then has four steps.
+
+Step one. For a fixed time t, let beta t be the infimum of times s strictly greater than t at which W s equals zero: the first zero after t. It is a stopping time, finite almost surely.
+
+Step two. Apply the strong Markov property at beta t. The process W at time beta t plus a running time is a Brownian motion started from zero. By property three, it returns to zero immediately. So beta of beta t equals beta t, almost surely. In words: the first zero after t is not isolated from the right.
+
+Step three. If exactly one zero lies in the interval a to b, that zero is beta a, and the next zero, beta of beta a, lies beyond b, which is strictly greater than beta a. By step two that is a null event.
+
+Step four. A countable union of null events is null. End of proof.
+
+The pitfall on this slide. Step two is used only at the countably many stopping times beta a, with a rational. The last zero before time one is not a stopping time, and Brownian motion does not restart there. Indeed, after the last zero before one, the path stays away from zero up to time one, which a fresh Brownian motion would never do.
+
+The rule file adds one fact the deck does not state: the Hausdorff dimension of the zero set is one half, a result found in Mörters and Peres.
+
+Checklist for part four. You should be able to state the five properties of the zero set. You should be able to prove Lebesgue measure zero by Fubini, naming the measurability it needs. You should be able to prove that there are no isolated zeros, using the strong Markov property at countably many stopping times. And you should be able to say why the last zero before a fixed time is not a stopping time.

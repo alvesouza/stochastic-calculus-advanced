@@ -1,0 +1,251 @@
+Class 14, Lévy processes, Poisson random measures and stochastic differential equations with jumps, split file 6: parts thirteen to nineteen, the support parts.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part thirteen. Pitfalls.
+
+The deck has four pitfall frames, plus one pitfall inside the integration section; the rules file lists five. They are merged here. Each is said as the error, then the correction.
+
+Pitfall one, the drift depends on the truncation. The error is quoting "the drift b" of a Lévy process without its cut-off function. The correction: with the indicator of the open unit ball, with the indicator that the absolute value of y is less than epsilon, or with y over one plus the squared length of y, the same process has different values of b; Applebaum Note 3 after Theorem 1.2.14. For finite-variation processes there is a cut-off-free drift b zero; for infinite variation there is none. And b is the mean only in the Gaussian case; Applebaum Note 5. The rules file says the same: mixing truncation conventions changes the drift in the triplet.
+
+Pitfall two, predictability and left limits. The error is writing f of Y t, or H of t, Y t and y, inside jump integrals instead of Y before t. The correction: with Y t, the integrand "knows" the jump it is integrating. For a Poisson process, the integral of Y s against d N tilde s then has mean equal to the expectation of N t, which is positive, so it is not a martingale. In the coefficients of a stochastic differential equation use Z before t; in Itô's formula every f, f prime and f double prime is evaluated at Y before s. In code: update with the old state, then add the jump. The integration section's version: the indicator of a jump at t of size y is optional, not predictable, and its integral against N tilde is not centred. The rules file: with non-predictable integrands, the integral against N tilde is no longer a martingale.
+
+Pitfall three, the square bracket against the angle bracket. The error is using the angle bracket of Y in Itô's formula. The correction: Itô's formula uses the square bracket of the continuous part and the pathwise sum of jumps; the angle bracket, built with nu, appears only after compensation. The rules file: Itô's formula uses the continuous part of the square bracket plus jump sums.
+
+Pitfall four, dropping small jumps. The error is dropping jumps below epsilon without compensation or a Gaussian replacement. The correction: for an asymmetric nu, dropping them without adjusting the drift by the integral over epsilon at most the length of y less than one of y nu shifts the mean; and even when nu is symmetric, it removes the variance sigma squared of epsilon, as the numerical table shows, and changes the kurtosis and skew. Replace them by a Gaussian with that variance, the Asmussen–Rosiński approximation, when sigma of epsilon over epsilon tends to infinity.
+
+Pitfall five, the martingale condition for e to the X. The error is believing e to the X is a martingale when b equals minus one half sigma squared, with nu nonzero. The correction: the jump term, the integral of e to the y minus one minus y times the indicator of the unit ball, against nu, is missing. The right normalisation is minus t kappa of one.
+
+Pitfall six, stable laws and moments. The error is assuming a stable process has a variance, or a mean when alpha is at most one. The correction: for alpha less than two, the expectation of the absolute value of X t to the power p is finite if and only if p is less than alpha; there is never a variance, and there is a mean only for alpha greater than one; Applebaum Exercise 2.4.18. Moment-based checks, sample means and central-limit intervals, are meaningless for such samples; use characteristic functions or quantiles. Tempering, as in CGMY, restores all moments while keeping the small-jump behaviour, which is why the lab uses it.
+
+Pitfall seven, from the threats, a grid that cuts the tail. The error is building the inverse distribution function of jump sizes on a grid whose upper cut-off omits real tail mass. The correction: choose the cut-off, 20 here, so that the omitted mass is negligible, and check the truncation of Fourier inversions the same way.
+
+Checklist for part thirteen. You should be able to state each error and its correction, and say which pitfall each lab task guards against.
+
+Part fourteen. The spoken formula sheet.
+
+For active recall: pause after each formula's name, say it yourself, then hear the answer.
+
+Formula one, Lévy–Khintchine. The characteristic function of an infinitely divisible law at u is the exponential of: i times the inner product of b and u, minus one half the inner product of u and A u, plus the integral of e to the i times the inner product of u and y, minus one, minus i times that inner product times the indicator of the open unit ball, against nu of d y. With nu a Lévy measure: the integral of the minimum of one and the squared length of y is finite.
+
+Formula two, the process. The expectation of e to the i times the inner product of u and X t equals e to the t eta of u.
+
+Formula three, compound Poisson. The characteristic function is the exponential of the integral of e to the i times the inner product of u and y, minus one, against c mu Z of d y; for the process, multiply by t and use lambda for c.
+
+Formula four, stable. The symbol is minus sigma to the alpha times the length of u to the alpha; the process X at a t is equal in law to a to the one over alpha X t; in one dimension nu of d y is c plus or c minus times the absolute value of y to the minus one minus alpha, d y.
+
+Formula five, subordinators. The expectation of e to the minus u T t equals e to the minus t psi of u, with psi of u equal to b u plus the integral from zero to infinity of one minus e to the minus u y, against lambda of d y.
+
+Formula six, gamma. Psi of u equals a times the logarithm of one plus u over b; the Lévy measure is a y to the minus one e to the minus b y, d y. Inverse Gaussian: the Laplace transform is the exponential of minus t delta times the square root of two u plus gamma squared, minus gamma. Alpha-stable subordinator: psi of u equals u to the alpha.
+
+Formula seven, Poisson integrals. The characteristic function of the integral over A of f against N of t and d y is the exponential of t times the integral over A of e to the i times the inner product of u and f of y, minus one, against nu; the mean is t times the integral of f d nu, and the variance is t times the integral of the squared length of f, d nu.
+
+Formula eight, Campbell. For f nonnegative, the expectation of e to the minus the integral of f d N is the exponential of minus the integral of one minus e to the minus f, d mu; and the integral of f d N is finite almost surely if and only if the integral of the minimum of one and f, d mu, is finite.
+
+Formula nine, the L 2 isometry. The expectation of the square of the integral of f against N tilde of t and d y is t times the integral of the squared length of f, d nu. For predictable H: the expectation of the squared length of the double integral of H against N tilde is the double integral of the expectation of the squared length of H, nu of d y, d t.
+
+Formula ten, Lévy–Itô. X t equals b t, plus B A at t, plus the integral over the length of y less than one of y against N tilde of t and d y, plus the integral over the length of y at least one of y against N of t and d y.
+
+Formula eleven, path classes. Finite activity: nu has finite mass. Finite variation: A is zero and the integral of the minimum of one and the length of y against nu is finite; then b zero equals b minus the integral over the unit ball of y nu of d y.
+
+Formula twelve, subordination. Eta Z of u equals minus psi T of minus eta X of u.
+
+Formula thirteen, variance gamma. The characteristic function is one minus i u theta kappa plus one half sigma squared kappa u squared, to the power minus t over kappa; the mean is theta t; the variance is sigma squared plus theta squared kappa, times t.
+
+Formula fourteen, normal inverse Gaussian. The characteristic function is the exponential of t times the bracket i u mu plus delta times gamma minus the square root of alpha squared minus the square of beta plus i u, with gamma the square root of alpha squared minus beta squared.
+
+Formula fifteen, the generator. A f of x equals b dot the gradient of f, plus one half the sum of a i j times the second partials of f, plus the integral of f of x plus y minus f of x minus y dot the gradient of f times the indicator of the unit ball, against nu of d y.
+
+Formula sixteen, Itô's formula with jumps. f of Y t minus f of Y zero equals the integral of the gradient of f at Y before s, d Y c; plus one half the integral of the second partials at Y before s, d of the square bracket of Y c; plus the integral over big jumps of f of Y before s plus K minus f of Y before s, against N; plus the integral over small jumps of f of Y before s plus H minus f of Y before s, against N tilde; plus the integral over small jumps of f of Y before s plus H minus f of Y before s minus H dot the gradient of f at Y before s, against nu d s.
+
+Formula seventeen, the product formula. d of Y 1 Y 2 equals Y 1 before t d Y 2 plus Y 2 before t d Y 1 plus d of the square bracket of Y 1 and Y 2; the square bracket is the integral of F 1 F 2 d s plus the integrals of H 1 H 2 and K 1 K 2 against N.
+
+Formula eighteen, the stochastic exponential. It equals the exponential of Y t minus one half the square bracket of Y c at t, times the product over s up to t of one plus Delta Y s, times e to the minus Delta Y s. It solves d Z equals Z before t d Y with Z zero equal to one, and is positive if and only if every jump of Y exceeds minus one.
+
+Formula nineteen, the martingale condition. e to the Y is a local martingale if and only if G plus one half F squared plus the integral over small jumps of e to the H minus one minus H, against nu, plus the integral over big jumps of e to the K minus one, against nu, is zero. For a Lévy process: e to the X t minus t kappa of one is a martingale, with kappa of one the logarithm of the expectation of e to the X one.
+
+Formula twenty, the Esscher transform. The density on F t is e to the theta X t minus t kappa of theta. The new triplet: b plus theta sigma squared plus the integral over the unit ball of y times e to the theta y minus one, against nu; sigma squared; and e to the theta y nu of d y.
+
+Formula twenty-one, the compensated Poisson exponential. The stochastic exponential of N t minus lambda t is two to the N t times e to the minus lambda t; and the exponential of theta times it, one plus theta to the N t times e to the minus lambda theta t, changes the rate from lambda to lambda times one plus theta.
+
+Formula twenty-two, the pure-jump model. S T equals S t times the product of J i for i from N t plus one to N T; the conditional expectation of S T given S t is S t times the exponential of lambda times T minus t, times e to the mu J plus one half sigma J squared, minus one.
+
+Formula twenty-three, the jump Euler mean. The exact mean is X zero e to the c T and the Euler mean is X zero times one plus c h to the n, with c equal to mu plus lambda kappa; the error is one half c squared T e to the c T times h plus order h squared.
+
+Formula twenty-four, stable small jumps. Sigma squared of epsilon equals c epsilon to the two minus alpha over two minus alpha; the rate above epsilon is c epsilon to the minus alpha over alpha.
+
+Formula twenty-five, stable moments. For alpha less than two, the expectation of the absolute value of X t to the p is finite if and only if p is less than alpha; in general, if and only if the integral over the big jumps of the absolute value of y to the p, against nu, is finite.
+
+Checklist for part fourteen. You should be able to say each of the twenty-five formulas without prompting.
+
+Part fifteen. Implementation routines.
+
+Routine one, exact subordination. Draw the clock at time t, gamma with shape t over kappa and scale kappa, or inverse Gaussian with mean delta t over gamma and shape delta squared t squared; then draw a Gaussian with mean the drift times the clock and variance the clock. The trap: the clock's mean and variance must match the convention of the exponent.
+
+Routine two, the characteristic-function test. Choose a set of u values, compute the sample means of the cosine and the sine of u X, and compare each with the real and imaginary parts of the exact characteristic function, with separate standard errors. Expect about 0.3 per cent of comparisons outside three standard errors by chance.
+
+Routine three, compound Poisson jumps above epsilon. Compute the rate above epsilon by quadrature, build an inverse distribution function of sizes on a geometric grid with an upper cut-off whose omitted mass is negligible, draw a Poisson count per path, draw the sizes, attach signs for a symmetric measure, and sum per path. The trap: for an asymmetric measure, add the compensating drift for the truncated part.
+
+Routine four, the Gaussian replacement. Compute sigma squared of epsilon, the integral of x squared nu over the small jumps, and add a normal variable with variance sigma squared of epsilon times t. Justified when sigma of epsilon over epsilon tends to infinity.
+
+Routine five, the reference law by Fourier inversion. Invert the characteristic function by the Gil-Pelaez formula, checking where its modulus becomes negligible and the grid, then compare samples with the Kolmogorov–Smirnov distance. The sampling floor at ten to the five draws is about 0.0043 at the 5 per cent level.
+
+Routine six, the jump Euler scheme. At each step, draw the Brownian increment and the Poisson count, sum the jump factors, and multiply the old state by one plus mu h plus sigma Delta W plus the jump sum. Compute the scheme's exact mean when the factors are independent, and fit the weak order from exact means rather than from Monte Carlo, which would need paths proportional to h to the minus two.
+
+Routine seven, the pathwise Itô check. Along one simulated path, compare the change of the logarithm of X with the sum of the continuous Itô terms and the jump bookkeeping terms; they must agree up to discretisation.
+
+Checklist for part fifteen. You should be able to describe each routine's inputs, steps and trap without looking at code.
+
+Part sixteen. The reading route.
+
+Addresses only; textbook exercises are referenced by number, not read.
+
+Primary: Applebaum, Lévy Processes and Stochastic Calculus, first edition 2004. Printed page n is PDF page n plus 24. Sections 1.2 to 1.4: 1.2 "Infinite divisibility", 1.3 "Lévy processes", including 1.3.2 "Subordinators", and 1.4.
+
+Primary: Applebaum sections 2.1 to 2.6, on Poisson random measures, Lévy–Itô, interlacing and semimartingales: 2.3 "The jumps of a Lévy process – Poisson random measures", 2.4 "The Lévy–Itô decomposition", 2.5 "The interlacing construction", 2.6 "Semimartingales".
+
+Primary: Applebaum sections 4.1 to 4.4, stochastic integration and Itô's formula, with 4.4 "Itô's formula".
+
+Primary: Applebaum sections 5.1 and 5.2, and 6.2: 5.1 "Stochastic exponentials", 5.2 "Exponential martingales", and 6.2 "Stochastic differential equations – existence and uniqueness". The deck also cites section 5.4, "The Esscher transform".
+
+Supplementary: Çinlar, chapter six, sections one to five, on Poisson random measures, and chapter seven, sections one to seven, on Lévy processes. Klebaner sections 8.8 to 8.14, 9.1 to 9.7, and 10.5.
+
+Supplementary: Karatzas–Shreve section 6.2, parts B and C, on Poisson random measures and subordinators; and Applebaum section 3.3, on generators.
+
+Exercises with solutions: Chin–Olafsson–Nel, volume one, chapter 5, on Poisson processes and jump diffusions. Example three in this class is its section 5.2.2, Problem 2, book page 282.
+
+Outlook, not on disk: Protter, and Jacod–Shiryaev.
+
+Exercises cited in this class, by number: Applebaum Exercise 1.3.4, characteristics of minus X; Exercise 2.4.18, means of stable processes; Exercise 5.1.5, the stochastic exponential of compound Poisson; Exercise 5.2.7, the martingale condition; Exercise 5.2.8, when e to the Y equals the stochastic exponential.
+
+Checklist for part sixteen. You should know which Applebaum sections are primary, and where the page offset applies.
+
+Part seventeen. Self-test.
+
+Ten questions, from the deck's self-check list and the rules file's. After each, pause and answer aloud; then hear a short answer.
+
+Question one. Derive the Lévy–Khintchine exponent of a compound Poisson process and of the gamma process.
+
+Pause here and try it.
+
+Answer: compound Poisson, condition on the Poisson count to get the integral of e to the i u y minus one against lambda mu Z. Gamma, the Laplace transform of the density gives a log of one plus u over b, and Frullani's integral turns it into the integral of one minus e to the minus u y against a y to the minus one e to the minus b y.
+
+Question two. Prove Campbell's formula for simple f, and the L 2 isometry for N tilde.
+
+Pause here and try it.
+
+Answer: for simple f, the integral is a sum of c j times independent Poisson counts; multiply their transforms. The compensated integral is a compound Poisson process minus its mean, a centred Lévy martingale, whose variance is t times the integral of f squared against nu.
+
+Question three. Prove the L 2 Cauchy property of the compensated small-jump sums. Where is the finiteness of the integral of y squared nu over the unit ball used?
+
+Pause here and try it.
+
+Answer: orthogonality of martingales without common jumps makes the second moment additive over shells and increasing; independence bounds it by the variance of Y hat; so the increments' second moments tend to zero, and Doob's inequality gives uniform convergence. The finiteness is exactly the bound: t times that integral is the limit second moment.
+
+Question four. Compute the exponent of W at T t for an inverse Gaussian subordinator T.
+
+Pause here and try it.
+
+Answer: by subordination, eta Z of u is minus psi T of one half u squared, since eta W of u is minus one half u squared. With psi T of s equal to delta times the square root of two s plus gamma squared, minus gamma, this is minus delta times the square root of u squared plus gamma squared, minus gamma.
+
+Question five. Apply the jump Itô formula to e to the X t and find the condition for e to the X t to be a martingale.
+
+Pause here and try it.
+
+Answer: the d t terms are e to the X before t times b plus one half sigma squared plus the jump integrals of e to the y minus one minus y on small jumps and e to the y minus one on big jumps. The condition is that this sum, kappa of one, is zero.
+
+Question six. Show that the stochastic exponential of N t minus lambda t is two to the N t times e to the minus lambda t.
+
+Pause here and try it.
+
+Answer: no continuous part; each jump is one, so each factor is two times e to the minus one; multiply by e to the N t minus lambda t.
+
+Question seven. Why are two Lévy laws with different Gaussian coefficients mutually singular on F t?
+
+Pause here and try it.
+
+Answer: dyadic sums of squared increments converge to sigma squared t plus the sum of squared jumps, and the jumps are visible in the path, so sigma squared is a function of the path; two values of sigma live on disjoint sets.
+
+Question eight. What does the Esscher transform do to the triplet?
+
+Pause here and try it.
+
+Answer: it keeps sigma squared, multiplies the Lévy measure by e to the theta y, and moves the drift by theta sigma squared plus the integral over the unit ball of y times e to the theta y minus one, against nu.
+
+Question nine. Which stable processes have a finite mean, and why?
+
+Pause here and try it.
+
+Answer: those with alpha greater than one; only the big-jump part can fail, and it is integrable if and only if the integral from one to infinity of y to the minus alpha is finite.
+
+Question ten. Your Monte Carlo check of the jump Euler scheme's weak order is noisy. What do you do?
+
+Pause here and try it.
+
+Answer: use the exact mean of the scheme, one plus c h to the n, against e to the c T, and fit the order from those; Monte Carlo weak errors need paths proportional to h to the minus two. Keep Monte Carlo only to check the scheme's mean at one step size.
+
+Part eighteen. Glossary.
+
+Lévy process: a process starting at zero with independent stationary increments, stochastically continuous, with a càdlàg version.
+
+Infinitely divisible law: a law that is, for every n, the law of a sum of n independent identically distributed variables.
+
+Lévy measure: a measure on space without the origin integrating the minimum of one and the squared length of y; it counts expected jumps per unit time by size.
+
+Triplet, or characteristics: the drift b, the Gaussian covariance A, and the Lévy measure nu; they determine the law.
+
+Lévy symbol: eta, the logarithm of the characteristic function at time one.
+
+Cut-off function: the indicator of the unit ball, or another choice, used to centre small jumps; it changes the drift.
+
+Subordinator: a nondecreasing Lévy process, used as a random clock.
+
+Laplace exponent: psi, with the expectation of e to the minus u T t equal to e to the minus t psi of u; a Bernstein function.
+
+Poisson random measure: a random counting measure with Poisson counts of given means on sets of finite intensity, independent on disjoint sets.
+
+Compensated measure: N tilde, the Poisson random measure minus its intensity; a martingale-valued measure.
+
+Campbell's formula: the Laplace functional of a Poisson random measure, the exponential of minus the integral of one minus e to the minus f.
+
+Lévy–Itô decomposition: drift plus Brownian part plus compensated small jumps plus big jumps.
+
+Finite activity: finitely many jumps on compacts, nu finite.
+
+Finite variation: no Brownian part and small jumps summable in absolute value.
+
+Interlacing: building a path, or a solution, by running the small-jump dynamics between big jumps and applying each big jump at its time.
+
+Subordination: time-changing a Lévy process by an independent subordinator.
+
+Variance gamma: Brownian motion with drift run on a gamma clock.
+
+Normal inverse Gaussian: Brownian motion with drift run on an inverse Gaussian clock.
+
+Tempered stable, or CGMY: a stable-like Lévy measure damped exponentially in the tails, with all moments finite.
+
+Predictable sigma-field: the sigma-field generated by left-continuous adapted processes; integrands against N tilde must be measurable for it.
+
+Lévy-type stochastic integral: a drift, a Brownian integral, a compensated small-jump integral and a big-jump integral, added.
+
+Square bracket: the pathwise quadratic variation, continuous part plus sum of squared jumps.
+
+Angle bracket: the predictable compensator of the square bracket, with jump sums replaced by nu d s.
+
+Doléans-Dade exponential: the solution of d Z equals Z before t d Y, Z zero equal to one.
+
+Esscher transform: the change of measure with density e to the theta X t minus t kappa of theta, which tilts nu by e to the theta y.
+
+Asmussen–Rosiński approximation: replacing small jumps by a Gaussian with the same variance, justified when sigma of epsilon over epsilon tends to infinity.
+
+Part nineteen. The whole topic in five lines.
+
+One. A Lévy process is coded by one deterministic triplet, b, A, nu, through e to the t eta of u, and its laws are exactly the infinitely divisible ones.
+
+Two. Its jumps form a Poisson random measure with intensity d t times nu; compensation and the L 2 isometry make the infinitely many small jumps converge, so every path is drift plus Brownian motion plus compensated small jumps plus big jumps.
+
+Three. Subordination, running Brownian motion on a gamma or inverse Gaussian clock, gives variance gamma and normal inverse Gaussian exactly, with eta Z equal to minus psi T of minus eta X.
+
+Four. Itô's formula with jumps is continuous Itô, plus bookkeeping at the jumps, plus the compensator of the Taylor remainder, always evaluated at left limits; it gives the Doléans-Dade exponential and the martingale condition kappa of one equal to zero.
+
+Five. A change of measure tilts drift and jump intensities, e to the theta y times nu, never sigma; and stochastic differential equations with jumps are solved by Picard with the N tilde isometry, interlaced with the big jumps.

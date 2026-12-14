@@ -1,0 +1,249 @@
+Class 06, part 2 of 4: quadratic variation, brackets and the Kunita–Watanabe inequality, continuous semimartingales, and strict local martingales.
+
+This file is one track of the full narration of class 06. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+Part four: quadratic variation. This part covers the deck's fourth section, the heart of the class: the quadratic variation theorem, its proof plan, Lemma 4.10 with the fourth-moment bound, the proof of the theorem, the immediate properties, martingales bounded in L two, the proof of Theorem 4.13, and the Doob–Meyer route with Lenglart's inequality.
+
+The quadratic variation theorem. Le Gall Theorem 4.9; Karatzas and Shreve Theorem 1.5.8.
+
+The statement. Let M be a continuous local martingale, with a complete filtration. There is an increasing process, the bracket of M, also written as the bracket of M with itself, unique up to indistinguishability, such that M squared minus the bracket of M is a continuous local martingale.
+
+Moreover, for each t strictly positive, and every increasing sequence of subdivisions of the interval from zero to t, zero equal to t n zero, strictly less than t n one, and so on up to t n p n equal to t, with mesh tending to zero: the bracket of M at time t is the limit, as n tends to infinity, of the sum over i from one to p n of the squared increments M at t n i minus M at t n i minus one. The limit is in probability. This is display 4.3.
+
+Three remarks. First, if B is an F t Brownian motion, the bracket of B at time t is t; compare class 05. Second, the bracket depends only on the increments: the bracket of M zero plus N equals the bracket of N. Third, the subdivisions need not be increasing; that is Le Gall's Remark two.
+
+The rule file states the theorem with the extra properties spelled out: the bracket is continuous, increasing, adapted, and zero at time zero; and the sums converge for any partitions with mesh tending to zero.
+
+The proof plan.
+
+Uniqueness: a continuous local martingale of finite variation is constant, from part three.
+
+Existence, in the bounded case: M zero is zero, and the absolute value of M is at most a constant A, so M is a true martingale. Four steps.
+
+Step one. Fix a horizon K and increasing subdivisions t n i of the interval from zero to K. Define the martingale transforms X n at time t as the sum over i of M at t n i minus one, times the increment M at the minimum of t n i and t, minus M at the minimum of t n i minus one and t. They satisfy the telescoping identity, Le Gall display 4.4: M squared at t n j, minus two X n at t n j, equals the sum over i up to j of the squared increments M at t n i minus M at t n i minus one. In words: squared value minus twice the discrete integral equals the sum of squares.
+
+Step two. Lemma 4.10: the sequence X n at K is Cauchy in L two.
+
+Step three. Doob's inequality then gives uniform-in-t convergence of a subsequence to a continuous martingale Y.
+
+Step four. A equal to M squared minus two Y is increasing, and M squared minus A, which is two Y, is a martingale.
+
+The general case: localise with T n, the infimum of times with the absolute value of M t at least n, and glue the pieces together by uniqueness.
+
+Lemma 4.10: the transforms are Cauchy in L two.
+
+Take n at most m. The subdivisions are increasing, so the m-th is finer, and each cell of the m-th subdivision, from t m j minus one to t m j, lies in a unique cell of the n-th, from t n i minus one to t n i, with index i equal to i n m of j. Below, i always means i n m of j.
+
+Step one: the cross terms vanish unless the intervals are nested; this is seen by conditioning on the later left endpoint. And inside a nested pair only the matching sub-increment survives. So the expectation of X n at K times X m at K equals the sum over j of the expectation of M at t n i minus one, times M at t m j minus one, times the squared fine increment M at t m j minus M at t m j minus one.
+
+Step two: the same computation for the expectation of X n at K squared and of X m at K squared, using Proposition 3.14, the orthogonality of increments, in the middle, gives: the expectation of X n at K minus X m at K, squared, equals the expectation of the sum over j of: M at t n i minus one minus M at t m j minus one, squared, times the squared fine increment M at t m j minus M at t m j minus one.
+
+Lemma 4.10, continued: the fourth-moment bound.
+
+Step three: Cauchy–Schwarz. The expectation of X n at K minus X m at K, squared, is at most the square root of the expectation of the supremum over j of M at t n i minus one minus M at t m j minus one, to the fourth power, times the square root of the expectation of the square of the sum over j of the squared fine increments.
+
+Step four: the first factor tends to zero. Uniform continuity of the paths makes the supremum tend to zero; it is bounded by two A, to the fourth; and dominated convergence finishes it.
+
+Step five: the second factor is bounded uniformly in m. This is Le Gall display 4.5. Expand the square of the sum, and use Proposition 3.14 twice. The expectation of the squared sum of squared increments is at most four A squared times the expectation of the sum of squared increments, plus two times the sum over j of the expectation of the squared increment times M K minus M at t j, squared. That is at most twelve A squared times the expectation of M K minus M zero, squared, which is at most 48 A to the fourth.
+
+Hence the expectation of X n at K minus X m at K, squared, tends to zero. End of proof of the lemma.
+
+The rule file states this bound loosely, as the expectation of the squared sum of squares being at most a constant times K to the fourth, with K the bound on M; the deck's constant is 48.
+
+The key idea: the only probabilistic inputs are the orthogonality of martingale increments, and boundedness. Continuity enters through the supremum of the increments.
+
+The proof of Le Gall Theorem 4.9: from the lemma to the bracket. Five steps.
+
+Step one. Doob's inequality in L two plus Lemma 4.10: the expectation of the supremum over t up to K of X n t minus X m t, squared, tends to zero.
+
+Step two. Choose a subsequence n k with the expectation of the supremum over t of X n k plus one minus X n k, squared, at most two to the minus k. Then the sum over k of the supremum over t of the absolute difference is finite almost surely. So X n k converges to a limit Y uniformly on the interval from zero to K, off a null set script N. Put Y equal to zero on that null set; completeness of the filtration keeps Y adapted. Y is a continuous martingale, because L two limits pass through conditional expectations.
+
+Step three. By display 4.4, M squared minus two X n is nondecreasing along the n-th subdivision. In the limit, A superscript K, equal to M squared minus two Y, is nondecreasing on the interval from zero to K, continuous, zero at time zero, and M squared stopped at K minus A superscript K stopped at K is a martingale.
+
+Step four. Uniqueness glues the processes A superscript l, for l in the natural numbers, into the bracket of M. Display 4.3 for this K follows from display 4.4 with j equal to p n, together with X n at K converging to Y K in L two. So in the bounded case the convergence even holds in L two.
+
+Step five. For a general M: M stopped at T n is bounded. The brackets A superscript n, equal to the bracket of M stopped at T n, are consistent with one another by uniqueness. And the probability that t is at most T n tends to one, which gives display 4.3 in probability. End of proof.
+
+Immediate properties. Le Gall Propositions 4.11 and 4.12.
+
+Statement one: for a stopping time T, the bracket of M stopped at T equals the bracket of M, stopped at T.
+
+Statement two: if M zero is zero, the bracket of M is identically zero if and only if M is identically zero.
+
+The proofs. For statement one: M squared stopped at T, minus the bracket of M stopped at T, is a continuous local martingale; conclude by uniqueness. For statement two: if the bracket is zero, then M squared is a nonnegative continuous local martingale, hence a supermartingale, so the expectation of M t squared is at most the expectation of M zero squared, which is zero.
+
+More, from the rule file and Karatzas and Shreve Problem 1.5.12. Three facts.
+
+First: almost surely, the bracket of M is constant exactly on the intervals where M is constant.
+
+Second: if the bracket of M at a stopping time T is zero, then M stopped at T is identically M zero.
+
+Third: the event "the limit of M t as t tends to infinity exists and is finite" equals the event "the bracket of M at infinity is finite", almost surely. That is Le Gall Exercise 4.24, and worked example 4.
+
+Martingales bounded in L two, and the bracket at infinity. Le Gall Theorem 4.13.
+
+Let M be a continuous local martingale with M zero in L two.
+
+Part one. Condition a: M is a true martingale bounded in L two. Condition b: the expectation of the bracket of M at infinity is finite. Part one says condition a holds if and only if condition b holds. In that case, M squared minus the bracket of M is a uniformly integrable martingale, and the expectation of M at infinity squared equals the expectation of M zero squared plus the expectation of the bracket of M at infinity.
+
+Part two. M is a true martingale with M t in L two for all t, if and only if the expectation of the bracket of M at time t is finite for all t. In that case M squared minus the bracket of M is a martingale.
+
+Le Gall's remark: in condition a, "it is essential to suppose that M is a martingale, and not only a continuous local martingale. Doob's inequality used in the following proof is not valid in general for a continuous local martingale!" The inverse Bessel three process is bounded in L two, and has the expectation of its bracket at time t infinite.
+
+The rule file states the same theorem with M zero equal to zero: M belongs to H two, the space of martingales bounded in L two, if and only if the expectation of the bracket at infinity is finite, and then the expectation of M at infinity squared equals the expectation of the bracket at infinity. It adds that H two, with the norm given by the square root of the expectation of M at infinity squared, is a Hilbert space: the target space of the stochastic integral, in Unit 07.
+
+The proof of Le Gall Theorem 4.13, part one. Assume M zero is zero.
+
+Condition a implies condition b. Doob's inequality: the expectation of the supremum over t of M t squared is at most four times the supremum over t of the expectation of M t squared; call that C. Let S n be the infimum of times at which the bracket of M is at least n. The local martingale M squared stopped at S n, minus the bracket stopped at S n, is dominated by the supremum over s of M s squared, plus n, which is integrable. So it is a uniformly integrable martingale, by Proposition 4.7, statement two. Hence the expectation of the bracket at the minimum of t and S n equals the expectation of M squared at the minimum of t and S n, which is at most C. Monotone convergence: the expectation of the bracket at infinity is at most C.
+
+Condition b implies condition a. Let T n be the infimum of times with the absolute value of M t at least n. Then M squared stopped at T n, minus the bracket stopped at T n, is dominated by n squared plus the bracket at infinity, which is integrable. So the expectation of M squared at the minimum of t and T n equals the expectation of the bracket at the minimum of t and T n, which is at most the expectation of the bracket at infinity. By Fatou, M is bounded in L two. The sequence M at the minimum of t and T n, indexed by n, is bounded in L two, hence uniformly integrable, so it converges to M t in L one, and the martingale property of M stopped at T n passes to the limit.
+
+Uniform integrability of M squared minus the bracket: it is dominated by the supremum over t of M t squared plus the bracket at infinity, which is integrable. End of proof.
+
+Part two: apply part one to M stopped at the deterministic time a, for each a.
+
+The Doob–Meyer route, Karatzas and Shreve section 1.5, and Lenglart's inequality.
+
+Karatzas and Shreve define the bracket of X, for X in script M two, the continuous square-integrable martingales, as the natural increasing process in the Doob–Meyer decomposition of the submartingale X squared. That is their Definition 1.5.3, from class 03. They then prove the sum-of-squares limit, Theorem 1.5.8, and extend to continuous local martingales by localisation, Problem 1.5.17.
+
+Le Gall's route avoids Doob–Meyer: the sums of squares are shown to be Cauchy directly, by Lemma 4.10. It is the same object, by uniqueness.
+
+Lenglart's inequality, Karatzas and Shreve Problem 1.4.15 and Remark 1.4.17. Suppose a continuous adapted nonnegative process V is dominated by a continuous increasing process A, in the sense that the expectation of V T is at most the expectation of A T for every bounded stopping time T. Then, for all epsilon and delta strictly positive and every stopping time T: the probability that the supremum over t up to T of V t is at least epsilon is at most one over epsilon times the expectation of the minimum of delta and A T, plus the probability that A T is at least delta.
+
+With V equal to M squared and A equal to the bracket of M, this controls the supremum of the absolute value of M by the bracket of M, in probability. It is the engine of the Burkholder–Davis–Gundy inequality for p less than two, in class 08. Le Gall Exercise 4.27 is the same argument.
+
+Checklist for part four. You should be able to state the quadratic variation theorem, with display 4.3 as a limit in probability. You should be able to give the proof plan: the martingale transforms, the telescoping identity 4.4, Lemma 4.10, Doob, and localisation. You should be able to prove Lemma 4.10, including the constant 48 A to the fourth. You should be able to state and prove the stopped-bracket property and the criterion "bracket zero if and only if M zero". You should be able to state Theorem 4.13 in both parts, prove part one in both directions, and say why "martingale" cannot be weakened to "local martingale". And you should be able to state Lenglart's inequality and say what it is used for.
+
+Part five: brackets and the Kunita–Watanabe inequality. This part covers the deck's fifth section: the bracket of two continuous local martingales, the orthogonality of independent Brownian motions, the Kunita–Watanabe inequality with its proof, and correlated Brownian motions.
+
+The bracket of two continuous local martingales. The definition, Le Gall Definition 4.14: the bracket of M and N equals one half of: the bracket of M plus N, minus the bracket of M, minus the bracket of N. Equivalently, it equals one quarter of: the bracket of M plus N, minus the bracket of M minus N. This is polarisation, and the rule file uses the one-quarter form.
+
+The proposition, Le Gall Proposition 4.15. Five statements.
+
+Statement one. The bracket of M and N is the unique finite-variation process such that M times N, minus the bracket of M and N, is a continuous local martingale.
+
+Statement two. The bracket is bilinear and symmetric.
+
+Statement three. The sum over i of the increment of M times the increment of N, over the cells of a subdivision, converges to the bracket of M and N at time t, in probability.
+
+Statement four. The bracket of M stopped at T and N stopped at T equals the bracket of M stopped at T and N, which equals the bracket of M and N, stopped at T.
+
+Statement five. If M and N are martingales bounded in L two, then M N minus the bracket of M and N is a uniformly integrable martingale, and the expectation of M at infinity times N at infinity equals the expectation of M zero times N zero, plus the expectation of the bracket of M and N at infinity.
+
+Orthogonality, Le Gall Definition 4.17: M and N are orthogonal if their bracket is zero, which holds if and only if M times N is a continuous local martingale. Independent F t Brownian motions are orthogonal: Le Gall Proposition 4.16.
+
+Independent Brownian motions are orthogonal. Le Gall Proposition 4.16.
+
+The claim: if B and B prime are independent F t Brownian motions, then the bracket of B and B prime is zero.
+
+The proof, four steps.
+
+Step one. Assume B zero and B prime zero are zero. The process X, equal to B plus B prime over the square root of two, is a martingale, as a linear combination of martingales.
+
+Step two. Its finite-dimensional marginals are those of a Brownian motion, and it has continuous paths, so X is a Brownian motion. It is not claimed to be an F t Brownian motion, and that is not needed.
+
+Step three. By class 05, the bracket of X at time t is t, as the limit of sums of squares along subdivisions.
+
+Step four. By bilinearity: t equals the bracket of X at time t, which equals one half of the bracket of B at t, plus two times the bracket of B and B prime at t, plus the bracket of B prime at t. That is t plus the bracket of B and B prime at t. So the bracket of B and B prime is zero. End of proof.
+
+The pitfall on this slide: uncorrelated is not enough in general. What is used is that B plus B prime over the square root of two is again a Brownian motion, and that follows from joint Gaussianity with independent coordinates.
+
+The Kunita–Watanabe inequality. Le Gall Proposition 4.18; Karatzas and Shreve Proposition 3.2.14.
+
+The statement. For continuous local martingales M and N, and measurable processes H and K, almost surely: the integral from zero to infinity of the absolute value of H s times the absolute value of K s, against the total variation of d of the bracket of M and N, is at most the square root of the integral from zero to infinity of H s squared against d of the bracket of M, times the square root of the integral from zero to infinity of K s squared against d of the bracket of N.
+
+Three remarks. First, this is a Cauchy–Schwarz inequality for the random "inner product" given by the bracket. Second, it gives: the expectation of the integral of the absolute value of H against the total variation of the bracket of M and N is at most the L two of M norm of H, times the H two norm of N. That is the continuity estimate behind the characterisation, in class 07, of the bracket of H dot M with N as H dot the bracket of M and N. Third, it requires H and K to be jointly measurable in the pair s and omega, so that the integrals are random variables.
+
+The proof of Kunita–Watanabe. Write the bracket of M and N from s to t for the bracket at t minus the bracket at s. Five steps.
+
+Step one, intervals. From the sum approximations, display 4.3 and Proposition 4.15 statement three, applied to increments, and the discrete Cauchy–Schwarz inequality: almost surely, for all rational s less than t, and then for all real s less than t by continuity, the absolute value of the bracket of M and N from s to t is at most the square root of the bracket of M from s to t times the square root of the bracket of N from s to t. Fix such an omega. The rest of the proof is deterministic.
+
+Step two, total variation on intervals. For a subdivision of the interval from s to t, sum the interval bounds, and apply Cauchy–Schwarz in R to the p. Take the supremum over subdivisions, using Proposition 4.2. The result: the integral from s to t of the total variation of d of the bracket of M and N is at most the square root of the bracket of M from s to t times the square root of the bracket of N from s to t.
+
+Step three, Borel sets. For finite unions of intervals, use Cauchy–Schwarz again. For all bounded Borel sets A, use a monotone class argument. The result: the integral over A of the total variation of d of the bracket of M and N is at most the square root of the integral over A of d of the bracket of M, times the square root of the integral over A of d of the bracket of N.
+
+Step four, simple nonnegative functions h and k, on a common partition A one through A p, with h equal to lambda i and k equal to mu i on A i. The integral of h times k against the total variation of the bracket of M and N is at most the sum over i of lambda i times mu i times the integral over A i of the total variation. By step three and Cauchy–Schwarz for sums, this is at most the square root of the integral of h squared against d of the bracket of M, times the square root of the integral of k squared against d of the bracket of N.
+
+Step five, general functions: take monotone limits of simple functions. End of proof.
+
+The rule file sketches a different route to the interval bound: Cauchy–Schwarz applied to the nonnegative bracket of M plus lambda N, on each interval, as a quadratic in lambda; then simple H and K, then a monotone class argument. The deck goes through the sum approximations instead; both give the same interval inequality.
+
+Correlated Brownian motions.
+
+The problem. W one and W two are independent F t Brownian motions, rho is a number between minus one and one, and B equals rho W one plus the square root of one minus rho squared, times W two. Compute the bracket of B, and the bracket of W one and B.
+
+The answer. By bilinearity, and the orthogonality of W one and W two, Le Gall Proposition 4.16: the bracket of B at time t equals rho squared t plus one minus rho squared, times t, which is t. And the bracket of W one and B at time t equals rho times t.
+
+Three remarks. First, the bracket of B is t and B is a continuous local martingale, so by Lévy's characterisation, in class 08, B is an F t Brownian motion. Second, the realised covariation, the sum of increments of W one times increments of B, tends to rho t, by Proposition 4.15 statement three. That is the estimator of correlation from high-frequency data, and it is consistent whatever the drifts are, by Proposition 4.21. Third, Kunita–Watanabe here reads: the absolute value of rho, times t, is at most the square root of t times the square root of t. There is equality if and only if the absolute value of rho is one.
+
+Checklist for part five. You should be able to define the bracket of M and N by polarisation, and state the five parts of Proposition 4.15. You should be able to prove that independent Brownian motions are orthogonal, and say why "uncorrelated" would not suffice. You should be able to state the Kunita–Watanabe inequality, with its measurability hypothesis, and prove it in five steps from intervals to general integrands. And you should be able to compute the brackets of correlated Brownian motions and interpret the realised covariation.
+
+Part six: continuous semimartingales. This part covers the deck's sixth section: the definition, the uniqueness of the decomposition, the bracket of semimartingales, the sum-of-products limit, and the semimartingale picture.
+
+The definition, Le Gall Definition 4.19. A process X is a continuous semimartingale if X t equals M t plus A t, with M a continuous local martingale and A a finite-variation process. The rule file writes the same thing as X equals X zero plus M plus A, with M zero and A zero both equal to zero.
+
+Uniqueness, the canonical decomposition. If M plus A equals M prime plus A prime, then M minus M prime equals A prime minus A. The left side is a continuous local martingale, the right side is of finite variation, so it is a continuous local martingale of finite variation, hence zero, by Theorem 4.8.
+
+The bracket, Le Gall Definition 4.20. For X equal to M plus A and Y equal to M prime plus A prime, the bracket of X and Y is defined as the bracket of M and M prime. The finite-variation parts do not contribute.
+
+The proposition, Le Gall Proposition 4.21. Along increasing subdivisions of the interval from zero to t with mesh tending to zero, the sum over i of the increment of X times the increment of Y converges to the bracket of X and Y at time t, in probability.
+
+The proof, for X equal to Y. Expand the square of each increment of X into the square of the increment of M, plus twice the product of the increments of M and A, plus the square of the increment of A. Three pieces.
+
+First, the sum of squared increments of M tends to the bracket of M at time t.
+
+Second, the sum of squared increments of A is at most the supremum of the absolute increments of A times the total variation of A up to t, and that tends to zero.
+
+Third, the absolute value of the sum of products of the increments of M and A is at most the supremum of the absolute increments of M times the total variation of A up to t, and that tends to zero. These last two limits hold almost surely, by uniform continuity. End of proof.
+
+The semimartingale picture. The slide is a diagram with four boxes.
+
+At the top: a continuous semimartingale, X equals X zero plus M plus A.
+
+Two arrows lead down from it. On the left, to the continuous local martingale M: of infinite variation unless constant, with its bracket equal to the limit of the sums of squared increments. On the right, to the finite-variation process A: its sums of squared increments tend to zero, and it carries Stieltjes integrals.
+
+Dashed arrows from both lead to a box at the bottom: the two classes meet only at zero. A continuous local martingale of finite variation is zero.
+
+The caption: the decomposition is unique because the two classes meet only at zero; and the bracket of X sees only M.
+
+Checklist for part six. You should be able to define a continuous semimartingale, prove the uniqueness of its decomposition in two lines, define its bracket, and prove that sums of products of increments converge to the bracket, showing why the finite-variation part drops out.
+
+Part seven: strict local martingales. This part covers the deck's seventh section: the inverse Bessel three process, why the three-dimensional Brownian motion never hits the origin, and why the process is a supermartingale but not a martingale.
+
+The inverse Bessel three process. Let B be a three-dimensional Brownian motion started from a point x different from zero, and let X t be one over the absolute value of B t. The sources are Le Gall Exercise 5.33, question 8, and the rule file. Five facts.
+
+First. B never hits zero; that is Le Gall Exercise 5.33, question 5. The function f of y, equal to one over the absolute value of y, is harmonic on R three minus the origin: its gradient is minus y over the absolute value of y cubed, and its Laplacian is zero.
+
+Second. By Itô's formula, from class 08, d X t equals minus B t dot d B t, over the absolute value of B t cubed. That is a continuous local martingale. Its bracket satisfies: d of the bracket of X at time t equals the absolute value of B t squared, over the absolute value of B t to the sixth, d t, which is X t to the fourth, d t.
+
+Third. The expectation of the absolute value of B t to the power minus p is finite if and only if p is less than three. So X t is in L two, and the family X t, for t at least zero, is bounded in L two; Le Gall Exercise 5.33, question 8.
+
+Fourth. The expectation of the bracket of X at time t is infinite for every t strictly positive. The density of the absolute value of B s near zero behaves like r squared, and the integral of r to the minus four times r squared, d r, diverges near zero. So X is not in H two on any interval from zero to t, which is consistent with Theorem 4.13.
+
+Fifth, the claim: the expectation, started at x, of X t equals one over the absolute value of x, times two capital Phi of the absolute value of x over the square root of t, minus one. And that is strictly less than X zero. The derivation is worked example 1.
+
+Why B never hits zero in dimension three. Le Gall Exercise 5.33, questions 4 and 5. The source is printed page 148, PDF page 160.
+
+The statement, quoted: "Let epsilon be in the interval from 0 to" the absolute value of x, "and" T epsilon "equal to the infimum of the times t at least 0 such that" the absolute value of B t "is at most epsilon. We set f of a equal to log a if N equals 2, and f of a equal to a to the power 2 minus N if N is at least 3 ... Verify that f of" the absolute value of B at the minimum of t and T epsilon "is a continuous local martingale. 5. Let R be greater than" the absolute value of x, "and" S R "equal to the infimum of the times t at least 0 such that" the absolute value of B t "is at least R. Show that" the probability that T epsilon is less than S R "equals f of R minus f of" the absolute value of x, "over f of R minus f of epsilon. Observing that" this probability "tends to 0 when epsilon tends to 0, show that B t is different from 0 for every t at least 0, a.s."
+
+The solution, two steps.
+
+Step one. f of the absolute value of y is harmonic on the set where the absolute value of y is positive. Stopped at the minimum of T epsilon and S R, f of the absolute value of B is a bounded local martingale, hence a martingale. Optional stopping then gives the exit probability.
+
+Step two. For N equal to three: the probability that T epsilon comes before S R equals R to the minus one, minus the absolute value of x to the minus one, over R to the minus one, minus epsilon to the minus one. As epsilon tends to zero, the denominator blows up, so this tends to zero. Then let R tend to infinity.
+
+So X, equal to one over the absolute value of B, is well defined for all t, and Itô's formula applies on the set where the absolute value of y is positive. That is Le Gall's "important remark" after Theorem 5.10.
+
+Why it is a supermartingale but not a martingale. Four points.
+
+First. A nonnegative continuous local martingale is a supermartingale, by Le Gall Proposition 4.7, statement one. So t maps to the expectation of X t is nonincreasing. The closed form shows that it is strictly decreasing, and that it tends to zero.
+
+Second. Take the localising sequence tau n, the infimum of the times at which X t is at least n, that is, at which the absolute value of B is at most one over n. X stopped at tau n is bounded by n, hence a true martingale. So the expectation of X at the minimum of t and tau n equals X zero for every n, while the expectation of X t is strictly less than X zero.
+
+Third. The missing mass, X zero minus the expectation of X t, is carried by the rare paths that come close to the origin before time t. X at the minimum of t and tau n converges to X t almost surely, but not in L one. In other words, the family X at the minimum of t and tau n, indexed by n, is not uniformly integrable.
+
+Fourth. X is not of class DL, because a local martingale of class DL is a martingale. Yet the family X t, over deterministic times, is uniformly integrable. Uniform integrability over deterministic times is weaker than uniform integrability over stopping times.
+
+The key idea: this process reappears as a density that is not a martingale, in Girsanov's theorem, in Unit 09; and as a "bubble" in the fundamental theorem of asset pricing, in Unit 16.
+
+Checklist for part seven. You should be able to show that one over the absolute value of a three-dimensional Brownian motion is a continuous local martingale, write its bracket as X to the fourth d t, and show it is bounded in L two while its expected bracket is infinite. You should be able to prove that the three-dimensional Brownian motion never hits the origin, by the exit probability R to the minus one minus the absolute value of x to the minus one, over R to the minus one minus epsilon to the minus one. And you should be able to explain why it is a supermartingale but not a martingale, where the missing mass goes, and why it is not of class DL although it is uniformly integrable over deterministic times.

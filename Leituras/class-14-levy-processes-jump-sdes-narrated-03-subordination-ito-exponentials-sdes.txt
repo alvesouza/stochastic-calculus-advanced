@@ -1,0 +1,203 @@
+Class 14, Lévy processes, Poisson random measures and stochastic differential equations with jumps, split file 3: parts six to eight, subordination, Itô's formula with jumps, exponentials, change of measure and stochastic differential equations.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part six. Subordination; and Lévy processes as Markov processes and semimartingales.
+
+Six point one. Subordination, Applebaum Theorem 1.3.25 and Proposition 1.3.27.
+
+The theorem. Let X be a Lévy process with symbol eta X, and T an independent subordinator with Laplace exponent psi T. Then Z t, equal to X at time T t, is a Lévy process, and eta Z of u equals minus psi T of minus eta X of u.
+
+The proof. Condition L2: condition on the pair T at t 1 and T at t 2, and use the stationary increments of X. The probability that Z at t 2 minus Z at t 1 lies in A equals the integral of the probability that X at s 2 minus s 1 lies in A, against the joint law p t 1 t 2 of d s 1 and d s 2, which equals the probability that Z at t 2 minus t 1 lies in A. Independence of increments is shown similarly.
+
+The exponent. The expectation of e to the i u Z t equals the expectation of e to the T t times eta X of u, conditioning on T. That equals e to the minus t psi T of minus eta X of u. This uses that the real part of eta X is at most zero, and analytic continuation of the map from s to the expectation of e to the minus s T t; Applebaum, note after Proposition 1.3.27. End of proof.
+
+A remark, Applebaum Theorem 1.3.33. The Lévy measure of Z is nu Z of d y equal to the integral from zero to infinity of the law of X s, at d y, against lambda of d s, plus b T times nu X. The jumps of Z are increments of X over the jumps of T.
+
+The rules file writes the same rule as: psi of X composed with T at u equals minus phi of minus psi X of u, with its own letters, phi for the Laplace exponent and psi for the Lévy exponent.
+
+Six point two. Variance gamma and normal inverse Gaussian, Applebaum Examples 1.3.31 and 1.3.32.
+
+Variance gamma. Let G be a gamma subordinator with the expectation of G t equal to t and variance kappa t; that is, shape t over kappa and scale kappa. Its Laplace exponent is psi G of s equals one over kappa times the logarithm of one plus kappa s. Let X t be theta t plus sigma W t, with eta X of u equal to i theta u minus one half sigma squared u squared. Then the expectation of e to the i u Z t equals the quantity one minus i u theta kappa plus one half sigma squared kappa u squared, to the power minus t over kappa. Here kappa is the variance rate of the clock.
+
+The rules file gives the same formula, writing the process as theta G t plus sigma W at G t, with G gamma of mean t and variance kappa t.
+
+Normal inverse Gaussian. Let T be inverse Gaussian with the expectation of T t equal to delta t over gamma and shape delta squared t squared, where gamma is the square root of alpha squared minus beta squared. Let Z t equal mu t plus beta T t plus W at T t. Then the expectation of e to the i u Z t equals the exponential of t times the bracket: i u mu, plus delta times the quantity gamma minus the square root of alpha squared minus the square of beta plus i u.
+
+Both are simulated exactly: draw T t, then a Gaussian with variance T t. This is worked example two.
+
+The rules file describes the normal inverse Gaussian process as Brownian motion with drift subordinated by an inverse Gaussian subordinator.
+
+Six point three. Lévy processes as Markov processes and semimartingales.
+
+The Feller semigroup is T t f of x equal to the expectation of f of x plus X t. Its generator on the Schwartz space, Applebaum Theorem 3.3.3, is: A f of x equals b i times the partial derivative of f in direction i, plus one half a i j times the second partial derivative in directions i and j, summed over repeated indices, plus the integral over space without the origin of the bracket f of x plus y, minus f of x, minus y i times the partial derivative of f in direction i times the indicator that y lies in the open unit ball, against nu of d y. It is a pseudo-differential operator with symbol eta. As in class 11, the nonlocal term corresponds to jumps.
+
+The rules file gives the one-dimensional version on twice continuously differentiable functions of compact support: A f of x equals b f prime of x, plus one half sigma squared f double prime of x, plus the integral of f of x plus y minus f of x minus y f prime of x times the indicator that the absolute value of y is less than one, against nu of d y.
+
+Every Lévy process is a semimartingale, Applebaum Proposition 2.6.1: X equals M plus C, with M, equal to B A plus the integral over the unit ball of y against N tilde, a martingale, and C, equal to b t plus the integral outside the unit ball of y against N, of finite variation.
+
+So the general, càdlàg, semimartingale integral applies; Protter and Jacod–Shiryaev, not on disk. Applebaum builds the integral directly from B and N tilde, as the next part does.
+
+Checklist for part six. You should be able to state and prove the subordination theorem with its exponent rule, describe the Lévy measure of a subordinated process, derive the variance gamma characteristic function and state the normal inverse Gaussian one with its parameters, write the generator and say what its nonlocal term means, and write a Lévy process as martingale plus finite variation.
+
+Part seven. Stochastic integration and Itô's formula, Applebaum sections 4.1 to 4.4.
+
+Seven point one. Integrands and the isometry, Applebaum sections 4.1 and 4.2.
+
+Let E be the open unit ball without the origin, and script P the predictable sigma-field on the product of the time interval from zero to T, E, and omega. It is generated by left-continuous adapted processes.
+
+H 2 of T and E is the set of predictable H such that the integral from zero to T, over E, of the expectation of the squared length of H of t and y, nu of d y, d t, is finite. It is a Hilbert space, Applebaum Lemma 4.1.3, and simple integrands are dense in it, Lemma 4.1.4.
+
+For H in H 2, the integral from zero to T over E of H, N tilde of d t and d y, is defined by isometry, Applebaum Theorem 4.2.3: the expectation of its squared length equals the integral from zero to T over E of the expectation of the squared length of H of t and y, nu of d y, d t. And the map from t to the integral from zero to t over E of H against N tilde is a càdlàg L 2 martingale.
+
+P 2 of T and E is the larger set where the double integral of the squared length of H against nu d t is finite almost surely. The integral is then defined by localisation, and it is a local martingale.
+
+The pitfall on this frame. Predictability is not cosmetic. Take H of t and y equal to the indicator that there is a jump of size y at time t. This is optional, not predictable. Then the integral of H against N tilde equals N minus the integral of H nu d t, and it is not centred.
+
+Seven point two. Lévy-type stochastic integrals, Applebaum equation 4.13.
+
+The definition. d Y of t equals G of t d t, plus F of t d B of t, plus the integral over the set where the length of y is less than one of H of t and y, N tilde of d t and d y, plus the integral over the set where the length of y is at least one of K of t and y, N of d t and d y. The conditions: the square root of the absolute value of G, and F, are in P 2 of T; H is in P 2 of T and E; and K is predictable.
+
+Three remarks.
+
+Y c, with d Y c equal to G d t plus F d B, is the continuous part; Y d is the jump part.
+
+Examples: a Lévy process itself, with G equal to b, F equal to the square root of A, and H and K equal to y; the process d S equals S before t, d X, for a Lévy process X; and solutions of stochastic differential equations with jumps.
+
+Two brackets. The square bracket of Y at t equals the integral from zero to t of F squared d s, plus the sum over s up to t of the squared jumps Delta Y s. That is the quadratic variation, pathwise. The angle bracket of Y at t equals the integral from zero to t of F squared d s, plus the integral from zero to t of the integral of H squared against nu, d s, plus further terms. That is the compensator, and it depends on nu.
+
+The rules file writes the same integral in one dimension and adds: integrands must be predictable, evaluated at left limits Y before t; and the square bracket, the integral of F squared d t plus the sum of squared jumps, is not the angle bracket, which uses nu.
+
+Seven point three. Itô's formula with jumps, Applebaum Theorem 4.4.7, called "Itô's theorem 2".
+
+The theorem. Let Y be a Lévy-type stochastic integral as above and f twice continuously differentiable on d-dimensional space. Then, almost surely, for all t, f of Y t minus f of Y zero equals the sum of five terms.
+
+Term one: the integral from zero to t of the partial derivative of f in direction i at Y before s, d Y c i of s, summed over i.
+
+Term two: one half the integral from zero to t of the second partial derivative of f in directions i and j at Y before s, d of the square bracket of Y c i and Y c j at s, summed over i and j.
+
+Term three, the big jumps: the integral from zero to t over the set where the length of y is at least one, of f of Y before s plus K of s and y, minus f of Y before s, against N of d s and d y.
+
+Term four, the compensated small jumps: the integral from zero to t over the set where the length of y is less than one, of f of Y before s plus H of s and y, minus f of Y before s, against N tilde of d s and d y.
+
+Term five, the compensator: the integral from zero to t over the set where the length of y is less than one, of f of Y before s plus H of s and y, minus f of Y before s, minus H i of s and y times the partial derivative of f in direction i at Y before s, against nu of d y, d s.
+
+The last term is the compensator of the small-jump Taylor remainder. It is the jump analogue of one half f double prime d of the angle bracket of Y.
+
+The rules file writes the one-dimensional version with G d t and F d B in the first term and one half f double prime of Y before t times F squared d t in the second; the jump terms are the same.
+
+Seven point four. The proof, in three parts.
+
+Proof, part one, pure Poisson integrals, Applebaum Lemma 4.4.5. Let W of t be W of zero plus the integral from zero to t over A of K of s and y, N of d s and d y, with A bounded below. Here W is not a Brownian motion; it is the name Applebaum uses for this pure-jump process.
+
+W is piecewise constant, jumping only at the arrival times T A 1 less than T A 2 and so on of the Poisson process N of dot and A, and these times increase to infinity.
+
+Telescope over the jumps. f of W t minus f of W zero equals the sum over s up to t of f of W s minus f of W before s. That equals the integral from zero to t over A of f of W before s plus K of s and y, minus f of W before s, against N of d s and d y.
+
+No differentiability is needed: for finitely many jumps, Itô's formula is just bookkeeping.
+
+Proof, part two, interlacing with a continuous part, Applebaum Lemma 4.4.6. Let Y be Y of zero plus Y c plus the integral of K against N over A, with A bounded below.
+
+Step one. Between consecutive jump times, T A j less than t less than T A j plus one, Y of t equals Y at T A j, plus Y c at t minus Y c at T A j. That is a continuous semimartingale.
+
+Step two. Split f of Y t minus f of Y zero into two sums over j. The first sum collects, over each interval between jumps, f of Y just before the time t wedge T A j plus one, minus f of Y at t wedge T A j. The second sum collects, at each jump, f of Y at t wedge T A j plus one, minus f of Y just before it.
+
+Step three. In the first sum, apply the continuous Itô formula from class 08 on each interval. The pieces add up to the integral of the partial derivative of f at Y before s, d Y c, plus one half the integral of the second partial derivatives of f at Y before s, d of the square bracket of the components of Y c.
+
+Step four. The second sum is Lemma 4.4.5, giving the integral over A of f of Y before s plus K, minus f of Y before s, against N of d s and d y.
+
+Proof, part three, small jumps by approximation.
+
+Step one. First assume Y and H bounded. Approximate Y by Y n, where the small-jump integral runs only over A n, the set where epsilon n is at most the length of y and it is less than one; this set is bounded below. Rewrite the integral over A n of H against N tilde as the integral of H against N, minus the integral from zero to t over A n of H nu d s: the compensator goes into the drift.
+
+Step two. Apply Lemma 4.4.6 to Y n, and regroup the N integral over A n as an N tilde integral plus a compensator. This gives the double integral over A n of f of Y before s plus H, minus f of Y before s, against N tilde; plus the double integral over A n of f of Y before s plus H, minus f of Y before s, minus H i times the partial derivative of f in direction i at Y before s, against nu d s. The term with minus H i times the partial derivative comes from the drift correction of step one.
+
+Step three. The bracketed integrands are of order the length of H, and of order the squared length of H, by the mean value theorem and by Taylor's theorem. So they lie in P 2, and in L 1 of nu d s, respectively.
+
+Step four. Y n at t converges to Y at t in probability, Applebaum Corollary 4.3.10. Pass to the limit along a subsequence that converges almost surely. Remove the boundedness by stopping. End of proof.
+
+The rules file asks you to write out this proof, along with the Lévy–Itô decomposition.
+
+Seven point five. The product formula and brackets, Applebaum Theorem 4.4.13.
+
+For real Lévy-type integrals Y 1 and Y 2: d of the product Y 1 Y 2 at t equals Y 1 before t, d Y 2 of t, plus Y 2 before t, d Y 1 of t, plus d of the square bracket of Y 1 and Y 2 at t. And the square bracket of Y 1 and Y 2 at t equals the integral from zero to t of F 1 F 2 d s, plus the integral from zero to t over the small jumps of H 1 H 2 against N of d s and d y, plus the integral from zero to t over the big jumps of K 1 K 2 against N of d s and d y.
+
+Two remarks. Itô's formula uses the square bracket, which is pathwise, the sum of products of jumps; not the angle bracket, which replaces N by nu d s.
+
+The example. Let Y be the compensated Poisson process, N t minus lambda t, with rate lambda. The square bracket of Y at t is N t, and the angle bracket is lambda t. Both Y squared minus the square bracket, and Y squared minus the angle bracket, are martingales.
+
+Checklist for part seven. You should be able to define the predictable sigma-field, H 2 and P 2, and state the isometry; explain with the optional counterexample why predictability matters; write a Lévy-type integral and its two brackets; state Itô's formula with jumps term by term and say what the compensator term is; prove it in three parts, bookkeeping, interlacing, and approximation of small jumps; and state the product formula with the square bracket.
+
+Part eight. Exponentials, change of measure, and stochastic differential equations with jumps.
+
+Eight point one. The Doléans-Dade exponential, Applebaum section 5.1, "Stochastic exponentials".
+
+The definition. For a Lévy-type integral Y, the stochastic exponential of Y at t equals the exponential of Y t minus one half the square bracket of Y c with itself at t, times the product over s from zero to t of one plus Delta Y s, times e to the minus Delta Y s.
+
+Five remarks.
+
+The product converges almost surely, Applebaum Proposition 5.1.1. There are finitely many factors with the length of Delta Y at least one half. And for the absolute value of x less than one half, the absolute value of the logarithm of one plus x, times e to the minus x, is at most C x squared; since the sum of the squared jumps is finite, the rest of the product converges.
+
+Applebaum Theorem 5.1.3. d of the stochastic exponential of Y at t equals the stochastic exponential of Y before t, d Y of t, with initial value one. The proof is Itô's formula applied to the exponential form.
+
+The stochastic exponential is positive if and only if all jumps Delta Y are greater than minus one.
+
+For compound Poisson Y, the stochastic exponential at t is the product over j up to N t of one plus X j, where X j are the jumps; Applebaum Exercise 5.1.5.
+
+And e to the Y equals the stochastic exponential of Y only for Brownian integrals; Applebaum Exercise 5.2.8.
+
+The rules file states it in the form: Z equal to one plus the integral of Z before, d Y, has Z t equal to the exponential of Y t minus one half the continuous part of the square bracket of Y, times the product over s up to t of one plus Delta Y s, times e to the minus Delta Y s; positive if and only if all jumps exceed minus one.
+
+Eight point two. When is e to the Y a martingale? Applebaum Theorem 5.2.1 and Corollary 5.2.2.
+
+The theorem. Under Applebaum's integrability assumptions, e to the Y is a local martingale if and only if, for almost every s, almost surely: G of s, plus one half F of s squared, plus the integral over the small jumps of e to the H of s and y, minus one, minus H of s and y, against nu of d y, plus the integral over the big jumps of e to the K of s and y, minus one, against nu of d y, equals zero.
+
+The proof. Apply Itô's formula, Theorem 4.4.7, with f equal to the exponential. The d t terms are exactly e to the Y before s, times the left side of the condition; the N integral over the big jumps is split into an N tilde integral plus its compensator. A semimartingale is a local martingale if and only if its finite-variation part vanishes; Applebaum Theorem 5.2.1. End of proof.
+
+A remark. For a Lévy process X with the expectation of e to the X one finite, e to the X t minus t kappa of one is a martingale, where kappa of one, the logarithm of the expectation of e to the X one, equals eta of minus i. This is worked example five.
+
+Eight point three. The Esscher transform, Applebaum section 5.4, "The Esscher transform".
+
+Let X be a Lévy process with triplet b, sigma squared, nu, and let kappa of theta, the logarithm of the expectation of e to the theta X one, be finite. Define Q by its density with respect to P on F t: e to the theta X t minus t kappa of theta.
+
+The proposition. Under Q, X is a Lévy process with triplet: first, b plus theta sigma squared plus the integral over the unit ball of y times e to the theta y minus one, against nu of d y; second, sigma squared; third, e to the theta y times nu of d y.
+
+The proof. Independence and stationarity of the increments under Q follow from the product form of the density. For the exponent: the expectation under Q of e to the i u X t equals the expectation of e to the quantity i u plus theta, times X t, minus t kappa of theta. That equals the exponential of t times the bracket eta of u minus i theta, minus eta of minus i theta. Expanding this difference with the Lévy–Khintchine form gives: i u times the quantity b plus theta sigma squared plus the integral over the unit ball of y times e to the theta y minus one, against nu; minus one half sigma squared u squared; plus the integral of e to the i u y minus one minus i u y times the indicator of the unit ball, against e to the theta y nu of d y. End of proof.
+
+The lesson. Jumps are re-weighted, nu goes to e to the theta y nu; sigma is unchanged.
+
+Here the deck and the rules file differ in two ways, mentioned once. The deck cites the Esscher transform from Applebaum section 5.4, "The Esscher transform"; the rules file files change of measure under section 5.2, "Exponential martingales". And the rules file says only that the Gaussian drift is shifted by theta sigma squared, while the deck's drift also carries the jump term, the integral over the unit ball of y times e to the theta y minus one, against nu. This script follows the deck.
+
+Eight point four. Equivalence and singularity of Lévy laws.
+
+Girsanov for Lévy-type integrals, Applebaum section 5.2.3 and Theorem 5.2.11. With d Q equal to e to the Y at T, d P, where e to the Y is a martingale built from F and H, the process W of t, equal to B of t minus the integral from zero to t of F of s d s, is a Brownian motion under Q, and the jump intensities are tilted by e to the H. The Poisson case is worked in Chin–Olafsson–Nel section 5.2.3.
+
+Different Gaussian coefficients are singular on every F t. Along dyadic partitions, the sum over k of the squared increments X at t k plus one minus X at t k converges to the square bracket of X at t, which equals sigma squared t plus the sum over s up to t of the squared jumps, almost surely along a subsequence. And the jumps are read off the path. So sigma squared is a measurable function of the path up to time t, and two laws with different sigmas charge disjoint sets.
+
+The same message as class 09: a change of measure can tilt drift and jump intensities, never the continuous quadratic variation.
+
+Eight point five. Stochastic differential equations with jumps, Applebaum section 6.2, "Stochastic differential equations – existence and uniqueness".
+
+The equation. d Z of t equals b of Z before t, d t, plus sigma of Z before t, d B of t, plus the integral over the set where the length of y is less than c of F of Z before t and y, N tilde of d t and d y, plus the integral over the set where the length of y is at least c of G of Z before t and y, N of d t and d y.
+
+Condition C1, Lipschitz. With a of x and y equal to sigma of x times sigma of y transposed: the squared length of b of y 1 minus b of y 2, plus the norm of a of y 1 and y 1, minus two a of y 1 and y 2, plus a of y 2 and y 2, plus the integral over the set where the length of x is less than c of the squared length of F of y 1 and x minus F of y 2 and x, against nu of d x, is at most K 1 times the squared length of y 1 minus y 2.
+
+Condition C2, growth. The squared length of b of y, plus the norm of a of y and y, plus the integral over the set where the length of x is less than c of the squared length of F of y and x, against nu of d x, is at most K 2 times one plus the squared length of y.
+
+Applebaum Theorem 6.2.3. Under C1 and C2, the modified equation, with no big jumps, has a unique adapted càdlàg solution. The proof is Picard iteration, with the N tilde isometry added to the Itô isometry.
+
+Applebaum Theorem 6.2.9. The full equation has a unique càdlàg adapted solution: run the modified solution between big-jump times, and at each big jump apply the map from z to z plus G of z and y. This is interlacing. G needs only continuity in z, Applebaum Assumption 6.2.8; no Lipschitz bound.
+
+The rules file states it briefly: existence and uniqueness under Lipschitz conditions in the L 2 of nu sense for F, with interlacing handling the big jumps.
+
+Eight point six. Outlook: general semimartingales, as a survey.
+
+Every càdlàg semimartingale has a jump measure mu X with a predictable compensator nu X of d t and d y, and characteristics B, C, nu X: the random, time-dependent analogue of b, A, nu. Jacod–Shiryaev, not on disk.
+
+The stochastic integral with respect to a general semimartingale, Protter, not on disk, unifies classes 07 and 08 with today.
+
+Lévy processes are exactly the semimartingales with deterministic characteristics that are linear in time: b t, A t, and nu d t.
+
+The next class looks at what lies beyond semimartingales, fractional Brownian motion and rough paths, and beyond a single probability, G-expectation.
+
+Checklist for part eight. You should be able to define the stochastic exponential and explain why the product converges; state its equation, its positivity condition, and the compound Poisson case; derive the condition for e to the Y to be a local martingale; state and prove the Esscher transform's new triplet; explain why laws with different Gaussian coefficients are singular; state conditions C1 and C2 and the two existence theorems with interlacing; and place Lévy processes among general semimartingales.

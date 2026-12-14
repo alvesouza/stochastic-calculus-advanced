@@ -1,0 +1,1572 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 16 --- Arbitrage and the Fundamental Theorem of Asset Pricing}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Sd}{\widetilde{S}}
+\newcommand{\Vd}{\widetilde{V}}
+\newcommand{\dt}{\widetilde{d}}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+% =====================================================================
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: what ``no free lunch'' must mean, and why continuous time is harder.
+    \item Finite $\Omega$: market, strategies, self-financing, arbitrage.
+    \item Harrison--Pliska: no arbitrage $\iff$ equivalent martingale measure (full proof).
+    \item Completeness $\iff$ uniqueness of the EMM (full proof).
+    \item Beyond finite $\Omega$: Dalang--Morton--Willinger, Kreps--Yan (statements).
+    \item Continuous time: the doubling strategy, admissibility, NFLVR and Delbaen--Schachermayer.
+    \item Brownian markets: completeness $\iff$ martingale representation.
+    \item Strict local martingales and bubbles; superreplication.
+    \item Worked examples, code, numerical verification, pitfalls, exercises, lab.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 15):} frontiers --- Malliavin calculus, rough paths, fBm,
+      $G$-expectation. fBm with $H\neq\tfrac12$ is not a semimartingale, and that is exactly the
+      kind of price model this class rules out.
+    \item \textbf{Uses:} Class 09 (Girsanov, Novikov, martingale representation), Class 08
+      (Dambis--Dubins--Schwarz), Class 06 (strict local martingales, $1/|B|$ in $\R^3$), Class 02
+      (martingale transforms).
+    \item \textbf{This class:} the only finance in the course --- the arbitrage theorem as a theorem
+      about martingales. No pricing formulas, no Greeks.
+    \item \textbf{Next:} none --- this is the last class. The final frame lists where to go next.
+    \item \textbf{Model course:} Karatzas, Columbia G4153, L8 (``fundamental theorem of asset
+      pricing''); Karatzas W6505, weeks 1--4 and 8 (arbitrage, completeness).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  By the end of the class you can:
+  \begin{enumerate}
+    \item Define self-financing, admissible and arbitrage strategies in discrete and continuous time.
+    \item Prove the finite-$\Omega$ FTAP with the separating-hyperplane argument.
+    \item Prove that a viable finite market is complete iff its EMM is unique.
+    \item Build the continuous-time doubling strategy and prove it reaches 1 a.s.\ from 0 while its
+      credit line is unbounded.
+    \item Prove that an equivalent local martingale measure excludes admissible arbitrage.
+    \item State NFLVR and the Delbaen--Schachermayer theorem precisely, and say what is not proved.
+    \item Derive $\E_x[1/|B_t|]$ in $\R^3$ and use it to exhibit a bubble.
+    \item Check the theorems numerically: LP certificates, doubling simulation, bubble Monte Carlo.
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================
+\section{Motivation}
+\begin{frame}{Motivation 1: a mispriced one-period market}
+  \small
+  One period, $\Omega=\{\omega_1,\omega_2\}$, interest rate $0$, a stock with $S_0=1$ and
+  \[
+    S_1(\omega_1)=1.2,\qquad S_1(\omega_2)=1.1 .
+  \]
+  \begin{itemize}
+    \item Borrow 1, buy one share: cost $0$ today, payoff $S_1-1\in\{0.2,\,0.1\}$, strictly positive in
+      every state. A \textbf{free lunch}.
+    \item Equivalently: there is no $q\in(0,1)$ with $q\cdot1.2+(1-q)\cdot1.1=1$, i.e.\ no probability
+      equivalent to $\PP$ under which $S$ is a martingale.
+    \item Change $S_1(\omega_2)$ to $0.9$: now $q=\tfrac13$ works and the free lunch disappears.
+  \end{itemize}
+  \keyidea{``No arbitrage'' and ``prices are martingales under some equivalent measure'' are the same
+    statement. The class turns this observation into a theorem, then shows how it breaks in continuous
+    time.}
+\end{frame}
+
+\begin{frame}{Motivation 2: from $0$ to $1$ with certainty}
+  \small
+  Continuous time, $r=0$, $\dd S_t=\sigma S_t\,\dd B_t$ (a true martingale under $\PP$). Hold
+  \[
+    a_t=\frac{1}{\sigma S_t\,(T-t)}\ \text{shares on }[0,T)
+    \quad\Longrightarrow\quad
+    \dd V_t=a_t\,\dd S_t=\frac{\dd B_t}{T-t}.
+  \]
+  \begin{itemize}
+    \item $V$ is a Brownian motion run with the clock $\br{V}_t=\frac{t}{T(T-t)}\uparrow\infty$ as $t\uparrow T$.
+    \item Brownian motion hits $1$ in finite time a.s., so $V$ hits $1$ before $T$ a.s.\ --- stop
+      there.
+    \item Start from $V_0=0$, end with $V_T=1$ a.s. Yet $S$ \emph{is a martingale}: no ``EMM'' fails.
+  \end{itemize}
+  \pitfall{The finite-$\Omega$ theorem cannot hold verbatim in continuous time. Something about the
+    class of strategies must be restricted (Steele, \S14.5, ``A wild self-financing portfolio'').}
+\end{frame}
+
+\begin{frame}{Motivation 3: the questions of the class}
+  \begin{enumerate}
+    \item \textbf{Finite $\Omega$.} Is ``no arbitrage'' \emph{equivalent} to the existence of an
+      equivalent martingale measure (EMM)? (Yes: Harrison--Pliska.)
+    \item \textbf{Uniqueness.} When is the EMM unique, and what does uniqueness buy? (Completeness.)
+    \item \textbf{Continuous time.} Which strategies may we allow so that doubling is excluded but
+      hedging is not? (Admissibility: a credit line.)
+    \item \textbf{The right ``no free lunch''.} Which no-arbitrage notion is equivalent to an
+      equivalent (local / $\sigma$-) martingale measure? (NFLVR: Delbaen--Schachermayer.)
+    \item \textbf{Local vs true martingales.} If prices are only \emph{local} martingales under
+      $\QQ$, what goes wrong? (Bubbles.)
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================
+\section{Formal setup: finite $\Omega$}
+\begin{frame}{Setup 1: the finite market (Resnick \S10.16.1)}
+  \small
+  \begin{itemize}
+    \item $(\Omega,\B,\PP)$ with $\Omega$ \textbf{finite}, $\B=2^\Omega$ and $\PP(\{\omega\})>0$ for every
+      $\omega$. Hence $\QQ\sim\PP$ iff $\QQ(\{\omega\})>0$ for every $\omega$.
+    \item Dates $0,1,\dots,N$; filtration $\B_0=\{\emptyset,\Omega\}\subset\B_1\subset\dots\subset\B_N=\B$.
+    \item Assets $i=0,\dots,d$ with adapted prices $S^{(i)}_n\ge0$; asset $0$ is the
+      \textbf{numeraire} with $S^{(0)}_n>0$, $S^{(0)}_0=1$.
+    \item Discounted prices $\Sd_n=S_n/S^{(0)}_n$, so $\Sd^{(0)}\equiv1$; discounted increments
+      $\dt_n=\Sd_n-\Sd_{n-1}$ with $\dt^{(0)}_n=0$.
+  \end{itemize}
+  \keyidea{Everything is a finite-dimensional vector: a random variable is a point of $\R^{|\Omega|}$.
+    This is what makes the separating-hyperplane proof work.}
+\end{frame}
+
+\begin{frame}{Setup 2: strategies and value}
+  \small
+  \begin{definition}[Trading strategy]
+    An $\R^{d+1}$-valued \textbf{predictable} process $\phi=(\phi_n)_{1\le n\le N}$: $\phi_n$ is
+    $\B_{n-1}$-measurable ($\phi_0:=\phi_1$). $\phi^{(i)}_n$ = shares of asset $i$ held over $(n-1,n]$.
+  \end{definition}
+  \begin{itemize}
+    \item Value $V_n(\phi)=\br{\phi_n,S_n}=\sum_{i=0}^d\phi^{(i)}_nS^{(i)}_n$; discounted value
+      $\Vd_n(\phi)=\br{\phi_n,\Sd_n}$.
+    \item Negative entries are short positions; nothing yet bounds them.
+  \end{itemize}
+  \begin{definition}[Self-financing]
+    $\phi$ is self-financing if $\br{\phi_n,S_n}=\br{\phi_{n+1},S_n}$ for $0\le n\le N-1$:
+    rebalancing at time $n$ at prices $S_n$ neither adds nor removes wealth.
+  \end{definition}
+\end{frame}
+
+\begin{frame}{Diagram: the rebalancing timeline}
+  \centering
+  \begin{tikzpicture}[x=2.6cm,y=1cm,>=Stealth]
+    \draw[->] (0,0) -- (4.4,0) node[right]{time};
+    \foreach \n/\l in {0/$0$,1/$1$,2/$2$,3/$\cdots$,4/$N$}{\draw (\n,0.1)--(\n,-0.1) node[below]{\l};}
+    \draw[accent,thick,decorate,decoration={brace,amplitude=5pt}] (0,0.3)--(1,0.3) node[midway,above=5pt]{hold $\phi_1$};
+    \draw[accent,thick,decorate,decoration={brace,amplitude=5pt}] (1,0.3)--(2,0.3) node[midway,above=5pt]{hold $\phi_2$};
+    \draw[accent,thick,decorate,decoration={brace,amplitude=5pt}] (3,0.3)--(4,0.3) node[midway,above=5pt]{hold $\phi_N$};
+    \node[draw,rounded corners,align=center,font=\footnotesize] at (1,-1.4)
+      {prices $S_1$ revealed\\ value $\br{\phi_1,S_1}$\\ rebalance to $\phi_2\in\B_1$};
+    \node[draw,rounded corners,align=center,font=\footnotesize] at (3.2,-1.4)
+      {self-financing:\\ $\br{\phi_n,S_n}=\br{\phi_{n+1},S_n}$};
+    \draw[->,gray] (1,-0.75)--(1,-0.25);
+  \end{tikzpicture}
+  \vspace{2mm}
+
+  \small Predictability = the portfolio for $(n-1,n]$ is chosen with the information $\B_{n-1}$.
+\end{frame}
+
+\begin{frame}{Lemma: self-financing in discounted terms (Resnick, Lemma 10.16.1)}
+  \small
+  \begin{lemma}
+    For a trading strategy $\phi$ the following are equivalent:
+    (i) $\phi$ is self-financing;
+    (ii) $V_n(\phi)=V_0(\phi)+\sum_{j=1}^n\br{\phi_j,d_j}$;
+    (iii) $\Vd_n(\phi)=V_0(\phi)+\sum_{j=1}^n\br{\phi_j,\dt_j}$, $1\le n\le N$.
+  \end{lemma}
+  \begin{proof}[Proof of (i)$\iff$(iii)]
+    Multiply the self-financing identity by $\beta_n=1/S^{(0)}_n>0$:
+    $\br{\phi_n,\Sd_n}=\br{\phi_{n+1},\Sd_n}$. Hence
+    \[
+      \Vd_{n+1}-\Vd_n=\br{\phi_{n+1},\Sd_{n+1}}-\br{\phi_{n+1},\Sd_n}=\br{\phi_{n+1},\dt_{n+1}} .
+    \]
+    Summing gives (iii); differencing (iii) gives back the identity, and dividing by $\beta_n$ gives
+    (i). (ii) is the same computation without discounting.
+  \end{proof}
+  Because $\dt^{(0)}\equiv0$, \textbf{the discounted value depends only on $V_0$ and the risky
+  positions} $\phi^{(1)},\dots,\phi^{(d)}$.
+\end{frame}
+
+\begin{frame}{Lemma: the cash account closes any strategy (Resnick, Lemma 10.16.2)}
+  \small
+  \begin{lemma}
+    Given predictable risky positions $(\phi^{(1)}_n,\dots,\phi^{(d)}_n)_{1\le n\le N}$ and
+    $V_0\in\B_0$, there is a unique predictable $\phi^{(0)}$ making $\phi$ self-financing with
+    initial value $V_0$.
+  \end{lemma}
+  \begin{proof}
+    If $\phi$ is self-financing, (iii) and $\Vd_n=\phi^{(0)}_n+\sum_{i\ge1}\phi^{(i)}_n\Sd^{(i)}_n$
+    force
+    \[
+      \phi^{(0)}_n
+      =V_0+\sum_{j=1}^{n-1}\sum_{i=1}^d\phi^{(i)}_j\dt^{(i)}_j-\sum_{i=1}^d\phi^{(i)}_n\Sd^{(i)}_{n-1},
+    \]
+    using $\Sd_n-\dt_n=\Sd_{n-1}$. Every term is $\B_{n-1}$-measurable, so $\phi^{(0)}$ is
+    predictable; conversely this choice satisfies (iii), hence (i).
+  \end{proof}
+  Consequence: the set of attainable discounted gains is a \textbf{linear space}.
+\end{frame}
+
+\begin{frame}{Setup 3: admissibility, arbitrage, viability, EMM}
+  \small
+  \begin{definition}
+    \begin{itemize}
+      \item $\phi$ is \textbf{admissible} if self-financing and $V_n(\phi)\ge0$ for all $n$.
+      \item An \textbf{arbitrage} is an admissible $\phi$ with $V_0(\phi)=0$ and $\E[V_N(\phi)]>0$
+        (equivalently $V_N(\omega)>0$ for some $\omega$).
+      \item The market is \textbf{viable} if no arbitrage exists.
+      \item An \textbf{equivalent martingale measure} (EMM) is $\PP^*\sim\PP$ such that
+        $(\Sd_n,\B_n)$ is a $\PP^*$-martingale (componentwise).
+    \end{itemize}
+  \end{definition}
+  \begin{itemize}
+    \item On finite $\Omega$, $\PP^*\sim\PP$ means $\PP^*(\{\omega\})>0$ for all $\omega$.
+    \item Lemma 10.16.3 below shows that requiring $V_n\ge0$ at intermediate dates costs nothing.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Harrison--Pliska}
+\begin{frame}{Theorem (first FTAP, finite $\Omega$)}
+  \begin{theorem}[Harrison--Pliska; Resnick, Theorem 10.16.1]
+    In the finite market of Setup 1, the market is viable if and only if there exists a probability
+    $\PP^*\sim\PP$ under which the discounted price process $(\Sd_n)_{0\le n\le N}$ is a martingale.
+  \end{theorem}
+  \begin{itemize}
+    \item ($\Leftarrow$) is a one-line martingale-transform argument.
+    \item ($\Rightarrow$) needs two ingredients:
+      \begin{enumerate}
+        \item an arbitrage that is merely self-financing can be made admissible (Lemma 10.16.3);
+        \item a finite-dimensional separating hyperplane produces $\PP^*$.
+      \end{enumerate}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of ($\Leftarrow$): EMM $\Rightarrow$ viable}
+  \small
+  \begin{proof}
+    Let $\PP^*$ be an EMM and $\phi$ self-financing. By Lemma 10.16.1(iii),
+    \[
+      \Vd_n(\phi)=V_0(\phi)+\sum_{j=1}^n\br{\phi_j,\dt_j},
+    \]
+    a martingale transform of the $\PP^*$-martingale differences $\dt_j$ by the bounded predictable
+    $\phi_j$ (bounded because $\Omega$ is finite). Hence $\Vd(\phi)$ is a $\PP^*$-martingale and
+    \[
+      \E^*[\Vd_N(\phi)]=V_0(\phi).
+    \]
+    If $\phi$ were an arbitrage: $V_0=0$ gives $\E^*[\Vd_N]=0$; admissibility gives $\Vd_N\ge0$; so
+    $\Vd_N=0$ $\PP^*$-a.s. Since $\PP^*(\{\omega\})>0$ for every $\omega$, $V_N\equiv0$, contradicting
+    $\E[V_N]>0$.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Lemma 10.16.3: admissibility comes for free}
+  \small
+  \begin{lemma}[Resnick, Lemma 10.16.3]
+    If a self-financing $\phi$ (not necessarily admissible) has $V_0(\phi)=0$, $V_N(\phi)\ge0$ and
+    $\E[V_N(\phi)]>0$, then an arbitrage exists.
+  \end{lemma}
+  \begin{proof}[Proof, step 1: the last date of debt]
+    If $V_n(\phi)\ge0$ for all $n$, $\phi$ itself is an arbitrage. Otherwise let
+    \[
+      n_0=\max\{k:\ \PP[V_k(\phi)<0]>0\},\qquad A=\{V_{n_0}(\phi)<0\}\in\B_{n_0}.
+    \]
+    Then $1\le n_0\le N-1$, $\PP(A)>0$, and $V_n(\phi)\ge0$ for $n_0<n\le N$. Define
+    \[
+      \psi_k=0\ (k\le n_0),\qquad
+      \psi_k=\1_A\Bigl(\phi_k-\frac{V_{n_0}(\phi)}{S^{(0)}_{n_0}}\,e_0\Bigr)\ (k>n_0),
+      \qquad e_0=(1,0,\dots,0).
+    \]
+    On $A$ at time $n_0$: take over $\phi$'s (negative-value) book and put the debt
+    $-V_{n_0}>0$ in the cash account.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Lemma 10.16.3: verification}
+  \small
+  \begin{proof}[Proof, step 2]
+    \textbf{Predictable:} for $k>n_0$, $\1_A$ and $V_{n_0}(\phi)/S^{(0)}_{n_0}$ are
+    $\B_{n_0}\subset\B_{k-1}$-measurable.
+
+    \textbf{Self-financing:} for $k>n_0$ it is inherited from $\phi$ (the cash leg is constant). At
+    $k=n_0$: $\br{\psi_{n_0},S_{n_0}}=0$ and, using $\br{\phi_{n_0+1},S_{n_0}}=V_{n_0}(\phi)$,
+    \[
+      \br{\psi_{n_0+1},S_{n_0}}=\1_A\bigl(V_{n_0}(\phi)-V_{n_0}(\phi)\bigr)=0 .
+    \]
+    \textbf{Value:} for $k>n_0$,
+    \[
+      V_k(\psi)=\1_A\Bigl(V_k(\phi)-V_{n_0}(\phi)\,\frac{S^{(0)}_k}{S^{(0)}_{n_0}}\Bigr)\ \ge0,
+    \]
+    since $V_k(\phi)\ge0$ and $-V_{n_0}(\phi)>0$ on $A$. So $\psi$ is admissible, $V_0(\psi)=0$, and
+    $V_N(\psi)>0$ on $A$ with $\PP(A)>0$: an arbitrage.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Separating hyperplane in $\R^m$}
+  \small
+  \begin{lemma}
+    Let $\mathcal V\subset\R^m$ be a linear subspace and $\mathcal K\subset\R^m$ compact convex with
+    $\mathcal K\cap\mathcal V=\emptyset$. Then there is $\lambda\in\R^m$ with
+    $\lambda\cdot v=0$ for $v\in\mathcal V$ and $\lambda\cdot x>0$ for $x\in\mathcal K$.
+  \end{lemma}
+  \begin{proof}
+    $\mathcal C=\mathcal K-\mathcal V$ is convex and closed (compact minus closed) and
+    $0\notin\mathcal C$. Let $z$ be its point of minimal norm, $z\neq0$. For $w\in\mathcal C$ and
+    $s\in[0,1]$, $|z+s(w-z)|^2\ge|z|^2$; letting $s\downarrow0$ gives $z\cdot w\ge|z|^2$.
+
+    For $x\in\mathcal K$, $v\in\mathcal V$, $c\in\R$: $x-cv\in\mathcal C$, so
+    $z\cdot x-c\,z\cdot v\ge|z|^2$ for all $c$. This forces $z\cdot v=0$, and then
+    $z\cdot x\ge|z|^2>0$. Take $\lambda=z$.
+  \end{proof}
+  Compactness of $\mathcal K$ is what makes $\mathcal C$ closed; in infinite dimensions this closedness
+  is the whole difficulty (Kreps--Yan, Delbaen--Schachermayer).
+\end{frame}
+
+\begin{frame}{Diagram: the hyperplane that defines $\PP^*$}
+  \centering
+  \begin{tikzpicture}[scale=1.05,>=Stealth]
+    \draw[->,gray] (-0.3,0)--(4,0) node[right]{$X(\omega_1)$};
+    \draw[->,gray] (0,-1.6)--(0,3.4) node[above]{$X(\omega_2)$};
+    \fill[ok!20] (0,0)--(3.8,0)--(3.8,3.2)--(0,3.2)--cycle;
+    \node[ok!60!black] at (3,2.8) {$\Gamma=\{X\ge0,\ \E X>0\}$};
+    \draw[ok!60!black,very thick] (2.2,0)--(0,2.2);
+    \node[ok!60!black,font=\footnotesize] at (2.1,1.25) {$\mathcal K$ (simplex)};
+    \draw[accent,very thick] (-1.6,1.4)--(2.0,-1.75) node[right]{$\mathcal V$ = attainable gains};
+    \draw[->,warn,thick] (0,0)--(0.65,0.75) node[left]{$\lambda$};
+    \node[font=\footnotesize,align=left] at (-2.4,2.6) {$\lambda\perp\mathcal V$,\\ $\lambda\cdot X>0$ on $\mathcal K$\\ $\Rightarrow\lambda(\omega)>0$};
+  \end{tikzpicture}
+
+  \small With two states: no arbitrage means the line of attainable zero-cost gains meets the closed
+  positive quadrant only at $0$; its normal $\lambda$, normalised, is $\PP^*$.
+\end{frame}
+
+\begin{frame}{Proof of ($\Rightarrow$), step 1: two disjoint sets}
+  \small
+  \begin{proof}[Proof]
+    Assume viability. Identify random variables with $\R^{|\Omega|}$ and set
+    \[
+      \Gamma=\{X\ge0,\ \E X>0\},\qquad
+      \mathcal V=\{\Vd_N(\phi):\ \phi\ \text{self-financing},\ V_0(\phi)=0\}.
+    \]
+    \begin{itemize}
+      \item $\mathcal V$ is a linear subspace: if $\phi,\phi'$ are self-financing with zero initial
+        value, so is $a\phi+b\phi'$, and $\Vd_N$ is linear in $\phi$ by Lemma 10.16.1(iii).
+      \item $\Gamma\cap\mathcal V=\emptyset$: a point in both is a self-financing $\phi$ with
+        $V_0=0$, $V_N\ge0$, $\E V_N>0$; Lemma 10.16.3 would give an arbitrage.
+      \item $\mathcal K=\{X\in\Gamma:\ \sum_\omega X(\omega)=1\}\subset\Gamma$ is compact and convex.
+    \end{itemize}
+    By the separating lemma there is $\lambda$ with $\sum_\omega\lambda(\omega)X(\omega)>0$ on
+    $\mathcal K$ and $\sum_\omega\lambda(\omega)\Vd_N(\phi)(\omega)=0$ on $\mathcal V$.
+    \let\qed\relax
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Proof of ($\Rightarrow$), step 2: the measure}
+  \small
+  \begin{proof}[Proof (continued)]
+    \textbf{$\lambda$ is strictly positive.} If $\lambda(\omega_0)\le0$, the indicator
+    $X=\1_{\{\omega_0\}}$ lies in $\mathcal K$ but $\sum\lambda X=\lambda(\omega_0)\le0$.
+
+    \textbf{Define}
+    \[
+      \PP^*(\{\omega\})=\frac{\lambda(\omega)}{\sum_{\omega'}\lambda(\omega')}>0,
+      \qquad\text{so }\PP^*\sim\PP .
+    \]
+    \textbf{Zero expected gains.} The second property of $\lambda$ reads, for every self-financing
+    $\phi$ with $V_0(\phi)=0$,
+    \[
+      \E^*\Bigl[\sum_{j=1}^N\br{\phi_j,\dt_j}\Bigr]=\E^*[\Vd_N(\phi)]=0 .
+    \]
+    \let\qed\relax
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Proof of ($\Rightarrow$), step 3: the martingale property}
+  \small
+  \begin{proof}[Proof (end)]
+    Fix $i\in\{1,\dots,d\}$, $n\in\{1,\dots,N\}$ and $A\in\B_{n-1}$. Take the risky positions
+    $\phi^{(i)}_j=\1_A\1_{\{j=n\}}$, all other risky positions $0$, and close the strategy with the cash
+    account (Lemma 10.16.2, $V_0=0$). Then
+    \[
+      0=\E^*\Bigl[\sum_{j}\br{\phi_j,\dt_j}\Bigr]=\E^*\bigl[\1_A\,(\Sd^{(i)}_n-\Sd^{(i)}_{n-1})\bigr].
+    \]
+    As $A\in\B_{n-1}$ is arbitrary and $\Sd^{(i)}$ is adapted and bounded,
+    $\E^*[\Sd^{(i)}_n\mid\B_{n-1}]=\Sd^{(i)}_{n-1}$. So $\Sd$ is a $\PP^*$-martingale.
+  \end{proof}
+  This is Resnick's appeal to Lemma 10.5.1 (``a process is a martingale iff every martingale transform
+  of it has zero mean''), done by hand with the simplest predictable test process.
+\end{frame}
+
+\begin{frame}{Corollary: value processes and the price of an attainable claim}
+  \small
+  \begin{corollary}[Resnick, Corollary 10.16.1]
+    If $\PP^*$ is an EMM and $\phi$ is self-financing, then $\Vd(\phi)$ is a $\PP^*$-martingale.
+  \end{corollary}
+  \begin{itemize}
+    \item Proof: Lemma 10.16.1(iii) writes $\Vd(\phi)$ as a martingale transform.
+    \item Consequence (the only ``pricing'' used today): if a claim $X\ge0$ equals $V_N(\phi)$ for a
+      self-financing $\phi$, then
+      \[
+        V_n(\phi)=S^{(0)}_n\,\E^*\bigl[X/S^{(0)}_N\mid\B_n\bigr],
+      \]
+      and in particular $V_n(\phi)\ge0$: a replicating self-financing strategy is automatically
+      admissible in a viable market (Resnick, Remark 10.16.1).
+    \item The right side does not depend on $\phi$: two replicating strategies have the same value
+      process.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Completeness}
+\begin{frame}{Completeness: definitions (Resnick \S10.16.4)}
+  \small
+  \begin{definition}
+    \begin{itemize}
+      \item A \textbf{contingent claim} is a random variable $X\ge0$ (measurable w.r.t.\ $\B_N=\B$).
+      \item $X$ is \textbf{attainable} if $X=V_N(\phi)$ for some admissible $\phi$.
+      \item The market is \textbf{complete} if every contingent claim is attainable.
+    \end{itemize}
+  \end{definition}
+  \begin{itemize}
+    \item Counting heuristic for one period: completeness needs $\operatorname{rank}=|\Omega|$ for
+      the payoff matrix of $(S^{(0)}_1,\dots,S^{(d)}_1)$; with $|\Omega|=3$ states and two assets
+      (cash + one stock), completeness fails.
+    \item Uniqueness heuristic: the EMMs solve $|\Omega|$ unknowns subject to $1+d$ linear equations;
+      the solution set is a polytope of dimension $|\Omega|-1-d$ (when the equations are independent).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Theorem: completeness $\iff$ uniqueness}
+  \small
+  \begin{theorem}[second FTAP, finite $\Omega$; Resnick, Theorem 10.16.2]
+    Suppose the market is viable. It is complete if and only if the EMM is unique.
+  \end{theorem}
+  \begin{proof}[Proof of ($\Rightarrow$)]
+    Let $\PP^*_1,\PP^*_2$ be EMMs and $A\in\B$. By completeness, $X=S^{(0)}_N\1_A$ equals $V_N(\phi)$
+    for an admissible $\phi$. By the Corollary, $\Vd(\phi)$ is a martingale under both, and
+    $\B_0$ is trivial, so
+    \[
+      \PP^*_k(A)=\E^*_k[X/S^{(0)}_N]=\E^*_k[\Vd_N(\phi)]=V_0(\phi),\qquad k=1,2 .
+    \]
+    Hence $\PP^*_1(A)=\PP^*_2(A)$ for every $A$.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Proof of ($\Leftarrow$): incompleteness produces a second EMM}
+  \small
+  \begin{proof}
+    Let $X\ge0$ be not attainable and $\PP^*$ an EMM. In $L^2(\PP^*)$ ($=\R^{|\Omega|}$) consider the
+    subspace
+    $\mathcal H=\{U_0+\sum_{n=1}^N\sum_{i=1}^d\phi^{(i)}_n\dt^{(i)}_n:\ U_0\in\R,\ \phi\ \text{predictable}\}$.
+    \begin{itemize}
+      \item $X/S^{(0)}_N\notin\mathcal H$: otherwise (Lemma 10.16.2) a self-financing $\phi$ replicates $X$,
+        and it is admissible by Remark 10.16.1.
+      \item $\mathcal H$ is closed (finite dimension), so there is $\xi\neq0$, $\xi\perp\mathcal H$.
+        Since $1\in\mathcal H$: $\E^*\xi=0$.
+      \item Set $\PP^{**}(\{\omega\})=\bigl(1+\xi(\omega)/(2\|\xi\|_\infty)\bigr)\PP^*(\{\omega\})$:
+        positive weights, total mass $1+\E^*\xi/(2\|\xi\|_\infty)=1$, so $\PP^{**}\sim\PP$.
+      \item For every gain $G=\sum\br{\phi_n,\dt_n}\in\mathcal H$:
+        $\E^{**}G=\E^*G+\E^*[\xi G]/(2\|\xi\|_\infty)=0+0$.
+    \end{itemize}
+    By step 3 of the FTAP proof, $\Sd$ is a $\PP^{**}$-martingale, and $\PP^{**}\neq\PP^*$ since
+    $\xi\neq0$.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Diagram: the set of EMMs in a trinomial market}
+  \centering
+  \begin{tikzpicture}[scale=3.1,>=Stealth]
+    \coordinate (U) at (0,0); \coordinate (M) at (1,0); \coordinate (D) at (0.5,0.866);
+    \draw[gray!70,fill=gray!8] (U)--(M)--(D)--cycle;
+    \node[below left] at (U) {$q_u=1$}; \node[below right] at (M) {$q_m=1$}; \node[above] at (D) {$q_d=1$};
+    % EMM segment: q_d = 2 q_u, from (q_u,q_m,q_d)=(0,1,0) to (1/3,0,2/3)
+    \draw[warn,very thick] (M) -- (0.3333,0.5774);
+    \fill[warn] (0.3333,0.5774) circle (0.6pt); \fill[warn] (M) circle (0.6pt);
+    \node[warn,font=\footnotesize,align=left] at (1.25,0.55) {EMMs: $q_d=2q_u$,\\ $0<q_u<\tfrac13$\\ (open segment)};
+  \end{tikzpicture}
+
+  \small $S_0=1$, $S_1\in\{1.2,1.0,0.9\}$, $r=0$: one martingale equation, three unknowns, positivity
+  constraints. The endpoints are \emph{not} equivalent to $\PP$ (a zero weight). Worked Example 1
+  computes on this segment.
+\end{frame}
+
+% =====================================================================
+\section{Beyond finite $\Omega$}
+\begin{frame}{Dalang--Morton--Willinger (statement)}
+  \small
+  \begin{theorem}[Dalang--Morton--Willinger, 1990 --- stated, not proved]
+    Let $(\Omega,\F,(\F_n)_{n\le N},\PP)$ be arbitrary, $N<\infty$, and $\Sd$ an $\R^d$-valued adapted
+    discounted price process. There is no arbitrage (with arbitrary predictable strategies) if and
+    only if there is $\QQ\sim\PP$ with \textbf{bounded} density $\dd\QQ/\dd\PP$ such that $\Sd$ is a
+    $\QQ$-martingale.
+  \end{theorem}
+  \begin{itemize}
+    \item No integrability of $\Sd$ is assumed; the bounded density makes $\Sd$ $\QQ$-integrable.
+    \item Where the finite proof breaks: $\Gamma$ has no compact base and $\mathcal V$ need not be
+      closed. The key step of the general proof is that, under NA, the cone
+      $\mathcal V-L^0_+$ is \textbf{closed in $L^0$} (convergence in probability).
+    \item Discrete time, finite horizon: plain NA suffices. Continuous time: it does not.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Kreps--Yan (statement) and ``no free lunch''}
+  \small
+  \begin{theorem}[Kreps--Yan separation --- stated]
+    Let $\mathcal C\subset L^\infty(\PP)$ be a convex cone, closed in $\sigma(L^\infty,L^1)$, with
+    $-L^\infty_+\subset\mathcal C$ and $\mathcal C\cap L^\infty_+=\{0\}$. Then there is $\QQ\sim\PP$
+    with $\E_\QQ[f]\le0$ for every $f\in\mathcal C$.
+  \end{theorem}
+  \begin{itemize}
+    \item Apply to $\mathcal C$ = (attainable zero-cost gains $-$ nonnegative r.v.'s) $\cap L^\infty$:
+      $\E_\QQ[\text{gains}]\le0$ for all strategies, and $\ge0$ by symmetry when strategies form a
+      linear space, so prices are $\QQ$-martingales.
+    \item Kreps (1981) \textbf{no free lunch}: the \emph{weak-* closure} of $\mathcal C$ meets
+      $L^\infty_+$ only at $0$. Correct but economically opaque: weak-* limits are not limits of
+      trading outcomes.
+    \item Delbaen--Schachermayer replace weak-* closure by \textbf{norm} closure (``vanishing risk'')
+      and prove it is enough --- the hard part.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Continuous time}
+\begin{frame}{Continuous-time market}
+  \small
+  \begin{itemize}
+    \item Filtered space $(\Omega,\F,(\F_t)_{t\le T},\PP)$ with the usual conditions.
+    \item Numeraire $\equiv1$ (work in discounted units; Øksendal Exercise 12.1 and Steele
+      Exercise 14.3 justify the reduction).
+    \item $S=(S^1,\dots,S^d)$ a continuous semimartingale (discounted prices).
+    \item A strategy is a predictable $H\in L(S)$ ($S$-integrable); its gains process is the
+      stochastic integral $(H\cdot S)_t=\int_0^tH_u\,\dd S_u$ (Class 07).
+    \item Self-financing with initial capital $x$: $V^{x,H}_t=x+(H\cdot S)_t$ (the cash position is
+      determined, as in Lemma 10.16.2 / Øksendal (12.1.17)).
+  \end{itemize}
+  \keyidea{In continuous time the gains process is a stochastic integral, so the space of strategies is
+    huge: by Dudley's theorem (Øksendal, Theorem 12.1.5) every $\F_T$-measurable $F$ is
+    $\int_0^TH\,\dd B$ for some $H$ with $\int_0^TH^2\,\dd t<\infty$ a.s.}
+\end{frame}
+
+\begin{frame}{Admissibility and arbitrage}
+  \small
+  \begin{definition}
+    \begin{itemize}
+      \item $H$ is \textbf{$a$-admissible} ($a\ge0$) if $(H\cdot S)_t\ge-a$ for all $t\in[0,T]$ a.s.;
+        \textbf{admissible} if $a$-admissible for some $a$ (Øksendal, Definition 12.1.2: a lower bound
+        on the value process).
+      \item An \textbf{arbitrage} is an admissible $H$ with $(H\cdot S)_T\ge0$ a.s.\ and
+        $\PP[(H\cdot S)_T>0]>0$ (Øksendal, Definition 12.1.3).
+      \item \textbf{NA}: no arbitrage exists.
+    \end{itemize}
+  \end{definition}
+  \begin{itemize}
+    \item Financial reading: a credit line. The bound may be random in Øksendal's definition
+      ($K=K(\omega)$); here we take a constant, the standard choice in Delbaen--Schachermayer.
+    \item Steele calls the strategies with $V_t\ge0$ the class $\mathrm{SF}^+$ (credit constraint).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Theorem: the doubling strategy}
+  \small
+  \begin{theorem}[Steele \S14.5; compare Øksendal, Example 12.1.4]
+    Let $\dd S_t=\sigma S_t\,\dd B_t$, $S_0=1$, $\sigma>0$, numeraire $\equiv1$, horizon $T$. There is
+    a self-financing strategy $H\in L(S)$ with $V_0=0$ and $V_T=1$ a.s. It is not admissible:
+    \[
+      \PP\Bigl[\inf_{t\le T}V_t<-a\Bigr]=\frac1{1+a}\quad\text{for every }a>0 .
+    \]
+  \end{theorem}
+  \begin{itemize}
+    \item The underlying $S$ is a true $\PP$-martingale, so $\PP$ itself is an EMM.
+    \item Hence ``EMM exists'' does \textbf{not} exclude arbitrage among \emph{all} self-financing
+      strategies. Admissibility is not cosmetic.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Doubling, proof step 1: a Brownian motion on a clock that explodes}
+  \small
+  \begin{proof}[Proof]
+    On $[0,T)$ put $H_t=\dfrac{1}{\sigma S_t(T-t)}$, so $H_t\,\dd S_t=\dfrac{\dd B_t}{T-t}$ and
+    \[
+      V_t=\int_0^t\frac{\dd B_s}{T-s},\qquad
+      \br{V}_t=\int_0^t\frac{\dd s}{(T-s)^2}=\frac{1}{T-t}-\frac1T=\frac{t}{T(T-t)} .
+    \]
+    For each $t<T$, $\br{V}_t<\infty$, so $V$ is a continuous local martingale on $[0,T)$ with
+    $\br{V}_t\uparrow\infty$ as $t\uparrow T$.
+
+    By Dambis--Dubins--Schwarz (Class 08) there is a Brownian motion $\beta$ with
+    \[
+      V_t=\beta_{\br{V}_t},\qquad 0\le t<T .
+    \]
+    \let\qed\relax
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Doubling, proof step 2: stop at $1$}
+  \small
+  \begin{proof}[Proof (continued)]
+    Let $\tau_1=\inf\{u:\beta_u=1\}$; $\tau_1<\infty$ a.s.\ (recurrence of linear BM). Since
+    $t\mapsto\br{V}_t$ is a continuous increasing bijection $[0,T)\to[0,\infty)$,
+    \[
+      \sigma_1:=\inf\{t<T:\ V_t=1\}=\br{V}^{-1}(\tau_1)<T\quad\text{a.s.}
+    \]
+    Use $H\1_{[0,\sigma_1]}$. It is $S$-integrable on $[0,T]$:
+    $\int_0^{\sigma_1}H_t^2\,\dd\br{S}_t=\br{V}_{\sigma_1}=\tau_1<\infty$ a.s. Then
+    \[
+      V_T=V_{\sigma_1}=1\quad\text{a.s.},\qquad V_0=0 .
+    \]
+    The cash position is fixed by the self-financing identity (Steele (14.36)).
+    \let\qed\relax
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Doubling, proof step 3: the credit line is unbounded}
+  \small
+  \begin{proof}[Proof (end)]
+    $\inf_{t\le T}V_t=\inf_{u\le\tau_1}\beta_u$. For $a>0$ let
+    $\rho=\inf\{u:\beta_u\notin(-a,1)\}<\infty$ a.s. The stopped process $\beta^\rho$ is a bounded
+    martingale, so optional stopping gives
+    \[
+      0=\E[\beta_\rho]=1\cdot\PP[\beta_\rho=1]-a\,\PP[\beta_\rho=-a]
+      \ \Rightarrow\ \PP[\beta_\rho=-a]=\frac{1}{1+a}.
+    \]
+    $\{\beta_\rho=-a\}$ is the event that $\beta$ reaches $-a$ before $1$, i.e.\
+    $\{\inf_{u\le\tau_1}\beta_u\le-a\}$. So for every $a$ the strategy's debt
+    exceeds $a$ with probability $1/(1+a)>0$: no constant lower bound, and
+    $\E\bigl[-\inf_tV_t\bigr]=\int_0^\infty\frac{\dd a}{1+a}=\infty$.
+  \end{proof}
+\end{frame}
+
+\begin{frame}{Diagram: the doubling wealth path}
+  \centering
+  \begin{tikzpicture}[x=9cm,y=1.1cm,>=Stealth]
+    \draw[->] (0,0)--(1.08,0) node[right]{$t$};
+    \draw[->] (0,-2.3)--(0,1.6) node[above]{$V_t$};
+    \draw[dashed,ok] (0,1)--(1,1) node[right]{target $1$};
+    \draw[dashed,gray] (1,-2.3)--(1,1.5) node[above]{$T$};
+    \draw[warn,thick] (0,0) -- (0.10,0.18) -- (0.18,-0.12) -- (0.30,0.25) -- (0.40,-0.35) -- (0.52,-0.20)
+      -- (0.60,-0.85) -- (0.68,-0.55) -- (0.75,-1.45) -- (0.80,-1.05) -- (0.84,-1.9) -- (0.875,-0.9)
+      -- (0.90,0.1) -- (0.915,-0.6) -- (0.93,1);
+    \draw[warn,thick] (0.93,1)--(1,1);
+    \fill (0.93,1) circle (1.2pt) node[above]{$\sigma_1$};
+    \draw[<->,accent] (0.84,-2.1)--(0.84,0) ;
+    \node[accent,font=\footnotesize,align=left] at (0.62,-1.95) {debt before success:\\ $\PP[>a]=\frac1{1+a}$};
+  \end{tikzpicture}
+
+  \small As $t\uparrow T$ the position $H_t$ grows like $(T-t)^{-1}$: ever larger bets in ever shorter
+  time --- the continuous-time version of the casino doubling strategy.
+\end{frame}
+
+\begin{frame}{Proposition: an ELMM excludes admissible arbitrage}
+  \small
+  \begin{proposition}[Øksendal, Lemma 12.1.6; Steele, Proposition 14.4]
+    If there is $\QQ\sim\PP$ under which $S$ is a local martingale (an ELMM), then there is no
+    admissible arbitrage.
+  \end{proposition}
+  \begin{proof}
+    Let $H$ be $a$-admissible. $V=H\cdot S$ is a $\QQ$-local martingale (integral against a local
+    martingale) with $V\ge-a$. With a localising sequence $\tau_n\uparrow\infty$ and conditional
+    Fatou,
+    \[
+      \E_\QQ[V_t+a\mid\F_s]\le\liminf_n\E_\QQ[V_{t\wedge\tau_n}+a\mid\F_s]=V_s+a,
+    \]
+    so $V$ is a $\QQ$-supermartingale and $\E_\QQ[V_T]\le V_0=0$. If $V_T\ge0$ $\PP$-a.s.\ then
+    $\QQ$-a.s.\ (equivalence), so $V_T=0$ $\QQ$-a.s., hence $\PP$-a.s.: not an arbitrage.
+  \end{proof}
+  The doubling strategy escapes only because $V$ is unbounded below; the supermartingale step fails.
+\end{frame}
+
+\begin{frame}{Suicide strategies and non-unique replication}
+  \small
+  \begin{itemize}
+    \item \textbf{Suicide strategy} (Steele \S14.5): start the doubling construction at $V_0=1$ and stop
+      at the first time $V$ hits $0$; this time is $<T$ a.s. Then $V_t\ge0$ (so it is in
+      $\mathrm{SF}^+$), $V_0=1$, $V_T=0$ a.s.
+    \item Adding a suicide strategy to a hedge raises its initial cost and still replicates the same
+      claim: ``the'' replication cost is ambiguous within $\mathrm{SF}^+$.
+    \item Øksendal, Exercise 12.4: two different admissible strategies replicate $F=0$ in the market
+      $X_1=B$, starting from capital $1$ and $2$ (use the doubling construction with targets $-1$,
+      $-2$).
+    \item The cure in both books: require the discounted value to be a \textbf{$\QQ$-martingale}
+      (Steele, Definition 14.3; Øksendal, Definition 12.2.4(b)). Then the initial cost is
+      $\E_\QQ[X]$ and the strategy is unique (Steele, Proposition 14.7).
+    \item Among $\mathrm{SF}^+$ replicators, the martingale one is the cheapest (Steele, Proposition 14.6):
+      supermartingale value $\Rightarrow$ $V_0\ge\E_\QQ[X]$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{NFLVR: the right notion of no arbitrage}
+  \small
+  \begin{definition}[Delbaen--Schachermayer]
+    $K_0=\{(H\cdot S)_T:\ H\ \text{admissible}\}$, \quad
+    $C=(K_0-L^0_+)\cap L^\infty$ (claims super-replicable at zero cost).
+    \begin{itemize}
+      \item \textbf{NA}: $C\cap L^\infty_+=\{0\}$.
+      \item \textbf{NFLVR}: $\overline{C}\cap L^\infty_+=\{0\}$, closure in the $L^\infty$
+        \emph{norm}.
+    \end{itemize}
+  \end{definition}
+  \begin{itemize}
+    \item A free lunch with vanishing risk is a sequence $f_n=(H^n\cdot S)_T$ with
+      $\|f_n^-\|_\infty\to0$ and $f_n\to f\ge0$ a.s., $\PP(f>0)>0$: the downside vanishes uniformly.
+    \item Equivalent formulation: NFLVR $\iff$ NA $+$ NUPBR, where NUPBR (no unbounded profit with
+      bounded risk) says $\{(H\cdot S)_T:\ H\ 1\text{-admissible}\}$ is bounded in probability.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Delbaen--Schachermayer theorem (statement)}
+  \small
+  \begin{theorem}[FTAP in continuous time --- stated, not proved here]
+    \begin{enumerate}
+      \item (1994) If $S$ is a \textbf{locally bounded} semimartingale (e.g.\ continuous), NFLVR holds
+        iff there is $\QQ\sim\PP$ under which $S$ is a \textbf{local martingale}.
+      \item (1998) For a general $\R^d$-valued semimartingale, NFLVR holds iff there is $\QQ\sim\PP$
+        under which $S$ is a \textbf{$\sigma$-martingale}.
+    \end{enumerate}
+  \end{theorem}
+  \begin{itemize}
+    \item ($\Leftarrow$) is our Proposition plus a short limiting argument (uniform $L^\infty$ control of
+      the negative parts passes through the supermartingale bound).
+    \item ($\Rightarrow$) is the deep part: NFLVR makes $C$ weak-* closed, then Kreps--Yan applies.
+    \item ``Local martingale'', not ``martingale'': the theorem allows bubbles (later in the class).
+    \item Source in this course: Delbaen--Schachermayer 1997 summary (free); the book is not on disk.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diagram: how the no-arbitrage conditions fit}
+  \centering
+  \begin{tikzpicture}[>=Stealth,
+      box/.style={draw,rounded corners,align=center,font=\footnotesize,minimum height=9mm,inner sep=3pt}]
+    \node[box] (emm) at (-0.6,0) {$\exists$ EMM\\ (true martingale)};
+    \node[box,fill=accent!10] (nflvr) at (3,0) {NFLVR};
+    \node[box] (elmm) at (9,0) {$\exists\,\QQ\sim\PP$: $S$ a $\QQ$-$\sigma$-martingale\\ (local martingale if $S$ loc.\ bounded)};
+    \node[box] (na) at (1.6,-2.2) {NA};
+    \node[box] (nupbr) at (4.4,-2.2) {NUPBR};
+    \draw[->,thick] (emm)--(nflvr);
+    \draw[<->,thick] (nflvr)--(elmm) node[midway,above,font=\scriptsize]{DS 1994/98};
+    \draw[->,thick] (nflvr)--(na);
+    \draw[->,thick] (nflvr)--(nupbr);
+    \node[font=\scriptsize] at (3,-3.1) {NA $+$ NUPBR $\Longrightarrow$ NFLVR};
+  \end{tikzpicture}
+
+  \vspace{2mm}
+  \small Finite $\Omega$ / discrete time: all boxes collapse to ``NA $\iff$ EMM''. Continuous time: an
+  EMM is sufficient, an ELMM is necessary and sufficient, and NA alone is not enough.
+\end{frame}
+
+% =====================================================================
+\section{Brownian markets}
+\begin{frame}{Brownian market: market price of risk}
+  \small
+  Normalised market (Øksendal \S12.1): $X_0\equiv1$,
+  \[
+    \dd X_i(t)=\mu_i(t)\,\dd t+\sum_{j=1}^m\sigma_{ij}(t)\,\dd B_j(t),\qquad i=1,\dots,n,
+  \]
+  $B$ an $m$-dimensional Brownian motion, coefficients adapted.
+  \begin{theorem}[Øksendal, Theorem 12.1.8]
+    (a) If $\sigma(t,\omega)u(t,\omega)=\mu(t,\omega)$ has a solution $u$ with
+    $\E\exp\bigl(\tfrac12\int_0^T|u|^2\,\dd t\bigr)<\infty$, the market has no arbitrage.
+    (b) Conversely, if there is no arbitrage, an adapted $u$ with $\sigma u=\mu$ exists for a.a.\ $(t,\omega)$.
+  \end{theorem}
+  \begin{itemize}
+    \item (a): $\dd\QQ=\Exp(-u\cdot B)_T\,\dd\PP$ is a probability (Novikov, Class 09); by Girsanov
+      $\tilde B=B+\int u\,\dd t$ is a $\QQ$-BM and $\dd X=\sigma\,\dd\tilde B$: $X$ is a $\QQ$-local
+      martingale, so the Proposition applies.
+    \item (b): if $\mu\notin\operatorname{range}\sigma$ on a set $F_t$, pick $v\perp$ columns of
+      $\sigma$ with $v\cdot\mu\neq0$; holding $\operatorname{sign}(v\cdot\mu)v$ there earns
+      $\int\1_{F_t}|v\cdot\mu|\,\dd t\ge0$ risk-free.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Completeness $\iff$ martingale representation}
+  \small
+  \begin{theorem}[Øksendal, Theorem 12.2.5]
+    Assume a $u$ as in Theorem 12.1.8(a) exists, $\QQ$ as above, and claims are lower-bounded
+    $F\in L^2(\QQ)$, $\F^{(m)}_T$-measurable. The market is complete if and only if $\sigma(t,\omega)$
+    has a left inverse for a.a.\ $(t,\omega)$, i.e.\ $\operatorname{rank}\sigma=m$.
+  \end{theorem}
+  \begin{itemize}
+    \item ``Complete'' (Øksendal, Definition 12.2.4): every claim is $z+\int_0^T\theta\,\dd X$ with an
+      admissible $\theta$ whose value is a $\QQ$-\emph{martingale}.
+    \item Consequence (Corollary 12.2.6): completeness forces $n\ge m$ (at least as many risky assets
+      as noises) and makes $u$ unique, hence $\QQ$ unique.
+    \item This is the continuous-time second FTAP in the Brownian case; its engine is the martingale
+      representation theorem of Class 09.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of ($\Leftarrow$): hedge = representation integrand}
+  \small
+  \begin{proof}[Proof sketch]
+    Let $\Lambda$ be a left inverse: $\Lambda\sigma=I_m$. Fix a claim $F$.
+    \begin{enumerate}
+      \item Martingale representation under $\QQ$ in the filtration of $\tilde B$ (Øksendal's
+        Lemma 12.2.1, a Yor result; Class 09 for the filtration subtlety):
+        $F=\E_\QQ F+\int_0^T\phi(t)\cdot\dd\tilde B_t$, $\phi$ adapted, $\E_\QQ\int|\phi|^2<\infty$.
+      \item Gains of $\theta$: $\int\theta\,\dd X=\int(\theta\sigma)\cdot\dd\tilde B$. Solve
+        $\theta\sigma=\phi^\top$: $\theta=\phi^\top\Lambda$ works because $\Lambda\sigma=I$.
+      \item Set $z=\E_\QQ F$. Then $V_t=z+\int_0^t\phi\cdot\dd\tilde B=\E_\QQ[F\mid\F_t]$: a
+        $\QQ$-martingale, $V_T=F$, and $V$ is lower-bounded because $F$ is.
+    \end{enumerate}
+    The cash leg comes from Øksendal (12.1.17).
+  \end{proof}
+  \keyidea{Hedging is martingale representation read backwards: the hedge ratio is the representation
+    integrand pulled back through $\sigma$.}
+\end{frame}
+
+\begin{frame}{Proof of ($\Rightarrow$): completeness forces full rank}
+  \small
+  \begin{proof}[Proof sketch]
+    \begin{enumerate}
+      \item Every admissible martingale value process is
+        $z+\int\theta\sigma\,\dd\tilde B$: its integrand lies in the \textbf{row space} of $\sigma$.
+      \item Take any adapted $\phi$ with $\E_\QQ\int|\phi|^2<\infty$ and the claim
+        $F=\int_0^T\phi\cdot\dd\tilde B$ (made lower-bounded by the exponential choice below). By
+        completeness, $F=z+\int\theta\sigma\,\dd\tilde B$.
+      \item Uniqueness of the representation integrand (Itô isometry) gives $\phi=(\theta\sigma)^\top$
+        $\dd t\otimes\dd\QQ$-a.e., so $\phi(t,\omega)\in$ row space of $\sigma(t,\omega)$.
+      \item Running $\phi$ over the exponential family (Øksendal, Lemma 4.3.2, the same density
+        argument as the representation proof in Class 09) shows the row space is all of $\R^m$ a.e.:
+        $\operatorname{rank}\sigma=m$.
+    \end{enumerate}
+  \end{proof}
+  Non-attainable claim when the rank is deficient: pick $w(t)\perp$ rows of $\sigma$ and use a claim
+  whose representation integrand is proportional to $w$ (Worked Example 2).
+\end{frame}
+
+% =====================================================================
+\section{Bubbles}
+\begin{frame}{Strict local martingales and bubbles}
+  \small
+  \begin{definition}
+    Under NFLVR with a fixed ELMM $\QQ$, the \textbf{fundamental value} of an asset at $0$ is
+    $\E_\QQ[S_T]$ and its \textbf{bubble} is $S_0-\E_\QQ[S_T]\ge0$.
+  \end{definition}
+  \begin{itemize}
+    \item $S\ge0$ is a $\QQ$-local martingale, hence a $\QQ$-supermartingale (Fatou, as in the
+      Proposition): the bubble is $\ge0$.
+    \item The bubble is $>0$ iff $S$ is a \textbf{strict} local martingale on $[0,T]$ (Class 06).
+    \item NFLVR still holds (an ELMM exists). Shorting the overpriced asset is \emph{not} an
+      admissible arbitrage: the short position is unbounded below.
+    \item A bounded local martingale is a martingale (dominated convergence along a localising
+      sequence), so bubbles need unbounded prices.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The canonical example: inverse Bessel(3)}
+  \small
+  Let $B$ be a 3-dimensional Brownian motion with $B_0=x\neq0$, $r=|x|$, and $S_t=1/|B_t|$.
+  \begin{itemize}
+    \item $B$ never hits $0$ in dimension $3$ (Class 08, Bessel processes), so $S$ is a continuous
+      semimartingale.
+    \item $h(y)=1/|y|$ is harmonic on $\R^3\setminus\{0\}$: $\partial_ih=-y_i/|y|^3$,
+      $\partial_{ii}h=-1/|y|^3+3y_i^2/|y|^5$, so $\Delta h=-3/|y|^3+3/|y|^3=0$.
+    \item Itô (Class 08): $\dd S_t=\nabla h(B_t)\cdot\dd B_t=-S_t^2\,\frac{B_t}{|B_t|}\cdot\dd B_t$.
+      Localising at $\tau_n=\inf\{t:|B_t|\le1/n\}$ ($\uparrow\infty$) shows $S$ is a local
+      martingale.
+    \item $\dd\br{S}_t=S_t^4\,\dd t$ and, with $W=\int\frac{B}{|B|}\cdot\dd B$ (a BM by Lévy),
+      $\dd S_t=-S_t^2\,\dd W_t$.
+  \end{itemize}
+  Is it a martingale? Compute $\E_x[S_t]$.
+\end{frame}
+
+\begin{frame}{Deriving $\E_x[1/|B_t|]$, step 1: the law of $|B_t|$}
+  \small
+  Write $y-x$ in spherical coordinates around the axis $x/|x|$: $|y|=\rho$,
+  $|y-x|^2=\rho^2+r^2-2\rho r\cos\vartheta$. Then
+  \[
+    \PP_x(|B_t|\in\dd\rho)
+    =\frac{\rho^2\,\dd\rho}{(2\pi t)^{3/2}}\,e^{-\frac{\rho^2+r^2}{2t}}
+    \int_0^{2\pi}\!\!\int_0^\pi e^{\frac{\rho r\cos\vartheta}{t}}\sin\vartheta\,\dd\vartheta\,\dd\varphi .
+  \]
+  The inner integral is $2\pi\cdot\frac{t}{\rho r}\bigl(e^{\rho r/t}-e^{-\rho r/t}\bigr)$, so
+  \[
+    f_t(\rho)=\frac{\rho}{r\sqrt{2\pi t}}
+    \Bigl[e^{-\frac{(\rho-r)^2}{2t}}-e^{-\frac{(\rho+r)^2}{2t}}\Bigr],\qquad\rho>0 .
+  \]
+  (Check: $(2\pi t)^{-3/2}\cdot2\pi t=(2\pi t)^{-1/2}$.)
+\end{frame}
+
+\begin{frame}{Deriving $\E_x[1/|B_t|]$, step 2: the closed form}
+  \small
+  Dividing by $\rho$ cancels the prefactor:
+  \[
+    \E_x\Bigl[\frac1{|B_t|}\Bigr]=\frac1r\int_0^\infty\frac{1}{\sqrt{2\pi t}}
+    \Bigl[e^{-\frac{(\rho-r)^2}{2t}}-e^{-\frac{(\rho+r)^2}{2t}}\Bigr]\dd\rho
+    =\frac1r\Bigl[\PP(N(r,t)>0)-\PP(N(-r,t)>0)\Bigr].
+  \]
+  \begin{block}{Result}
+    \[
+      \E_x[S_t]=\frac{1}{|x|}\Bigl(2\Phi\bigl(|x|/\sqrt t\bigr)-1\Bigr)
+      \ <\ \frac1{|x|}=S_0\qquad(t>0).
+    \]
+  \end{block}
+  \begin{itemize}
+    \item Strictly decreasing in $t$ and $\to0$ as $t\to\infty$: $S$ is a strict local martingale.
+    \item With $|x|=1$: $\E S_t=0.8427,\ 0.6827,\ 0.5205,\ 0.3453$ at $t=0.5,1,2,5$ (script
+      \texttt{d16/examples.py}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bubble consequences}
+  \small
+  Take $\QQ$ under which $S=1/|B|$ ($|B_0|=1$) is the discounted price, $r=0$, $T=1$.
+  \begin{itemize}
+    \item Bubble: $S_0-\E_\QQ S_1=1-0.6827=0.3173$.
+    \item \textbf{Put--call parity fails.} With $C=\E_\QQ(S_T-K)^+$, $P=\E_\QQ(K-S_T)^+$,
+      \[
+        C-P=\E_\QQ S_T-K\ \neq\ S_0-K .
+      \]
+      The ``synthetic forward'' $C-P$ is worth less than the asset minus $K$ by exactly the bubble.
+    \item The put is bounded, so its price is its $\QQ$-expectation without controversy; the call is
+      not, and the gap shows up there.
+    \item Not an arbitrage: buying the forward and shorting the stock requires holding $-1$ share of
+      an unbounded price --- not admissible.
+  \end{itemize}
+  Numerical check: Lab (c) and the Monte Carlo frame below.
+\end{frame}
+
+\begin{frame}{Superreplication and the optional decomposition (statement)}
+  \small
+  \begin{theorem}[superhedging duality --- stated; El Karoui--Quenez 1995, Kramkov 1996]
+    Assume NFLVR, $S$ locally bounded, $\mathcal M$ = set of ELMMs. For a claim $X\ge0$ with
+    $\sup_{\QQ\in\mathcal M}\E_\QQ X<\infty$:
+    \[
+      \pi^{\sup}(X):=\inf\{x:\ \exists H\ \text{admissible},\ x+(H\cdot S)_T\ge X\ \text{a.s.}\}
+      =\sup_{\QQ\in\mathcal M}\E_\QQ[X],
+    \]
+    and the infimum is attained. Moreover $U_t=\operatorname*{ess\,sup}_{\QQ\in\mathcal M}\E_\QQ[X\mid\F_t]$
+    has the \textbf{optional decomposition} $U=U_0+H\cdot S-C$ with $C$ increasing, adapted, $C_0=0$.
+  \end{theorem}
+  \begin{itemize}
+    \item ``$\ge$'' is easy: if $x+(H\cdot S)_T\ge X$, then under each $\QQ$ the supermartingale bound
+      gives $x\ge\E_\QQ X$.
+    \item Complete market: $\mathcal M=\{\QQ\}$ and $\pi^{\sup}(X)=\E_\QQ X$, $C\equiv0$.
+    \item Finite $\Omega$: it is LP duality --- Worked Example 1.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Worked examples}
+\begin{frame}{Worked Example 1 (problem): trinomial EMMs and superhedging}
+  \small
+  \textbf{Problem.} One period, $r=0$, $S_0=1$, $S_1\in\{1.2,\ 1.0,\ 0.9\}$ (states $u,m,d$, all
+  with positive $\PP$-probability). Claim $X=(S_1-1)^+=(0.2,0,0)$.
+  \begin{enumerate}
+    \item Find all EMMs. Is the market viable? complete?
+    \item Find $\sup$ and $\inf$ of $\E_\QQ X$ over EMMs.
+    \item Find the cheapest superhedge $x+h(S_1-1)\ge X$ and the dearest subhedge.
+  \end{enumerate}
+  \textbf{Method.} Martingale equation + positivity; then the finite-dimensional superhedging duality
+  (an LP and its dual).
+\end{frame}
+
+\begin{frame}{Worked Example 1 (steps)}
+  \small
+  \textbf{1. EMMs.} $q_u+q_m+q_d=1$ and $0.2q_u-0.1q_d=0$ give $q_d=2q_u$, $q_m=1-3q_u$;
+  equivalence needs $q_u>0$, $q_m>0$: \ $q_u\in(0,\tfrac13)$. A one-parameter family $\Rightarrow$
+  viable (Harrison--Pliska), not complete (second FTAP).
+
+  \textbf{2. Bounds.} $\E_\QQ X=0.2\,q_u\in(0,\ 0.0667)$; neither bound is attained by an equivalent
+  measure. LP over the closed polytope (\texttt{d16/examples.py}): $\sup=0.066667$ at
+  $q=(\tfrac13,0,\tfrac23)$, $\inf=0$ at $q=(0,1,0)$.
+
+  \textbf{3. Hedges.} Minimise $x$ subject to $x+0.2h\ge0.2$, $x\ge0$, $x-0.1h\ge0$: optimum
+  $h=\tfrac23$, $x=\tfrac{1}{15}=0.066667$ (payoffs $0.2,\ 0.0667,\ 0$: exact in $u$ and $d$).
+  Dearest subhedge: maximise $x$ subject to $x+h\Delta S\le X$: the middle state forces $x\le0$, and
+  $x=0$ is feasible for every $h\in[0,1]$; the LP returns $(x,h)=(0,1)$.
+\end{frame}
+
+\begin{frame}{Worked Example 1 (answer and interpretation)}
+  \small
+  \begin{itemize}
+    \item No-arbitrage prices of $X$ form the open interval $(0,\ \tfrac1{15})$: any price there can be
+      added as a new asset without creating arbitrage (it is $\E_\QQ X$ for some EMM).
+    \item Superhedging price $=\tfrac1{15}=\sup_\QQ\E_\QQ X$, subhedging price $=0=\inf_\QQ\E_\QQ X$:
+      the finite version of the superhedging duality, i.e.\ LP duality with the EMM constraints as
+      dual variables.
+    \item Neither bound is a no-arbitrage price: at $\tfrac1{15}$ the seller gets a free superhedge
+      with zero loss in $u,d$ and gain $\tfrac1{15}$ in $m$.
+    \item Matches the diagram: $\E_\QQ X$ is linear on the open EMM segment.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked Example 2 (problem): Øksendal Exercises 12.6--12.7}
+  \small
+  \textbf{Source.} Øksendal, Exercise 12.6 (``determine if the following normalized markets allow an
+  arbitrage; if so, find one'') and 12.7 (``which of the nonarbitrage markets \dots\ are complete; for
+  those which are not, find a $T$-claim which is not attainable''). Four of the six markets:
+  \[
+  \begin{array}{ll}
+    \text{(a)}\ \dd X_1=3\dd t+\dd B_1+\dd B_2, & \dd X_2=-\dd t+\dd B_1-\dd B_2;\\
+    \text{(b)}\ \dd X_1=\dd t+\dd B_1+\dd B_2-\dd B_3, & \dd X_2=5\dd t-\dd B_1+\dd B_2+\dd B_3;\\
+    \text{(c)}\ \dd X_1=\dd t+\dd B_1+\dd B_2-\dd B_3, & \dd X_2=5\dd t-\dd B_1-\dd B_2+\dd B_3;\\
+    \text{(e)}\ \dd X_1=\dd t+\dd B_1+\dd B_2,\ \dd X_2=2\dd t+\dd B_1-\dd B_2, & \dd X_3=3\dd t-\dd B_1+\dd B_2 .
+  \end{array}
+  \]
+  \textbf{Method.} Solve $\sigma u=\mu$ (Theorem 12.1.8); if solvable with constant $u$ (Novikov
+  trivial): NA; then check $\operatorname{rank}\sigma=m$ (Theorem 12.2.5). If not solvable, find
+  $v$ with $\sigma^\top v=0$, $v\cdot\mu\neq0$.
+\end{frame}
+
+\begin{frame}{Worked Example 2 (steps)}
+  \small
+  Least squares + residual check (\texttt{d16/examples.py}):
+  \begin{center}
+  \begin{tabular}{lcccl}
+    \toprule
+    market & $(n,m)$ & rank $\sigma$ & $\sigma u=\mu$ solvable? & solution / obstruction\\
+    \midrule
+    (a) & $(2,2)$ & 2 & yes, unique & $u=(1,2)$\\
+    (b) & $(2,3)$ & 2 & yes, a line & $u=(-1,3,1)+s(1,0,1)$\\
+    (c) & $(2,3)$ & 1 & no & residual $(-3,-3)$\\
+    (e) & $(3,2)$ & 2 & no & residual $(0,-2.5,-2.5)$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item (c): $v=(1,1)$ gives $\sigma^\top v=0$, $v\cdot\mu=6$. Hold one unit of each:
+      $\dd(X_1+X_2)=6\,\dd t$, so $V_T=6T>0$ from $V_0=0$.
+    \item (e): $v=(0,1,1)$ gives $\sigma^\top v=0$, $v\cdot\mu=5$: $\dd(X_2+X_3)=5\,\dd t$.
+    \item (b): the kernel direction is $w=(1,0,1)$ (check: $\sigma w=0$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked Example 2 (answer and interpretation)}
+  \small
+  \begin{itemize}
+    \item \textbf{(a)} No arbitrage, $\sigma$ invertible $\Rightarrow$ complete, $\QQ$ unique.
+    \item \textbf{(b)} No arbitrage (constant $u$, Novikov trivial), rank $2<m=3$ $\Rightarrow$
+      incomplete; the ELMMs form a one-parameter family $u_s$.
+      A non-attainable claim: with $w=(1,0,1)$ orthogonal to both rows of $\sigma$ and $\tilde B$ a
+      $\QQ$-BM,
+      \[
+        F=\exp\bigl(\tilde B_1(T)+\tilde B_3(T)\bigr),\qquad
+        \E_\QQ[F\mid\F_t]=M_t,\ \ \dd M_t=M_t\,w\cdot\dd\tilde B_t,
+      \]
+      and $M_tw$ is never in the row space of $\sigma$, so no $\theta$ solves $\theta\sigma=M w^\top$.
+    \item \textbf{(c), (e)} Arbitrage: a riskless portfolio ($\sigma^\top v=0$) with nonzero drift.
+    \item Pattern: arbitrage $\iff$ the drift has a component along a riskless portfolio; incompleteness
+      $\iff$ some noise direction is untraded.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked Example 3 (problem): Steele, Exercise 14.2 (Pozdnyakov)}
+  \small
+  \textbf{Source.} Steele, Exercise 14.2: ``Pozdnyakov's incompleteness example''. Model
+  \[
+    \dd S_t=S_t\,\dd t+tS_t\,\dd B_t,\qquad \dd\beta_t=\beta_t\,\dd t,
+  \]
+  and claim $X=\exp(B_T-T/2)$.
+  (a) compute $\dd D_t$ for $D=S/\beta$ and show it is a $\PP$-martingale; (b) compute
+  $V_t=\beta_t\E_\QQ(X/\beta_T\mid\F_t)$; (c) find the representing integrands and the weights
+  $(a_t,b_t)$; (d) show $\int_0^t\frac{\dd s}{s}=\infty$ forces incompleteness.
+
+  \textbf{Method.} Product rule for $D$; martingale representation for $U_t=\E(X/\beta_T\mid\F_t)$;
+  hedge $a=u/d$ where $\dd U=u\,\dd B$, $\dd D=d\,\dd B$.
+\end{frame}
+
+\begin{frame}{Worked Example 3 (steps and answer)}
+  \small
+  \begin{enumerate}
+    \item[(a)] $\dd D=\frac{\dd S}{\beta}-\frac{S\,\dd\beta}{\beta^2}=tD_t\,\dd B_t$; $D_t$ is lognormal
+      with $\E\int_0^Tt^2D_t^2\,\dd t<\infty$, so $D$ is a $\PP$-martingale and $\QQ=\PP$.
+    \item[(b)] With $\beta_0=1$: $U_t=\E[X/\beta_T\mid\F_t]=e^{-T}e^{B_t-t/2}$, so
+      $V_t=\beta_tU_t=e^{t-T}e^{B_t-t/2}$.
+    \item[(c)] $\dd U=U\,\dd B$ and $\dd D=tD\,\dd B$, so the stock position is
+      $a_t=\dfrac{U_t}{tD_t}$, which blows up like $1/t$ at $0$.
+    \item[(d)] The drift leg of $\int a\,\dd S$ is $\int_0^ta_sS_s\,\dd s=\int_0^t\frac{U_s\beta_s}{s}\,\dd s=\infty$
+      because $U_s\beta_s\to U_0>0$. The undiscounted integral $\int a\,\dd S$ does not exist:
+      $X$ is not replicable in Steele's class, although $\QQ$ is unique.
+  \end{enumerate}
+  \textbf{Interpretation.} In discounted form $a_t\,\dd D_t=U_t\,\dd B_t$ is a perfectly good
+  integral: $L(S)\neq L(D)$ here. Completeness is a statement about a \emph{class of integrands};
+  ``unique EMM $\Rightarrow$ complete'' needs the integrand class fixed consistently (discounted gains,
+  as in Delbaen--Schachermayer).
+\end{frame}
+
+\begin{frame}{Worked Example 4 (problem): Resnick, Exercise 56}
+  \small
+  \textbf{Source.} Resnick, Exercise 56 (Chapter 10), referring to \S10.16.5. A \textbf{price system}
+  is a map $\pi$ from contingent claims to $[0,\infty)$ with
+  $\pi(X)=0\iff X=0$ and $\pi(aX+bX')=a\pi(X)+b\pi(X')$ for $a,b\ge0$. It is \textbf{consistent} if
+  $\pi(V_N(\phi))=V_0(\phi)$ for every admissible $\phi$.
+  \begin{enumerate}
+    \item[(i)] If $\PP^*$ is an EMM, $\pi(X)=\E^*(X/S^{(0)}_N)$ is a consistent price system.
+    \item[(ii)] If $\pi$ is consistent, $\PP^*(A)=\pi(S^{(0)}_N\1_A)$ is an EMM.
+    \item[(iii)] If the market is complete, the initial price of a claim is unique.
+  \end{enumerate}
+  \textbf{Method.} (i) Corollary 10.16.1; (ii) test $\pi$ on two admissible buy-and-hold strategies
+  that differ only on $A\in\B_{n-1}$; (iii) combine with Theorem 10.16.2.
+\end{frame}
+
+\begin{frame}{Worked Example 4 (solution)}
+  \small
+  \textbf{(i)} Linear and positive; $\pi(X)=0$ with $X\ge0$ forces $X=0$ since $\PP^*(\{\omega\})>0$.
+  Consistency: $\Vd(\phi)$ is a $\PP^*$-martingale and $S^{(0)}_0=1$, so
+  $\E^*[V_N/S^{(0)}_N]=V_0$.
+
+  \textbf{(ii)} Holding one unit of asset $0$ is admissible with $V_0=1$, so $\PP^*(\Omega)=1$;
+  $\PP^*(\{\omega\})>0$ by strict positivity; additivity from linearity. Martingale: fix $i$, $n$,
+  $A\in\B_{n-1}$. Strategy 1: buy one unit of asset $i$ at $0$, sell into the numeraire at $n-1$.
+  Strategy 2: same, but on $A$ sell at $n$ instead. Both are admissible ($S\ge0$) with $V_0=S^{(i)}_0$:
+  \[
+    \E^*\bigl[\Sd^{(i)}_{n-1}\bigr]=\E^*\bigl[\1_A\Sd^{(i)}_n+\1_{A^c}\Sd^{(i)}_{n-1}\bigr]
+    \ \Rightarrow\ \E^*\bigl[\1_A\Sd^{(i)}_n\bigr]=\E^*\bigl[\1_A\Sd^{(i)}_{n-1}\bigr].
+  \]
+  \textbf{(iii)} Complete: $X=V_N(\phi)$, so $\pi(X)=V_0(\phi)=\E^*(X/S^{(0)}_N)$ for \emph{every}
+  consistent $\pi$, with $\PP^*$ the unique EMM.
+
+  \textbf{Interpretation.} Consistent linear price systems and EMMs are the same objects: the FTAP
+  is a Riesz representation of the pricing functional.
+\end{frame}
+
+\begin{frame}{Worked Example 5: a bubble in numbers}
+  \small
+  \textbf{Problem.} $S=1/|B|$, $B$ a 3-d BM under $\QQ$ with $|B_0|=2$; horizon $T=4$. Compute the
+  fundamental value and the bubble at $0$.
+
+  \textbf{Steps.} $\E_\QQ S_4=\frac12\bigl(2\Phi(2/\sqrt4)-1\bigr)=\frac12(2\Phi(1)-1)$. With
+  $2\Phi(1)-1=0.6827$: $\E_\QQ S_4=0.3413$, $S_0=0.5$, bubble $=0.1587$.
+
+  \textbf{Interpretation.}
+  \begin{itemize}
+    \item Brownian scaling: $(|x|,t)\to(c|x|,c^2t)$ multiplies $\E_x[1/|B_t|]$ by $1/c$; the ratio
+      $\E S_T/S_0=2\Phi(|x|/\sqrt T)-1$ depends only on $|x|/\sqrt T$, here $1$ --- the same ratio
+      $0.6827$ as $(|x|,T)=(1,1)$.
+    \item The bubble share $1-0.6827=31.7\%$ of the price is the mass the local martingale ``loses''
+      through paths where $|B|$ comes close to $0$ and $S$ spikes.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Code}
+\begin{frame}[fragile]{Code 1: EMM or arbitrage by linear programming}
+\begin{lstlisting}[language=Python]
+import numpy as np
+from scipy.optimize import linprog
+
+def emm_or_arbitrage(D):
+    """D[k, i]: discounted increment of asset i in state k."""
+    K, d = D.shape
+    # maximise t s.t. q_k >= t, sum q = 1, D^T q = 0   (vars: q, t)
+    c = np.r_[np.zeros(K), -1.0]
+    A_ub = np.c_[-np.eye(K), np.ones(K)]
+    A_eq = np.r_[np.c_[np.ones((1, K)), 0], np.c_[D.T, np.zeros((d, 1))]]
+    r = linprog(c, A_ub, np.zeros(K), A_eq, np.r_[1.0, np.zeros(d)],
+                bounds=[(0, 1)] * K + [(None, 1)])
+    if r.status == 0 and -r.fun > 1e-9:
+        return "emm", r.x[:K]
+    # no strictly positive q: maximise total payoff of D@theta in [0, 1]
+    r = linprog(-D.sum(0), np.r_[-D, D], np.r_[np.zeros(K), np.ones(K)],
+                bounds=[(None, None)] * d)
+    return "arb", r.x
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Code 1: what each step does}
+  \small
+  \begin{itemize}
+    \item \textbf{First LP.} Maximise the smallest state price $t=\min_kq_k$ subject to
+      $\sum q=1$ and $D^\top q=0$ (martingale condition). $t^*>0$ $\iff$ an \emph{equivalent}
+      martingale measure exists; $t^*=0$ means the EMM polytope only touches the boundary.
+    \item \textbf{Second LP.} Under NA failure, Farkas / Harrison--Pliska guarantee $\theta$ with
+      $D\theta\ge0$, $D\theta\neq0$. The cap $D\theta\le1$ keeps the LP bounded; maximising
+      $\sum_kD\theta$ forces a nonzero payoff.
+    \item \textbf{Why both directions are needed.} The theorem says exactly one of the two certificates
+      exists; the code must find one and the check must verify it independently of the solver.
+    \item \textbf{Tolerance.} $t^*>10^{-9}$ is a numerical choice; markets with an EMM ``barely''
+      inside the simplex are the hard cases (report them).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: independent certificate check on 1,000 random markets}
+\begin{lstlisting}[language=Python]
+rng = np.random.default_rng(16)
+n_emm = n_arb = bad = 0
+for _ in range(1000):
+    K, d = rng.integers(2, 7), rng.integers(1, 4)
+    D = rng.normal(rng.uniform(-0.8, 0.8, d), 1.0, (K, d))
+    kind, x = emm_or_arbitrage(D)
+    if kind == "emm":
+        n_emm += 1
+        bad += not (x.min() > 0 and abs(x.sum() - 1) < 1e-12
+                    and np.abs(D.T @ x).max() < 1e-10)
+    else:
+        n_arb += 1
+        pay = D @ x
+        bad += not (pay.min() >= -1e-12 and pay.max() > 1e-9)
+assert bad == 0
+\end{lstlisting}
+  \small Output (\texttt{d16/ftap\_lp.py}): \texttt{EMM 392  arbitrage 608  failed certificates 0
+  max|E\_Q dS| 1.39e-15}.
+\end{frame}
+
+\begin{frame}[fragile]{Code 3: the doubling strategy, simulated exactly on a grid}
+\begin{lstlisting}[language=Python]
+# V_t = int_0^t dB/(1-s) = beta(tau_t), tau_t = t/(1-t): simulate beta on a tau-grid
+tau = np.r_[0.0, np.geomspace(1e-4, 1e6, 20000)]   # t up to 1 - 1e-6
+dtau = np.diff(tau)
+W = np.cumsum(rng.normal(0, np.sqrt(dtau), (1000, dtau.size)), axis=1)
+reached = W >= 1.0
+first = np.where(reached.any(1), reached.argmax(1), dtau.size - 1)
+run_min = np.minimum.accumulate(W, axis=1)
+debt = -np.minimum(run_min[np.arange(1000), first], 0.0)
+# repeat over 10 chunks; compare quantiles of debt with 1/(1+a)
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Exact Gaussian increments at grid points (time change, $T=1$); only the monitoring of the
+      path between grid points is discrete.
+    \item Discrete monitoring misses some crossings: the hit time is late and the debt is
+      underestimated slightly. Refine the grid and watch the quantiles move.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 4: the bubble by Monte Carlo}
+\begin{lstlisting}[language=Python]
+from scipy.stats import norm
+n = 10**6
+for T in (0.5, 1, 2, 5):
+    B = rng.normal(0, np.sqrt(T), (n, 3)); B[:, 0] += 1   # B_T, |B_0| = 1
+    S = 1 / np.linalg.norm(B, axis=1)                      # exact law of S_T
+    exact = 2 * norm.cdf(1 / np.sqrt(T)) - 1
+    se = S.std() / np.sqrt(n)
+    print(T, S.mean(), se, exact, (S.mean() - exact) / se)
+    if T == 1:   # put-call parity gap at K = 1
+        C, P = np.maximum(S - 1, 0).mean(), np.maximum(1 - S, 0).mean()
+        print("C - P =", C - P, " vs S0 - K = 0")
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item No path discretisation: $B_T$ is sampled exactly; the only error is Monte Carlo error.
+    \item $\E[S_T^2]<\infty$ in $\R^3$ (the density of $|B_T|$ is $O(\rho^2)$ near $0$), so the
+      standard error is meaningful.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Numerical verification}
+\begin{frame}{Numerical verification 1: the FTAP certificates}
+  \small
+  \textbf{Claim tested.} In every finite one-period market exactly one of the two certificates exists:
+  an EMM ($q>0$, $D^\top q=0$) or an arbitrage ($D\theta\ge0$, $D\theta\neq0$).
+
+  \textbf{Design.} 1,000 random markets, $K\in\{2,\dots,6\}$ states, $d\in\{1,2,3\}$ assets, Gaussian
+  increments with random drift; seed $16$.
+
+  \textbf{Result} (\texttt{d16/ftap\_lp.py}):
+  \begin{center}
+  \begin{tabular}{lr}
+    \toprule
+    markets with an EMM certificate & 392\\
+    markets with an arbitrage certificate & 608\\
+    certificates failing the independent check & 0\\
+    worst $|\E_\QQ[\Delta\Sd]|$ over EMM markets & $1.39\times10^{-15}$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Lab target (a) asks for $|\E_Q[\Delta S]|<10^{-10}$: met with margin.
+\end{frame}
+
+\begin{frame}{Numerical verification 2: doubling and the bubble}
+  \small
+  \textbf{Doubling} (10,000 paths, \texttt{d16/sims.py}): fraction reaching $1$ before
+  $t=1-10^{-6}$: $0.9990$ (theory $\PP[\tau_1\le10^6]=0.9992$).
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    quantile of the debt $-\inf V$ & 50\% & 90\% & 99\%\\
+    \midrule
+    simulated & 0.99 & 8.87 & 111.84\\
+    theory $\PP[\text{debt}>a]=1/(1+a)$ & 1 & 9 & 99\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  The 99\% quantile rests on about 100 tail paths of a distribution with infinite mean: its sampling
+  error is large; more paths, not a finer grid, is the fix.
+
+  \textbf{Bubble} ($10^6$ exact draws): $\E S_T$ vs closed form at $T=0.5,1,2,5$: $z$-scores
+  $0.44,\ 1.18,\ 2.98,\ -0.72$ --- all within 3 SE ($T=2$ at the edge). Put--call gap at $T=1$, $K=1$:
+  $C-P=-0.3167$ vs predicted $\E S_1-K=-0.3173$ and the naive $S_0-K=0$.
+\end{frame}
+
+\begin{frame}{Numerical verification 3: threats and how to read the checks}
+  \small
+  \begin{itemize}
+    \item \textbf{LP tolerances.} ``$q>0$'' becomes $q_{\min}>10^{-9}$. Markets near the boundary of
+      viability can be misclassified; the independent certificate check catches a wrong answer, but
+      not a market where both certificates are numerically marginal --- log $q_{\min}$.
+    \item \textbf{Discrete monitoring.} Hitting times and running minima on a grid are biased (late
+      hits, shallow minima). Compare two grids; the doubling target uses the exact time change so only
+      monitoring error remains.
+    \item \textbf{Heavy tails.} The doubling debt has infinite mean: averages do not converge, quantiles
+      do (slowly in the tail). Report quantiles with their sample size.
+    \item \textbf{Multiple testing.} Four $z$-scores, one at $2.98$: with several 3-SE checks, one
+      near the edge is expected; rerun with a new seed before calling a failure.
+    \item \textbf{Simulation cannot prove ``no arbitrage''} in continuous time: it checks consequences
+      (martingale identities, supermartingale gaps) of the theorems.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Pitfalls}
+\begin{frame}{Pitfall 1: ``an EMM exists, so there is no arbitrage''}
+  \pitfall{True only for a restricted class of strategies. With all self-financing $H\in L(S)$, the
+    doubling strategy reaches $1$ from $0$ a.s.\ even though $S$ is a $\PP$-martingale.}
+  \small
+  \begin{itemize}
+    \item The theorem is ``ELMM $\Rightarrow$ no \emph{admissible} arbitrage''. The proof needs the
+      lower bound to turn a local martingale into a supermartingale.
+    \item Dudley's theorem (Øksendal 12.1.5): without restrictions, \emph{any} $\F_T$-measurable payoff
+      is attainable from \emph{any} initial capital.
+    \item Always state the strategy class together with the no-arbitrage claim.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 2: NA is not NFLVR; EMM is not ELMM}
+  \pitfall{In continuous time, ``no arbitrage'' alone does not give an equivalent (local) martingale
+    measure, and NFLVR gives a \emph{local} ($\sigma$-) martingale measure, not a true one.}
+  \small
+  \begin{itemize}
+    \item NFLVR $=$ NA $+$ NUPBR; the extra condition excludes sequences of strategies whose risk
+      vanishes uniformly.
+    \item The DS theorem's measure makes $S$ a local martingale. Do not compute ``fair values'' as
+      $\E_\QQ[S_T]$ without checking that $S$ is a true martingale --- bubbles.
+    \item For jump processes (unbounded jumps) even ``local martingale'' is too strong: the right object
+      is a $\sigma$-martingale.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 3: equivalence, not absolute continuity}
+  \pitfall{A martingale measure that gives zero weight to a state is not an EMM, and it does not exclude
+    arbitrage.}
+  \small
+  \begin{itemize}
+    \item Example: $S_0=1$, $S_1\in\{1.0,\ 1.1\}$. Under $q=(1,0)$, $S_1=1=S_0$: a martingale measure,
+      absolutely continuous but not equivalent. Yet borrowing 1 to buy the stock pays $(0,\ 0.1)\ge0$:
+      an arbitrage.
+    \item The FTAP proof needs $\PP^*(\{\omega\})>0$ to pass from ``$V_N=0$ $\PP^*$-a.s.'' to
+      ``$V_N=0$ everywhere''.
+    \item Numerically: maximise $\min_kq_k$, do not just find a feasible $q\ge0$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 4: ``unique EMM $\iff$ complete'' without fixing the integrands}
+  \pitfall{Completeness is a property of a \emph{class of admissible integrands}; uniqueness of $\QQ$ is
+    a property of the price process. They match only when the class is chosen consistently.}
+  \small
+  \begin{itemize}
+    \item Pozdnyakov's example (Worked Example 3): unique $\QQ$, yet a claim is not replicable in
+      undiscounted form because $\int_0a_s S_s\,\dd s=\infty$; in discounted form it is.
+    \item Suicide strategies: in $\mathrm{SF}^+$, replication is not unique and the cost is ambiguous;
+      require $\QQ$-martingale value processes.
+    \item Filtration matters: representation (and hence completeness) holds in the filtration
+      generated by the driving Brownian motion (Class 09), not in an arbitrary larger one.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 5: shorting a bubble is not a free lunch}
+  \pitfall{``$S_0>\E_\QQ S_T$, so short the stock and buy the fundamental value'' is not an admissible
+    arbitrage.}
+  \small
+  \begin{itemize}
+    \item The short position $-S$ is unbounded below; its value process violates every credit line.
+    \item With $S=1/|B|$, the short loses heavily exactly on paths where $|B|$ approaches $0$ --- the
+      paths that carry the bubble mass.
+    \item Bubbles are compatible with NFLVR; they are evidence that the ELMM is only local, not of
+      arbitrage.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{In-class exercises}
+\begin{frame}{Exercise 1}
+  One period, $r=0$, $S_0=1$, $S_1\in\{1.1,\ 0.95\}$.
+  \begin{enumerate}
+    \item Find all EMMs.
+    \item Is the market complete?
+    \item What is the unique no-arbitrage value of $X=(S_1-1)^+$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \small
+  \begin{enumerate}
+    \item $0.1\,q-0.05(1-q)=0\Rightarrow q=\tfrac13$; the EMM is $(\tfrac13,\tfrac23)$, equivalent
+      because both weights are positive.
+    \item Unique EMM $\Rightarrow$ complete (Resnick, Theorem 10.16.2). Directly: two states, two
+      assets with independent payoff vectors $(1,1)$ and $(1.1,0.95)$.
+    \item $\E^*X=\tfrac13\cdot0.1=0.0333$; the replicating strategy holds $h=\frac{0.1-0}{1.1-0.95}=\tfrac23$
+      shares and $0.0333-\tfrac23$ in cash.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 2}
+  One period, $r=0$, $S_0=1$, $S_1\in\{1.2,\ 1.1\}$ (both states with positive probability).
+  \begin{enumerate}
+    \item Exhibit an arbitrage and check that it is admissible.
+    \item Show directly that no EMM exists.
+    \item Which side of the separating-hyperplane picture fails?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  \small
+  \begin{enumerate}
+    \item $\phi=(\phi^{(0)},\phi^{(1)})=(-1,1)$: $V_0=-1+1=0$, $V_1=S_1-1\in\{0.2,0.1\}\ge0$, so
+      admissible, and $V_1>0$ everywhere: an arbitrage.
+    \item $q\cdot1.2+(1-q)\cdot1.1=1$ gives $q=-1$: no probability, let alone an equivalent one.
+    \item The line of attainable zero-cost gains $\mathcal V=\{\theta(0.2,0.1)\}$ enters the positive
+      quadrant, so it meets $\mathcal K$: no separating $\lambda$ exists.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 3}
+  For the doubling strategy $V_t=\int_0^t\frac{\dd B_s}{T-s}$ stopped at $1$:
+  \begin{enumerate}
+    \item What is the probability that the debt ever exceeds $9$?
+    \item What is the median of the maximal debt?
+    \item Is $\E[\text{maximal debt}]$ finite?
+    \item Why does the argument not need $\sigma$ or $S$ beyond $\dd S=\sigma S\,\dd B$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \small
+  \begin{enumerate}
+    \item $\PP[\inf V<-9]=\frac{1}{1+9}=0.1$ (optional stopping at the exit of $(-9,1)$).
+    \item Median $a$: $\frac1{1+a}=\frac12$, so $a=1$.
+    \item No: $\E[-\inf V]=\int_0^\infty\PP[-\inf V>a]\,\dd a=\int_0^\infty\frac{\dd a}{1+a}=\infty$.
+    \item The position $H=\frac{1}{\sigma S(T-t)}$ cancels $\sigma S$; only the gains
+      $\dd V=\dd B/(T-t)$ and the time change matter. The same construction works for any price with
+      $\dd\br{S}_t=\sigma_t^2S_t^2\,\dd t$, $\sigma_t>0$: take $H_t=1/(\sigma_tS_t(T-t))$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4}
+  $B$ is a 3-dimensional Brownian motion under $\QQ$ with $|B_0|=1$, and $S=1/|B|$ is a discounted
+  price. Horizon $T=4$.
+  \begin{enumerate}
+    \item Compute the fundamental value $\E_\QQ S_4$ and the bubble.
+    \item Compute $C-P$ for strike $K=1$, and compare with $S_0-K$.
+    \item Show that every bounded continuous local martingale is a martingale, and conclude that the
+      put $(K-S_T)^+$ has no ``bubble''.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \small
+  \begin{enumerate}
+    \item $\E_\QQ S_4=2\Phi(1/2)-1=0.3829$; bubble $1-0.3829=0.6171$ (script \texttt{d16/exercises.py}).
+    \item $C-P=\E_\QQ S_4-K=0.3829-1=-0.6171$, while $S_0-K=0$: parity fails by the bubble.
+    \item If $|M|\le c$ and $\tau_n$ localises, $M_{t\wedge\tau_n}\to M_t$ a.s.\ and is dominated by $c$,
+      so $\E[M_t\mid\F_s]=\lim\E[M_{t\wedge\tau_n}\mid\F_s]=\lim M_{s\wedge\tau_n}=M_s$. The put's
+      value process $\E_\QQ[(K-S_T)^+\mid\F_t]$ is a bounded martingale by construction; the
+      asymmetry sits entirely in the call.
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================
+\section{Wrap-up}
+\begin{frame}{Lab}
+  \labbox{\texttt{Labs/lab-16-arbitrage-ftap/} (target per the course syllabus):
+    \begin{enumerate}
+      \item[(a)] LP solver for 1,000 random one-period multinomial markets: either an EMM $Q>0$ with
+        $|\E_Q[\Delta S]|<10^{-10}$ or an arbitrage portfolio (payoff $\ge0$, $>0$ somewhere), each
+        certificate checked independently.
+      \item[(b)] Continuous-time doubling strategy: gains reach $1$ by $T$ with probability $\to1$,
+        while the running minimum of wealth is unbounded below (report empirical quantiles against
+        $1/(1+a)$).
+      \item[(c)] Bubble: with $S=1/|B|$ (inverse Bessel(3), Class 06) as a $Q$-price,
+        $\E_Q[S_T]<S_0$ and put--call parity fails by the amount the closed form predicts.
+    \end{enumerate}
+    Seeded, NumPy/SciPy; pass/fail as stated. The frames above are a reference run, not the lab
+    solution.}
+\end{frame}
+
+\begin{frame}{Readings}
+  \small
+  \begin{itemize}
+    \reading{Resnick, \emph{A Probability Path}, \S10.16 ``Fundamental Theorems of Mathematical
+      Finance'' (primary); Exercise 56 of \S10.17}{PDF pp.\ 428--440, 453}
+    \reading{Steele, \emph{Stochastic Calculus and Financial Applications}, Ch.\ 14, esp.\ \S14.5--14.6
+      and Exercises 14.2--14.3 (primary)}{PDF pp.\ 245--274}
+    \reading{Øksendal, \emph{Stochastic Differential Equations}, \S12.1--12.2; Exercises 12.1, 12.4,
+      12.6, 12.7}{PDF pp.\ 298--315, 337--339}
+    \reading{Karatzas--Shreve, \emph{Brownian Motion and Stochastic Calculus}, \S5.8 ``Applications to
+      Economics''}{PDF pp.\ 394--421}
+    \reading{Klebaner, \emph{Introduction to Stochastic Calculus with Applications}, \S11.1--11.3}{}
+    \reading{Arguin, \emph{A First Course in Stochastic Calculus}, \S10.3, \S10.6}{}
+    \reading{Delbaen--Schachermayer, ``Non-Arbitrage and the Fundamental Theorem of Asset Pricing:
+      Summary of Main Results'' (1997, free)}{10 pp.}
+  \end{itemize}
+  Not on disk: Delbaen--Schachermayer, \emph{The Mathematics of Arbitrage}.
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Where exactly does the finite-$\Omega$ FTAP proof use $\PP(\{\omega\})>0$? compactness of
+      $\mathcal K$? Lemma 10.16.3?
+    \item Why is the set $\mathcal V$ of zero-cost discounted gains a linear space, and why does that
+      matter for the martingale property (not just a supermartingale property)?
+    \item In the proof ``incomplete $\Rightarrow$ two EMMs'', why must $\xi$ be orthogonal to the
+      constant $1$?
+    \item Which single hypothesis fails for the doubling strategy in the Proposition
+      ``ELMM $\Rightarrow$ no admissible arbitrage''?
+    \item State NFLVR and the 1994 Delbaen--Schachermayer theorem without notes. What changes in 1998?
+    \item Why is $1/|B|$ a local martingale in $\R^3$ but $\log|B|$ the analogue in $\R^2$?
+    \item In a Brownian market with $n$ stocks and $m$ noises, what are the conditions for NA and for
+      completeness in terms of $\sigma$ and $\mu$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item \textbf{Finite $\Omega$:} viable $\iff$ EMM (Harrison--Pliska). Proof: martingale transform
+      one way; Lemma 10.16.3 + separating hyperplane the other way. Viable market: complete $\iff$ EMM
+      unique.
+    \item \textbf{General discrete time:} NA $\iff$ EMM with bounded density (DMW); the difficulty is
+      closedness, handled by Kreps--Yan-type separation.
+    \item \textbf{Continuous time:} unrestricted self-financing strategies admit doubling
+      ($0\to1$ a.s.); admissibility (a credit line) restores ``ELMM $\Rightarrow$ NA''.
+    \item \textbf{Delbaen--Schachermayer:} NFLVR $\iff$ equivalent local ($\sigma$-) martingale
+      measure.
+    \item \textbf{Completeness} in Brownian markets $=$ martingale representation $+$ full rank of
+      $\sigma$; hedge $=$ representation integrand.
+    \item \textbf{Bubbles:} strict local martingale prices, e.g.\ $1/|B|$ with
+      $\E_xS_t=\frac1{|x|}(2\Phi(|x|/\sqrt t)-1)$; NFLVR holds, put--call parity fails.
+    \item \textbf{Superhedging:} price $=\sup_\QQ\E_\QQ X$ via the optional decomposition.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where to go next}
+  \small
+  This is the last class of the course. Natural continuations:
+  \begin{itemize}
+    \item \textbf{Delbaen--Schachermayer}, \emph{The Mathematics of Arbitrage} (not on disk): full
+      proofs of DMW, Kreps--Yan, the 1994 and 1998 theorems.
+    \item \textbf{Protter}, \emph{Stochastic Integration and Differential Equations}, and
+      \textbf{Jacod--Shiryaev}: general semimartingales, $\sigma$-martingales, the integrands $L(S)$ (not
+      on disk).
+    \item \textbf{Karatzas--Shreve}, \emph{Methods of Mathematical Finance}: superhedging, optional
+      decomposition, utility maximisation (not on disk).
+    \item Bubbles and strict local martingales: the inverse Bessel example generalises to stochastic
+      volatility models where the price is a strict local martingale.
+    \item Back in the course: revisit Class 09 (representation) and Class 14 (jumps, where
+      $\sigma$-martingales are needed) with the FTAP in mind.
+  \end{itemize}
+\end{frame}
+
+\end{document}

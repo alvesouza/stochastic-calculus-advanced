@@ -1,0 +1,139 @@
+Class 13, local time, Tanaka's formula and reflected Brownian motion, split file 5: parts nine to eleven, code and numerical verification, in-class exercises and wrap-up.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part nine. Code and numerical verification.
+
+The deck has three code frames. As always, the code is not read; each frame is described as an order of operations.
+
+Code one: three estimators on one fine path. Seed the generator with 13 and take two to the sixteen steps on the interval from zero to one, so Delta t is one over two to the sixteen. Build the Brownian path by taking cumulative sums of standard normal increments scaled by the square root of Delta t, with a zero prepended. Set epsilon to two to the minus five; the comment in the code says the square root of Delta t must be much smaller than epsilon. For the occupation estimator, count the grid points, excluding the last, where the absolute value of W is less than epsilon, multiply by Delta t, and divide by two epsilon. For the Tanaka estimator, form the sign of W at the left point of each step, with the sign of zero set to minus one, multiply by the increments, sum, and subtract the sum from the absolute value of the final value of W. For the crossing estimator, walk along the path with a flag that records whether the path has been at or above epsilon since the last time it was at or below zero; each time the flag is up and the path reaches zero or below, count one downcrossing and lower the flag; each time the flag is down and the path reaches epsilon or above, raise it. Multiply the count by two epsilon. The trap: run the crossing count on the full grid, never on a coarsened one.
+
+Code two: the occupation-times formula on a path. Build a grid of levels spaced 0.01, placed at cell midpoints, from just below the minimum of the path to just above its maximum. For each level a, compute the Tanaka local time at a: the absolute value of W one minus a, minus the absolute value of a, minus the sum over steps of the sign of W minus a, with the sign of zero set to minus one, times the increment. Take the test function f of x equal to e to the minus x squared. The left side of the formula is the sum of f of W over the grid points times Delta t, which approximates the integral from zero to one of f of W s, d s. The right side is the sum over levels of f of a times the local time at a, times the level spacing 0.01, the midpoint rule for the integral of f of a times L at a, time one, d a. Print both and their relative difference.
+
+Two notes on code two. Both sides use the same path, so the difference measures discretisation only: of L at a in time, and of the integral over a in space. And discontinuous test functions, such as indicators, converge more slowly in the space step than smooth ones.
+
+Code three: Skorokhod reflection and Lévy's theorem. Set the driver Y to minus W. Compute k as the running maximum of minus Y, floored at zero: k of t is the larger of zero and the maximum over s up to t of minus y of s. Set the reflected path X to Y plus k. Assert condition one: the minimum of X is nonnegative up to a rounding tolerance of ten to the minus twelve. Find the steps where k increases, and assert condition three: at every such step, X is zero. Then, as a commented-out final step, compare the law of many Tanaka estimates of L at zero, time one, with the law of the absolute value of a standard normal, whose distribution function is two Phi of x minus one, by a Kolmogorov–Smirnov test, and read off the p-value.
+
+Two notes on code three. On the grid, k increases exactly at new minima of Y, which are new maxima of W, where X is zero by construction. And with 2000 Tanaka estimates of L at zero, time one, the Kolmogorov–Smirnov test against the absolute value of a standard normal gives a p-value of 0.885.
+
+Numerical verification: the results. The deck's table has six checks, each with what was measured and the target.
+
+Check one, the Tanaka mean of L at zero, time one: measured 0.7992, with z equal to 0.09; target, within three standard errors of 0.7979.
+
+Check two, epsilon-occupation against Tanaka: measured minus 2.1 per cent, at epsilon equal to two to the minus five; target, within 2 per cent.
+
+Check three, downcrossings against Tanaka: measured minus 15.7 per cent raw and minus 2.4 per cent corrected; target, within 2 per cent.
+
+Check four, Tanaka refinement: measured slope minus 0.28, monotone; target, reported.
+
+Check five, Lévy, L at zero, time one, against the absolute value of a standard normal: Kolmogorov–Smirnov p-value 0.885; target, greater than 0.01.
+
+Check six, the occupation formula over 20 paths, for three test functions: measured 2.35 per cent, 0.89 per cent and 1.25 per cent; target, less than 1 per cent.
+
+Numerical verification: reading the results.
+
+The epsilon-occupation gap of 2.1 per cent is just outside the lab's 2 per cent target at epsilon equal to two to the minus five. It is a window bias, which shrinks with epsilon, not noise: the comparison is paired, on the same paths. The lab chooses epsilon to meet the target.
+
+The occupation formula, with the Tanaka-estimated L at a at two to the sixteen steps: only the smooth function, e to the minus x squared, meets 1 per cent. The indicator and the truncated x squared do not. The error of each L at a, of order n to the minus one quarter, does not average out against a discontinuous f. Finer time grids, or the epsilon-occupation estimate of L at a, are needed. In the lab's list of test functions, the indicator is that of the interval from zero to 0.5, and the truncated x squared is x squared times the indicator that the absolute value of x is at most one; the 0.89 per cent belongs to the smooth function.
+
+Numerical verification: five threats.
+
+Resolution. Every estimator needs the square root of Delta t much smaller than epsilon, or much smaller than the level spacing. Coarse grids under-count crossings and under-estimate the occupation of thin windows.
+
+Conventions. A factor-of-two error, from using L instead of the Karatzas–Shreve local time, one half L, or from counting upcrossings of the interval from zero to epsilon instead of crossings of the interval from minus epsilon to epsilon, passes every internal-consistency check. Always test the mean against the square root of two t over pi.
+
+Slow convergence. Tanaka sums converge like n to the minus one quarter; the fitted rate here is minus 0.28. Use the finest grid as the reference and report the rate.
+
+Paired comparisons. Compare estimators on the same paths: the differences have much smaller variance than the estimators themselves.
+
+Space discretisation. The occupation formula with a discontinuous f needs midpoint rules aligned with the discontinuities.
+
+The rules file's code pattern is the same as code one, with two differences: seed 37 instead of 13, and epsilon equal to 0.01 instead of two to the minus five, with the comment that Delta t must be much smaller than epsilon squared. The deck's values are the ones behind the numbers above.
+
+Checklist for part nine. You should be able to describe the order of operations of the three estimators, of the path check of the occupation formula, and of the Skorokhod reflection test; recite the six verification results with their targets; explain why the occupation check fails for discontinuous test functions; and name the five numerical threats.
+
+Part ten. In-class exercises. Each exercise is read as a question; then pause and try it; then the answer follows.
+
+Exercise one: the expectation of L at zero, time t, two ways.
+
+Compute the expectation of L at zero, time t, of W, in Le Gall's normalisation, first from Tanaka's formula, and second from Lévy's theorem. Then give the expectation of the Karatzas–Shreve local time at zero, time t.
+
+Pause here and try it.
+
+The answer. From Tanaka: the absolute value of W t equals beta t plus L at zero, time t, where beta is a martingale in L 2, since the absolute value of the sign is one. So the expectation of L at zero, time t, equals the expectation of the absolute value of W t, which is the square root of t times the expectation of the absolute value of a standard normal: the square root of two t over pi.
+
+From Lévy: L at zero, time t, is equal in law to S t, the running maximum of W up to t, which, by the reflection principle, is equal in law to the absolute value of W t. Same value.
+
+In Karatzas–Shreve's normalisation the local time is one half of Le Gall's, so its expectation is one half the square root of two t over pi, which is the square root of t over two pi. For t equal to one: 0.7979 in Le Gall's normalisation, against 0.3989 in Karatzas–Shreve's. This is the first test of any local-time code.
+
+Exercise two, Le Gall Proposition 9.13, part two, and the Remark after it.
+
+For a positive, let U a be the first time the absolute value of B reaches a. First, show that, for lambda positive, the process one plus lambda times the absolute value of B t, times the exponential of minus lambda L at zero, time t, is a continuous local martingale, bounded on the interval from zero to U a. Second, deduce that the expectation of the exponential of minus lambda times L at zero, time U a, equals one over one plus lambda a, so that L at zero, time U a, is exponential with mean a.
+
+Pause here and try it.
+
+The answer, part one. By Tanaka, d of the absolute value of B equals d beta plus d L at zero, and L at zero has finite variation, so there is no cross-variation term with the exponential. The product rule gives: d of the product equals e to the minus lambda L at zero, times the sum of three terms: lambda d beta, plus lambda d L at zero, minus lambda times one plus lambda times the absolute value of B, d L at zero. The second and third terms combine, and the bracket becomes lambda d beta minus lambda squared times the absolute value of B, d L at zero. By the support property, the absolute value of B times d L at zero is zero. So only the d beta term remains, and the process is a continuous local martingale. On the interval from zero to U a, it lies between zero and one plus lambda a.
+
+Answer, part two. U a is finite almost surely. By optional stopping for a bounded martingale, the initial value one equals one plus lambda a, times the expectation of e to the minus lambda L at zero, time U a, since the absolute value of B at U a is a. So that expectation is one over one plus lambda a, which is the Laplace transform of the exponential law with mean a. End of proof.
+
+The remark. The only information needed here was that the absolute value of B at U a equals a. This is a stochastic-calculus proof of what example two did with the strong Markov property.
+
+Exercise three, Le Gall Exercise 9.16: local times of f of X.
+
+Le Gall Exercise 9.16 states: for f increasing and a difference of convex functions, with Y equal to f of X, the local time of Y at f of a, time t, equals f prime plus of a times the local time of X at a, time t; and the left limit of the local time of Y at f of a equals f prime minus of a times the left limit of the local time of X at a.
+
+Take X equal to W, a Brownian motion, and f of x equal to two x for x positive, and x for x at most zero. First, compute the local time of Y at zero, time t, and its left limit at zero, in terms of L at zero, time t, of W. Second, check the jump against Theorem 9.4.
+
+Pause here and try it.
+
+The answer, part one. The right derivative of f at zero is two and the left derivative is one. For Brownian motion, the local time is continuous in a, so its left limit at zero equals L at zero of W. Hence the local time of Y at zero is two L at zero, time t, of W, and its left limit at zero is L at zero, time t, of W: a jump of size L at zero, time t, of W, at level zero.
+
+Answer, part two. Meyer's formula: f double prime is the Dirac mass at zero, with weight one, because the jump of f prime at zero is two minus one. So Y equals the integral of f prime minus of W, d W, plus one half L at zero of W. The finite-variation part is V equal to one half L at zero of W, and it is carried by the set where W is zero, which is the set where Y is zero. Theorem 9.4 gives the jump as two times the integral of the indicator that Y is zero, d V, which is L at zero, time t, of W. It checks.
+
+The lesson, from Le Gall: the local times of f of B are continuous in space if and only if f is continuously differentiable. A kink in f produces drift on a level set, and hence a jump in a.
+
+Exercise four: the Skorokhod map and an integrability dichotomy.
+
+Question, part a. Solve the Skorokhod problem for z equal to one and y of t equal to minus t. Interpret.
+
+Question, part b, Karatzas–Shreve Corollary 3.6.28. Show that, under Brownian motion from zero, the probability that the integral from zero to t of the absolute value of W s to the power minus alpha, d s, is finite for every t, is one if alpha is between zero and one, strictly, and zero if alpha is at least one. The hint: the occupation formula, continuity of the map from a to L at a, time t, and the fact that L at zero, time t, is positive for t positive.
+
+Pause here and try it.
+
+The answer, part a. k of t is the larger of zero and the maximum over s up to t of minus the quantity one minus s. That is the positive part of t minus one. Then x of t is one minus t plus the positive part of t minus one, which is the positive part of one minus t. The path drifts down to zero at time one and is then held at zero: the push exactly cancels the drift, and it acts only when x is zero.
+
+Answer, part b. By the occupation formula, the integral from zero to t of the absolute value of W s to the power minus alpha, d s, equals the integral of the absolute value of a to the power minus alpha times L at a, time t, d a. L at level dot, time t, is bounded with compact support, so the integral is finite when alpha is less than one, because the absolute value of a to the power minus alpha is integrable near zero. If alpha is at least one: L at zero, time t, is positive for every t positive, almost surely, from Trotter's proof that L at zero increases immediately; and the map from a to L at a, time t, is continuous. So L at a, time t, is at least some c positive for a near zero, and the integral from minus delta to delta of the absolute value of a to the power minus alpha, d a, is infinite.
+
+The remark. Part b is the Engelbert–Schmidt zero–one law for f equal to the absolute value of x to the power minus alpha: integrability of the path functional is equivalent to local integrability of f.
+
+Checklist for part ten. You should be able to compute the mean of L at zero two ways and in both normalisations; derive the Laplace transform of L at zero at U a by the exponential local martingale; compute local times of a function of Brownian motion with a kink; and solve a deterministic Skorokhod problem and the integrability dichotomy.
+
+Part eleven. Wrap-up: the lab, the summary, and the next class.
+
+Lab 13, in the folder Labs, lab-13-local-time-tanaka. Four tasks.
+
+Task a. Three estimators of L at zero, time one, epsilon-occupation, two epsilon times the number of downcrossings, and Tanaka, on paths of two to the sixteen steps. The means must agree pairwise within 2 per cent and lie within three standard errors of the square root of two over pi. Refine the Tanaka estimator from two to the eight up to two to the sixteen steps and report the fitted rate.
+
+Task b. Lévy: a Kolmogorov–Smirnov test of L at zero, time one, against the running maximum M one, which is equal in law to the absolute value of a standard normal, with p greater than 0.01; and compare the joint law of the absolute value of W one and L one with that of M one minus W one and M one.
+
+Task c. The occupation formula for three test functions: the indicator of the interval from zero to 0.5, e to the minus x squared, and x squared times the indicator that the absolute value of x is at most one. The target is a mean relative error below 1 per cent, with levels spaced 0.01.
+
+Task d. Skorokhod reflection of Y equal to minus W: check that Y plus L is at least zero and that L increases only where Y plus L is zero.
+
+The summary, six points.
+
+One. Local time L at a is the increasing process that completes Itô's formula for the absolute value of x minus a; it grows only on the set where X equals a.
+
+Two. The map from a to L at a is càdlàg, with jumps two times the integral of the indicator that X equals a, d V; it is continuous for local martingales, which is Trotter's theorem for Brownian motion.
+
+Three. Meyer–Itô–Tanaka: f of X equals f of X zero, plus the integral of f prime minus of X, d X, plus one half the integral of L at a against f double prime of d a. And the occupation formula: the integral of phi of X, d of the bracket of X, equals the integral of phi of a, L at a, d a.
+
+Four. Approximations: epsilon-occupation, and two epsilon times the number of crossings. Numerically, both need the square root of Delta t much smaller than epsilon.
+
+Five. Skorokhod reflection is a pathwise map; with Tanaka it gives Lévy's theorem, that the pair absolute value of W and L at zero is equal in law to the pair M minus W and M.
+
+Six. Inverse local time is a stable subordinator of index one half; excursions and Ray–Knight are the next layer.
+
+The next class, class 14: Lévy processes and stochastic differential equations with jumps. Infinite divisibility and the Lévy–Khintchine formula; Poisson random measures. The Lévy–Itô decomposition: drift, plus Brownian motion, plus compensated small jumps, plus big jumps. Subordinators, and today's inverse local time is one, stable with index one half; and subordination, which gives the variance gamma and normal inverse Gaussian processes. Itô's formula with jumps, the Doléans-Dade exponential, change of measure, stochastic differential equations with jumps, and the Euler scheme with jumps. Read ahead: Applebaum sections 1.2 to 1.4 and 2.1 to 2.6.
+
+Checklist for part eleven. You should be able to list the four lab tasks with their targets, recite the six summary points, and say what class 14 picks up from this one.

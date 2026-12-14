@@ -1,0 +1,265 @@
+Class 15, Frontiers: Malliavin calculus, rough paths, fractional Brownian motion, and G-expectation. Split file 5 of 5: support parts: pitfalls, formula sheet, routines, reading route, self-test, glossary and the topic in five lines, parts fifteen to twenty-one.
+
+Part fifteen. Pitfalls, in error and correction form.
+
+One. The error is to read D t F as the time derivative of F, or as the derivative of F in W t at a point. The correction is that D t F is a derivative in Cameron–Martin directions, an element of L two in time, defined only d t d P almost everywhere.
+
+Two. The error is to compute a Skorokhod integral of an anticipating process by multiplying and integrating, so that delta of W T on the whole interval would be W T squared. The correction is the product formula: subtract the inner product of D F and h, which gives W T squared minus T, with mean zero.
+
+Three. The error is to apply Clark–Ocone, or the derivative itself, to an indicator. The correction is that indicators of nontrivial events are not in D one two; the weight formula for a digital is reached by an approximation argument, using that the law of X T has a density.
+
+Four. The error is to report a Malliavin-weight estimate without its standard error. The correction is that the weight is unbiased but can be heavy-tailed, for short maturities or deep out-of-the-money events; check the second moment and report the standard error.
+
+Five. The error is to believe that a path determines its integral. The correction is that below one-half-Hölder the second-order process blackboard X is extra data, and the same path carries the Itô, the Stratonovich and the magnetic lifts.
+
+Six. The error is to expect smooth or piecewise-linear approximations of Brownian motion to converge to the Itô solution. The correction is Wong–Zakai: they converge to the Stratonovich solution, because their lifts converge to the Stratonovich lift.
+
+Seven. The error is to use a first-order chain rule with the Itô lift. The correction is that the Itô lift is not geometric: its symmetric part is one half of B tensor B minus one half of t minus s times the identity.
+
+Eight. The error is to run Milstein in two or more dimensions with non-commuting fields and no area, and expect order one. The correction is order one half, as the Clark–Cameron example measures: 0.502 without the area; with the double integral the scheme is exact there.
+
+Nine. The error is to treat rough-path bounds as moment bounds. The correction is that they are deterministic, path by path, with random constants.
+
+Ten. The error is to apply Itô's formula to fractional Brownian motion with a one half f second derivative d bracket term. The correction is that for H greater than one half the pathwise chain rule is first order, and for H less than one half the quadratic variation is infinite.
+
+Eleven. The error is to integrate against fractional Brownian motion as against a semimartingale, or to use the Girsanov theorem of class 09 on it. The correction is to use Wiener integrals, Young integrals for H greater than one half, divergence integrals, or rough paths.
+
+Twelve. The error is to use a pathwise fractional price model for pricing. The correction is Example 3: it admits arbitrage; the Wick–Itô model changes the notion of self-financing instead, and class 16 explains why only semimartingale prices are free of such arbitrage.
+
+Thirteen. The error is to run Davies–Harte without checking the eigenvalues, or to simulate by naive Riemann sums of the Mandelbrot–Van Ness integral. The correction is to assert that all eigenvalues are at least zero; Cholesky is the exact fallback, at cost order n cubed; the Riemann sums are biased.
+
+Fourteen. The error is to treat E hat as linear. The correction is that E hat of minus X need not be minus E hat of X, and sub-additivity can be strict.
+
+Fifteen. The error is to treat independence under E hat as symmetric. The correction is Peng's Example 1.3.15, where Y is independent of X but X is not independent of Y.
+
+Sixteen. The error is to write "almost surely" under a G-expectation, or to look for a dominating probability. The correction is "quasi-surely", with capacities, because the scenarios are mutually singular.
+
+Seventeen. The error is to solve the G-heat equation with a non-monotone scheme, or to claim "strictly above" without a grid error. The correction is a monotone scheme, under the stability condition or implicit with policy iteration, and a grid-halving error estimate before any comparison.
+
+Part sixteen. Spoken formula sheet. Pause after each item's name, say the formula, then hear it.
+
+The Wiener integral isometry. W of h is normal with mean zero and variance the squared norm of h, and the expectation of W of h times W of g is the inner product of h and g.
+
+The Malliavin derivative of a smooth cylindrical variable. D t of f of W of h one up to W of h n equals the sum over i of the i-th partial of f at those arguments, times h i of t.
+
+The basic integration-by-parts lemma. The expectation of the inner product of D F and h equals the expectation of F times W of h.
+
+The product rule form. The expectation of G times the inner product of D F and h equals the expectation of minus F times the inner product of D G and h, plus F G times W of h.
+
+The D one two norm. Its square is the expectation of F squared plus the expectation of the integral from zero to T of D t F squared d t.
+
+The chaos isometry. The expectation of F squared equals the sum over n of n factorial times the squared norm of f n.
+
+The Hermite generating function. E to the t x minus t squared over two equals the sum over n of t to the n times small h n of x over n factorial.
+
+The derivative in chaos. D t F equals the sum over n at least one of n times I n minus one of f n with last argument t; and F is in D one two if and only if the sum of n times n factorial times the squared norm of f n is finite.
+
+The duality. The expectation of F times delta of u equals the expectation of the integral from zero to T of D t F times u t d t.
+
+The Skorokhod product formula. Delta of F h equals F times W of h minus the inner product of D F and h.
+
+The Itô–Skorokhod isometry. The expectation of delta of u squared equals the expectation of the integral of u t squared, plus the expectation of the double integral of D t u s times D s u t.
+
+Clark–Ocone. F equals its expectation plus the integral from zero to T of the conditional expectation of D t F given F t, d W t.
+
+The conditional expectation of a chaos. The conditional expectation of I m of g given F t equals I m of g times the indicator of the cube from zero to t.
+
+The geometric Brownian sensitivity weight. The derivative in x of the expectation of f of X x T equals the expectation of f of X x T times W T over x sigma T.
+
+The digital delta. Small phi of d two over x sigma root T, with d two equal to the logarithm of x over K minus sigma squared T over two, over sigma root T.
+
+Young's bound. The modulus of the integral from s to t of Y d X minus Y s X s t is at most a constant times the two Hölder seminorms times the modulus of t minus s to the power alpha plus beta, provided alpha plus beta exceeds one.
+
+Chen's relation. Blackboard X s t minus blackboard X s u minus blackboard X u t equals X s u tensor X u t.
+
+The sewing bound. The modulus of script I capital Xi s t minus capital Xi s t is at most the beta seminorm of delta capital Xi over one minus two to the power one minus beta, times the modulus of t minus s to the power beta.
+
+The maximal inequality for any partition. The modulus of the sum over the partition minus capital Xi s t is at most two to the beta times zeta of beta times the beta seminorm of delta capital Xi times the modulus of t minus s to the power beta.
+
+The controlled path. Y s t equals Y prime s X s t plus R Y s t, with the remainder of order two alpha.
+
+The rough integral. The limit of the sums of Y s X s t plus Y prime s blackboard X s t, with error of order the modulus of t minus s to the power three alpha.
+
+The key identity in Gubinelli's proof. Delta capital Xi s u t equals minus R Y s u X u t minus Y prime s u blackboard X u t.
+
+The two Brownian lifts. Blackboard B Stratonovich s t equals blackboard B Itô s t plus one half of t minus s times the identity; the symmetric part of the Itô lift is one half of B s t tensor B s t minus one half of t minus s times the identity.
+
+Davie's expansion. Y s t equals f of Y s X s t plus D f of Y s f of Y s blackboard X s t plus little o of the modulus of t minus s.
+
+The fractional covariance. One half of t to the two H plus s to the two H minus the modulus of t minus s to the two H.
+
+The lag correlation. Rho H of n equals one half of h to the two H times n plus one to the two H, plus n minus one to the two H, minus two n to the two H; at lag one with unit step it is two to the two H minus one, minus one; and it is asymptotic to H times two H minus one times n to the two H minus two.
+
+The p-variation scaling. V n p equals n to the power one minus p H times a quantity converging to the expectation of the modulus of B H one to the power p.
+
+The Wiener integral against fractional Brownian motion for H above one half. The second moment is alpha H times the double integral of f of u f of v times the modulus of u minus v to the two H minus two, with alpha H equal to H times two H minus one.
+
+The G-heat equation. The time derivative of u equals one half of upper sigma squared times the positive part of u x x, minus lower sigma squared times its negative part; with u at time zero equal to phi.
+
+The convex-payoff formula. E hat of phi of X equals the classical expectation of phi under the normal law with variance upper sigma squared; for concave phi, with lower sigma squared.
+
+The sign of the third G-moment. Zero is at most E hat of X cubed plus E hat of minus X cubed, which is two E hat of X cubed.
+
+Part seventeen. Implementation routines, described in words.
+
+Routine one, the Malliavin weight for a digital delta. Draw one set of terminal Brownian values; build the terminal price as a function of the starting point using those same draws; compute the exact delta from d two; average the indicator times W T over x sigma T; and, for comparison, the central finite difference and the smoothed pathwise estimator on the same draws. Report every estimate with its standard error and z score. The trap is to use fresh random numbers for the two bumps of the finite difference, which drowns the difference in noise; the second trap is to trust the standard error of the weight when its tail is heavy.
+
+Routine two, the Clark–Cameron comparison. On each path, generate the fine Brownian increments, two to the ten of them; build the reference by summing on the fine grid; then, on N coarse steps, run Euler, Milstein with one half of the product of the coarse increments, and Milstein with the double integral assembled from the fine sub-steps. Compute the L two errors against the reference driven by the same noise and fit log-log slopes. The trap is to drive the reference with different noise, or to build the area from too few sub-steps.
+
+Routine three, Davies–Harte simulation of fractional Brownian motion. Compute the autocovariance of fractional Gaussian noise, embed it in a circulant of length two n, transform to get eigenvalues, check that none is negative beyond a tiny tolerance, colour complex Gaussian noise by the square roots of the eigenvalues, transform back, keep the real part of the first n values, scale by n to the minus H, and cumulate from zero. The trap is to skip the eigenvalue check, or to forget the n to the minus H scaling for a path on the unit interval.
+
+Routine four, Hurst estimation. Either take the ratio of squared increments at lags two and one with the factor n over n minus one, as the deck does, or regress the logarithm of mean squared increments on the logarithm of the lag, as the rules file does; in both, the slope or the ratio exponent is two H. The trap is short samples, trends, and discretised continuous data, all of which bias the estimate.
+
+Routine five, the G-heat solver. Build a grid on a truncated interval, set u to the payoff, choose the time step from the stability condition for the largest volatility, and at each step update u by G of the discrete second derivative, choosing upper or lower sigma point by point by its sign; interpolate at zero; repeat with half the space step to estimate the error. The traps are a non-monotone scheme, which converges to the wrong solution, and a domain too short for the payoff's growth.
+
+Part eighteen. Reading route and exercises, addresses only.
+
+Half-unit a. Biagini, Hu, Øksendal and Zhang, appendix A, sections A.1 to A.3, from book page 273: Theorem A.1.2 on the chaos, equations A.4 and A.5, Definition A.3.1, Example A.3.2, Theorems A.3.3, A.3.5 and A.3.11, Corollary A.3.10; then section 3.10, Theorem 3.10.8. Øksendal, the remark before Theorem 4.3.4. Hairer's notes, Advanced Stochastic Analysis. Friz and Hairer, section 11.3. Friz and Victoir, chapter 20.
+
+Half-unit b. Friz and Hairer, first edition: Definition 2.1 and Exercises 2.6 and 2.17 in chapter 2; sections 3.2 to 3.4, equations 3.4 and 3.5, Propositions 3.4 to 3.6, Theorem 3.1; section 4.1, equation 4.3, Lemma 4.2, Theorem 4.4, Definition 4.6, Theorem 4.10; Proposition 5.1 and Corollary 5.2; equation 8.13, Proposition 8.8 and Theorem 8.5; Theorems 9.1 and 9.3. Friz and Victoir, chapters 1 to 10, 13, 14 and 17. Kloeden and Platen, section 10.3, equations 3.16 to 3.18.
+
+Half-unit c. Biagini, Hu, Øksendal and Zhang, sections 1.1 to 1.9, with Definition 1.1.1, equations 1.1 to 1.3, Definition 1.4.1, Definition 1.5.2, Theorem 1.6.1, Proposition 1.7.1 and section 1.8; section 2.1 and 2.2; sections 5.1 to 5.6; sections 7.1 to 7.4, with Definition 7.1.1, Remark 7.1.2, Theorem 7.1.3 and equations 7.6 and 7.7; appendix C on Hurst estimation. Friz and Hairer, section 10.3 and chapter 10.
+
+Half-unit d. Peng, chapters 1 to 3, PDF pages 16 to 99: Definition 1.1.1, Theorem 1.2.1, section 1.6, Example 1.3.15; Definition 2.2.4, Propositions 2.2.6, 2.2.10 and 2.2.15, equation 2.2.14, Theorem 2.4.4, Exercise 2.5.5; Definition 3.1.2, Theorems 3.1.3 and 3.5.4. Then Peng chapter 6 and appendix C.
+
+The in-class exercises come from these addresses: Exercise 3 is Friz and Hairer Exercise 2.6, part a; Exercise 4 is Biagini, Hu, Øksendal and Zhang, sections 1.3 and 1.4; Example 2 is Friz and Hairer Exercise 2.17, with a solution in the book; Example 4 uses Peng Exercise 2.5.5. The lab is in the class 15 lab folder.
+
+Part nineteen. Self-test. Pause after each question.
+
+Question one. Prove the basic integration-by-parts lemma for smooth cylindrical F. Where does Gaussianity enter? Pause.
+
+Answer: reduce to a unit h, write F through an orthonormal family starting with h, so the inner product of D F and h is the first partial of f at a standard normal vector; then integrate by parts in the first coordinate, using that the derivative of the Gaussian density is minus x one times the density. That identity is where Gaussianity enters; polynomial growth kills the boundary terms.
+
+Question two. Compute the chaos expansion of W T cubed and verify that D t W T cubed equals three W T squared chaos by chaos. Pause.
+
+Answer: W T cubed equals I three of one tensor one tensor one plus three T times I one of one. The chaos derivative gives three I two of one tensor one plus three T, which is three times W T squared minus T, plus three T, that is, three W T squared.
+
+Question three. Why is an indicator of a nontrivial event not in D one two, and how does the digital weight survive this? Pause.
+
+Answer: an indicator cannot have a square-integrable Malliavin derivative unless the event is trivial. The weight formula is proved for smooth f and extended by bounded almost-everywhere convergence, because both sides are continuous in f once the law of X T has a density.
+
+Question four. In the Clark–Ocone proof, why are the integrands adapted, and what makes the partial sums converge? Pause.
+
+Answer: the integrand of each chaos only involves W on the interval from zero to t, because the kernel is restricted to the cube from zero to t. The partial sums converge because F is in D one two, conditional expectation is an L two contraction, and the Itô isometry transfers the convergence.
+
+Question five. What is delta of W T on the whole interval, and what is its variance? Pause.
+
+Answer: W T squared minus T, with mean zero; its variance is two T squared, the sum of T squared from the integral of u squared and T squared from the trace term.
+
+Question six. Why does the sewing lemma need beta greater than one, and where does Chen's relation enter Gubinelli's proof? Pause.
+
+Answer: the dyadic differences are bounded by two to the power n times one minus beta, which sums only if beta exceeds one; and uniqueness needs n to the power one minus beta to vanish. Chen's relation enters at line three of the computation of delta capital Xi, turning the difference blackboard X s t minus blackboard X s u into X s u tensor X u t plus blackboard X u t, which leaves only remainder terms of order three alpha.
+
+Question seven. Why is the solution map of a stochastic differential equation not continuous in W for the uniform topology, while the Itô–Lyons map is continuous in rough-path metric? Pause.
+
+Answer: paths can be uniformly close yet sweep different areas, and the equation feels the area at second order; Example 2 drives an equation to pi t with paths tending to zero. The Itô–Lyons map is continuous in the pair of path and area, Friz and Hairer Theorem 8.5.
+
+Question eight. What is the difference between the Stratonovich and Itô lifts, and which has the Lévy area? Pause.
+
+Answer: one half of t minus s times the identity, symmetric; both have the same antisymmetric part, the Lévy area. Only the Stratonovich lift is geometric.
+
+Question nine. In the Clark–Cameron example, what orders do Euler, Milstein without area and Milstein with area show? Pause.
+
+Answer: Euler slope 0.515 and Milstein without area 0.502, both order one half; with the double integral the error is about 1.9 times ten to the minus 16, exact for this linear example.
+
+Question ten. Show that fractional Brownian motion with H different from one half is not a semimartingale. Pause.
+
+Answer: by self-similarity and ergodicity of the increments, the p-variation on n uniform steps behaves like n to the power one minus p H, so the index is one over H. A continuous semimartingale has index in the interval from zero to one or equal to two. One over H is neither unless H is one half.
+
+Question eleven. What are rho H of one at H equal to 0.3 and 0.7, and when are the correlations not summable? Pause.
+
+Answer: minus 0.2421 and 0.3195; not summable exactly when H is greater than one half.
+
+Question twelve. Why does the pathwise fractional strategy make money from nothing? Pause.
+
+Answer: the wealth is e to the r t times e to the B H minus one squared, which starts at zero and is positive whenever B H T is nonzero; it is self-financing because the pathwise chain rule has no second-order term for H above one half.
+
+Question thirteen. Solve the G-heat equation for x squared. Why is x cubed not a constant-sigma solution? Pause.
+
+Answer: x squared is convex, so the solution is the classical one with upper sigma, and E hat of X squared is upper sigma squared, 1.00000 in Example 4. For x cubed the solution is convex on one side and concave on the other, so the volatility switches with the state, and the value, about 0.499, lies above both classical values, which are zero.
+
+Question fourteen. Why is there no dominating probability under G-Brownian motion? Pause.
+
+Answer: two constant-volatility scenarios give quadratic variations sigma one squared t and sigma two squared t almost surely, so their laws are mutually singular.
+
+Question fifteen. What replaces Itô's isometry in each frontier? Pause.
+
+Answer: in Malliavin calculus, the Itô–Skorokhod isometry; in rough paths, the Young and sewing bounds; for fractional Brownian motion, the alpha H kernel; and for the G-expectation, nothing: a nonlinear partial differential equation.
+
+Part twenty. Glossary.
+
+Isonormal Gaussian process: the map sending h in L two to its Wiener integral, a linear isometry into Gaussian random variables.
+
+Smooth cylindrical variable: a smooth function of polynomial growth of finitely many Wiener integrals.
+
+Malliavin derivative: the derivative of a Wiener functional in Cameron–Martin directions, a process in time.
+
+D one two: the closure of the smooth cylindrical variables under the norm made of the second moment of F and the energy of D F.
+
+Wiener chaos: the orthogonal decomposition of square-integrable Wiener functionals into multiple Wiener–Itô integrals of each order.
+
+Hermite polynomials: the polynomials with generating function e to the t x minus t squared over two; small h n of W of e is the n-th chaos along e.
+
+Number operator: the action of the derivative on chaos energy, multiplying the n-th chaos by n.
+
+Skorokhod integral: the adjoint of the Malliavin derivative; it integrates anticipating processes and equals the Itô integral on adapted ones.
+
+Clark–Ocone formula: the representation of F in D one two with integrand the conditional expectation of D t F given F t.
+
+Malliavin weight: a random variable that turns a derivative of an expectation into an expectation of the payoff times the weight.
+
+Hölder seminorm: the supremum of the increment over the time gap to the power alpha.
+
+Young integral: the limit of Riemann sums when the Hölder exponents of integrand and integrator add to more than one.
+
+Rough path: a path together with a second-order process satisfying Chen's relation and the two-alpha bound.
+
+Chen's relation: the rule that the second-order process over a union of intervals is the sum over the pieces plus the tensor product of the two increments.
+
+Lévy area: the antisymmetric part of the second-order process, the signed area between a path and its chord.
+
+Geometric rough path: a rough path whose symmetric part is one half of the increment tensored with itself; the Stratonovich lift is one.
+
+Sewing lemma: the theorem that an almost additive two-parameter function, with defect of order beta greater than one, has a unique additive germ nearby.
+
+Controlled path: a path whose increments are a Gubinelli derivative times the increments of X, plus a remainder of order two alpha.
+
+Gubinelli derivative: the coefficient Y prime in a controlled path.
+
+Itô–Lyons map: the solution map of a rough differential equation, continuous in the rough path.
+
+Wong–Zakai theorem: piecewise-linear approximations of Brownian motion drive ordinary differential equations to the Stratonovich solution.
+
+Davie's formulation: the characterisation of rough differential equation solutions by the second-order local expansion, the base of the Milstein step.
+
+Fractional Brownian motion: the continuous centred Gaussian process with covariance one half of t to the two H plus s to the two H minus the modulus of t minus s to the two H.
+
+Hurst parameter: the self-similarity index H of fractional Brownian motion.
+
+Long-range dependence: non-summable increment correlations, which holds for H greater than one half.
+
+p-variation index: the infimum of the p for which the p-variation is finite; one over H for fractional Brownian motion.
+
+Davies–Harte method: exact simulation of fractional Gaussian noise by circulant embedding and the fast Fourier transform.
+
+Sublinear expectation: a monotone, constant-preserving, sub-additive, positively homogeneous functional; a maximum of linear expectations.
+
+G-normal distribution: the law characterised by the stability property under independent copies, with variance uncertain between lower and upper sigma squared.
+
+G-heat equation: the fully nonlinear heat equation, also called the Barenblatt equation, that gives G-normal expectations.
+
+G-Brownian motion: a process with stationary independent G-normal increments, with uncertain quadratic variation.
+
+Quasi-surely: outside a set that is null under every scenario, the replacement for almost surely.
+
+Part twenty-one. The whole topic in five lines.
+
+One. Malliavin calculus differentiates on Wiener space: Gaussian integration by parts defines D and its adjoint delta, the chaos turns D into multiplication by n, and delta extends the Itô integral to anticipating processes.
+
+Two. Clark–Ocone is the chaos expansion read along the last time, and the same duality gives sensitivity weights, like W T over x sigma T, for discontinuous payoffs.
+
+Three. Below one-half-Hölder a path does not determine its integral: the area is extra data, the sewing lemma with Chen's relation builds the rough integral, Itô and Stratonovich are two lifts, and Wong–Zakai and Milstein with area follow.
+
+Four. Fractional Brownian motion is self-similar with correlated increments and p-variation index one over H, so it is not a semimartingale for H different from one half, and pathwise price models built on it admit arbitrage.
+
+Five. The G-expectation is a supremum over mutually singular volatility models, computed by the G-heat equation: convex payoffs see upper sigma, concave payoffs lower sigma, and anything else lies strictly above both.

@@ -1,0 +1,171 @@
+Class 04, part 5 of 6: computation, numerical verification, pitfalls, in-class exercises and wrap-up.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part nine: computation. No code is read aloud; each routine is described as its inputs, its steps, and the trap that breaks it.
+
+Nine point one, routine one: Lévy-Ciesielski by midpoint refinement.
+
+The routine takes the number of levels, the number of paths and a seeded random generator, and returns Brownian motion on the grid of mesh 2 to the minus the number of levels. Start with two nodes per path, at times zero and one: the value at zero is zero, and the value at one is a standard normal, which is N zero, level zero. Then, for each level n from zero up to the number of levels minus one: take the half-spacing, dt equal to 2 to the minus n plus 1; compute every midpoint as the average of its two neighbours plus the square root of dt over 2 times a fresh standard normal; and interleave, keeping the old nodes in the even positions and inserting the midpoints in the odd ones.
+
+Two remarks from the slide. First, the midpoint standard deviation, the square root of dt over 2, equals 2 to the minus n over 2 minus 1, the tent height at level n. So the code is the Schauder series truncated at level "number of levels minus one", evaluated at its nodes. Second, verify it by comparing the empirical covariance on the grid with s minimum t. Values at level N restricted to a coarser grid are exact in law, so any N at least 6 tests the 64-point grid.
+
+The trap: using the unconditional variance, dt instead of dt over 2, at the midpoints. The covariance test then fails.
+
+Nine point two, routine two: level gaps, and the exact Donsker distance.
+
+The first half samples the sup-norm gap between levels n minus 1 and n, G n, equal to 2 to the minus n over 2 minus 1 times the maximum over k of the absolute value of 2 to the n standard normals. For each n from 4 to 16 it averages 2000 such draws. No paths are needed, because the supremum over a level is a maximum over disjoint tents.
+
+The second half computes D n exactly. Take the binomial probabilities for k from zero to n with parameter one half, and the endpoint S n equal to 2 k minus n. For each integer m from zero to n plus 1, the probability that M n is at least m is one for m equal to zero, and otherwise the probability that S n is at least m plus the probability that S n exceeds m. From that, build the distribution function of M n at m and its left limit at m, compare both with 2 Phi of m over root n minus 1, and take the largest absolute difference. Checking both one-sided limits at every jump of the step distribution function is what makes the supremum exact.
+
+The trap: comparing only the right-continuous values, which misses the supremum at a jump.
+
+Nine point three, routine three: checking the Kolmogorov-Čentsov mechanism on one path.
+
+Build one path at level 16, 65537 nodes, and fix gamma equal to 0.4. First loop: for each level n from 1 to 16, subsample the path at spacing 2 to the minus n, take the largest absolute adjacent increment, and divide by 2 to the minus gamma n. The largest ratio is K gamma of omega from the proof, truncated at level 16. Second loop: for h equal to 2 to the minus 4, 2 to the minus 8 and 2 to the minus 12, compute the modulus of continuity at h, the largest absolute difference over lags up to h, and compare it with Lévy's modulus, the square root of 2 h log of one over h, which is class 05.
+
+The trap: reading a Hölder exponent off one scale. Results and their limited meaning come next.
+
+Part ten: numerical verification.
+
+Ten point one, theorem to test. The slide's table has six rows.
+
+Row one. Theorem: the Lévy-Ciesielski series has covariance s minimum t. Estimator: the sample covariance on a 64 by 64 grid. Test: the largest absolute deviation from s minimum t below 10 to the minus 2. That is lab task a.
+
+Row two. Theorem: uniform convergence, with the level gap of the order of root n times 2 to the minus n over 2. Estimator: the Monte Carlo mean of G n. Test: the slope of the log of the mean of G n over root n, against the log of 2 to the n, equal to minus 0.5 plus or minus 0.1.
+
+Row three. Theorem: Donsker for the maximum. Estimator: the exact D n, from the binomial law. Test: slope minus 0.5 plus or minus 0.1 in log n.
+
+Row four. Theorem: Donsker, simulated. Estimator: the empirical distribution function of M 1024 over 32. Test: within the Dvoretzky-Kiefer-Wolfowitz band, abbreviated D K W.
+
+Row five. Theorem: the bridge covariance, and time reversal. Estimator: the sample covariance. Test: within 3 standard errors.
+
+Row six. Theorem: the Kolmogorov-Čentsov Hölder exponent. Estimator: K gamma of omega on one path. Test: exhibit only; see the threats.
+
+Seeds: the script d04 uses the default generator with seed 4; the figures come from the script coords, with seed 40. The rule file's code example uses seed 11.
+
+Ten point two, the results.
+
+Covariance, lab task a. 10 to the 6 paths, in ten batches of 10 to the 5, at level 6, on 64 grid points. The largest absolute deviation of the estimated covariance of W s and W t from s minimum t, over the 64 by 64 grid, is 0.0013. The estimated variance of W 1 is 1.001. The standard error at s equal to t equal to 1 is the square root of 2 over 10 to the 6, which is 0.0014. Pass, since 0.0013 is below 10 to the minus 2.
+
+Series rate, lab task b. 2000 draws of each level maximum; the lab asks for 10 to the 4. The slide's table, read by level. At n equal to 4, the estimated mean of G n is 0.25823, against the heuristic, the square root of 2 n log 2 times 2 to the minus n over 2 minus 1, of 0.29435. At n equal to 8: 0.09505 against 0.10407. At n equal to 12: 0.02965 against 0.03186. At n equal to 16: 0.00867 against 0.00920. The fitted slope of the log of the estimated mean of G n over root n, against the log of 2 to the n, for n from 4 to 16, is minus 0.492. Pass. The heuristic square root of 2 n log 2 overstates the expected maximum at small n; that is the log log correction.
+
+Donsker, lab task c. The exact slope is minus 0.4984. Pass. Simulated, 10 to the 5 walks with n equal to 1024: the supremum of the absolute difference between the empirical and the exact distribution functions is 0.0022, against the D K W 99 per cent band, the square root of log 200 over 2 times 10 to the 5, which is 0.0051. The mean of M n over root n is 0.7802 empirically, 0.7825 exactly, and its limit is the square root of 2 over pi, 0.7979.
+
+Ten point three, what one path can say about Hölder exponents.
+
+One path, level 16, gamma equal to 0.4, from the script d04. The slide's table, by level. At level 4: the largest absolute increment is 0.4629, 2 to the minus 0.4 n is 0.3299, and Lévy's value, the square root of 2 times 2 to the minus n times log 2 to the n, is 0.5887. At level 8: 0.1833, 0.1088, 0.2081. At level 12: 0.0631, 0.0359, 0.0637. At level 16: 0.0163, 0.0118, 0.0184.
+
+Two remarks. First, no level n up to 16 satisfies "largest increment at most 2 to the minus 0.4 n"; the truncated K 0.4 of omega is 2.02. The theorem is not violated: n zero of omega lies beyond the grid. The typical size, the square root of 2 n log 2 times 2 to the minus n over 2, drops below 2 to the minus 0.4 n only from n equal to 26. Second, the modulus against the square root of 2 h log of one over h, at h equal to 2 to the minus 4, 2 to the minus 8 and 2 to the minus 12: 0.6178 against 0.5887, 0.2319 against 0.2081, and 0.0713 against 0.0637. The ratios are 1.05 to 1.12, approaching one slowly; that is class 05.
+
+The key idea: Hölder exponents are asymptotic. Estimate them from the slope of the modulus over many scales, never from one scale.
+
+Ten point four, threats. Five of them.
+
+First, finite-dimensional tests cannot see paths. A covariance check passes for any modification, including discontinuous ones, as in motivation 1. Path statements need path functionals, such as the maximum or the modulus, at several resolutions.
+
+Second, Monte Carlo error. Report standard errors. The covariance error 0.0013 is one standard error; a "pass" with a threshold far above the standard error, here 10 to the minus 2, tests little. Tighten until the test can fail.
+
+Third, lattice effects. For the plus-or-minus-one walk the Donsker error is dominated by the atom at zero. Continuous xi remove it, though the rate is still of order n to the minus one half in general: measure it, do not assume it.
+
+Fourth, asymptotic constants. The expected maximum of the absolute values of m standard normals, against the square root of 2 log m, and n zero of omega in Borel-Cantelli, are far from their limits at simulable sizes. Fit slopes over ranges; plot, do not threshold.
+
+Fifth, exact beats simulated. Where a reflection or binomial formula exists, as for Donsker and the maximum, compute the exact law and use simulation only as a cross-check of the code.
+
+Checklist for parts nine and ten. You should be able to describe the midpoint-refinement routine and say why its midpoint standard deviation equals the tent height. You should be able to compute D n exactly from the binomial law. You should be able to state each test with its target, and explain why one path cannot reveal a Hölder exponent.
+
+Part eleven: pitfalls.
+
+Pitfall 1: believing Kolmogorov extension gives continuous paths. It gives a measure on R to the power zero to infinity with the right finite-dimensional laws, and nothing more. C of zero to infinity is not measurable and has inner measure zero; that is worked example 1. "The probability that B is continuous equals one" only makes sense after replacing B by a continuous modification and pushing the law to C of zero to infinity. The same issue holds for the supremum of X t over t up to 1: on R to the power zero to infinity it is not a random variable. On a separable or continuous modification it is the supremum over the rationals in zero to one. The slide's warning: never write the supremum over t in zero to one of X t for a process you have only through its finite-dimensional laws.
+
+Pitfall 2: Gaussian marginals, and "uncorrelated" taken to mean independent. X and epsilon X, from Le Gall's remark after theorem 1.9, are both N of zero comma one and uncorrelated, but their absolute values coincide. Theorem 1.9 needs the variables in a common Gaussian space. A Gaussian vector embedded in a non-Gaussian process gives no such guarantee: the conditional expectation of X given Y need not be linear. Example: Y equal to X plus eta, with eta Laplace, not Gaussian. Then the conditional expectation of X given Y is a nonlinear function of Y; the best linear predictor still exists but is not the conditional expectation. The slide's warning: "each B t is normal" does not make a Gaussian process. Check linear combinations, or build everything as linear images of one Gaussian family.
+
+Pitfall 3: Kolmogorov-Čentsov with beta equal to zero. Three points. First, the Poisson process with rate lambda: the expectation of the absolute value of N t minus N s is lambda times the absolute value of t minus s, so alpha is 1 and beta is zero. Higher moments do not help: the expectation of the absolute value of N t minus N s to the alpha is at least the probability that N t differs from N s, which is about lambda times the absolute value of t minus s, for every alpha. Its paths jump: with lambda equal to 1, the probability of a jump in zero to one is 1 minus e to the minus 1, which is 0.6321. Second, Brownian motion with alpha equal to 2: the expectation of B t minus B s, squared, is the absolute value of t minus s, so beta is zero again. Continuity of Brownian motion comes from the higher moments, that is, from Gaussian tails. Third, the exponent beta, positive, beats the 2 to the n terms of the union bound; in dimension d, for random fields, one needs d plus beta; that is Karatzas and Shreve problem 2.2.9, in-class exercise 2. The slide's warning: a second-moment bound, the expectation of X t minus X s squared at most C times the absolute value of t minus s, proves nothing about continuity.
+
+Pitfall 4: finite-dimensional convergence is not weak convergence on C. Karatzas and Shreve exercise 2.4.14: a moving tent converges to zero in every finite-dimensional law, but its maximum is always one half. The maximum, hitting times and occupation times are functionals of the whole path; only weak convergence on C of zero to one, which is finite-dimensional convergence plus tightness, lets them pass to the limit. A continuous mapping theorem needs continuity of F at Wiener-almost every path. The first time omega reaches a is discontinuous at paths that touch a without crossing, a Wiener-null set; that is class 05. The slide's warning: "the walk converges to Brownian motion" is a statement about laws on C, and needs tightness. Step-function walks, which are càdlàg, need the Skorokhod space D instead.
+
+Pitfall 5: the bridge variance, and the white-noise "measure". Three points. First, the bridge: given B s equal to x and B u equal to z, the variance of B t is t minus s times u minus t, over u minus s. At the midpoint that is u minus s over 4; not t minus s, and not u minus s over 2. A refinement with the wrong variance passes no covariance test. Second, white noise: G of A is defined up to null sets for each A; there is no version with A mapped to G of A at omega a signed measure. Otherwise Brownian motion would have finite variation, contradicting class 05. The integral of f d B is an L two object. Third, indexing: Karatzas and Shreve and Le Gall index the Haar functions differently, odd k and shifted levels against k from zero to 2 to the n minus 1, with tent heights 2 to the minus n plus 1 over 2 against 2 to the minus n over 2 minus 1. Mixing conventions in code breaks the covariance.
+
+Part twelve: in-class exercises. Each is read as a question. At the pause cue, stop the audio and work it out.
+
+In-class exercise 1: time reversal. Source: Le Gall, exercise 2.31, printed page 39, PDF page 52. The book gives no answer.
+
+The question. Set B prime t equal to B 1 minus B at 1 minus t, for every t in zero to one. Show that the processes B t and B prime t, for t in zero to one, have the same law, as a probability measure on the space of continuous functions from zero to one into R, as in the definition of Wiener measure.
+
+Pause here and work it out.
+
+The answer. B prime is a linear image of B: centred Gaussian, continuous, with B prime zero equal to zero. The expectation of B prime s times B prime t equals 1, minus 1 minus t, minus 1 minus s, plus 1 minus s minimum 1 minus t. That is s plus t minus 1 plus 1 minus s maximum t, which is s minimum t. Same finite-dimensional laws and continuous paths, so the same law on C of zero to one, because cylinders generate its Borel sigma-field. Computed: the estimated covariance of B prime at 0.25 and B prime at 0.75 is 0.2507, exact 0.25, on 2 times 10 to the 5 paths.
+
+In-class exercise 2: Kolmogorov-Čentsov for random fields. Source: Karatzas and Shreve, problem 2.2.9, printed page 55, PDF page 78. The solution is in Karatzas and Shreve section 2.10.
+
+The question. A random field is a collection of random variables X t, with t in a partially ordered set. Suppose X t, for t in zero to T to the power d, with d at least 2, is a random field satisfying the expectation of the absolute value of X t minus X s to the alpha at most C times the norm of t minus s to the d plus beta, for some positive constants alpha, beta and C; that is the book's equation 2.13. Show that the conclusion of theorem 2.8 holds, with its equation 2.8 replaced by equation 2.14: with probability one, the supremum, over s and t in zero to T to the d with the norm of t minus s strictly between zero and a random h of omega, of the absolute value of X tilde t minus X tilde s over the norm of t minus s to the gamma, is at most a constant delta. And: where in the proof does d enter?
+
+Pause here and work it out.
+
+The answer. The level-n lattice, the points k times 2 to the minus n in each coordinate, has at most d times 2 to the d times n plus 1 neighbour pairs. Chebyshev gives the probability that the largest neighbour increment is at least 2 to the minus gamma n at most d times C times 2 to the d times 2 to the minus n times beta minus alpha gamma, which is summable. Chaining joins u j minus 1 to u j by at most d neighbour steps, so the Hölder constant picks up a factor d. The exponent d plus beta is exactly what beats the 2 to the n d pairs. For the Brownian sheet, every gamma less than one half works.
+
+In-class exercise 3: L two derivatives. Source: Le Gall, exercise 1.15, part 4, printed pages 14 to 15, PDF pages 28 to 29. The book gives no answer.
+
+The question, with the standing assumptions. Let X t, for t in zero to one, be a centred Gaussian process with covariance function K, and assume K is twice continuously differentiable. Show that, for every t in zero to one, the limit X dot t, of X s minus X t over s minus t as s tends to t, exists in L two of omega. Verify that X dot is a centred Gaussian process and compute its covariance function. Then: why does Brownian motion have no L two derivative?
+
+Pause here and work it out.
+
+The answer. With D s equal to X s minus X t over s minus t: the expectation of D s D u equals one over s minus t times u minus t, times the double integral, from t to s and from t to u, of the mixed second partial derivative of K. That converges to the mixed partial of K at t comma t. So the expectation of D s minus D u, squared, tends to zero: D s is Cauchy in L two. The limit lies in the Gaussian space of X, by proposition 1.1: it is centred Gaussian, and the expectation of X dot s times X dot t is the mixed second partial of K at s comma t. For Brownian motion, K equal to s minimum t is not twice continuously differentiable, and the expectation of D s squared is one over the absolute value of s minus t, which tends to infinity.
+
+In-class exercise 4: the level-n term and the choice of threshold.
+
+The question. In the Lévy-Ciesielski proof we used the threshold "the maximum over k of the absolute value of N n k at most 2 root n". Part a: for which constants c does "the maximum at most c root n" eventually hold almost surely, by the same argument? Part b: would the cruder threshold 2 to the n over 4, from Le Gall's hint, still give uniform convergence? Part c: what goes wrong with the threshold 1?
+
+Pause here and work it out.
+
+The answer. Part a: the probability that the maximum exceeds c root n is at most 2 to the n times e to the minus c squared n over 2, which is summable if and only if c squared over 2 exceeds log 2, that is, c greater than the square root of 2 log 2, about 1.18. Part b: yes. The probability that the maximum exceeds 2 to the n over 4 is at most 2 to the n times e to the minus 2 to the n over 2, over 2, which is summable; and the level-n block is at most 2 to the minus n over 2 minus 1 times 2 to the n over 4, which is at most 2 to the minus n over 4, summable. Part c: the probability that the maximum exceeds 1 is 1 minus, 1 minus 0.31731, to the power 2 to the n, which tends to one. The event fails at almost every level, and Borel-Cantelli gives nothing.
+
+In-class exercise 5: a continuous functional under Donsker.
+
+The question. Let X n be the interpolated plus-or-minus-one walk. Find the limit in law of A n, equal to one over n to the 3 over 2 times the sum of S k for k from 1 to n, and justify each step.
+
+Pause here and work it out.
+
+The answer. F of omega, the integral from zero to 1 of omega of t d t, is 1-Lipschitz for the sup norm. F of X n equals one over n to the 3 over 2 times the quantity: the sum of S k for k from 1 to n, minus S n over 2. That is the trapezoid rule on a piecewise linear function. So the absolute value of A n minus F of X n is at most one over 2 root n, which tends to zero. By Donsker and continuous mapping, plus Slutsky, A n converges in law to the integral from zero to 1 of B t d t. That is a Gaussian variable, by Le Gall exercise 1.15, part 3, with variance the double integral over the unit square of s minimum t, which is one third.
+
+Part thirteen: wrap-up.
+
+Thirteen point one, lab 04, in the folder Labs, lab-04-brownian-constructions: a Python notebook with five tasks.
+
+Task a, covariance: N equal to 10, 10 to the 6 paths, a 64 by 64 grid, with the largest absolute deviation of the estimated covariance from s minimum t below 10 to the minus 2; report the standard error at s equal to t equal to 1.
+
+Task b, series rate: the mean of G n for n from 4 to 16, with the slope of the log of the mean of G n over root n, against the log of 2 to the n, in minus 0.5 plus or minus 0.1. Explain how the finiteness of the sum of root n times 2 to the minus n over 2, together with Borel-Cantelli, gives uniform convergence.
+
+Task H, the Hölder check: the modulus of one path at N equal to 16 against the square root of 2 h log of one over h.
+
+Task c, Donsker exactly: D n for n from 2 to the 4 to 2 to the 16, slope minus 0.5 plus or minus 0.1.
+
+Task d, simulation cross-check: n equal to 1024, 10 to the 5 walks, a Kolmogorov-Smirnov p-value above 0.01 against the exact law.
+
+The class's own run of the same checks is on the slides "Numerical verification: results".
+
+Thirteen point two, readings. Primary: Le Gall, chapter 1, sections 1.1 to 1.4, and sections 2.1 to 2.2, with exercises 1.15 to 1.18, 2.27 and 2.31; PDF pages 15 to 41. Karatzas and Shreve, second edition, sections 2.1 to 2.4, PDF pages 70 to 93. Supporting: Schilling and Partzsch, "Brownian Motion", chapters 2 to 4 and 20, on simulation; Steele, chapter 3 and section 5.4; Çinlar, section VIII.8; Arguin, chapter 2 and section 3.3; Resnick, section 9.6, on the selection theorem, tightness and Prohorov. Free: Mörters and Peres, "Brownian Motion", sections 1.1 to 1.2, not on disk.
+
+Thirteen point three, the self-check questions. Seven of them; they are repeated in the self-test at the end, with pause cues.
+
+One: prove that conditional expectation within a Gaussian space is linear; why does this fail for a Gaussian marginal vector embedded in a non-Gaussian process? Two: in Kolmogorov-Čentsov, where is epsilon positive used, and where is completeness of E used? Three: show that the sum over n and k of g n k of s times g n k of t, plus s t, equals s minimum t. Four: bound the level-n term of the Lévy-Ciesielski series and conclude uniform convergence. Five: prove that t B at one over t is a pre-Brownian motion; where must continuity at zero be proved separately? Six: state Prohorov's theorem and the Arzelà-Ascoli tightness criterion, and verify tightness for the interpolated random walk. Seven: use Donsker to identify the limit law of one over n times the number of k up to n with S k positive; the answer is in class 12.
+
+Thirteen point four, the summary, in seven points.
+
+One. Gaussian spaces: orthogonal if and only if independent; the conditional expectation of X given sigma of K is p K X, with a non-random conditional variance.
+
+Two. White noise G is an isometry from L two of mu into a Gaussian space; pre-Brownian motion is B t equal to G of the indicator of zero to t; there are four equivalent definitions.
+
+Three. Kolmogorov extension gives finite-dimensional laws, never continuity: C is not in the product sigma-field.
+
+Four. Kolmogorov-Čentsov: the expectation of d of X s comma X t to the q at most C times the absolute value of t minus s to the 1 plus epsilon gives a gamma-Hölder modification for gamma less than epsilon over q; for Brownian motion, every gamma less than one half.
+
+Five. Lévy-Ciesielski: B t equal to t N zero plus the sum of g n k of t times N n k converges uniformly almost surely, because Gaussian maxima grow like root n while the tents have height 2 to the minus n over 2 minus 1 and are disjoint.
+
+Six. On C of zero to infinity: tight if and only if relatively compact; tight if and only if conditions 4.6 and 4.7 hold; finite-dimensional convergence plus tightness gives weak convergence.
+
+Seven. Donsker: interpolated walks converge to Brownian motion; continuous functionals transfer; the rate for the maximum with plus-or-minus-one steps is the square root of 2 over pi n.
+
+Thirteen point five, the next class: class 05, Brownian path properties. The Markov property, Brownian filtrations, and Blumenthal's zero-one law; the strong Markov property and the reflection principle, under which the maximum of B t over t up to 1 has the law of the absolute value of B 1, used today; passage times and the zero set; quadratic variation, infinite variation and nowhere differentiability; and the law of the iterated logarithm with Lévy's modulus of continuity. Today's tools that reappear: the Gaussian recipe for invariances, dyadic approximation, now of stopping times, Borel-Cantelli along dyadic levels, and Wiener measure on C of zero to infinity.
+
+Checklist for parts eleven to thirteen. You should be able to state each pitfall and its correction. You should be able to answer the five in-class exercises without notes. And you should be able to run the lab's five checks and say what each one can and cannot detect.

@@ -1,0 +1,1029 @@
+Class 01 narration, deep version: Measure, Integration and Conditional Expectation. Advanced Stochastic Calculus, the measure-theoretic course.
+
+How to listen. This is the deep listening version of class 01. It is built from the class 01 slide deck, the unit rule file for measure-theoretic probability and conditional expectation, the course's exercise list L 01, and the course books, chiefly Schilling's Measures, Integrals and Martingales and Resnick's A Probability Path. It is not a summary, and it is deliberately more detailed than the deck. Every definition, every theorem with all of its hypotheses, and every proof step on the slides is spoken, in the order of the deck. On top of that, this version adds four things. First, a part zero that rebuilds, in words, everything the deck assumes you already know. Second, after each key definition and result, a block called "a deeper look", with an extra example worked from first principles with small numbers, followed by a discussion: why each hypothesis is there, what breaks without it, the intuition, the usual confusions, a "what if we change" variation, and where the result returns in later classes. Third, the five foundations of conditional expectation, said explicitly. Fourth, after every part, think-aloud checks: a question, a pause cue, and then the answer with its reasoning.
+
+Every number in the added examples was computed in a script kept with the course build, or is quoted from the deck, the list or a book with its source. Examples built for this narration are announced as "an illustration, not from the book". Examples from the course list are announced with their question number.
+
+Mathematics is spoken in words. A sigma-algebra is said as sigma-algebra. A calligraphic letter is said as script, so script G is the sub-sigma-algebra that stands for the information you hold, and script F is the full sigma-algebra of the probability space. The conditional expectation of X given script G is the object this whole class is about. When a formula is long, you hear it once in full and then once more in plain words. The indicator of a set A is the random variable equal to 1 on A and 0 off A.
+
+The narration has twelve parts. Part zero, what you need: the prerequisites. Part one, motivation. Part two, the measure-theoretic setup: sigma-algebras, the pi-lambda theorem, monotone classes, Carathéodory extension, the integral, the convergence theorems, L p spaces, the projection theorem and Fubini. Part three, uniform integrability and Vitali's theorem, with proof. Part four, the Radon-Nikodym theorem, with von Neumann's proof. Part five, conditional expectation: the definition, uniqueness, two existence proofs, the properties and their proofs, the conditional limit theorems, conditional Jensen, conditional independence, regular conditional distributions, the freezing lemma, Kolmogorov's extension theorem, and the five foundations. Part six, five worked examples, each extended. Part seven, the computations, described as routines and never read as code. Part eight, numerical verification. Part nine, the five pitfalls. Part ten, five in-class exercises. Part eleven, the wrap-up: the lab, the readings, and the next class. After that come the support parts: pitfalls said as error and correction, a spoken formula sheet for active recall, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines.
+
+The same text is also available as six track files: the prerequisites; the motivation and measure-theoretic setup; uniform integrability and Radon-Nikodym; conditional expectation; the worked examples, computation and verification; and the pitfalls, exercises, wrap-up and review. Each track opens with a short reminder of where it sits, so it can be heard on its own.
+
+Each question, whether an in-class exercise or a think-aloud check, is followed by a pause cue. When you hear it, stop the audio and work it out before you listen to the answer.
+
+One scope remark. This course is a sequel to the applied course, which conditioned only on partitions of a finite sample space. Here we condition on an arbitrary sub-sigma-algebra, and nothing is priced. Finance appears only in the last unit of the course, unit 16, on arbitrage.
+
+Part zero: what you need. This part rebuilds, in words, the background the class 01 deck takes for granted. Nothing here is on the slides; it is the floor the slides stand on. If all of it is familiar, skip to part one. If any piece is shaky, the rest of the class will feel like symbol pushing, so it is worth the twenty minutes. There are eight pieces: sets and preimages; countable and uncountable; limits of numbers and of sets; elementary probability and the elementary conditional expectation; random variables, laws and densities; the inequalities you will use without comment; the modes of convergence; and the geometry of inner products, with convex functions and three named distributions at the end.
+
+Zero point one, sets and preimages. Omega is the sample space, the set of all outcomes. An event is a subset of omega. The complement of A, written A c, is everything in omega not in A. De Morgan's laws say that the complement of a union is the intersection of the complements, and the complement of an intersection is the union of the complements; this holds for countable families too. The proper difference B minus A, for A contained in B, is the part of B outside A.
+
+For a map Y from omega into a set E, and a subset B of E, the preimage Y inverse of B is the set of outcomes omega with Y of omega in B. Preimages are the reason measurability works so smoothly: the preimage of a union is the union of the preimages, the preimage of an intersection is the intersection of the preimages, and the preimage of a complement is the complement of the preimage. So if a collection of sets B is closed under complements and countable unions, so is the collection of their preimages. That one fact is why sigma of Y, the collection of preimages, is automatically a sigma-algebra.
+
+An illustration, not from the book. Let omega be the four outcomes 1, 2, 3 and 4, and let Y map 1 and 2 to zero, 3 to one, and 4 to five. The preimage of the set containing only zero is the pair 1 and 2. The preimage of the set zero and one is 1, 2 and 3. The preimage of any set that contains none of the values zero, one and five is empty. Y cannot tell 1 from 2, and every preimage either contains both or neither. That is the information carried by Y.
+
+Zero point two, countable and uncountable. A set is countable if its elements can be listed as a first, a second, a third, and so on. The natural numbers, the integers and the rationals are countable; the rationals can be listed by running through fractions with numerator and denominator adding to 2, then to 3, then to 4, and so on. The real numbers in any interval are not countable. Two consequences are used again and again. A countable union of countable sets is countable. And, once measures appear, a countable union of null sets is null, because measure is countably subadditive: the measure of a countable union is at most the sum of the measures. An uncountable union of null sets can be anything: every single point of the unit interval has Lebesgue measure zero, yet the union of all of them has measure one. This single contrast is behind conditional Jensen, regular conditional distributions, and the modifications of class 03.
+
+Zero point three, limits of numbers and of sets. For a sequence of real numbers a n, the supremum is the least upper bound and the infimum is the greatest lower bound; both always exist in the extended real line. The limsup is the limit, as k grows, of the supremum of a n over n at least k; the liminf is the limit of the infimum over n at least k. The liminf is at most the limsup, and the sequence converges exactly when they are equal and finite. Example: the sequence minus 1, plus 1, minus 1, plus 1 has liminf minus 1 and limsup plus 1, and no limit.
+
+For sets, A n increases to A means A 1 is contained in A 2, which is contained in A 3, and so on, with union A. Continuity from below says that then the measure of A n increases to the measure of A. Continuity from above holds for decreasing sets when the measures are finite. These two continuity facts are the only way a measure "sees" a limit, and they are used in nearly every proof in the deck.
+
+Zero point four, elementary probability and the elementary conditional expectation. On a finite omega with probabilities on each outcome, the conditional probability of A given B, when B has positive probability, is the probability of A intersected with B divided by the probability of B. The elementary conditional expectation of X given B is the expectation of X times the indicator of B, divided by the probability of B: the average of X over B.
+
+An illustration, not from the book: one roll of a fair die, X the face shown. Given the event "odd", the faces 1, 3 and 5 are equally likely, so the conditional expectation is their average, 3. Given "even", it is the average of 2, 4 and 6, which is 4. Now do something the elementary course rarely does: package the two answers into one random variable, equal to 3 when the roll is odd and 4 when it is even. That random variable is the conditional expectation of X given the information "odd or even". Its own expectation is one half of 3 plus one half of 4, which is 3.5, the same as the expectation of X, which is 3.5. Remember this tiny example: it is the whole idea of the class. The rest is about making it work when the conditioning events have probability zero.
+
+Zero point five, random variables, laws and densities. A random variable is a measurable map from omega to the real line; measurability means that the preimage of every Borel set is an event. Its law, or distribution, is the probability measure P X on the real line given by P X of B equals the probability that X is in B. The distribution function F of a is the probability that X is at most a. A density p is a nonnegative function with the probability that X is in B equal to the integral of p over B. For a pair with a joint density, the marginal density of Y is the integral of the joint density over x. When you change variables, from x 1 and x 2 to new coordinates, the joint density picks up the absolute value of the Jacobian determinant of the inverse map. In worked example one of this class the map from x 1 and x 2 to x 1 and the sum s has Jacobian 1, so nothing is picked up.
+
+Zero point six, the inequalities used without comment. Markov's inequality: for nonnegative X and positive a, the probability that X is at least a is at most the expectation of X divided by a. Proof in one line: X is at least a times the indicator that X is at least a; take expectations. An illustration, not from the book: for a unit exponential X, with mean 1, Markov says the probability that X exceeds 3 is at most one third, about 0.333; the true value is e to the minus 3, about 0.0498. Markov is crude but universal. Chebyshev is Markov applied to the squared deviation. Cauchy-Schwarz: the absolute value of the expectation of X Y is at most the square root of the expectation of X squared times the expectation of Y squared. Hölder generalises it to exponents p and q with one over p plus one over q equal to one. And Jensen, unconditional: for a convex function phi, phi of the expectation of X is at most the expectation of phi of X. With phi of x equal to x squared, this says that the square of the mean is at most the mean of the square, which is the statement that the variance is nonnegative.
+
+Zero point seven, modes of convergence. Four of them. Almost sure convergence: X n of omega converges to X of omega for every omega outside a null set. Convergence in probability: for every positive epsilon, the probability that X n and X differ by more than epsilon tends to zero. Convergence in L p: the expectation of the absolute value of X n minus X, to the power p, tends to zero. And convergence in law, which this class does not need. The implications: almost sure implies in probability; L p implies in probability, by Markov; in probability implies almost sure along a subsequence. Nothing else holds in general. Two sequences carry all the counterexamples, and you will meet both in the deck. The first is n times the indicator of the interval from zero to one over n: it converges to zero almost surely but its mean is always 1, so it does not converge in L one. The second is the typewriter: indicators of dyadic intervals sweeping across the unit interval, first the two halves, then the four quarters, then the eight eighths, of widths 0.5, 0.25, 0.125 and so on. Its L one norm is the width, which tends to zero, but every point is hit infinitely often, so it converges nowhere.
+
+Zero point eight, inner products, projections, convex functions and three distributions. In the plane, the orthogonal projection of a vector x onto a line is the point of the line closest to x, and it is characterised by the residual, x minus its projection, being perpendicular to the line. An illustration, not from the book: project the vector 3, 4 onto the horizontal axis. The projection is 3, 0; the residual is 0, 4; their dot product is zero; and the squared length of x, 25, splits as 9 plus 16. That split is Pythagoras, and in part five it becomes the variance decomposition. Least squares in statistics is exactly this: project the data onto the span of the regressors. L two, the space of square-integrable random variables, is a space where this geometry works with the inner product of X and Y equal to the expectation of X Y. A Hilbert space is an inner product space that is complete, meaning every Cauchy sequence converges; completeness is what lets the closest point actually exist.
+
+A convex function is one whose graph lies below every chord; equivalently, above every tangent or supporting line. At every point a finite convex function on the real line has a supporting line, an affine function that touches the graph there and lies below it everywhere. Example: for x squared, the supporting line at q is 2 q x minus q squared.
+
+Finally, three distributions. The exponential with mean 1 has density e to the minus x on the positive half-line, and is memoryless: given that it exceeds t, the excess over t is again exponential with mean 1. The Poisson with mean m puts mass e to the minus m times m to the k over k factorial on each integer k. The binomial with k trials and success probability p has mean k p and variance k p times one minus p. And the standard normal has moment generating function: the expectation of e to the theta X equals e to the theta squared over 2.
+
+Think-aloud checks for part zero.
+
+Check one. Why is the collection of all preimages Y inverse of B, as B runs over the Borel sets, a sigma-algebra, without any extra work? Pause here and think it through before you go on.
+
+Answer, with the reasoning. Because preimages commute with set operations. The whole real line is a Borel set and its preimage is omega. If B is Borel, so is its complement, and the preimage of the complement is the complement of the preimage. If B 1, B 2 and so on are Borel, so is their union, and the preimage of the union is the union of the preimages. So the three defining properties transfer from the Borel sets to the preimages.
+
+Check two. In the die example, what is the expectation of the random variable "3 on odd, 4 on even", and why must it equal 3.5? Pause here and think it through before you go on.
+
+Answer. One half times 3 plus one half times 4 is 3.5. It must match the mean of X because averaging the averages over the two halves, weighted by the probability of each half, re-assembles the total average. In part five this becomes property three, the mean property, and it is the case G equal to omega of the defining property.
+
+Check three. A sequence converges to zero in L one. Must it converge to zero almost surely? Pause here and think it through before you go on.
+
+Answer. No. The typewriter sequence has L one norms equal to the widths of its intervals, which tend to zero, yet at every point it takes the value 1 infinitely often and the value 0 infinitely often, so it converges nowhere. What is true is that some subsequence converges almost surely: take one interval per level whose widths are summable, and Borel-Cantelli finishes the job.
+
+Checklist for part zero. You should be able to say why preimages make sigma of Y a sigma-algebra; why a countable union of null sets is null while an uncountable one need not be; compute an elementary conditional expectation on a partition and package it as a random variable; state Markov, Cauchy-Schwarz and Jensen; list the implications between the modes of convergence with the two standard counterexamples; and describe an orthogonal projection by its perpendicular residual.
+
+Before the parts begin, where this class sits. The previous course, the applied stochastic calculus course, in its unit two, conditioned on partitions of a finite sample space omega. This class conditions on an arbitrary sub-sigma-algebra script G, and builds the measure theory that makes every later limit legitimate. The next class, class 02, is about discrete-time martingales: M n equals the conditional expectation of X given script F n is the prototype, and its convergence is proved there.
+
+The model course is Karatzas, Columbia G4153, lecture 1, titled "conditional expectations and probabilities; least-squares prediction", and CMU 21-880, Geng 2017, section 3.1. The primary text for this unit is Schilling, Measures, Integrals and Martingales, second edition, chapters 3 to 6, 8 to 14, 20, 22 and 27.
+
+The learning goals. By the end of the class you can do six things. One, use the pi-lambda or monotone class argument to extend an identity from a generating class to a whole sigma-algebra. Two, state and prove Vitali's theorem: uniform integrability together with convergence in probability is equivalent to convergence in L one. Three, construct the conditional expectation of X given script G twice, once as an L two projection and once through Radon-Nikodym, and prove uniqueness. Four, prove the conditional dominated convergence theorem and conditional Jensen. Five, compute conditional expectations in the standard cases: Gaussian, symmetric, Poisson and dyadic. Six, verify the defining property of conditional expectation by simulation, and read the result correctly.
+
+Part one: motivation.
+
+Motivation one: conditioning on a null event. Let the pair X, Y have a joint density p of x and y. Elementary probability writes the conditional expectation of X given Y equals y as a ratio: in the numerator, the integral of x times p of x and y, d x; in the denominator, the integral of p of x and y, d x. But the probability that Y equals y is zero for every y. The elementary ratio, the probability of A intersected with the event Y equals y, divided by the probability that Y equals y, is zero over zero.
+
+Three remarks follow. First, the formula is fine as a function of y up to a Lebesgue-null set of y values, and only as such. Second, if you change the density p on a null set of y values, the so-called conditional expectation given Y equals y changes at those y, with no effect whatsoever on any probability. Third, we therefore need a definition that never mentions the probability that Y equals y.
+
+The key idea: condition on the information, sigma of Y, and not on the event Y equals y. The object, the conditional expectation of X given sigma of Y, is a random variable, defined only up to almost sure equality.
+
+Motivation two: best prediction under information. You observe script G, a sigma-algebra that encodes what you know. Which script G measurable random variable Z minimises the mean squared error, the expectation of X minus Z, squared?
+
+The set L two of script G, meaning all square-integrable Z that are script G measurable, is a closed subspace of the Hilbert space L two of script F. The minimiser is the orthogonal projection of X onto that subspace. It is characterised by orthogonality: X minus Z is orthogonal to L two of script G, which means the expectation of X minus Z, times W, is zero for every bounded script G measurable W.
+
+Now take W to be the indicator of a set G in script G. You get: the expectation of X times the indicator of G equals the expectation of Z times the indicator of G, for every G in script G. That is the defining property of conditional expectation.
+
+Key idea: least-squares prediction, in the words of Karatzas G4153 lecture 1, and conditional expectation are the same object on L two. The rest of the class extends it to L one.
+
+A deeper look at motivation two, with numbers. An illustration, not from the book. Take omega to be three equally likely outcomes, 1, 2 and 3, let X be the outcome itself, and let script G be the information "is the outcome 3 or not", the sigma-algebra whose atoms are the pair 1 and 2, and the single outcome 3. A script G measurable guess must take one value on the pair and one value on 3. The projection takes the averages: 1.5 on the pair, and 3 on the outcome 3. The residual, X minus the guess, is minus 0.5, plus 0.5 and 0. Its mean over the pair is zero, and its value on 3 is zero, so it is orthogonal to both indicators: that is the defining property. Its mean square error is the average of 0.25, 0.25 and 0, which is one sixth, about 0.167. Any other script G measurable guess does worse: the guess 1 on the pair and 3 on the outcome 3 has squared errors 0, 1 and 0, an average of one third, about 0.333. The best guess on each atom is the atom average, because the mean minimises the squared distance to a set of numbers. That is the whole content of "least-squares prediction" on a partition.
+
+Motivation three: why stochastic calculus needs all of this. Five reasons. One, a martingale is M t equals the conditional expectation of M capital T given script F t: the whole subject is conditional expectation indexed by time. Two, stochastic integrals are L two limits, in class 07, so we need completeness of L two and the projection theorem. Three, optional stopping needs uniform integrability, in classes 02 and 03, and Vitali's theorem is the engine. Four, Girsanov's theorem, in unit 09, is a Radon-Nikodym density process: Z t equals the conditional expectation of d Q over d P given script F t. Five, Brownian motion is built as a measure on R to the power zero to infinity, the space of all paths, or on the continuous functions C of zero to infinity, in class 04: that needs Kolmogorov's extension theorem, and pi-lambda for uniqueness.
+
+Key idea: every tool in this class is used, by name, in at least one later proof.
+
+Think-aloud checks for part one.
+
+Check one. The formula "the integral of x times p of x and y over the integral of p of x and y" is perfectly computable. So what exactly is wrong with it? Pause here and think it through before you go on.
+
+Answer, with the reasoning. Nothing is wrong with it as a function of y modulo null sets; what is wrong is reading it at one fixed y as if that value were determined. A density is itself defined only up to a null set, so its value on the line Y equals y can be changed without changing any probability, and with it the ratio. The ratio becomes meaningful once it is read as a random variable h of Y, defined almost surely, and that is exactly the conditional expectation given sigma of Y.
+
+Check two. Why does least-squares prediction force the defining property only for indicators of sets in script G, and not for arbitrary sets? Pause here and think it through before you go on.
+
+Answer. The first-order condition of the minimisation says the residual is orthogonal to every admissible direction, and the admissible directions are the script G measurable variables. The indicator of G is script G measurable exactly when G is in script G. An indicator of a set outside script G is not an admissible guess, so nothing forces the residual to be orthogonal to it; indeed, the residual is typically correlated with information you do not have.
+
+Check three. Which later classes use, by name, the tools of this class? Pause here and think it through before you go on.
+
+Answer. Class 02 uses conditional expectation for martingales, Vitali for closure and convergence in L one, and conditional Jensen for submartingales. Classes 02 and 03 use uniform integrability for optional stopping. Class 03 uses uniform integrability again for the class D condition of Doob-Meyer and the a.s. issue for modifications. Class 04 uses Kolmogorov extension and pi-lambda to build Brownian motion. Class 07 uses completeness of L two and the projection theorem for the stochastic integral. Unit 09 uses the Radon-Nikodym density process for Girsanov.
+
+Checklist for part one. You should be able to say why the elementary formula for conditioning on Y equals y is zero over zero; why conditioning must be on a sigma-algebra; and why the L two projection onto the script G measurable variables gives exactly the defining property of conditional expectation.
+
+Part two: the measure-theoretic setup.
+
+Two point one, sigma-algebras and generated sigma-algebras. Definition. A collection script F of subsets of omega is a sigma-algebra if three things hold: omega belongs to script F; if A belongs to script F then its complement A c belongs to script F; and if A 1, A 2, and so on, is a sequence in script F, then their countable union belongs to script F.
+
+For any collection script C of subsets of omega, the generated sigma-algebra, sigma of script C, is the intersection of all sigma-algebras script F that contain script C. It is the smallest sigma-algebra containing script C.
+
+For a map Y from omega into a measurable space E with sigma-algebra script E, the sigma-algebra generated by Y, sigma of Y, is the collection of preimages Y inverse of B, for B in script E.
+
+The Doob-Dynkin lemma. A real random variable Z is sigma of Y measurable if and only if Z equals h of Y for some measurable function h from E to the real line. In words: anything you can compute from the information in Y is a function of Y.
+
+The Borel sigma-algebra of the real line is the sigma-algebra generated by the open sets, and it equals the sigma-algebra generated by the half-lines from minus infinity to a, closed at a, for a real.
+
+Pitfall on this slide: sigma of script C is not obtained by adding countable unions and complements once. The transfinite description exists but is useless in practice. Work with the pi-lambda theorem instead.
+
+A deeper look at generated sigma-algebras and at Doob-Dynkin. An illustration, not from the book. Take omega equal to the four outcomes 1, 2, 3 and 4. First, generate from one set: the collection containing only the pair 1 and 2. The smallest sigma-algebra containing it must contain its complement, the pair 3 and 4, and omega and the empty set. Those four sets are already closed under complements and unions, so sigma of that collection has exactly four members. Its atoms, the smallest nonempty members, are the two pairs.
+
+Second, generate from a map: the Y of part zero, which sends 1 and 2 to zero, 3 to one, and 4 to five. The preimages are unions of the three atoms: the pair 1 and 2, the singleton 3, and the singleton 4. Three atoms give 2 to the power 3, which is 8, sets in sigma of Y. Now Doob-Dynkin in miniature. A variable Z is sigma of Y measurable exactly when it is constant on each atom, that is, Z of 1 equals Z of 2. Such a Z is a function of Y: define h of zero as the common value of Z on 1 and 2, h of one as Z of 3, and h of five as Z of 4; then Z equals h of Y. A variable with Z of 1 different from Z of 2 is not a function of Y, because Y cannot tell 1 from 2. Doob-Dynkin is this observation extended to infinitely many atoms, and in general to sigma-algebras that have no atoms at all.
+
+Why the general proof cannot simply list atoms. On the real line with the Borel sets, every single point is a Borel set, so the "atoms" of the Borel sigma-algebra are points, but a general sub-sigma-algebra may have no atoms of positive probability at all. The proof of Doob-Dynkin therefore goes through indicators, simple functions and limits, and that is why the generating-class arguments of this part, pi-lambda and the monotone class theorem, matter.
+
+Where it is used later. Every time a later class writes "the conditional expectation of X given Y equals h of Y", it is Doob-Dynkin. In class 05 the Markov property is written as the conditional expectation of a function of the future, given the past, equal to a function of the present position; that function is the h of Doob-Dynkin.
+
+Two point two, information as a partition, the finite case. Suppose script G is generated by a partition G 1 up to G m of omega, with each G i of positive probability. Then the conditional expectation of X given script G is the sum over i from 1 to m of: the expectation of X times the indicator of G i, divided by the probability of G i, times the indicator of G i.
+
+Two readings of that formula. It is constant on each atom, and the constant is the average of X over the atom. And a finer partition means more information, which means a less smooth estimate. References: Schilling, Measures, Integrals and Martingales, problem 27.4, and Resnick, section 10.17, exercise 10, for atoms.
+
+The picture on the slide: a rectangle omega cut into four atoms, G 1 and G 2 on top, G 3 and G 4 below, so script G has four atoms. Next to it, a coarser sigma-algebra script H, contained in script G, with two atoms: H 1 is G 1 union G 2, and H 2 is G 3 union G 4. Coarsening merges atoms.
+
+A deeper look at the partition formula, with the die. An illustration, not from the book. One roll of a fair die, X the face. Let script G be generated by the three-block partition: 1 and 2; 3 and 4; 5 and 6. The partition formula gives the block averages: 1.5 on the first block, 3.5 on the second, 5.5 on the third. Now coarsen, as in the picture, by merging the first two blocks: script H has atoms 1 to 4, and 5 and 6. Directly, the conditional expectation given script H is 2.5 on the first atom and 5.5 on the second. Through the finer one: average the script G answer over the merged atom, one half of 1.5 plus one half of 3.5, which is 2.5. The two agree. That is the tower property, before it is stated: conditioning first on more information and then on less gives the same answer as conditioning on less directly. Each step of coarsening averages the previous answer.
+
+The second reading of the slide, "a finer partition means a less smooth estimate", is visible here too. With no information, the trivial sigma-algebra, the estimate is the constant 3.5. With script H it takes two values, 2.5 and 5.5. With script G it takes three. With full information it is X itself, with six values. More information makes the estimate track X more closely, and at the same time it becomes rougher, because it is allowed to jump wherever the information distinguishes outcomes.
+
+What if an atom has probability zero? The partition formula divides by the probability of the atom, so it breaks. On a finite space you simply drop such atoms, because what happens on a null set is irrelevant. On a continuum, every set of the form "Y equals y" may be null, and dropping all of them drops everything. That is precisely the problem of motivation one, and it is why the general definition replaces division by the integral identity of the defining property.
+
+Two point three, pi-systems and lambda-systems. Definitions. A collection script P is a pi-system if A and B in script P imply that A intersected with B is in script P. A collection script L is a lambda-system, also called a Dynkin system, if three things hold: omega is in script L; if A and B are in script L with A contained in B, then the proper difference B minus A is in script L; and if A n is an increasing sequence in script L with union A, then A is in script L.
+
+Le Gall calls a lambda-system a monotone class, in his appendix A1, with conditions one, two and three.
+
+Lemma: a lambda-system that is also a pi-system is a sigma-algebra. Proof in three steps. Complements: A complement equals omega minus A, a proper difference. Finite unions: A union B equals the complement of the intersection of A complement and B complement, and intersections are allowed in a pi-system. Countable unions: the finite unions of A 1 up to A n increase to the countable union, and increasing limits are allowed. End of proof.
+
+Two point four, the pi-lambda theorem, also called the monotone class lemma. Theorem, due to Dynkin, in Le Gall appendix A1. If script P is a pi-system and script L is a lambda-system containing script P, then sigma of script P is contained in script L. Equivalently, lambda of script P equals sigma of script P, where lambda of script P is the smallest lambda-system containing script P.
+
+Plan of proof. By the lemma it suffices to show that lambda of script P is stable under intersections. This is done in two passes, using an auxiliary class. For a set A, let script M A be the collection of all B in lambda of script P such that A intersected with B is also in lambda of script P.
+
+Proof, pass one. Step one: for any A in lambda of script P, script M A is a lambda-system. Check the three conditions. Omega is in script M A, because A intersected with omega is A. If B is contained in B prime, both in script M A, then A intersected with B prime minus B equals A intersected with B prime, minus A intersected with B: a proper difference of members of lambda of script P, so it belongs to lambda of script P. And if B n increases to B, then A intersected with B n increases to A intersected with B, so the limit is in lambda of script P.
+
+Step two: fix A in script P. Since script P is a pi-system, every member of script P intersected with A is again in script P, so script P is contained in script M A. Script M A is a lambda-system, so lambda of script P is contained in script M A. In words: if A is in script P and B is in lambda of script P, then A intersected with B is in lambda of script P. This is not yet closure under intersections, because one of the two sets is still required to be in script P.
+
+Proof, pass two. Step three: now fix B in lambda of script P. Step two says every A in script P satisfies: A intersected with B is in lambda of script P. That means script P is contained in script M B. Step four: script M B is a lambda-system by step one, so lambda of script P is contained in script M B. That is: if A and B are both in lambda of script P, then A intersected with B is in lambda of script P. Step five: by the lemma, lambda of script P is a sigma-algebra containing script P, so sigma of script P is contained in lambda of script P, which is contained in script L. End of proof.
+
+Key idea: the good sets technique. To prove a property for all of sigma of script P, show that the good sets form a lambda-system and contain a generating pi-system.
+
+A deeper look at the pi-lambda theorem: why the pi-system hypothesis is not decoration. This example is question 2 of the course's own exercise list L 01, an exercise the list marks as original. Take omega equal to 1, 2, 3 and 4, with all subsets as events, and the generating class made of two sets: the pair 1 and 2, and the pair 1 and 3. This class is not a pi-system, because the intersection of the two pairs, the singleton 1, is not in it.
+
+Step one: the class generates all subsets. The singleton 1 is the intersection of the two pairs. The singleton 2 is the pair 1 and 2 minus the singleton 1. The singleton 3 is the pair 1 and 3 minus the singleton 1. The singleton 4 is the complement of the union of the two pairs. All singletons are in the generated sigma-algebra, so every subset is.
+
+Step two: two probabilities that agree on the class and nowhere near everywhere. Let P be uniform, one quarter on each outcome. Let Q put one half on 1 and one half on 4, nothing on 2 and 3. Then P of the pair 1 and 2 is one half, and Q of it is also one half. P of the pair 1 and 3 is one half, and Q of it is one half. But P of the singleton 1 is one quarter, while Q of it is one half. The measures agree on a generating class and still differ.
+
+Step three: where the proof of uniqueness breaks. The good sets, those where P and Q agree, still form a lambda-system, and it contains the generating class. What fails is the pass from the class to the lambda-system it generates being closed under intersections; that pass needed the generating class itself to be closed under intersections. Without it, the lambda-system generated can be strictly smaller than the sigma-algebra generated. The list solution says it in one line: the proof breaks exactly at the missing intersection.
+
+Discussion. Why each hypothesis. Closure under intersections of script P is what starts the two-pass argument: in pass one, step two, "A in script P and C in script P imply A intersected with C in script P" is what puts script P inside script M A. The lambda-system's closure under proper differences replaces closure under complements and unions, which you cannot check directly for "good sets" of measures, because the measure of a union is not determined by the measures of the pieces unless the pieces are disjoint. Proper differences and increasing unions are exactly the operations that a finite measure respects: the measure of B minus A is the measure of B minus the measure of A, and continuity from below handles increasing unions. That is why lambda-systems, and not sigma-algebras, are the right home for good sets.
+
+The intuition. A sigma-algebra is hard to check because its members can be built by arbitrarily long chains of operations. A lambda-system is easy to check because its operations are the ones measures and expectations respect. The theorem says: if your starting class is closed under intersections, the cheap closure equals the expensive one.
+
+A common confusion. People sometimes think "two measures agree on a generating class, so they agree everywhere". The example above shows that this is false without the pi-system property. The correct statement needs agreement on a pi-system that generates, and, for measures that are not finite, an extra sigma-finiteness condition.
+
+What if we change the measures to infinite ones? Take Lebesgue measure and twice Lebesgue measure on the real line. On the pi-system of half-lines from minus infinity to a, both give infinity, so they agree there, but they differ on the unit interval. The subtraction in the lambda-system step, the measure of B minus the measure of A, is meaningless when both are infinite. This is why the uniqueness statement in the deck is for probability measures, and why Carathéodory's uniqueness needs sigma-finiteness.
+
+Where it is used later. In class 04, the law of Brownian motion on path space is pinned down by its finite-dimensional distributions, because cylinder sets form a pi-system; that is part c of the same list question. In class 05, the strong Markov property is first proved for indicator functions of a pi-system and then extended. In this class it gives the independence property of conditional expectation and the freezing lemma.
+
+Two point five, corollaries used constantly. Uniqueness of measures: if two probability measures agree on a pi-system script P, they agree on sigma of script P. Proof: the collection of sets A with mu of A equal to nu of A is a lambda-system. Differences: mu of B minus A equals mu of B minus mu of A, and the same for nu. Limits: continuity from below. Then apply pi-lambda.
+
+Three consequences. A law on the real line is fixed by its distribution function, because the half-lines from minus infinity to a form a pi-system. The law of a process on R to the power zero to infinity is fixed by its finite-dimensional distributions, because cylinder sets form a pi-system; this is used in class 04. And independence, Le Gall appendix A1, consequence two: the sigma-algebra generated by a family X i, i in an index set I, is independent of script G as soon as every finite vector X i 1 up to X i p is independent of script G.
+
+Two point six, the functional monotone class theorem. Theorem. Let script H be a vector space of bounded real functions on omega that contains the constant 1 and is closed under bounded increasing limits: if f n is nonnegative and increases to a bounded f, then f is in script H. If the indicator of A is in script H for every A in a pi-system script P, then script H contains every bounded sigma of script P measurable function.
+
+Proof in three steps. One: the collection of sets A whose indicator is in script H is a lambda-system containing script P, so by pi-lambda it contains sigma of script P. Two: by linearity, all simple sigma of script P measurable functions are in script H. Three: a bounded measurable nonnegative f is an increasing limit of simple functions; the standard choice is f n equals the minimum of n and 2 to the minus n times the integer part of 2 to the n times f. A general f is f plus minus f minus. End of proof.
+
+The typical use, Le Gall appendix A1, consequence three: to prove that the conditional expectation of Z given the whole family X i, i in I, equals the conditional expectation of Z given a single X i zero, it is enough to check it with finitely many X i.
+
+Two point seven, Carathéodory extension. Theorem, Carathéodory, Schilling chapter 6. Let script A be a ring, or a semiring, and mu a map from script A to zero to infinity that is a pre-measure, meaning sigma-additive on script A. Then mu extends to a measure on sigma of script A. If mu is sigma-finite on script A, the extension is unique.
+
+Three remarks. The construction uses the outer measure: mu star of a set E is the infimum, over all countable covers of E by sets A n in script A, of the sum of mu of A n. The Carathéodory-measurable sets form a sigma-algebra on which mu star is a measure. Uniqueness is the pi-lambda corollary, since a semiring is a pi-system. And Lebesgue measure comes from mu of the half-open interval from a to b equal to b minus a.
+
+The hard part in applications is always sigma-additivity on script A, usually proved by a compactness argument, as in Kolmogorov's extension theorem later in this class.
+
+A deeper look at outer measure: the rationals have Lebesgue measure zero. An illustration, not from the book. List the rationals in the unit interval as q 1, q 2, q 3, and so on, which is possible because they are countable. Fix a small epsilon. Cover q k by an interval of length epsilon times 2 to the minus k. The total length of the cover is epsilon times the sum of 2 to the minus k over k at least 1, which is epsilon. So the outer measure of the rationals is at most epsilon for every epsilon, hence zero. Every countable set is Lebesgue-null by the same argument. The rationals are dense, they are everywhere, and they carry no length.
+
+Discussion. Why the pre-measure must be sigma-additive on the ring, and not just finitely additive. Carathéodory's extension is a measure, which is countably additive, and it agrees with mu on the ring. If mu were only finitely additive on the ring, the extension would force a countable additivity that mu itself violates on some sequence of ring sets, a contradiction. The classical example lives on the natural numbers: a finitely additive "density" that gives each finite set mass zero and the whole set mass one cannot be countably additive, since the whole set is a countable union of singletons.
+
+What breaks without sigma-finiteness. Uniqueness. Take the ring of finite unions of half-open intervals of rationals and the set function that is infinite on every nonempty set. Both counting measure on the rationals and twice counting measure extend it, and they differ. With sigma-finiteness, the pi-lambda argument runs on pieces of finite measure, and the extension is unique.
+
+Where it is used later. Class 04 builds Wiener measure by exactly this route: the finite-dimensional Gaussian laws define a set function on cylinder sets, and Kolmogorov's extension theorem supplies sigma-additivity by compactness. Unit 14 builds Poisson random measures the same way.
+
+Two point eight, the integral in three steps. Step one, simple functions: if f is the sum over i from 1 to m of a i times the indicator of A i, with a i nonnegative, its integral with respect to mu is the sum of a i times mu of A i, and this does not depend on the representation. Step two, positive functions: the integral of f is the supremum of the integrals of simple s with s between zero and f, a value in zero to infinity. Step three, integrable functions: write f as f plus minus f minus with the integral of the absolute value of f finite, and define the integral of f as the integral of f plus minus the integral of f minus.
+
+Expectation is the integral over omega of X with respect to P. The transformation formula: the expectation of h of X is the integral over E of h with respect to the law P X, where P X is P composed with X inverse. Schilling chapters 9 and 10 build exactly this; Resnick chapter 5 does it for probability spaces.
+
+A deeper look at the integral: approximating from below. An illustration, not from the book. Take the uniform probability on the unit interval and f of u equal to u. The standard simple approximation at level n is s n equal to 2 to the minus n times the integer part of 2 to the n times u: a staircase that sits on the dyadic grid, with value k times 2 to the minus n on the k-th cell. Its integral is the sum over k from zero to 2 to the n minus one, of k times 2 to the minus n, times the cell length 2 to the minus n. That sum is 2 to the n minus 1, over 2 to the n plus 1. At n equal to 1 it is 0.25; at n equal to 2, 0.375; at n equal to 3, 0.4375; at n equal to 10, about 0.4995. The staircases increase with n and the integrals increase to one half, which is the integral of u. This is the definition of the integral of a positive function as a supremum over simple functions below it, and the monotone convergence theorem says the supremum is reached along any increasing sequence of simple functions, not just along this one.
+
+Discussion. Why step two takes a supremum from below rather than also an infimum from above. Simple functions above an unbounded f can have infinite integral, and the definition must handle unbounded f with finite integral, like one over the square root of u. From below, every simple function is bounded and has a finite integral, so the supremum is always well defined in zero to infinity.
+
+Why step three insists on the integral of the absolute value being finite. Otherwise the integral of f plus and of f minus may both be infinite, and their difference is undefined. On the real line with Lebesgue measure, the function sine of x over x has an improper Riemann integral, but its positive and negative parts both have infinite integral, so it is not Lebesgue integrable. Probability works with absolute integrability throughout, and conditional expectation will be defined only for integrable X, or for nonnegative X with values in zero to infinity.
+
+Two point nine, the monotone convergence theorem. Theorem: if f n is nonnegative and increases pointwise to f, then the integral of f n increases to the integral of f.
+
+Proof. Monotonicity of the integral gives the limit of the integrals of f n at most the integral of f. For the converse, fix a simple function s with zero at most s at most f, and a constant c strictly between zero and one. Let E n be the set where f n is at least c times s. Four steps.
+
+One: E n increases to omega. If s of omega is positive, then c times s of omega is strictly less than f of omega, so eventually f n of omega is at least c times s of omega. If s of omega is zero, omega is in E n for every n.
+
+Two: the integral of f n is at least the integral of f n times the indicator of E n, which is at least c times the integral of s times the indicator of E n, which equals c times the sum over i of a i times mu of A i intersected with E n.
+
+Three: by continuity from below, mu of A i intersected with E n increases to mu of A i, so the limit of the integrals of f n is at least c times the integral of s.
+
+Four: let c increase to one, then take the supremum over s. End of proof.
+
+Two point ten, Fatou and dominated convergence. Fatou's lemma: for nonnegative f n, the integral of the liminf of f n is at most the liminf of the integrals of f n. Proof: let g k be the infimum of f n over n at least k. Then g k increases to the liminf of f n, and the integral of g k is at most the infimum over n at least k of the integrals of f n. Apply monotone convergence.
+
+Dominated convergence: if f n converges to f almost everywhere and the absolute value of f n is at most g, with g in L one, then the integral of the absolute value of f n minus f tends to zero. Proof: the function 2 g minus the absolute value of f n minus f is nonnegative. Fatou gives: the integral of 2 g is at most the integral of 2 g minus the limsup of the integral of the absolute value of f n minus f. Since the integral of 2 g is finite, the limsup is at most zero.
+
+Note this proof structure, Fatou applied to g plus or minus f n. It is reused for the conditional versions later in this class.
+
+A deeper look at the three convergence theorems, each with the example that shows its hypothesis is needed.
+
+Monotone convergence needs nonnegativity, or at least a lower bound by an integrable function. An illustration, not from the book. On the real line with Lebesgue measure, let f n be minus the indicator of the half-line from n to infinity. The sequence increases to zero, since each point eventually leaves the half-line, but every f n has integral minus infinity. The limit of the integrals is minus infinity and the integral of the limit is zero. On a probability space the same phenomenon appears with unbounded negative parts.
+
+Fatou's inequality can be strict. The standard sequence n times the indicator of zero to one over n, on the unit interval, is nonnegative. Its liminf is zero at every point, so the integral of the liminf is zero, while every integral is one, so the liminf of the integrals is one. Zero is less than one: Fatou holds, strictly. The missing mass has escaped to a shrinking set.
+
+Dominated convergence needs one integrable function above the whole sequence. For the same sequence, the smallest possible dominating function is the supremum over n of n times the indicator of zero to one over n. On the interval from one over n plus one to one over n, it equals n, so its integral is the sum over n of n times the length one over n minus one over n plus one, which is the sum of one over n plus one. That is the harmonic series without its first term: its partial sums, computed, are about 2.02 up to n equal to 10, about 4.20 up to 100, and about 6.49 up to 1000, growing like the logarithm, without bound. So no integrable dominating function exists, and indeed the conclusion of dominated convergence fails.
+
+The intuition. Monotone convergence: mass can only be added, so nothing escapes. Fatou: mass can escape in the limit, but cannot appear from nowhere. Dominated convergence: one integrable envelope holds all the mass in place. Part three replaces the envelope by uniform integrability, which is weaker and exactly sufficient.
+
+Two point eleven, L p spaces. L p of omega, script F, P is the set of equivalence classes of almost surely equal X with finite norm, where the L p norm of X is the expectation of the absolute value of X to the power p, all to the power one over p, for p between 1 and infinity. The L infinity norm is the essential supremum of the absolute value of X.
+
+Five facts. Hölder: the expectation of the absolute value of X Y is at most the L p norm of X times the L q norm of Y, where one over p plus one over q is one. Minkowski: the L p norm of X plus Y is at most the L p norm of X plus the L p norm of Y. Riesz-Fischer: L p is complete, and every L p convergent sequence has an almost surely convergent subsequence. On a probability space, L q is contained in L p when p is at most q, by Jensen, or Lyapunov. And L two is a Hilbert space with inner product: X with Y equals the expectation of X Y.
+
+Pitfall: an element of L p is an equivalence class. A statement such as "the conditional expectation of X given script G is script G measurable" means: the class has a script G measurable representative.
+
+A deeper look at L p on a probability space. This example is the V of in-class exercise four of the deck. On the unit interval with Lebesgue measure, let V of omega be omega to the minus one half. Its mean is the integral from zero to one of omega to the minus one half, which is 2, so V is in L one. Its moment of order 1.5 is the integral of omega to the minus three quarters, which is one over one minus three quarters, that is 4, so V is in L 1.5. Its second moment is the integral of one over omega, which is infinite, so V is not in L two. On a probability space the L p spaces shrink as p grows: L two is inside L 1.5, which is inside L one, and V separates them. On the whole real line with Lebesgue measure the inclusion fails in the other direction too: the function one over x, restricted to x at least one, has infinite integral, while its square has integral 1, so it is in L two but not in L one. Finite total mass is what orders the L p spaces.
+
+Why the equivalence-class point matters in practice. Two random variables that differ on a null set are the same element of L p, and no expectation can tell them apart. So when the deck says "the conditional expectation is script G measurable", it means some representative is; another representative may differ on a null set that is not in script G. This is harmless when script G contains all null sets, and it is the reason for the "usual conditions" of class 03, where the filtration is completed by the null sets.
+
+Two point twelve, the projection theorem in L two. Theorem: let K be a closed subspace of a Hilbert space H. For each x in H there is a unique element, pi K of x, in K, with the norm of x minus pi K of x equal to the infimum over k in K of the norm of x minus k. It is characterised by orthogonality: x minus pi K of x is orthogonal to K.
+
+Proof idea. Take a minimising sequence k n. The parallelogram law says: the squared norm of k n minus k m equals 2 times the squared norm of x minus k n, plus 2 times the squared norm of x minus k m, minus 4 times the squared norm of x minus the midpoint, one half of k n plus k m. The midpoint is in K, so its distance to x is at least the infimum, and the right side tends to zero: the sequence is Cauchy. Completeness of H and closedness of K give the limit in K. Orthogonality: expand the squared norm of x minus pi K of x minus t times k, which must be at least the squared norm of x minus pi K of x for every real t and every k in K; the linear term in t must vanish.
+
+The picture: a plane labelled L two of script G; a vector X sticking out of it; its foot in the plane, labelled the conditional expectation of X given script G; and the dashed residual, X minus the conditional expectation, at a right angle to the plane. The residual is orthogonal to every script G measurable L two variable.
+
+A deeper look at the projection theorem, back on the three-point example. An illustration, not from the book. With X equal to the outcome on three equally likely outcomes and script G with atoms "1 or 2" and "3", the projection Z takes values 1.5, 1.5 and 3, and the residual R takes values minus 0.5, 0.5 and 0. Pythagoras, computed: the expectation of X squared is the average of 1, 4 and 9, which is 14 over 3, about 4.667. The expectation of Z squared is the average of 2.25, 2.25 and 9, which is 4.5. The expectation of R squared is one sixth, about 0.167. And 4.5 plus one sixth is 14 over 3. The squared length of X splits into the squared length of its projection plus the squared length of the residual.
+
+Discussion: why closedness of the subspace is needed. In a non-closed subspace the infimum of the distance may not be attained. A standard picture: in L two of the unit interval, the continuous functions form a dense subspace that is not closed, and the indicator of the left half of the interval is at distance zero from it but not in it, so "the closest continuous function" does not exist. For conditional expectation the subspace L two of script G is closed, because an L two limit of script G measurable variables has a script G measurable representative, by the almost surely convergent subsequence of Riesz-Fischer. That is step one of existence route one in part five, and self-test question three asks you to say exactly which step fails without it.
+
+Two point thirteen, product measures and Fubini-Tonelli. Theorem, Schilling chapter 14, Resnick 5.9. Let mu and nu be sigma-finite. There is a unique measure mu tensor nu on the product sigma-algebra with mu tensor nu of a rectangle A times B equal to mu of A times nu of B. Tonelli: for f nonnegative and measurable, the map x to the integral of f of x and y against nu d y is measurable, and the integral of f against the product measure equals either iterated integral, d nu then d mu, or d mu then d nu. Fubini: the same for f integrable with respect to the product measure.
+
+Uniqueness holds because rectangles form a pi-system: pi-lambda again. In stochastic calculus, the identity "the expectation of the integral from zero to T of H s squared d s equals the integral from zero to T of the expectation of H s squared d s" needs H to be jointly measurable in s and omega. That is the reason for progressive measurability, in class 03.
+
+A deeper look at Fubini: what goes wrong without integrability. An illustration, not from the book, on the product of two copies of the natural numbers with counting measure, which is sigma-finite. Put a of m and n equal to 1 when n equals m, minus 1 when n equals m plus 1, and zero otherwise. Sum first over n for fixed m: each row contains one plus 1 and one minus 1, so every row sum is zero, and the iterated sum is zero. Sum first over m for fixed n: the first column contains only the plus 1 at m equal to 1, so its sum is 1; every later column contains a plus 1 and a minus 1, so its sum is zero; the iterated sum is 1. Zero is not one. The sum of the absolute values is infinite, so Fubini's hypothesis fails, and the order of summation matters. Tonelli would have applied to the absolute values, and would have told you that the double sum of absolute values is infinite: always check Tonelli on the absolute value first, then use Fubini.
+
+Where it is used later. In class 07 the Itô isometry and the construction of the stochastic integral move expectations inside time integrals constantly; each move is Tonelli or Fubini on the product of the time interval and omega, which needs the integrand to be jointly measurable, that is, progressively measurable as defined in class 03.
+
+Checklist for part two. You should be able to prove the lemma that a pi-system lambda-system is a sigma-algebra; prove the pi-lambda theorem in its two passes; derive uniqueness of measures from it; state and prove the functional monotone class theorem; state Carathéodory and say where pi-lambda enters; prove monotone convergence with the c times s trick; derive Fatou and dominated convergence; state Hölder, Minkowski and Riesz-Fischer; prove the projection theorem with the parallelogram law; and say why Fubini needs joint measurability.
+
+Think-aloud checks for part two.
+
+Check one. Two probability measures on the Borel sets of the real line have the same distribution function. Are they equal? Which hypothesis of pi-lambda are you using, and where? Pause here and think it through before you go on.
+
+Answer, with the reasoning. Yes. The half-lines from minus infinity to a form a pi-system, because the intersection of two of them is the one with the smaller endpoint. They generate the Borel sets. The good sets, where the two measures agree, form a lambda-system because both are probability measures, so differences can be subtracted and increasing limits pass by continuity from below. Pi-lambda puts the whole Borel sigma-algebra inside the good sets.
+
+Check two. In the proof of monotone convergence, why multiply s by a constant c strictly less than one instead of using s itself? Pause here and think it through before you go on.
+
+Answer. Because f n may increase to f without ever reaching it. If s equals f at some point, the set where f n is at least s may never contain that point, so the sets E n need not increase to omega. With c times s strictly below f wherever s is positive, every such point is eventually in E n. Letting c tend to one at the end recovers the full integral of s.
+
+Check three. The function equal to 1 on the rationals and 0 elsewhere in the unit interval: what is its Lebesgue integral, and what does that say about the L p equivalence class it belongs to? Pause here and think it through before you go on.
+
+Answer. Zero, because the rationals are a null set, as the covering argument showed. As an element of any L p it is the same class as the zero function. Any statement about it that only uses integrals, including every statement about conditional expectations, cannot distinguish it from zero.
+
+Where we are. Parts three and four of class 01 come next. Part two set up sigma-algebras, the integral and the three classical convergence theorems. Part three asks when a limit can be taken through an expectation without a dominating function, and answers with uniform integrability and Vitali's theorem. Part four builds densities between measures, the Radon-Nikodym theorem, which is the second engine behind conditional expectation.
+
+Part three: uniform integrability.
+
+Three point one, the definition. A family script X of integrable random variables is uniformly integrable, abbreviated U I, if the limit, as c tends to infinity, of the supremum over X in the family of the expectation of the absolute value of X times the indicator that the absolute value of X exceeds c, equals zero. In words: the tail contribution above level c goes to zero uniformly over the family.
+
+Two equivalent conditions, on a probability space, from Schilling theorem 22.9. First: the supremum over the family of the expectation of the absolute value of X is finite, and the family is uniformly absolutely continuous: for every epsilon there is a delta such that, whenever the probability of A is less than delta, the supremum over the family of the expectation of the absolute value of X on A is less than epsilon. Second, de la Vallée-Poussin: there is an increasing function G from zero to infinity into zero to infinity, with G of x over x tending to infinity, such that the supremum over the family of the expectation of G of the absolute value of X is finite.
+
+Two sufficient conditions. Bounded in L p for some p greater than 1 implies U I: take G of x equal to x to the power p. And dominated by a single integrable Y implies U I.
+
+The rule file states the de la Vallée-Poussin function with the letter phi instead of G, and writes the definition with K in place of c; the content is the same.
+
+Three point two, a sequence that is not uniformly integrable. On the unit interval with the Borel sigma-algebra and Lebesgue measure, let X n equal n times the indicator of the open interval from zero to one over n. Three facts. X n tends to zero almost surely, because every omega greater than zero eventually leaves the interval from zero to one over n. The expectation of X n equals one for every n, so X n does not tend to zero in L one. And the expectation of X n on the event that X n exceeds c equals one for every n greater than c, so the supremum over n never drops.
+
+The contrast: Y n equals the square root of n times the indicator of the interval from zero to one over n. Its second moment is one for every n, so it is bounded in L two, hence uniformly integrable, and its mean is n to the minus one half, which tends to zero.
+
+The picture on the slide shows three rectangles, at heights 2, 4 and 10, over the intervals from zero to one half, one quarter and one tenth: area one each. The mass escapes to a shrinking set. That is the signature of non-uniform integrability.
+
+A deeper look at the definition of uniform integrability, with numbers. Compute the uniform integrability functional, the supremum over the family of the tail expectation above c, for the two families of the slide.
+
+For X n equal to n times the indicator of zero to one over n: when n exceeds c, the event that X n exceeds c is the whole interval from zero to one over n, and the tail expectation is n times one over n, which is 1. So the supremum over n is 1 for every c. It never decreases: not uniformly integrable.
+
+For Y n equal to the square root of n times the same indicator: the tail expectation is nonzero only when the square root of n exceeds c, that is, n exceeds c squared, and then it equals the square root of n times one over n, which is one over the square root of n, less than one over c. So the supremum is at most one over c. With c equal to 10, it is at most 0.1. This matches the general bound for a family bounded in L two: on the event that the absolute value of X exceeds c, the absolute value of X is at most X squared over c, so the tail expectation is at most the second moment over c, here 1 over c.
+
+A third family, from in-class exercise four, part b, which is uniformly integrable without any L p bound: X n equal to n over the log of n, times the indicator of zero to one over n. The deck shows directly that the tail expectations are one over the log of n, which tend to zero, slowly: computed, 0.434 at n equal to 10, 0.217 at n equal to 100, 0.145 at n equal to 1000. An illustration, not from the deck, of the de la Vallée-Poussin criterion for the same family: take G of x equal to x times the log of x for x at least 1, which grows faster than x. The expectation of G of X n is one over n times n over log n times the log of n over log n, which simplifies to the log of n over log n, divided by the log of n. Computed, it is about 0.638 at n equal to 10, 0.668 at n equal to 100, 0.720 at n equal to 1000, and 0.810 at n equal to one million; it stays below 1 for all n. A bounded expectation of a superlinear G is exactly the de la Vallée-Poussin condition, so the family is uniformly integrable. Bounded in L p for p greater than 1 is the special case G of x equal to x to the p.
+
+Discussion. Why uniform integrability is the right notion. A single integrable variable has vanishing tails: the expectation of the absolute value of X above c tends to zero, by dominated convergence. A finite family therefore does too. What can fail for an infinite family is uniformity: each member's tail vanishes, but at different speeds, and the slowest member can be pushed further and further out. Uniform integrability asks for one speed for all.
+
+A common confusion: "bounded in L one implies uniformly integrable". False, and the first family is the counterexample: every member has expectation 1, yet the tails never shrink. Bounded in L one controls the total mass; uniform integrability controls where the mass sits.
+
+A second confusion: "uniformly integrable implies dominated". Also false: the third family is uniformly integrable, but its pointwise supremum is roughly one over omega times a logarithmic factor, which is not integrable: the same computation as in part two now produces the sum of one over n times the log of n, which diverges, even more slowly than the harmonic series.
+
+Three point three, Vitali's convergence theorem. Theorem, Vitali, Schilling theorem 22.7, probability version. Let X n and X be integrable. The following are equivalent. Statement a: X n converges to X in L one. Statement b: X n converges to X in probability, and the family X n is uniformly integrable.
+
+Two remarks. Dominated convergence is the special case "dominated implies U I". And this is the criterion behind L one martingale convergence in class 02, closure of martingales, optional stopping for uniformly integrable martingales in classes 02 and 03, and the class D condition of Doob-Meyer in class 03.
+
+Proof of Vitali, a implies b. Convergence in probability: by Markov's inequality, the probability that the absolute value of X n minus X exceeds epsilon is at most the expectation of the absolute value of X n minus X, divided by epsilon, which tends to zero.
+
+Uniform integrability, through criterion one. The supremum of the expectation of the absolute value of X n is finite, because the expectation of the absolute value of X n is at most the expectation of the absolute value of X plus the expectation of the absolute value of X n minus X. For uniform absolute continuity, fix epsilon greater than zero, in three steps. Step one: choose N such that the expectation of the absolute value of X n minus X is less than epsilon over 2 for n greater than N. Step two: the finite family X, X 1, up to X N is uniformly integrable, because each integrable Y satisfies: the expectation of the absolute value of Y on A tends to zero as the probability of A tends to zero, by dominated convergence. Take a delta that works for this finite family with epsilon over 2. Step three: for n greater than N and the probability of A less than delta, the expectation of the absolute value of X n on A is at most the expectation of the absolute value of X on A plus the expectation of the absolute value of X n minus X, which is less than epsilon. Hence the family X n is uniformly integrable. End of the first direction.
+
+Proof of Vitali, b implies a, by truncation. Let phi c of x be x clipped at level c: the maximum of minus c and the minimum of x and c. Then the absolute value of x minus phi c of x is at most the absolute value of x times the indicator that the absolute value of x exceeds c. Four steps.
+
+Step one, split. The expectation of the absolute value of X n minus X is at most the sum of three terms: the expectation of the absolute value of X n minus phi c of X n; plus the expectation of the absolute value of phi c of X n minus phi c of X; plus the expectation of the absolute value of phi c of X minus X.
+
+Step two, the first term. It is at most the supremum over m of the expectation of the absolute value of X m on the event that the absolute value of X m exceeds c. This is small for large c, by uniform integrability.
+
+Step three, the third term. It is at most the expectation of the absolute value of X on the event that the absolute value of X exceeds c, small for large c by dominated convergence.
+
+Step four, the middle term. Phi c is 1-Lipschitz, so phi c of X n converges to phi c of X in probability, and the absolute value of the difference is at most 2 c.
+
+Conclusion. Bounded convergence in probability: if the absolute value of Y n is at most 2 c and Y n tends to zero in probability, then the expectation of the absolute value of Y n is at most epsilon plus 2 c times the probability that the absolute value of Y n exceeds epsilon, which tends to epsilon. Since epsilon is arbitrary, the middle term tends to zero for every fixed c.
+
+Assemble. Given eta greater than zero, choose c so that terms one and three are each less than eta over 3; then choose n large so that term two is less than eta over 3. Then the expectation of the absolute value of X n minus X is less than eta. End of proof.
+
+Key idea: uniform integrability is exactly what stops mass from escaping to infinity along sets of vanishing probability. Convergence in probability controls the bulk; uniform integrability controls the tail.
+
+A deeper look at Vitali's theorem: the hypotheses one at a time.
+
+Hypothesis one, convergence in probability. Without it, uniform integrability alone gives nothing about convergence. An illustration, not from the book: let X n be independent fair signs, plus 1 or minus 1. They are bounded by 1, so the family is uniformly integrable, but X n minus X n plus 1 equals plus or minus 2 with probability one half, so the sequence is not Cauchy in probability and has no limit in L one. Uniform integrability controls the tails; it says nothing about the bulk.
+
+Hypothesis two, uniform integrability. Without it, convergence in probability, even almost sure convergence, does not give L one convergence; the slide's family n times the indicator of zero to one over n is the counterexample.
+
+Hypothesis three, hidden in the setting: a probability space, finite total mass. What if we change that? On the real line with Lebesgue measure, let f n be one over n times the indicator of the interval from zero to n. Then f n is at most one over n everywhere, so it converges to zero uniformly, and its tails above any level c vanish as soon as one over n is below c: this family is uniformly integrable in the probability sense. Yet the integral of f n is 1 for every n, so it does not converge to zero in L one. The mass escaped, not to a tall thin spike, but to spatial infinity, along a long flat plateau. On an infinite measure space Vitali needs an extra tightness condition, item v a of Schilling's theorem 22.9, which says the mass is uniformly concentrated on a set of finite measure. On a probability space that condition is automatic, with the whole space as the set.
+
+Hypothesis four: the limit X is integrable. This is part of the statement. It is in fact automatic under b: along an almost surely convergent subsequence, Fatou gives the expectation of the absolute value of X at most the liminf of the expectations of the absolute value of X n, which is finite because a uniformly integrable family is bounded in L one.
+
+The intuition, said once more. Convergence in probability says: outside a set of small probability, X n is close to X. Uniform integrability says: what happens on sets of small probability cannot carry a non-negligible part of the expectation. Together, nothing is left over. That is the truncation proof: the clipped part is handled by bounded convergence, the tails by uniform integrability.
+
+The five foundations of Vitali's theorem, said explicitly. The problem: when may a limit be taken through an expectation, that is, when does X n converging to X imply the expectation of X n converging to the expectation of X, and even the expectation of the absolute difference converging to zero? The condition: the family is uniformly integrable, and X n converges to X in probability. The assumptions and what each buys: convergence in probability controls the bulk; uniform integrability controls the tails; finite total mass prevents escape to spatial infinity; integrability of each X n makes the expectations meaningful. The formal statement: on a probability space, for integrable X n and X, L one convergence is equivalent to convergence in probability together with uniform integrability. How it is tested numerically: estimate the tail functional, the sample mean of the absolute value of X n on the event that it exceeds c, as a function of c and n, and check whether its supremum over n falls as c grows; part eight shows the warning sign, a sample mean carried by fewer and fewer samples.
+
+Where it is used later. Class 02: a martingale converges in L one if and only if it is uniformly integrable, and then it is closed by its limit. Classes 02 and 03: optional stopping at unbounded stopping times for uniformly integrable martingales. Class 03: the class D condition in Doob-Meyer is uniform integrability of the values at stopping times. Class 06: a local martingale is a true martingale exactly when the right family is uniformly integrable.
+
+Checklist for part three. You should be able to state the definition of uniform integrability and its two equivalent forms; explain why bounded in L p for p greater than one is enough and bounded in L one is not; give the example n times the indicator of zero to one over n; and prove Vitali in both directions, saying where uniform integrability is used and where convergence in probability is used.
+
+Think-aloud checks for part three.
+
+Check one. A family is bounded in L two. Give an explicit c beyond which every tail expectation is below 0.01. Pause here and think it through before you go on.
+
+Answer, with the reasoning. On the event that the absolute value of X exceeds c, the absolute value of X is less than X squared divided by c. So every tail expectation is at most the supremum of the second moments divided by c. If the second moments are bounded by M, any c larger than 100 times M works. For the slide's square-root family, M is 1 and c equal to 100 suffices.
+
+Check two. In the proof of b implies a, where exactly would the argument break for X n equal to n times the indicator of zero to one over n? Pause here and think it through before you go on.
+
+Answer. At step two, the first term. The expectation of the absolute value of X n minus its clipped version equals the tail above c, and for every n greater than c it is 1 minus c over n, close to 1, not small. The middle term still goes to zero, because the clipped variables converge to zero in probability and are bounded. The third term is zero because the limit is zero. So the whole failure sits in the uniform tail control, exactly where uniform integrability is used.
+
+Check three. Is every uniformly integrable family bounded in L one? Pause here and think it through before you go on.
+
+Answer. Yes, on a probability space. Choose c with every tail expectation below 1. Then the expectation of the absolute value of X is at most c, from the part below c, plus 1, from the tail. So every member has L one norm at most c plus 1. This is how criterion one of the slide starts, and why Vitali's limit is integrable.
+
+Part four: the Radon-Nikodym theorem.
+
+Four point one, the statement. Nu is absolutely continuous with respect to mu, written nu much less than mu, if mu of A equal to zero implies nu of A equal to zero. Theorem, Radon-Nikodym, Schilling theorem 20.2, Resnick 10.1. Let mu and nu be sigma-finite, with nu absolutely continuous with respect to mu. There is a measurable nonnegative function f, unique mu almost everywhere, with nu of A equal to the integral over A of f d mu, for all measurable A. We write f equals d nu over d mu.
+
+Two facts. The chain rule, Resnick 10.17 exercise 1 b: d nu over d lambda equals d nu over d mu times d mu over d lambda, almost everywhere. Change of measure, Resnick 10.17 exercise 2 a: the Q expectation of X equals the P expectation of X times d Q over d P, for nonnegative X.
+
+Four point two, the proof via L two, due to von Neumann, part one. Take mu and nu finite; the sigma-finite case follows by gluing on a partition. Four steps.
+
+Step one. Let rho be mu plus nu. The linear functional ell of g, defined as the integral of g d nu, satisfies: the absolute value of ell of g is at most the integral of the absolute value of g d rho, which by Cauchy-Schwarz is at most the square root of rho of omega times the L two of rho norm of g. So ell is a bounded linear functional on L two of rho.
+
+Step two. By Riesz representation in L two of rho, there is h in L two of rho with the integral of g d nu equal to the integral of g times h d rho, for all g in L two of rho. Call this identity star.
+
+Step three. Put g equal to the indicator of A: nu of A equals the integral over A of h d rho, and this lies between zero and rho of A. So h is between zero and one, rho almost everywhere.
+
+Step four. Rewrite star using rho equals mu plus nu: the integral of g times one minus h, d nu, equals the integral of g times h, d mu.
+
+Part two of the proof. Step five. On the set B where h equals one, put g equal to the indicator of B: mu of B equals the integral over B of h d mu, which equals the integral over B of one minus h d nu, which is zero. By absolute continuity, nu of B is zero too.
+
+Step six. For measurable A, put g equal to the indicator of A times the finite geometric sum 1 plus h plus up to h to the n. The identity becomes: the integral over A of one minus h to the n plus one, d nu, equals the integral over A of h times 1 plus h plus up to h to the n, d mu.
+
+Step seven. Let n tend to infinity. On the left, h to the n plus one tends to the indicator of B, and nu of B is zero, so dominated convergence gives nu of A. On the right, monotone convergence gives the integral over A of f d mu, with f equal to h over one minus h off B, and f equal to zero on B.
+
+Step eight, uniqueness. If the integrals of f and f prime over A agree for all A, take A to be the set where f exceeds f prime, with truncation if needed, to get f at most f prime almost everywhere, and symmetrically. End of proof.
+
+Key idea: Hilbert-space geometry, through Riesz, does the existence; monotone and dominated convergence do the clean-up. The same two ingredients build the conditional expectation.
+
+A deeper look at Radon-Nikodym, with von Neumann's proof run on three points. An illustration, not from the book. Let omega have three points. Let mu put masses one half, one quarter and one quarter on them, and let nu put masses one quarter, one quarter and one half. Both are probabilities, and nu is absolutely continuous with respect to mu, since mu charges every point.
+
+The direct answer. On a finite space the density is the ratio of masses: f equals nu over mu, which is 0.5, 1 and 2 at the three points. Check on the set of the second and third points: the integral of f with respect to mu is 1 times one quarter plus 2 times one quarter, which is 0.75, and nu of that set is one quarter plus one half, also 0.75.
+
+Von Neumann's route on the same example. Step one: rho equals mu plus nu has masses 0.75, 0.5 and 0.75. Step two: the Riesz representative h is the density of nu with respect to rho, the ratio nu over rho, which is one third, one half and two thirds. Step three: h lies between zero and one, as promised. Step five: h never equals one, so the bad set B is empty. Step seven: f equals h over one minus h, which is one third over two thirds, that is 0.5; one half over one half, that is 1; and two thirds over one third, that is 2. The same density. On a finite space nothing about the proof is mysterious: the Riesz representative is a ratio, and the geometric-sum trick converts a density with respect to mu plus nu into a density with respect to mu.
+
+A second illustration, not from the book, with densities. Under P let X be exponential with mean 1; under Q let X be exponential with rate 2, density 2 e to the minus 2 x. On sigma of X, d Q over d P is the ratio of the densities, 2 e to the minus X. Its P expectation is 2 times the expectation of e to the minus X, which is 2 times one half, so 1, as it must be. Its P variance is the expectation of 4 e to the minus 2 X, which is four thirds, minus 1, so one third.
+
+Discussion: why each hypothesis. Absolute continuity is necessary: if mu of A is zero, then any integral over A with respect to mu is zero, so a density forces nu of A to be zero as well. The counterexample is nu equal to the point mass at zero and mu equal to Lebesgue measure on the line: mu of the singleton zero is zero but nu of it is one, so no density exists.
+
+Sigma-finiteness of mu cannot be dropped. Take mu to be counting measure on the unit interval, which is not sigma-finite because the interval is uncountable, and nu to be Lebesgue measure. The only set with counting measure zero is the empty set, so nu is absolutely continuous with respect to mu. If a density f existed, then for each point x, nu of the singleton x, which is zero, would equal f of x times 1, so f would vanish everywhere, and nu would be the zero measure. It is not. In the von Neumann proof this is where the finite measure rho fails to exist.
+
+A common confusion: thinking of d nu over d mu as a pointwise ratio of "masses at points". On the line every point has mass zero under both measures, and the density is only defined almost everywhere: it is an equivalence class, exactly like a conditional expectation.
+
+What if we take mu and nu equivalent, each absolutely continuous with respect to the other? Then the density is strictly positive almost everywhere, and d mu over d nu is its reciprocal, by the chain rule. This is the situation of Girsanov's theorem, where P and Q are equivalent on each finite horizon.
+
+Where it is used later. Part five, existence route two, is Radon-Nikodym on the smaller sigma-algebra script G. Unit 09: the density process Z t, the conditional expectation of d Q over d P given script F t, is a martingale, and Girsanov's theorem identifies how Brownian motion changes under Q. Unit 16: the fundamental theorem of asset pricing is a statement about the existence of an equivalent measure, hence of a strictly positive density.
+
+Checklist for part four. You should be able to state Radon-Nikodym with its hypotheses, sigma-finiteness and absolute continuity; reproduce von Neumann's proof, including why h is between zero and one, why the set where h equals one is null, and the geometric-sum trick; and use the change-of-measure formula.
+
+Think-aloud checks for part four.
+
+Check one. In von Neumann's proof, why do we pass through rho equal to mu plus nu instead of working in L two of mu directly? Pause here and think it through before you go on.
+
+Answer, with the reasoning. We need the functional g to the integral of g d nu to be bounded on the Hilbert space, so that Riesz applies. In L two of mu that can fail: nu may be large where mu is small, so a g with a small L two of mu norm can have a large nu integral. In L two of rho, the bound is automatic, because nu is at most rho: the integral of the absolute value of g d nu is at most the integral of the absolute value of g d rho, then Cauchy-Schwarz. Absolute continuity enters only later, to kill the set where h equals one.
+
+Check two. Two equivalent probability measures P and Q have density Z equal to d Q over d P. What is d P over d Q, and what is the P expectation of Z? Pause here and think it through before you go on.
+
+Answer. d P over d Q is one over Z, almost surely, by the chain rule: d P over d Q times d Q over d P equals d P over d P, which is 1. The P expectation of Z is the integral of Z d P over omega, which is Q of omega, which is 1. That is the check carried out by Monte Carlo in worked example five.
+
+Check three. Let mu be Lebesgue measure on the unit interval and nu the measure with density 3 u squared. What is nu of the interval from zero to one half, and what does it say about where nu puts its mass? Pause here and think it through before you go on.
+
+Answer. The integral from zero to one half of 3 u squared is u cubed at one half, which is one eighth. So nu puts only one eighth of its mass on the left half of the interval, and seven eighths on the right half, while Lebesgue measure splits it evenly. The density is the local exchange rate between the two measures.
+
+Where we are. Part five of class 01 comes next, the centre of the class: conditional expectation given a sub-sigma-algebra. It uses three tools from earlier parts: the L two projection theorem from part two, Radon-Nikodym from part four, and uniform integrability from part three. The part ends with the five foundations of conditional expectation, said explicitly, and think-aloud checks.
+
+Part five: conditional expectation.
+
+Five point one, the definition. Let X be in L one of omega, script F, P, and let script G be a sub-sigma-algebra of script F. A conditional expectation of X given script G is any Z with two properties. Property one: Z is script G measurable and integrable. Property two: the expectation of Z times the indicator of G equals the expectation of X times the indicator of G, for every G in script G.
+
+Notation: Z equals the conditional expectation of X given script G. The conditional expectation of X given Y is defined as the conditional expectation of X given sigma of Y. And the conditional probability of A given script G is the conditional expectation of the indicator of A given script G.
+
+Two remarks. By a monotone class argument, property two is equivalent to: the expectation of Z W equals the expectation of X W for every bounded script G measurable W. And by Doob-Dynkin, the conditional expectation of X given Y equals h of Y for some measurable h; the expression "the conditional expectation of X given Y equals y" means h of y, which is defined only P Y almost everywhere.
+
+A deeper look at the definition: checking it by hand. Back to the die, an illustration, not from the book. X is the face, script G is generated by "odd or even", and the candidate Z is 3 on odd faces and 4 on even ones. Property one: Z takes one value on each atom, so it is script G measurable, and it is bounded, so it is integrable. Property two must be checked for every set in script G, and script G has exactly four sets. The empty set: both sides are zero. The odd faces: the expectation of X on that set is one sixth of 1 plus 3 plus 5, which is 1.5, and the expectation of Z on it is one half times 3, also 1.5. The even faces: one sixth of 2 plus 4 plus 6 is 2, and one half times 4 is 2. The whole of omega: 3.5 for both. Every check passes, so Z is a conditional expectation of X given script G.
+
+Now the point of the word "a" in "a conditional expectation". Suppose the die is replaced by a uniform point U in the unit interval and X equals U. Take script G to be generated by the event that U is below one half. The candidate equal to one quarter below one half and three quarters above is a conditional expectation. Change it at the single point U equal to 0.3 to the value 100. The new variable is still script G measurable? No: it now distinguishes 0.3 from the other points of the left half, which script G cannot do. But if script G is completed by the null sets, as the usual conditions of class 03 require, the modification is allowed, and it satisfies property two, because a single point has probability zero. Both are versions. Statements about conditional expectations are statements about all versions at once, and that is why they are said almost surely.
+
+Discussion. Why property one asks for script G measurability. Without it, X itself would satisfy property two, trivially, and the definition would not pin down anything: you could always "predict" X by X. Measurability is the information constraint: your answer may only depend on what you know.
+
+Why property two is asked only on sets of script G. Because those are the questions you can ask with your information. Property two says: on every event you can observe, your prediction is right on average. Nothing more, and nothing less.
+
+Why X must be integrable. Property two compares the expectation of X on G with that of Z on G, and these are only defined if X is integrable or nonnegative. Pitfall two of the deck discusses what survives without integrability.
+
+Five point two, uniqueness. Proposition: if Z and Z prime both satisfy properties one and two, then Z equals Z prime almost surely. Proof in four steps. One: the set G where Z exceeds Z prime belongs to script G, because both are script G measurable. Two: by property two for both, the expectation of Z minus Z prime on G equals the expectation of X on G minus the expectation of X on G, which is zero. Three: the integrand, Z minus Z prime times the indicator of G, is nonnegative with zero mean, so it is zero almost surely; on G it is strictly positive, hence the probability of G is zero. Four: symmetrically, the probability that Z prime exceeds Z is zero. End of proof.
+
+Pitfall: uniqueness is almost sure only. Every identity involving a conditional expectation is an almost sure identity between versions. Uncountably many such identities, one for each time t, cannot be combined without a regularity argument. This is the issue of modifications, in class 03.
+
+A deeper look at the uniqueness proof: the role of each step. The proof hinges on step one, that the set G where Z exceeds Z prime belongs to script G. That needs both Z and Z prime to be script G measurable; if one of them were only script F measurable, the set G would not be an admissible test set, and property two could not be applied to it. Here is what goes wrong then, an illustration, not from the book: with script G trivial, the constant expectation of X and X itself both satisfy property two on the two sets of the trivial sigma-algebra, the empty set and omega, and they differ. Measurability is what makes the test set available.
+
+Step three uses the fact that a nonnegative variable with zero mean is zero almost surely. That is Markov's inequality: the probability that it exceeds one over k is at most k times its mean, which is zero, and a countable union over k of null sets is null.
+
+What if script G is the full sigma-algebra script F? Then X is script G measurable and is its own conditional expectation, by property four. What if script G is trivial, containing only the empty set and omega? Then a script G measurable Z is a constant, and property two on omega forces it to be the expectation of X. These two extremes, full information and no information, bracket every conditional expectation.
+
+Five point three, existence, route one: the L two projection, Schilling theorem 27.4.
+
+Step one, X in L two. L two of script G is complete: a Cauchy sequence of script G measurable variables has an almost surely convergent subsequence whose limit is script G measurable. So L two of script G is closed in L two of script F. Let Z be the projection of X onto L two of script G. Then X minus Z is orthogonal to the indicator of G for every G in script G, and that is property two.
+
+Step two, positivity. If X is nonnegative, then Z is nonnegative. Take G to be the set where Z is negative. Then zero is at most the expectation of X on G, which equals the expectation of Z on G, which is at most zero. So Z times the indicator of G is zero almost surely. By linearity of the projection, X at most X prime implies Z at most Z prime: monotonicity.
+
+Step three, the L one bound. The expectation of the absolute value of Z equals the expectation of Z on the set where Z is positive, minus the expectation of Z on the set where Z is at most zero. Both sets are in script G, so by property two this equals the expectation of X times the difference of the two indicators, which is at most the expectation of the absolute value of X.
+
+Step four, X nonnegative and integrable. X n, the minimum of X and n, is in L two and increases to X. By step two, Z n, the conditional expectation of X n, increases; let Z be its limit, which is script G measurable. For G in script G, monotone convergence on both sides gives: the expectation of Z on G is the limit of the expectation of Z n on G, which is the limit of the expectation of X n on G, which is the expectation of X on G. With G equal to omega, the expectation of Z equals the expectation of X, which is finite, so Z is integrable.
+
+Step five, general integrable X. Define the conditional expectation of X as the conditional expectation of X plus minus the conditional expectation of X minus. Property two holds by linearity.
+
+An alternative to step four: step three shows that conditional expectation is an L one contraction on the dense set L two, so it extends uniquely by continuity, Schilling problem 27.5 and theorem 27.5. End of proof.
+
+Five point four, existence, route two: Radon-Nikodym. Step one: let X be nonnegative and integrable. Define on omega with script G the finite measure nu of G equal to the expectation of X times the indicator of G, for G in script G. Step two: nu is absolutely continuous with respect to P restricted to script G. If the probability of G is zero, then X times the indicator of G is zero almost surely, so nu of G is zero. Step three: Radon-Nikodym on script G gives a script G measurable density Z, equal to d nu over d P restricted to script G, nonnegative, with the expectation of Z on G equal to nu of G, which equals the expectation of X on G. That is properties one and two. Step four: for general X, split into X plus minus X minus. End of proof.
+
+Key idea: route two explains the name. The conditional expectation is the density of the measure X d P restricted to script G. Restricting to a coarser sigma-algebra is what makes the density script G measurable. Resnick section 10.2 takes this route.
+
+A deeper look at the two existence routes: they produce the same object. Back on the three-point example, an illustration, not from the book: three equally likely outcomes, X the outcome, script G with atoms "1 or 2" and "3". Route one, the projection, gave Z equal to 1.5, 1.5 and 3. Route two: X is nonnegative, so define nu of G as the expectation of X on G, for G in script G. On the atom "1 or 2" it is one third of 1 plus 2, which is 1; on the atom "3" it is one third of 3, which is 1. P restricted to script G gives the atoms probabilities two thirds and one third. The density of nu with respect to P on script G is the ratio on each atom: 1 divided by two thirds, which is 1.5, and 1 divided by one third, which is 3. Same answer. On a finite partition both routes reduce to the partition formula, an atom average, and the uniqueness proposition guarantees that they agree in general.
+
+Why we need both routes. Route one gives the geometry: the conditional expectation is the best predictor in mean square, and the residual is orthogonal to the information. Route two gives the generality and the name: the conditional expectation is a density, which is why changes of measure, in unit 09, mix so naturally with conditioning. Route one also produces, along the way, the L one bound, which is the contraction property used in every limit theorem below.
+
+What if we drop the extension step of route one and stop at L two? Then conditional expectation would be defined only for square-integrable variables, and the closure theorem of class 02, for a martingale closed by an integrable X, could not even be stated. The extension to L one is not a technicality; it is where martingales with heavy tails live.
+
+Five point five, the basic properties. For integrable X and Y and real a and b, all identities almost surely. One, linearity: the conditional expectation of a X plus b Y equals a times the conditional expectation of X plus b times the conditional expectation of Y. Two, monotonicity: X at most Y implies the conditional expectation of X is at most that of Y. Three, mean: the expectation of the conditional expectation of X equals the expectation of X. Four, measurable: if X is script G measurable, its conditional expectation given script G is X itself. Five, the tower property: if script H is contained in script G, the conditional expectation given script H of the conditional expectation given script G of X equals the conditional expectation of X given script H, and this also equals the conditional expectation given script G of the conditional expectation given script H of X. Six, taking out what is known: if Y is script G measurable and X Y is integrable, the conditional expectation of X Y equals Y times the conditional expectation of X. Seven, independence: if sigma of X is independent of script G, the conditional expectation of X given script G is the constant, the expectation of X. More generally, if the sigma-algebra generated by X and script G 1 is independent of script G 2, then the conditional expectation of X given the sigma-algebra generated by script G 1 and script G 2 equals the conditional expectation of X given script G 1.
+
+Each is proved by checking properties one and two for the candidate and invoking uniqueness.
+
+A deeper look at the properties, on two dice. An illustration, not from the book. Roll two independent fair dice, D 1 and D 2, and let script G be sigma of D 1: you see the first die only.
+
+Measurable: the conditional expectation of D 1 given script G is D 1, property four.
+
+Independence: D 2 is independent of script G, so its conditional expectation is the constant 3.5, property seven.
+
+Linearity: the conditional expectation of the sum D 1 plus D 2 is D 1 plus 3.5.
+
+Taking out what is known: the conditional expectation of the product D 1 times D 2 is D 1 times the conditional expectation of D 2, which is 3.5 times D 1. Here D 1 is bounded, so the product is integrable and the property applies.
+
+Something not linear: the conditional expectation of the square of the sum. Expand: D 1 squared, plus 2 D 1 D 2, plus D 2 squared. Term by term, it is D 1 squared, plus 2 times 3.5 times D 1, plus the expectation of D 2 squared, which is one sixth of 1 plus 4 plus 9 plus 16 plus 25 plus 36, that is 91 over 6, about 15.17. So the answer is h of D 1 with h of x equal to x squared plus 7 x plus 91 over 6. At x equal to 1 that is 139 over 6, about 23.17, and enumerating the six equally likely values of 1 plus D 2, squared, and averaging gives the same 139 over 6. This is the freezing lemma of section five point fourteen, before it is stated: freeze the known D 1 at its value x, and integrate out the independent D 2.
+
+The mean property: the expectation of 3.5 times D 1 is 3.5 times 3.5, which is 12.25, and that is the expectation of D 1 times D 2, as independence predicts.
+
+Five point six, proofs of the tower property and of taking out what is known. Tower. The candidate for the conditional expectation given script H of the conditional expectation given script G of X is the conditional expectation of X given script H. It is script H measurable. For H in script H, which is contained in script G: the expectation of the conditional expectation given script G of X, on H, equals the expectation of X on H, by property two with respect to script G; and this equals the expectation of the conditional expectation of X given script H, on H, by property two with respect to script H. The second form of the tower property is property four, since the conditional expectation given script H is script G measurable.
+
+Taking out what is known. The candidate is Y times the conditional expectation of X given script G. Four steps. One: Y is the indicator of B with B in script G. Then the expectation of the indicator of B times the conditional expectation of X, on G, equals the expectation of X on B intersected with G, because B intersected with G is in script G. Two: simple Y, by linearity. Three: X and Y nonnegative: take simple Y n increasing to Y and use conditional monotone convergence, proved below. Four: general case, split into positive parts. Integrability of Y times the conditional expectation of X follows from: its absolute value is at most the conditional expectation of the absolute value of X Y, by step three applied to the absolute values of X and Y. End of proof.
+
+Five point seven, the independence property, proved by pi-lambda. Claim: if sigma of X and script G 1 is independent of script G 2, then the conditional expectation of X given sigma of script G 1 and script G 2 equals the conditional expectation of X given script G 1.
+
+Proof. Let Z be the conditional expectation of X given script G 1. It is measurable with respect to the sigma-algebra generated by script G 1 and script G 2. We need: the expectation of X on A equals the expectation of Z on A, for every A in that sigma-algebra. Three steps.
+
+One: the collection of sets G 1 intersected with G 2, with G 1 in script G 1 and G 2 in script G 2, is a pi-system generating the joint sigma-algebra. Two: on this pi-system, using independence twice, because X times the indicator of G 1 and Z times the indicator of G 1 are both measurable with respect to sigma of X and script G 1: the expectation of X times the indicator of G 1 times the indicator of G 2 equals the expectation of X on G 1 times the probability of G 2; that equals the expectation of Z on G 1 times the probability of G 2, by property two for Z; and that equals the expectation of Z times the indicator of G 1 times the indicator of G 2. Three: the collection of sets A for which the expectation of X on A equals the expectation of Z on A is a lambda-system, using dominated convergence for increasing limits. Apply pi-lambda. End of proof.
+
+Resnick 10.17 exercise 4 is this statement with script G 1 equal to sigma of X 1 and script G 2 equal to sigma of X 2.
+
+A deeper look at the tower property: why the smaller sigma-algebra must be inside the larger. An illustration, not from the book. Three equally likely outcomes, X the outcome. Let script G have atoms "1 or 2" and "3", and let script H have atoms "1" and "2 or 3". Neither contains the other. The conditional expectation of X given script G is 1.5, 1.5, 3. Conditioning that on script H averages over the atoms of script H: 1.5 at outcome 1, and the average of 1.5 and 3, which is 2.25, at outcomes 2 and 3. In the other order: the conditional expectation of X given script H is 1, 2.5, 2.5; conditioning that on script G gives the average of 1 and 2.5, which is 1.75, on the atom "1 or 2", and 2.5 at outcome 3. The two orders give 1.5, 2.25, 2.25 and 1.75, 1.75, 2.5: different. And neither equals the conditional expectation given the common information, the intersection of script G and script H, which here is trivial, so that answer is the constant 2. For non-nested information, the order of conditioning matters, and neither order equals "conditioning on what both know". With nesting, the die example of part two showed the agreement, 2.5 both ways.
+
+A deeper look at the independence property: what "independent" must cover. The general property asks that the joint sigma-algebra of X and script G 1 be independent of script G 2, not merely that X be independent of script G 2 and script G 1 be independent of script G 2. An illustration, not from the book, of what breaks: let X 1 and X 2 be independent fair signs, plus 1 or minus 1, and X their product. X is independent of sigma of X 1, and X is independent of sigma of X 2, and X 1 is independent of X 2. But X is determined by X 1 and X 2 together. With script G 1 equal to sigma of X 1 and script G 2 equal to sigma of X 2: the conditional expectation of X given both is X itself, while the conditional expectation of X given script G 1 alone is 0, because given X 1 the product is still a fair sign. The hypothesis fails because sigma of X and X 1 is not independent of X 2: knowing X and X 1 reveals X 2. Pairwise independence is not enough; the slide's hypothesis is exactly the joint one the pi-lambda proof needs.
+
+Where these are used later. The tower property is the martingale property of M n equal to the conditional expectation of X given script F n, in class 02: script F n is inside script F n plus 1, so conditioning M n plus 1 on script F n gives M n. The independence property is the Markov property of processes with independent increments, in classes 04 and 05, and the computation of the conditional expectation of a function of W t given script F s.
+
+Five point eight, conditional monotone convergence and conditional Fatou. Conditional monotone convergence: if X n is nonnegative and increases to X, with X integrable, then the conditional expectation of X n increases to the conditional expectation of X, almost surely. Proof: by monotonicity, Z n, the conditional expectation of X n, increases almost surely; its limit Z is script G measurable. For G in script G, monotone convergence twice: the expectation of Z on G is the limit of the expectation of Z n on G, which is the limit of the expectation of X n on G, which is the expectation of X on G. So Z is the conditional expectation of X. End of proof.
+
+Conditional Fatou: if X n is nonnegative and the liminf of X n is integrable, then the conditional expectation of the liminf of X n is at most the liminf of the conditional expectations of X n. Proof: Y k, the infimum of X n over n at least k, increases to the liminf of X n; and the conditional expectation of Y k is at most the conditional expectation of X n for every n at least k, so it is at most the infimum over n at least k of the conditional expectations of X n. Let k tend to infinity with conditional monotone convergence. End of proof.
+
+Five point nine, conditional dominated convergence. Theorem: if X n converges to X almost surely, and the absolute value of X n is at most Y with Y integrable, then the conditional expectation of X n converges to the conditional expectation of X almost surely and in L one.
+
+Proof in four steps. One, L one: the expectation of the absolute difference of the two conditional expectations is at most the expectation of the absolute value of X n minus X, by the L one contraction, and that tends to zero by ordinary dominated convergence. Two, almost surely: let W n be the supremum over m at least n of the absolute value of X m minus X. Then W n is between zero and 2 Y, and W n decreases to zero almost surely. Three: the absolute value of the conditional expectation of X n minus the conditional expectation of X is at most the conditional expectation of the absolute value of X n minus X, which is at most the conditional expectation of W n. Four: the conditional expectation of W n decreases almost surely to some nonnegative W. Then the expectation of W is at most the expectation of the conditional expectation of W n, which equals the expectation of W n, which tends to zero by dominated convergence. So W is zero almost surely. End of proof.
+
+Equivalently, apply conditional Fatou to 2 Y minus the absolute value of X n minus X, which is nonnegative.
+
+A deeper look at the conditional limit theorems. Discussion first: why the almost sure part of conditional dominated convergence needs the supremum W n and not just the difference. The L one part is easy: the contraction moves the problem to the unconditional expectation. But L one convergence does not give almost sure convergence, as the typewriter showed. The trick is to replace the differences by the monotone envelope W n, the supremum of the differences from n on. Because W n decreases, its conditional expectations decrease, by monotonicity, and a decreasing sequence always has a limit. Monotonicity turns a convergence question into an identification of the limit, which the mean property then settles: the limit has expectation zero and is nonnegative, so it is zero.
+
+What breaks without domination. An illustration, not from the book. The trivial sigma-algebra turns conditional statements into unconditional ones, so every counterexample to ordinary dominated convergence is also a counterexample here: with X n equal to n times the indicator of zero to one over n and script G trivial, the conditional expectations are the constants 1, while the almost sure limit of X n is 0. A subtler failure: conditional dominated convergence with the dominating Y required only to be integrable conditionally, not unconditionally, is a different, generalised statement, and the deck does not use it.
+
+What if X n converges only in probability? With domination, the L one conclusion survives, by Vitali, but the almost sure conclusion can fail, again by the typewriter, even with script G equal to script F: then the conditional expectations are the X n themselves.
+
+Where it is used later. Class 02 uses conditional dominated convergence to pass limits inside the martingale property; class 07 uses it, together with the Itô isometry, to identify limits of approximating stochastic integrals.
+
+Five point ten, conditional Jensen. Theorem: let phi from the real line to the real line be convex, X integrable, and phi of X integrable. Then phi of the conditional expectation of X is at most the conditional expectation of phi of X, almost surely.
+
+Proof in three steps. One: a convex function is the supremum of countably many affine minorants: phi of x equals the supremum over rational q of a q times x plus b q, using the supporting lines at rational points. Two: for each q, a q times X plus b q is at most phi of X, so by linearity and monotonicity, a q times the conditional expectation of X plus b q is at most the conditional expectation of phi of X, almost surely. Three: there are countably many null sets, one for each q. Off their union, the inequality holds for all q simultaneously; take the supremum. End of proof.
+
+Pitfall: step three is why "countably many" matters. With uncountably many supporting lines the exceptional null sets could cover omega.
+
+A deeper look at conditional Jensen, with numbers, and with the variance decomposition. An illustration, not from the book. Die again, script G generated by "odd or even", phi of x equal to x squared. On odd faces, the conditional expectation of X squared is the average of 1, 9 and 25, which is 35 over 3, about 11.67; the square of the conditional expectation of X is 3 squared, which is 9; and 9 is less than 11.67, as Jensen says. On even faces: the average of 4, 16 and 36 is 56 over 3, about 18.67, and 4 squared is 16. The gap is the conditional variance: 35 over 3 minus 9 is 8 over 3, and 56 over 3 minus 16 is also 8 over 3, about 2.67. Conditional Jensen with phi equal to the square is precisely the statement that conditional variance is nonnegative.
+
+The variance decomposition, checked. The variance of a die roll is 35 over 12, about 2.917. The expectation of the conditional variance is 8 over 3, about 2.667. The variance of the conditional expectation, a variable equal to 3 or 4 with probability one half each, is one quarter. And 8 over 3 plus one quarter is 35 over 12. Knowing the parity explains only one quarter out of 35 over 12, under 9 per cent of the variance; the rest is noise you cannot predict from parity.
+
+Discussion. Why convexity. A concave phi reverses the inequality, and a phi that is neither can go either way. Why phi of X must be integrable: otherwise its conditional expectation is undefined; for nonnegative convex phi the statement survives with values in zero to infinity. Why countably many supporting lines: the deck's pitfall. Each supporting line gives an inequality that holds outside a null set depending on the line; with countably many lines the union of the exceptional sets is null, with uncountably many it need not be. The rational points suffice because a finite convex function on the line is continuous, so its supremum over rational supporting lines equals its supremum over all of them; list question 10, part a, proves this carefully with right derivatives.
+
+What if we take phi of x equal to the absolute value of x? Then conditional Jensen gives the absolute value of the conditional expectation at most the conditional expectation of the absolute value: the pointwise form of the L one contraction. With phi of x equal to x to the p, for p at least one, it gives the L p contraction. With phi of x equal to the maximum of x and zero, it gives that the positive part of a martingale is a submartingale, which class 02 uses for the upcrossing inequality.
+
+Five point eleven, consequences of Jensen. The L p contraction: the absolute value of the conditional expectation of X, to the power p, is at most the conditional expectation of the absolute value of X to the power p, so the L p norm of the conditional expectation is at most the L p norm of X, for p at least 1. The variance decomposition: for X in L two, the variance of X equals the expectation of the conditional variance of X given script G, plus the variance of the conditional expectation of X given script G. That is Pythagoras for the projection. And submartingales from martingales, in class 02: if M is a martingale and phi is convex, then phi of M is a submartingale when integrable.
+
+Proposition, uniform integrability of conditional expectations: for X integrable, the family of all conditional expectations of X given script G, as script G ranges over all sub-sigma-algebras of script F, is uniformly integrable. This single fact makes every closed martingale, M n equals the conditional expectation of X given script F n, uniformly integrable, in class 02.
+
+Proof. Write Z G for the conditional expectation of X given script G. Fix epsilon greater than zero and choose delta such that the probability of A less than delta implies the expectation of the absolute value of X on A is less than epsilon; this is possible for a single integrable variable. Four steps.
+
+One: the absolute value of Z G is at most the conditional expectation of the absolute value of X, by Jensen with the absolute value function.
+
+Two: the event that the absolute value of Z G exceeds c belongs to script G. So, by the defining property, the expectation of the absolute value of Z G on that event is at most the expectation of the conditional expectation of the absolute value of X on that event, which equals the expectation of the absolute value of X on that event.
+
+Three: by Markov, the probability that the absolute value of Z G exceeds c is at most the expectation of the absolute value of Z G over c, which is at most the expectation of the absolute value of X over c, which is less than delta once c exceeds the expectation of the absolute value of X divided by delta. This bound is uniform in script G.
+
+Four: hence the supremum over script G of the expectation of the absolute value of Z G on the event that it exceeds c is less than epsilon, for such c. End of proof.
+
+The trick in step two, moving the indicator inside because the event is script G measurable, reappears in Doob's maximal inequality.
+
+A deeper look at the uniform integrability of conditional expectations, with numbers. This uses the V of in-class exercise four of the deck: V of omega equal to omega to the minus one half on the unit interval, which has mean 2. An illustration, not from the deck: condition V on the dyadic sigma-algebra of level n. On the first cell, from zero to 2 to the minus n, the conditional expectation is the cell average of V, which is 2 to the n times the integral of omega to the minus one half over that cell, and that equals 2 to the power 1 plus n over 2. At level 2 that is 4, at level 6 it is 16, at level 10 it is 64: the conditional expectations become unbounded as n grows. Yet the contribution of that first cell to the expectation, the value times the cell probability 2 to the minus n, is 1 at level 2, 0.25 at level 6, and 0.0625 at level 10: it shrinks. The values blow up only on sets whose probability shrinks faster, and that is exactly what uniform integrability allows.
+
+Discussion: what the proof really uses. Step two is the heart: because the event that the absolute value of Z G exceeds c is itself in script G, the defining property lets you replace Z G by X on that event. You never need to know what Z G looks like, only that the event is observable with the information script G. Step three makes the probability of that event small uniformly in script G, using only the bound on the mean. The combination is "absolute continuity of the integral of the single variable X", applied to small events chosen by script G.
+
+What if X is not integrable? Then there is nothing to condition. What if we condition different variables X n on different sigma-algebras? Then there is no single X to transfer to, and uniform integrability can fail; it is the single X that makes the family uniformly integrable.
+
+Five point twelve, conditional independence. Definition: script F 1 and script F 2 are conditionally independent given script G if the conditional probability of A 1 intersected with A 2 given script G equals the product of the conditional probabilities of A 1 and of A 2 given script G, almost surely, for all A 1 in script F 1 and A 2 in script F 2.
+
+Equivalent: the conditional probability of A 2 given the sigma-algebra generated by script G and script F 1 equals the conditional probability of A 2 given script G, for all A 2 in script F 2. In words: given script G, script F 1 carries no further information about script F 2.
+
+Two remarks. The Markov property is conditional independence of past and future given the present: script F s is conditionally independent of sigma of X u, u at least s, given sigma of X s; this is class 05. The proof of the equivalence: check the defining property on the pi-system of sets G intersected with A 1, and extend by pi-lambda, as in the independence property.
+
+Pitfall: conditional independence given script G neither implies nor is implied by independence. Two coin flips X 1 and X 2 are independent, but not conditionally independent given their sum X 1 plus X 2.
+
+A deeper look at the coin-flip pitfall, with the numbers. An illustration, not from the book, filling in the slide's remark. Let X 1 and X 2 be independent fair coin flips, each 0 or 1, and S their sum. Given S equal to 1, exactly one coin shows 1, each with probability one half. So the conditional probability that X 1 is 1 given S equal to 1 is one half, and the same for X 2, and the product of these is one quarter. But the conditional probability that both are 1, given S equal to 1, is zero, because then the sum would be 2. Zero is not one quarter: the coins are not conditionally independent given their sum. Knowing the sum couples them: once you know one, you know the other.
+
+The opposite direction. Conditional independence does not imply independence either. An illustration, not from the book: pick one of two coins at random, a fair one or a two-headed one, and toss the chosen coin twice. Given which coin was chosen, the tosses are independent. Without that information, a first head makes the two-headed coin more likely and so raises the probability of a second head: the tosses are dependent. Conditioning on the hidden parameter creates the independence.
+
+Where it is used later. The Markov property in class 05 and the martingale problem in class 11 are conditional independence statements: the future and the past are independent given the present.
+
+Five point thirteen, regular conditional distributions. Definition: for Y from omega into E with sigma-algebra script E, a regular conditional distribution of Y given script G is a kernel Q from omega times script E into zero to one such that two things hold: Q of omega and dot is a probability measure for every omega; and Q of dot and B is a version of the conditional probability that Y is in B given script G, for every B in script E.
+
+Theorem: if E is a Polish space with its Borel sigma-algebra, a regular conditional distribution exists, and it is unique up to a P-null set of omega.
+
+Why it is not free. The map from B to the conditional probability that Y is in B, evaluated at omega, is sigma-additive only outside a null set that depends on the sequence of sets, and there are uncountably many sequences. The proof for E equal to the real line: fix versions on the rational half-lines, from minus infinity to q, which are countably many; repair monotonicity and right-continuity on a null set; extend by Carathéodory. Then the conditional expectation of f of Y given script G, at omega, equals the integral of f of y against Q of omega and d y, for bounded measurable f.
+
+Discussion of regular conditional distributions. Why Polish. The proof for the real line used two features: a countable family of sets, the rational half-lines, that determines a probability measure, and a way to rebuild a measure from its values on that family, the distribution function and Carathéodory. A Polish space, separable and completely metrisable, has both: a countable base of open sets, and inner regularity by compact sets, which supplies the sigma-additivity. On an arbitrary measurable space a regular version can fail to exist; the course never needs such a space.
+
+Worked example one shows the payoff. Once a regular conditional distribution is available, here the uniform law on zero to S, every conditional expectation of a function of X 1 given S is an ordinary integral against it, computed at each omega. Without it, each function would need its own existence argument.
+
+Where it is used later. Class 05 and class 11 use transition kernels, which are regular conditional distributions of the future given the present. Class 10 uses regular conditional distributions to glue weak solutions of stochastic differential equations in the Yamada-Watanabe theorem.
+
+Five point fourteen, the freezing lemma, Resnick 10.17 exercise 11. Lemma: let X be script G measurable, Y independent of script G, and phi bounded or nonnegative measurable. With h of x defined as the expectation of phi of x and Y, the conditional expectation of phi of X and Y given script G equals h of X, almost surely.
+
+Proof in three steps. One: if phi of x and y is the indicator of A at x times the indicator of B at y, then the conditional expectation of the indicator of A at X times the indicator of B at Y equals the indicator of A at X times the probability that Y is in B, which is h of X. That uses taking out what is known and independence. Two: such products form a pi-system generating the product sigma-algebra, and the set of phi for which the claim holds is a monotone vector space, by conditional monotone convergence. Three: apply the functional monotone class theorem. End of proof.
+
+This is used every time we compute the conditional expectation of f of W t given script F s, writing W t as W s plus the increment W t minus W s, in classes 04 and 05.
+
+The rule file states the freezing lemma with phi of X and Y integrable and calls the function capital Phi; the deck asks for phi bounded or nonnegative. The deck is the version to learn.
+
+A deeper look at the freezing lemma, with the Brownian example of the rule file and list. This is step four of question 7 in the course list L 01, the solution of Resnick's exercise 11. Let W be a Brownian motion, s less than t. W s is script F s measurable, and the increment W t minus W s is normal with mean zero and variance t minus s, independent of script F s. Write e to the W t as phi of W s and the increment, with phi of x and y equal to e to the x plus y. Freezing: h of x is the expectation of e to the x plus the increment, which is e to the x times e to the t minus s over 2, by the normal moment generating function. So the conditional expectation of e to the W t given script F s is e to the W s plus t minus s over 2. An illustration with numbers, not from the book: with s equal to 1, t equal to 2 and an observed W s equal to 0.5, the conditional expectation is e to the 0.5 plus 0.5, which is e, about 2.718.
+
+A second use, the Bayes formula, question 8 of the course list, Resnick's exercise 2. If a probability P star has density xi with respect to P, then the P star conditional expectation of a nonnegative X given script G is the P conditional expectation of X times xi, divided by the P conditional expectation of xi. An illustration with numbers, not from the book. Four equally likely outcomes under P, X equal to the outcome, density xi equal to 0.5, 1.5, 1 and 1, which has P mean 1. Then P star puts masses 0.125, 0.375, 0.25 and 0.25. Let script G have atoms "1 or 2" and "3 or 4". Under P the conditional expectation of X on the first atom is 1.5. Under P star, directly: 0.125 times 1 plus 0.375 times 2, which is 0.875, divided by the P star mass of the atom, 0.5, gives 1.75. By the Bayes formula: the P expectation of X xi on the atom is one quarter of 0.5 plus 3, which is 0.875, and the P expectation of xi on the atom is one quarter of 2, which is 0.5; the ratio is 1.75 again. On the second atom xi is 1, the measures agree, and both give 3.5. Changing the measure tilts the conditional expectation toward the outcomes the density favours.
+
+Discussion. The freezing lemma needs X to be script G measurable and Y to be independent of script G. Drop independence and it fails: with Y equal to X, script G trivial, and phi of x and y equal to x times y, the lemma would predict h of X with h of x equal to x times the expectation of X, but the truth is the expectation of X squared, a constant. The independence is what lets you integrate Y out "as if X were a constant". Where it is used later: every Markov computation for Brownian motion in classes 04 and 05, Feynman-Kac in class 12, and the Girsanov computations of unit 09, which use the Bayes formula with xi equal to d Q over d P.
+
+Five point fifteen, Kolmogorov's extension theorem, statement. Let T be any index set, and for each finite subset J of T let mu J be a probability on R to the J. Assume consistency: for finite J contained in K, mu K composed with the inverse of the coordinate projection from R to the K onto R to the J equals mu J. Then there is a unique probability mu on R to the T, with the product Borel sigma-algebra, whose finite-dimensional marginals are the mu J.
+
+Three remarks. Existence: mu is defined on cylinder sets, which form an algebra; sigma-additivity there uses inner regularity of Borel probabilities on R to the n, compact approximation, and then Carathéodory. Uniqueness: cylinders form a pi-system. Limitation: events such as "the map t to X t is continuous" are not in the product sigma-algebra over zero to infinity, because that sigma-algebra only sees countably many coordinates. Class 04 fixes this with the Kolmogorov-Čentsov theorem.
+
+Discussion of Kolmogorov's extension theorem. Why consistency is needed: the finite-dimensional laws are supposed to be marginals of one law, and a marginal of a marginal must be the marginal. An illustration, not from the book: the Gaussian laws with mean zero and covariance the minimum of s and t, for every finite set of times, are consistent, because dropping a coordinate of a Gaussian vector gives the Gaussian vector of the remaining coordinates with the corresponding covariance entries. That family is the one Kolmogorov turns into a measure on R to the zero to infinity in class 04.
+
+Why the limitation matters. The product sigma-algebra contains only events that depend on countably many coordinates. "The path is continuous" depends on uncountably many. So the measure built by Kolmogorov cannot even be asked whether its paths are continuous, and in fact two processes with the same finite-dimensional laws can differ in that respect: one with continuous paths, and a modification that jumps at a uniformly random time, with the same finite-dimensional laws because each fixed time is hit with probability zero. Class 04 solves this with Kolmogorov-Čentsov, which builds a continuous modification from moment bounds.
+
+Checklist for part five. You should be able to state the definition of conditional expectation; prove uniqueness; prove existence by both routes, including positivity and the L one bound in route one; prove the tower property, taking out what is known, and the independence property by pi-lambda; prove conditional monotone convergence, conditional Fatou, conditional dominated convergence, and conditional Jensen, saying why countability matters; prove that the conditional expectations of one integrable variable form a uniformly integrable family; define conditional independence and regular conditional distributions; prove the freezing lemma; and state Kolmogorov's extension theorem with its limitation.
+
+The five foundations of conditional expectation, said explicitly.
+
+Foundation one, the formal definition of the problem. Given a probability space omega, script F, P, an integrable random variable X, and a sub-sigma-algebra script G that represents the available information, find a random variable Z that depends only on that information and reproduces the averages of X over every observable event. For square-integrable X, the same problem is the least-squares problem: minimise the expectation of X minus Z, squared, over all script G measurable square-integrable Z.
+
+Foundation two, the solution conditions. Condition one: Z is script G measurable and integrable. Condition two: the expectation of Z times the indicator of G equals the expectation of X times the indicator of G, for every G in script G; equivalently, the expectation of X minus Z, times W, is zero for every bounded script G measurable W. In the least-squares reading, condition two is the first-order condition: the residual is orthogonal to every admissible direction. These conditions characterise Z up to a null set.
+
+Foundation three, the assumptions and what each buys. Integrability of X makes the averages over events finite, and so makes condition two meaningful; for nonnegative X the theory survives with values in zero to infinity. That script G is a sigma-algebra, closed under complements and countable unions, makes the set where two candidates differ an admissible test set, which gives uniqueness, and makes limits of script G measurable variables script G measurable, which gives closedness of L two of script G and so existence by projection. Finiteness of P makes constants integrable, makes nu, the measure X d P restricted to script G, finite, and so lets Radon-Nikodym apply. Square-integrability, in route one, buys the Hilbert-space geometry; the L one bound then extends it.
+
+Foundation four, how the result is stated formally. Theorem: for every integrable X and every sub-sigma-algebra script G there exists a random variable satisfying conditions one and two, and any two such variables are equal almost surely. It is linear, monotone, preserves the mean, is the identity on script G measurable variables, satisfies the tower property for nested sigma-algebras, takes out what is known under integrability, reduces to the mean under independence, satisfies the conditional monotone convergence, Fatou, dominated convergence and Jensen theorems, and, for fixed X, the family over all script G is uniformly integrable.
+
+Foundation five, how it is measured and tested. A conditional expectation is never observed directly. What can be tested is its characterising identity: for script G measurable test variables W, the sample mean of X minus the candidate, times W, should be zero up to sampling error, and the test is a t statistic compared with 3, read as a rate of exceedances across many W. Explicit formulas are tested by binned means as the bins shrink, and convergence rates, such as the dyadic rate, by deterministic quadrature. The trap is to test with an in-sample estimate of the candidate, which satisfies the identity by construction; part eight shows the result, a maximum absolute t of 0.00.
+
+Think-aloud checks for part five.
+
+Check one. Let X be integrable and script G trivial. Prove, from the definition alone, that the conditional expectation is the constant expectation of X. Pause here and think it through before you go on.
+
+Answer, with the reasoning. A trivial sigma-algebra contains only the empty set and omega, so a script G measurable variable takes one value: the preimage of any set is either empty or everything. Call the value z. Property two on the empty set says nothing. On omega it says z equals the expectation of X. So the only candidate is the constant expectation of X, and it does satisfy both properties.
+
+Check two. Let script G be generated by a single event A with probability strictly between zero and one. Write the conditional expectation of X, and check the mean property. Pause here and think it through before you go on.
+
+Answer. Script G has atoms A and its complement, so the partition formula gives: the expectation of X on A divided by the probability of A, times the indicator of A, plus the same with the complement. Its expectation is the expectation of X on A plus the expectation of X on the complement, which is the expectation of X: the mean property, which is property two on omega.
+
+Check three. Someone claims: "the conditional expectation of X given Y is zero, so X and Y are independent". Refute it with an example and say what the right conclusion is. Pause here and think it through before you go on.
+
+Answer. Take X equal to epsilon times Y, with epsilon a fair sign independent of Y, as in pitfall four. The conditional expectation of X given Y is Y times the expectation of epsilon, which is zero; but the absolute value of X equals the absolute value of Y, so X and Y are far from independent. The right conclusion is weaker: X is uncorrelated with every bounded function of Y, a property called mean independence. Independence would require the whole conditional law of X given Y, not only its mean, to be constant.
+
+Where we are. Parts six, seven and eight of class 01 come next: five worked examples of conditional expectation, each extended beyond the deck; the computations, described as routines; and the numerical verification, with its threats. The definition being applied throughout: the conditional expectation of X given script G is the script G measurable variable whose integral over every set of script G matches that of X.
+
+Part six: worked examples.
+
+Worked example one, from Resnick, A Probability Path, section 10.17, exercise 7, parts a and b, printed page 430, PDF page 442. The book gives no answer; the separate Resnick solution manual is a scan and was not checked.
+
+The statement, in Resnick's words: "Suppose X 1, X 2 are iid unit exponential random variables. What is (a) E of X 1 given X 1 plus X 2? (b) P of X 1 less than 3, given X 1 plus X 2? (c) E of X 1 given X 1 minimum t? (d) E of X 1 given X 1 maximum t?" Here we solve parts a and b; part c is in-class exercise 1.
+
+The method. Part a, by symmetry and uniqueness. Part b, by computing the joint density of X 1 and S, where S is X 1 plus X 2, and reading off the regular conditional distribution.
+
+Part a, symmetry. The pair X 1, S has the same law as the pair X 2, S. So for every bounded Borel g, the expectation of X 1 times g of S equals the expectation of X 2 times g of S. Hence the conditional expectation of X 1 given S equals the conditional expectation of X 2 given S, almost surely. Adding the two: twice the conditional expectation of X 1 given S equals the conditional expectation of X 1 plus X 2 given S, which is S itself. Therefore the conditional expectation of X 1 given S is S over 2.
+
+Part b, joint density. The map from x 1 and x 2 to x 1 and s has Jacobian 1. So the joint density of X 1 and S at x and s is e to the minus x times e to the minus s minus x, on the set where x is between zero and s, which simplifies to e to the minus s on that set. The density of S is s times e to the minus s. Dividing, the conditional law Q of s and d x is one over s times the indicator of the interval from zero to s, d x. Given S, X 1 is uniform on zero to S. Therefore the conditional probability that X 1 is less than 3, given S, is the minimum of 3 over S and 1, almost surely. And as a check on part a: the mean of the uniform law on zero to S is S over 2.
+
+Monte Carlo check: one million pairs, seed 2026, script d01.py. Bin on S and compare. Three bins. First, S between 1.9 and 2.1, with 54,139 samples: the estimated conditional mean of X 1 is 1.003 against an average S over 2 of 0.999; the estimated probability that X 1 is less than 3 is 1.000 against 1.000. Second, S between 3.9 and 4.1, with 14,601 samples: 2.006 against 1.998 for the mean, and 0.746 against 0.751 for the probability. Third, S between 5.9 and 6.1, with 2,975 samples: 3.000 against 2.998, and 0.496 against 0.500.
+
+Interpretation, two points. Binning estimates the conditional expectation of X 1 given that S lies in the bin, a conditional expectation on a coarser sigma-algebra; it converges to h of s only as the bins shrink. And the symmetry argument never used densities: it works for any exchangeable pair.
+
+A deeper look at worked example one: part d of the same exercise, from the course list. Question 6 of list L 01 solves all four parts of Resnick's exercise 7. Part c is in-class exercise one, answered in part ten, so here is part d: the conditional expectation of X 1 given the maximum of X 1 and t, for a fixed positive t. The structure mirrors part c, with the roles reversed. On the event that X 1 exceeds t, the maximum equals X 1, so X 1 is observed exactly. On the event that X 1 is at most t, the maximum equals t whatever X 1 is, so that event is an atom of the sigma-algebra: you only learn that X 1 is at most t. On the atom the answer is the atom average: the integral from zero to t of x e to the minus x, divided by one minus e to the minus t, which simplifies to 1 minus t over e to the t minus 1. At t equal to 1, computed, that is about 0.418, which the list also reports and checks by quadrature. So the answer is X 1 on the event that X 1 exceeds t, and that constant on the atom.
+
+Check the mean property at t equal to 1, an illustration, not from the list. The expectation of X 1 on the event that it exceeds 1 is the integral from 1 to infinity of x e to the minus x, which is 2 e to the minus 1, about 0.736. The atom has probability 1 minus e to the minus 1, about 0.632, and the atom value is about 0.418; their product is about 0.264. The sum is 1, the mean of a unit exponential, as property three requires.
+
+Discussion. The lesson of parts c and d together: the information in a censored or truncated observation is "exact values on one side, one atom on the other". Conditional expectation handles mixed information without any special theory: the defining property is checked separately on the two pieces.
+
+Worked example two, Resnick section 10.17, exercise 5, printed page 430, PDF page 442; no answer given. The statement: "If N of t, t at least zero, is a homogeneous Poisson process with rate lambda, what is E of N of s given N of t, for zero at most s less than t."
+
+The method. N of t is discrete, so sigma of N of t is generated by the countable partition of events N of t equals k, for k at least zero, and the elementary partition formula applies. Compute the conditional law of N of s given N of t equals k using independent increments.
+
+Step one. N of s and N of t minus N of s are independent, Poisson with mean lambda s and Poisson with mean lambda times t minus s. For j between zero and k, the probability that N of s equals j given N of t equals k is a ratio. Numerator: e to the minus lambda s times lambda s to the j over j factorial, times e to the minus lambda times t minus s, times lambda times t minus s, to the k minus j, over k minus j factorial. Denominator: e to the minus lambda t times lambda t to the k, over k factorial. The exponentials cancel, the lambdas cancel, and what is left is k choose j, times s over t to the power j, times one minus s over t to the power k minus j.
+
+Step two. That is the binomial law with k trials and success probability s over t, whose mean is k times s over t. By the partition formula, the conditional expectation of N of s given N of t is s over t times N of t, almost surely.
+
+Check, with lambda equal to 2, s equal to 1, t equal to 3, and one million draws: the conditional sample means are 0.670, 1.997 and 3.334 at N of t equal to 2, 6 and 10, against the exact values 0.667, 2.000 and 3.333.
+
+Interpretation. Lambda drops out: given the count, the arrival times are iid uniform. This is the order-statistics property used to simulate Poisson processes, in class 03.
+
+A deeper look at worked example two, with the conditional law used in full, not only its mean. With lambda equal to 2, s equal to 1 and t equal to 3, as in the deck's check, and given N of 3 equal to 6, the conditional law of N of 1 is binomial with 6 trials and success probability one third. Computed: its mean is 2, matching the deck's exact value 2.000; its variance is 6 times one third times two thirds, which is four thirds; and the conditional probability that no arrival occurred before time 1, given six arrivals by time 3, is two thirds to the sixth, about 0.088. None of these depend on lambda.
+
+Discussion. Why the partition formula is legitimate here: N of t is integer-valued, so sigma of N of t is generated by countably many atoms, each of positive probability. The general definition is not needed, but it agrees with the partition formula, since a countable partition is the one case where conditioning on events of positive probability is the whole story. What if we condition instead on the arrival time of the first event, a continuous variable? Then the atoms have probability zero, and the answer must be obtained from a regular conditional distribution, as in worked example one.
+
+Where it is used later. In class 03 the compensated Poisson process N of t minus lambda t is a martingale, and this example is the reverse-time view of it: conditioning the past on the future gives a linear function, s over t times N of t, a backward martingale structure studied in class 02.
+
+Worked example three, Resnick section 10.17, exercise 18 a, printed pages 431 to 432, PDF pages 443 to 444; no answer given. The statement, in Resnick's words: "Suppose omega, script B, P is the half-open unit interval from zero to one, with its Borel sets and lambda, where lambda is Lebesgue measure. Let script B n be the sigma-algebra generated by the intervals from k times 2 to the minus n to k plus 1 times 2 to the minus n, for zero at most k less than 2 to the n. Suppose f is a Lebesgue integrable function on the unit interval. (a) Verify that the conditional expectation E of f given script B n is a step function converging in L 1 to f. Use this to show the Mean Approximation Lemma (see Exercise 37 of Chapter 5): If epsilon is greater than zero, there is a continuous function g defined on the unit interval such that the integral of the absolute value of f of x minus g of x, d x, is less than epsilon."
+
+The method: the partition formula gives a step function; L one convergence holds for continuous f directly, and then by density and the contraction property for general f. The martingale proof comes in class 02.
+
+Step one. With I k the dyadic interval from k times 2 to the minus n to k plus 1 times 2 to the minus n, f n, the conditional expectation of f given script B n, is the sum over k of 2 to the n times the integral of f over I k, times the indicator of I k. On each cell, f n is the average of f over the cell.
+
+Step two, f continuous. By uniform continuity, the sup norm of f n minus f is at most the modulus of continuity of f at 2 to the minus n, which tends to zero.
+
+Step three, general f in L one. Assuming continuous functions are dense in L one, which is what the exercise then asks you to re-derive, pick a continuous g with the L one norm of f minus g less than epsilon. Then the L one norm of f n minus f is at most three terms: the L one norm of the conditional expectation of f minus g, plus the L one norm of g n minus g, plus the L one norm of g minus f. The first is at most epsilon by the contraction, the last is less than epsilon, so the total is at most 2 epsilon plus the L one norm of g n minus g, and the last term tends to zero by step two.
+
+The picture on this slide shows f of u equal to one half sine of 2 pi u, plus u squared, plus 0.6, together with its level-2 conditional expectation: a four-step staircase whose step heights are the cell averages, computed in d01.py: 0.9391 on the first quarter, 1.0641 on the second, 0.6775 on the third, and 1.0525 on the last.
+
+The rate, for Lipschitz f. If the absolute value of f of x minus f of y is at most K times the absolute value of x minus y, then on each cell the absolute value of f minus f n is at most K times 2 to the minus n, so the L two norm of f minus f n is at most K times 2 to the minus n. For f of u equal to u exactly: on a cell of length h, f minus f n is uniform on minus h over 2 to h over 2, so the L two norm of f minus f n is h over the square root of 12, which is 0.01804 at n equal to 4.
+
+Computed in d01.py, for f of u equal to sine of 2 pi u plus u squared, cell means by fine quadrature. The L two error at n equal to 2 is 0.3187; at n equal to 4, 0.0826; at n equal to 6, 0.0207; at n equal to 8, 0.00518; at n equal to 10, 0.00129. The least-squares slope of the log of the error on the log of 2 to the minus n, for n from 2 to 10, is 0.995.
+
+Interpretation. The sequence f n is the prototype martingale, the conditional expectation of f given script B n. The rate is a smoothness statement about f, not a probabilistic one. Lab 01 target b checks this slope.
+
+A deeper look at worked example three, at the smallest level, by hand. An illustration, not from the book. Take f of u equal to u squared and level n equal to 1, so the cells are the two halves of the unit interval. The cell average on the left half is 2 times the integral from zero to one half of u squared, which is one twelfth. On the right half it is 2 times the integral from one half to one, which is seven twelfths. The average of the two cell averages is one third, which is the integral of u squared over the whole interval: the mean property.
+
+And the rate for f of u equal to u, the slide's exact case: the L two error is the cell width over the square root of 12. Computed: 0.144 at level 1, 0.072 at level 2, and 0.018 at level 4, the deck's 0.01804. Each additional level halves the error, which is the slope 1 on the log-log plot. The number 12 is the variance of a uniform variable on an interval of length 1: on each cell, f minus its average is uniform with half-width h over 2, whose variance is h squared over 12.
+
+Discussion. What if f is not Lipschitz? Take f of u equal to the square root of u, the contrast function of lab 01. Near zero its derivative blows up, so its derivative is not square-integrable, and the cells near zero carry a disproportionate share of the error: computed by exact cell formulas, at level 10 the first cell alone carries about 28 per cent of the squared error, and the fitted slope over levels 2 to 10 is about 0.92 instead of 1, a logarithmic loss. The rate is a regularity statement about f, as the slide says, while convergence itself, with no rate, holds for every integrable f, by the martingale convergence theorem of class 02.
+
+Worked example four, Le Gall corollary 1.10 and remark c, book page 9, PDF page 23: Gaussian conditioning. The problem: X, Y is a centred Gaussian vector in the plane, with variance of X equal to sigma X squared, variance of Y equal to sigma Y squared, which is positive, and covariance c. Find the conditional expectation of X given Y and the conditional law of X given Y.
+
+The method: guess the projection onto the span of Y, then use the fact that uncorrelated jointly Gaussian variables are independent. Three steps. One: a equal to c over sigma Y squared makes the expectation of X minus a Y, times Y, equal to c minus a sigma Y squared, which is zero. Two: the pair X minus a Y and Y is Gaussian with zero covariance, so X minus a Y is independent of Y. Three: the conditional expectation of X given Y equals the conditional expectation of X minus a Y given Y, plus a Y; by independence that is the expectation of X minus a Y, which is zero, plus a Y. So it is a Y.
+
+The conditional law. Use the freezing lemma with phi of y and z equal to the indicator of A at a y plus z, and Z equal to X minus a Y, independent of Y. The conditional probability that X is in A given Y equals the conditional probability that a Y plus Z is in A given Y, which is the normal law with mean a Y and variance sigma squared, evaluated at A, where sigma squared equals sigma X squared minus c squared over sigma Y squared.
+
+Four remarks. The conditional variance is deterministic: knowing Y shrinks uncertainty by the same amount whatever Y turns out to be. This is very particular to the Gaussian setting, in Le Gall's words: for a general X in L two, the projection is onto all of L two of sigma of Y, not onto the span of Y. Regression: for a centred Gaussian vector X 1, X 2, X 3, the conditional expectation of X 3 given X 1 and X 2 is lambda 1 X 1 plus lambda 2 X 2, with the lambdas from the normal equations, Le Gall corollary 1.10, remark c. And Brownian motion is a Gaussian process: the Brownian bridge formulas of class 04 are this example in disguise.
+
+A deeper look at worked example four, with numbers. An illustration, not from the book. Let the variance of X be 4, the variance of Y be 1, and the covariance c be 1.2, so the correlation is 1.2 divided by the square root of 4 times 1, which is 0.6. Then a equals c over sigma Y squared, which is 1.2. The conditional expectation of X given Y is 1.2 times Y; for an observed Y equal to 0.5 it is 0.6. The conditional variance is 4 minus 1.2 squared over 1, which is 4 minus 1.44, that is 2.56, whatever Y turned out to be. Observing Y removed 1.44 out of 4 units of variance, a fraction 0.36, which is the squared correlation.
+
+Discussion. Why joint Gaussianity is needed, not Gaussian marginals. Step two used that a Gaussian pair with zero covariance is independent. For a non-Gaussian pair, zero covariance only kills the linear part of the dependence. Pitfall four's example, X equal to epsilon times Y with Y standard normal, has Gaussian marginals, zero covariance, and strong dependence: the pair is not jointly Gaussian, since X plus Y is zero with probability one half, which no non-degenerate Gaussian allows. What if the vector is Gaussian but not centred? Then the conditional expectation is affine: the mean of X plus a times Y minus the mean of Y. Where it is used later: Brownian bridge and Gaussian process regression in class 04, and the Kalman-type filtering formulas that rest on the same projection.
+
+Worked example five, a Radon-Nikodym density. The problem: under P, X is standard normal. Let Q be the law under which X is normal with mean theta and variance 1. Find d Q over d P on sigma of X, and check that the P expectation of d Q over d P is 1.
+
+Three steps. One: both laws have Lebesgue densities, so with respect to P on sigma of X, d Q over d P is the ratio of the standard normal density at X minus theta to the standard normal density at X, which equals the exponential of theta X minus theta squared over 2. Two: the P expectation of e to the theta X is e to the theta squared over 2, by the Gaussian moment generating function, so the mean is 1. Three: the P variance of d Q over d P is e to the theta squared, minus 1.
+
+Computed, with one million draws: the sample means are 1.0000, 0.9999 and 1.0050 for theta equal to 0.5, 1 and 2, with standard errors 0.0005, 0.0013 and 0.0070. The exact variances are 0.284, 1.718 and 53.6.
+
+Interpretation. The standard error grows like the square root of e to the theta squared minus 1: importance weights for large shifts are heavy-tailed. This density is Girsanov's stochastic exponential of theta W, at time 1, in unit 09.
+
+A deeper look at worked example five: what the variance means for simulation. Computed: the exact variances e to the theta squared minus 1 are about 0.284, 1.718 and 53.6 at theta equal to 0.5, 1 and 2, so with one million draws the theoretical standard errors are about 0.00053, 0.0013 and 0.0073, and the ratio between theta equal to 2 and theta equal to 0.5 is about 13.7, the "14 times larger" of part seven. The deck's sample standard error at theta equal to 2 was 0.0070, close to the theoretical 0.0073; at heavier tails even that agreement would be lost, which is threat three of part eight.
+
+Discussion. Why the density is the exponential of theta X minus theta squared over 2: a normal density is e to the minus x squared over 2 up to a constant, and shifting the mean by theta multiplies it by e to the theta x minus theta squared over 2, the completed square. The density must have P expectation 1 because Q is a probability; the theta squared over 2 is exactly the normalisation. What if Q is not absolutely continuous with respect to P? For two normal laws on the line with the same variance that never happens, but on path space, in unit 09, two Brownian motions with different drifts over an infinite horizon are mutually singular, and the density process converges to zero almost surely: Girsanov works on finite horizons only.
+
+Checklist for part six. You should be able to compute the conditional expectation of X 1 given X 1 plus X 2 by symmetry, and the conditional law by the joint density; derive the binomial conditional law of a Poisson count; write the dyadic conditional expectation as cell averages and explain the rate 2 to the minus n; derive Gaussian conditioning by projection plus independence; and compute the Gaussian shift density with its mean and variance.
+
+Think-aloud checks for part six.
+
+Check one. In worked example one, use the conditional law to find the conditional expectation of X 1 squared given S. Pause here and think it through before you go on.
+
+Answer, with the reasoning. Given S, X 1 is uniform on zero to S, so the conditional expectation of X 1 squared is the integral from zero to S of x squared, divided by S, which is S squared over 3. As a check, take expectations: S is the sum of two unit exponentials, with mean 2 and variance 2, so the expectation of S squared is 2 plus 4, which is 6, and one third of 6 is 2, which is the second moment of a unit exponential. The mean property holds.
+
+Check two. In worked example two, is the conditional expectation of N of t given N of s, for s less than t, also linear? Pause here and think it through before you go on.
+
+Answer. Yes, but for a different reason. Now the past is known and the future increment is independent of it: the conditional expectation is N of s plus lambda times t minus s, by the independence property, and lambda does not drop out. Conditioning forward uses independent increments; conditioning backward, as in the example, uses the binomial thinning of the count.
+
+Check three. In worked example four, what is the conditional expectation of Y given X? Pause here and think it through before you go on.
+
+Answer. By the same projection argument with the roles swapped: c over sigma X squared, times X. With the numbers above, 1.2 over 4, which is 0.3, times X. The two regression slopes are different, 1.2 and 0.3, and their product is the squared correlation, 0.36. Regressions are not reversible.
+
+Part seven: computation. The deck shows three code frames. They are described here as routines; no code is read.
+
+Routine one, the conditional expectation on the dyadic sigma-algebra. Input: samples U i, uniform on the unit interval, values X i equal to f of U i, and a level n. Steps: label each sample with its cell index, the integer part of U times 2 to the n; that label is the script B n measurable information. Sum the values per cell with a weighted bin count, count the samples per cell, divide to get the cell averages, and assign to each sample the average of its own cell. The output is piecewise constant in U. The demo draws one million uniforms with seed 2026 and uses X equal to sine of 2 pi U plus U squared, at level 6. What to verify: the result is a function of the cell index only, which is measurability; and, cell by cell, the sample mean of the result on that cell equals the sample mean of X on that cell, which is the defining property on atoms.
+
+Routine two, testing the defining property. Input: the residual R, equal to X minus its conditional expectation, and a set of random script B n measurable test variables Z, each defined by drawing one standard normal number per cell. Steps: for each test variable, multiply the residual by Z evaluated at each sample's cell, and form the t statistic, the sample mean of the product divided by its standard error. The crucial detail: the residual must use the exact conditional expectation, the true cell means, computed here on a fine midpoint grid of 2,000 points per cell, not the in-sample cell means. Each t statistic is approximately standard normal under the hypothesis; the lab's pass rule is that its absolute value is at most 3. Twenty test variables are used. The trap, in-sample means, is explained in part eight.
+
+Routine three, the convergence rate and the Radon-Nikodym check. For each level n from 2 to 10, compute the L two error of the conditional expectation of f by quadrature: a midpoint grid of 400 points per cell, subtract each cell's mean, square, average, take the square root. Then fit the least-squares slope of the log error on the log of 2 to the minus n; expect about 1. Because the slope uses quadrature, it is deterministic; a Monte Carlo version adds noise of order N to the minus one half, which swamps the error at large n. For the Radon-Nikodym check: for theta equal to 0.5, 1 and 2, draw one million standard normals, form the weights e to the theta Z minus theta squared over 2, and report the sample mean and its standard error. It is a 3 standard error test; with theta equal to 2 the standard error is 14 times larger than at theta equal to 0.5.
+
+Part eight: numerical verification.
+
+Eight point one, what can be tested, and how. The slide lists five properties, each with its estimator and its test. First, the defining property, property two: estimator, the sample mean of X minus Z, times W, for a script G measurable W; test, the absolute value of t at most 3 for each W. Second, L two convergence of the dyadic conditional expectation: estimator, the L two error by quadrature; test, the least-squares slope against the log of the cell width. Third, the P expectation of d Q over d P equal to 1: estimator, the sample mean of the weights; test, the distance of the mean from 1 at most 3 standard errors. Fourth, an explicit conditional expectation of X given Y: estimator, binned means; test, agreement as the bins shrink. Fifth, Vitali and non-uniform integrability: estimator, the sample mean of X n on the event X n exceeds c; test, the tail mass as a function of c.
+
+Two principles. A conditional expectation is never observed; we test its characterising identities. And every test has a null distribution; state it before running.
+
+Eight point two, results. The orthogonality test used 20 random script B 6 measurable Z, one million samples, and exact cell means, over five seeds. For seeds 0, 1, 2, 3 and 4, the maximum over the 20 absolute t statistics was 1.77, 2.53, 2.21, 1.49 and 2.01, and the number of t statistics with absolute value above 3 was zero in every seed.
+
+Under the null, the probability that the absolute value of t exceeds 3 is about 0.0027 per test, so about 0.05 exceedances per batch of 20. A different seed, 2026, continuing an earlier stream, gave one exceedance, with absolute t equal to 3.58: with 20 tests per run and several runs, an occasional exceedance is expected. The correct reading is a rate of exceedances, not a single verdict.
+
+The non-uniform integrability check, X n equals n times the indicator of zero to one over n: the sample mean of X n was 1.001, 0.997 and 1.033 at n equal to 10, 100 and 1000, while the estimated probability that X n is nonzero was 0.1001, 0.0100 and 0.0010. The mean is carried by ever fewer samples; the n equal to 1000 estimate rests on about 1000 nonzero draws.
+
+Eight point three, threats. Five of them. First, in-sample estimation. Residuals from empirical cell means are orthogonal to every cell indicator by construction: the first run gave a maximum absolute t of 0.00. A test that cannot fail is not a test. Second, multiple testing: 20 tests at 3 standard errors give a family-wise false alarm rate of about 5 per cent. Third, heavy tails: likelihood ratios with variance e to the theta squared minus 1 make the central-limit standard error itself noisy, and for large theta the sample mean is usually below 1, because most of the mass sits in rare draws. Fourth, binning bias: the conditional expectation given that S is in a bin is not h of s; the bias is of the order of the bin width for smooth h. Fifth, quadrature versus Monte Carlo: deterministic quantities such as cell means should be computed deterministically; Monte Carlo noise of order N to the minus one half hides a rate of 2 to the minus n once 2 to the minus n is below N to the minus one half.
+
+Checklist for parts seven and eight. You should be able to describe the dyadic cell-average routine and the orthogonality test, explain why the residual must use exact cell means, read a batch of t statistics as a rate of exceedances, and name the five threats.
+
+A deeper look at the multiple-testing reading of part eight, with numbers. Computed: for a standard normal t statistic, the probability that its absolute value exceeds 3 is about 0.0027. With 20 independent tests, the expected number of exceedances is about 0.054, and the probability of at least one exceedance is about 0.053, the "about 5 per cent" of threat two. So one exceedance in one run of 20, like the absolute t of 3.58 of the deck, happens in about one run in twenty even when everything is correct. The lab's rule, "at least 19 of 20 within 3 standard errors", tolerates exactly one such event per run.
+
+Think-aloud checks for parts seven and eight.
+
+Check one. Why does the orthogonality test with in-sample cell means give a maximum absolute t of 0.00? Pause here and think it through before you go on.
+
+Answer, with the reasoning. The in-sample cell mean is the sample average of X over the samples in the cell, so the residuals within each cell sum to zero exactly. Any test variable that is constant on cells, which is what script G measurable means here, multiplies each cell's residuals by one constant, and the sum is zero again. The test statistic is zero by algebra, whatever the truth. The test can only fail when the candidate is computed independently of the sample, from exact cell means.
+
+Check two. A Monte Carlo estimate of a dyadic L two error at level n uses N samples. Roughly at what level does the estimate stop showing the rate 2 to the minus n? Pause here and think it through before you go on.
+
+Answer. When 2 to the minus n falls below the Monte Carlo noise, of order one over the square root of N. With one million samples that noise is of order 0.001, and 2 to the minus 10 is about 0.001, so around level 10 the fitted slope flattens. That is threat five, and the reason routine three uses quadrature.
+
+Where we are. Parts nine, ten and eleven of class 01 come next, followed by the support parts: the pitfalls, the five in-class exercises with pause cues, the wrap-up with the lab and the readings, and then the error-and-correction list, the spoken formula sheet, the implementation routines, the reading route, the self-test, the glossary, and the whole topic in five lines.
+
+Part nine: pitfalls.
+
+Pitfall one: the conditional expectation of X given Y equals y is not well defined pointwise. The Borel-Kolmogorov paradox. Take a uniform point on the sphere. A great circle is a null event. Seen as the equator, the event that the latitude is zero, conditioning through sigma of the latitude, the conditional law on the circle is uniform. Seen as a meridian, the event that the longitude is either lambda zero or lambda zero plus pi, conditioning through sigma of the longitude, the conditional law has density proportional to the absolute value of the cosine of the latitude. By symmetry the two circles are the same kind of object; the answers differ because the sigma-algebras differ.
+
+Two lessons. Conditioning is relative to a sigma-algebra, an experiment, never to a single null event. And h of y, the conditional expectation of X given Y equals y, is defined P Y almost everywhere: evaluating it at one y is meaningless unless h has a canonical continuous version. Writing "the conditional expectation of X given Y equals y" and then plugging in a specific y silently picks a version. Say which one, usually the continuous one, when it exists.
+
+Pitfall two: taking out what is known needs integrability. The identity, the conditional expectation of X Y equals Y times the conditional expectation of X, requires X Y integrable, or X and Y nonnegative with values in zero to infinity. If only X is integrable and Y is script G measurable but unbounded, X Y may fail to be integrable, and its conditional expectation is undefined. And the conditional expectation of a non-integrable X: for X nonnegative, define it by monotone limits, with values in zero to infinity; for signed X, only under generalised conditions, when the conditional expectation of the absolute value of X is finite almost surely. Local martingales, in class 06, are exactly where integrability fails: the conditional expectation of M t given script F s may not be M s even though every local computation says so.
+
+Pitfall three: almost sure convergence does not give L one convergence. X n equals n times the indicator of zero to one over n tends to zero almost surely with mean 1: no uniform integrability, no L one limit. Conversely, L one convergence does not give almost sure convergence: the typewriter sequence of indicators of dyadic intervals sweeping the unit interval. And bounded in L one is not uniformly integrable, while bounded in L p for p greater than 1 is. The statement "the supremum of the expectation of the absolute value of X n is finite, hence uniformly integrable" is the most common wrong step in martingale proofs. In class 02, the double-or-nothing martingale is bounded in L one, converges almost surely to zero, and is not uniformly integrable.
+
+Pitfall four: the tower property in the wrong order; independence versus conditioning. The conditional expectation given script H of the conditional expectation given script G equals the conditional expectation given script H only when script H is contained in script G: the smaller one wins. For non-nested script G and script H, the two iterated conditional expectations, in the two orders, differ in general; Schilling problems 27.1 and 27.10 state the nested case. Next, the conditional expectation of X given script G equal to the constant expectation of X does not imply that X is independent of script G. Take X equal to epsilon times Y, with epsilon equal to plus or minus 1 with fair probability and independent of Y, and script G equal to sigma of Y: the conditional expectation of X given Y is zero, but the absolute value of X equals the absolute value of Y. Finally, uncorrelated does not mean independent outside jointly Gaussian vectors; worked example four relied on joint Gaussianity, not on Gaussian marginals.
+
+Pitfall five: uncountably many almost sure statements. Each conditional probability that Y is in B given script G is a version; for each fixed sequence of sets B n, sigma-additivity holds almost surely. There are uncountably many sequences, so the statement "B maps to a measure at each omega" needs the regular-version theorem, on a Polish space. The same issue arises for processes: the conditional expectation of M capital T given script F t, chosen separately for each t, need not give a right-continuous path; class 03 builds a càdlàg modification, right-continuous with left limits. And Jensen's proof works because convex functions have countably many relevant supporting lines.
+
+Rule of thumb: an almost sure statement can be quantified over a countable set for free; over an uncountable set, only with a regularity argument.
+
+Checklist for part nine. You should be able to explain the Borel-Kolmogorov paradox, state the integrability condition for taking out what is known, give a non-uniformly integrable sequence and the typewriter sequence, give the epsilon times Y counterexample, and state the countable versus uncountable rule of thumb.
+
+Think-aloud checks for part nine.
+
+Check one. For the uniform point on the sphere, both "the equator" and "a meridian" are great circles. Why can't you settle the paradox by saying "the right answer is the uniform law, by symmetry"? Pause here and think it through before you go on.
+
+Answer, with the reasoning. Because a null event, by itself, carries no conditional law. What the theory defines is a conditional law given a sigma-algebra, and the circle arises as one atom of two different families: level sets of latitude, which are circles of different radii stacked from pole to pole, or level sets of longitude, which are half-great-circles all meeting at the poles. Near the poles the longitude slices are thin, so they get less mass there, and that produces the cosine weight. Each answer is right for its sigma-algebra; the symmetry of the single circle is irrelevant.
+
+Check two. Where exactly does the proof of conditional Jensen use that a convex function is a supremum of countably many affine functions, and what would go wrong with uncountably many? Pause here and think it through before you go on.
+
+Answer. In step three. Each affine minorant gives an inequality between conditional expectations that holds outside its own null set. To take the supremum at a given omega, you need omega to lie outside all the exceptional sets at once. A countable union of null sets is null, so this holds almost surely; an uncountable union of null sets can be the whole space, and then no omega would be guaranteed to satisfy all the inequalities.
+
+Check three. Is the double-or-nothing martingale of class 02 uniformly integrable? Pause here and think it through before you go on.
+
+Answer. No. It starts at 1, doubles or drops to zero with probability one half at each step, so its mean stays 1, while it converges almost surely to zero, since sooner or later it hits zero and stays there. If it were uniformly integrable, Vitali would give convergence in L one to zero and the means would tend to zero, not stay at 1. It is the martingale cousin of n times the indicator of zero to one over n: at step n it equals 2 to the n on an event of probability 2 to the minus n.
+
+Part ten: in-class exercises. Five of them. Each is read as a question, followed by a pause cue and then the answer.
+
+In-class exercise one, from Resnick section 10.17, exercise 7 c, printed page 430, PDF page 442; no answer in the book. The statement: "Suppose X 1, X 2 are iid unit exponential random variables. What is (c) E of X 1 given X 1 minimum t?" The hint: the sigma-algebra generated by the minimum of X 1 and t sees X 1 exactly on the event that X 1 is less than t, and only the event that X 1 is at least t otherwise. Use the partition-plus-atom structure and memorylessness.
+
+Pause the audio here and work it out before you go on.
+
+The answer. The event that X 1 is at least t is an atom of the sigma-algebra generated by the minimum of X 1 and t, with probability e to the minus t. On it, the expectation of X 1 on the atom divided by the probability of the atom equals t plus 1, by memorylessness: given that X 1 is at least t, X 1 minus t is exponential with mean 1. Hence the conditional expectation of X 1 given the minimum of X 1 and t equals X 1 times the indicator that X 1 is less than t, plus t plus 1 times the indicator that X 1 is at least t.
+
+In-class exercise two, Resnick section 10.17, exercise 3, printed page 430, PDF page 442; no answer in the book. The statement: "If X is in L 1, Y is in L infinity, and script G is contained in script B, then the expectation of Y times E of X given script G equals the expectation of X times E of Y given script G."
+
+Pause the audio here and work it out before you go on.
+
+The answer. Both sides equal the expectation of the product of the two conditional expectations, of X and of Y, given script G. For the left side, condition on script G and take out the script G measurable factor, the conditional expectation of X: the expectation of Y times the conditional expectation of X equals the expectation of the conditional expectation, given script G, of Y times the conditional expectation of X, which equals the expectation of the conditional expectation of Y times the conditional expectation of X. This is integrable because Y is bounded, so the absolute value of the conditional expectation of Y is at most the L infinity norm of Y. Symmetrically for the right side. Interpretation: conditional expectation is self-adjoint.
+
+In-class exercise three, Resnick section 10.17, exercise 6, printed page 430, PDF page 442; no answer in the book. The statement: "If U is uniform on zero to one on omega, script B, P, define Y equal to U times one minus U. For a positive random variable X, what is E of X given Y." Read X as g of U for a positive Borel g; for a general X the question has no closed answer.
+
+Before you pause, one remark for listening: the key is to find which events Y can see. Y is a function of U that takes the same value at U and at one minus U.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Y determines U up to the reflection U to 1 minus U, and U has the same law as 1 minus U, with the same Y. So sigma of Y is the collection of preimages under U of Borel sets symmetric about one half, and the conditional expectation of g of U given Y equals one half of g of U plus g of 1 minus U. Check property two: for a symmetric set B, the expectation of g of U times the indicator that U is in B equals the expectation of g of 1 minus U times the same indicator. In particular, the conditional expectation of U given Y is one half.
+
+In-class exercise four: uniformly integrable or not? On the unit interval with Borel sets and Lebesgue measure, decide whether each family is uniformly integrable. Part a: X n equals the square root of n times the indicator of zero to one over n. Part b: X n equals n over the log of n, times the indicator of zero to one over n, for n at least 2. Part c: the family of all conditional expectations of V given script G, as script G ranges over sub-sigma-algebras of the Borel sets, for V of omega equal to omega to the minus one half.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Part a: uniformly integrable, since the second moment of X n is 1, so the family is bounded in L two. Part b: uniformly integrable. The expectation of X n on the event that X n exceeds c is 1 over the log of n when n over the log of n exceeds c, and zero otherwise; and the supremum of 1 over the log of n, over those n with n over the log of n exceeding c, tends to zero as c tends to infinity. Yet the expectation of X n to the power p is n to the p minus 1, over the log of n to the power p, which tends to infinity for every p greater than 1: uniformly integrable without an L p bound. Part c: uniformly integrable. V is integrable, since the integral from zero to one of omega to the minus one half is 2, and the conditional expectations of one integrable variable form a uniformly integrable family, as proved in part five.
+
+In-class exercise five: the variance decomposition. Let X be in L two and script G a sub-sigma-algebra. Show that the expectation of X squared equals the expectation of the square of the conditional expectation of X, plus the expectation of the square of X minus its conditional expectation; and deduce that the variance of X is at least the variance of the conditional expectation of X.
+
+Pause the audio here and work it out before you go on.
+
+The answer. Write X as Z plus R, with Z the conditional expectation of X, which is in L two of script G, and R equal to X minus Z. The expectation of Z R is zero, because R is orthogonal to L two of script G: that is the defining property with W equal to Z, justified by truncating Z and using dominated convergence. Expand the expectation of Z plus R squared: the cross term vanishes. Subtract the square of the expectation of X, which equals the square of the expectation of Z, from both sides: the variance of X equals the variance of Z plus the expectation of R squared. This is Pythagoras in L two, and it is the reason martingale increments are orthogonal, in class 02.
+
+A deeper look at in-class exercise five: the finer-information version. Question 4 of the course list, Resnick's exercise 13, pushes the same Pythagoras one level further: if script B 1 is contained in script B 2, then the mean square error of the prediction from script B 2 is at most the mean square error of the prediction from script B 1. More information never predicts worse in mean square. The proof is the same orthogonality: the difference of the two predictions is script B 2 measurable, hence orthogonal to the residual of the finer prediction, so the coarse error squared equals the fine error squared plus the squared difference of the two predictions. On the die, an illustration, not from the book: with no information the mean square error is the variance, 35 over 12, about 2.917; with the parity it is the expected conditional variance, 8 over 3, about 2.667; with full information it is zero.
+
+Part eleven: wrap-up.
+
+Lab 01, in the folder Labs, lab-01-measure-conditional-expectation. The setting: X equals f of U on the half-open unit interval with Borel sets and Lebesgue measure, with the dyadic filtration script F n. Three functions: f 1 of u equals sine of 2 pi u, f 2 of u equals u squared, and f 3 of u equals the square root of u for contrast. Three targets. Target a, orthogonality: the absolute value of the estimated expectation of X minus its conditional expectation given script F n, times Z, is at most 3 standard errors for at least 19 of 20 random script F 6 measurable Z, with one million draws, using exact cell means, and with the tower property checked to 10 to the minus 12. Target b, the L two rate by quadrature, for n up to 14: the fitted slope of the log error against the log of 2 to the minus n is 1 plus or minus 0.1 for f 1 and f 2; compare with 2 to the minus n times the L two norm of f prime, over the square root of 12. Target c, the Radon-Nikodym density: the estimated P expectation of d Q over d P is within 3 standard errors of 1 for mu in 0.5, 1 and 2; report the P variance, e to the mu squared minus 1. The 19 of 20 rule is the multiple-testing point of the verification frames made explicit.
+
+Readings. Schilling, Measures, Integrals and Martingales, second edition, chapters 3 to 6 and 8 to 14, primary. Schilling chapter 20 for Radon-Nikodym, chapter 22 for uniform integrability and Vitali, and chapter 27 for conditional expectations, primary. Resnick, A Probability Path, chapters 1 to 6, supporting. Resnick sections 10.1 to 10.3, Radon-Nikodym and the definition and properties of conditional expectation, PDF pages 345 to 364. Çinlar, Probability and Stochastics, chapter one sections 1 to 6, chapter two sections 1 to 5, and chapter four sections 1 to 4, supporting. Le Gall, appendix A1, the monotone class lemma, PDF page 272. Øksendal, Stochastic Differential Equations, sixth edition, appendices B and C, supporting. Exercises: Resnick section 10.17, exercises 1 to 13 on conditional expectation; Schilling problems 27.1 to 27.10. The rule file also points to two free sources: Durrett, Probability: Theory and Examples, fifth edition, and van Handel's ACM 217 notes.
+
+The summary slide, in seven lines. One: pi-lambda and monotone class, prove on a generating pi-system and extend to the sigma-algebra. Two: integration, monotone convergence gives Fatou, which gives dominated convergence; L p is complete; L two is a Hilbert space. Three: uniform integrability plus convergence in probability is equivalent to L one convergence, Vitali; bounded in L one is not enough. Four: Radon-Nikodym via Riesz in L two of mu plus nu. Five: the conditional expectation of X given script G is the script G measurable Z with the expectation of Z on G equal to the expectation of X on G; it exists, by projection or Radon-Nikodym, is unique almost surely, and satisfies the tower property, taking out what is known, independence, and the conditional monotone convergence, Fatou, dominated convergence and Jensen theorems. Six: the conditional expectations of one integrable variable form a uniformly integrable family, so closed martingales are uniformly integrable. Seven: regular conditional distributions need a Polish space; Kolmogorov extension builds laws on R to the T but cannot see path continuity.
+
+Next class, class 02, discrete-time martingales: filtrations, stopping times, and the martingale transform, the discrete stochastic integral; the Doob decomposition; optional stopping, bounded and uniformly integrable; upcrossings, which give almost sure convergence; Doob's maximal and L p inequalities; uniformly integrable martingales and closure, Lévy upward and downward, backward martingales; and Azuma-Hoeffding. Today's tools that reappear: Vitali, for closure; uniform integrability of the conditional expectations; conditional Jensen, for submartingales; and the "event is script G measurable" trick, for the maximal inequality.
+
+Checklist for parts ten and eleven. You should be able to solve the five in-class exercises without notes, state the three lab targets with their numbers, and name the primary chapters in Schilling.
+
+Support part one: pitfalls, as error and correction.
+
+The error is to treat the conditional expectation as a number, or as defined pointwise. The correction is: it is an equivalence class of random variables, and every statement about it holds almost surely.
+
+The error is to condition on a null event, Y equals y, with the elementary formula. The correction is to use a regular conditional distribution, and to say which version you evaluate; remember the Borel-Kolmogorov paradox.
+
+The error is to use dominated convergence without a dominating function, or to pass from almost sure convergence to L one convergence. The correction is to check uniform integrability and use Vitali.
+
+The error is to apply Fubini to a process that is only measurable in omega for each fixed t. The correction is to require joint measurability in time and omega, which is progressive measurability.
+
+The error is to use script G measurability for an augmented and a non-augmented sigma-algebra interchangeably. The correction is to track null sets; in continuous time this is the usual conditions, in class 03.
+
+The error is to deduce uniqueness of measures from agreement on a class that is not a pi-system. The correction is to check closure under finite intersections first.
+
+The error is to take out what is known without integrability of the product. The correction is to require X Y integrable, or both nonnegative.
+
+The error is to apply the tower property with non-nested sigma-algebras. The correction is: the smaller sigma-algebra wins, and only when they are nested.
+
+The error is to quantify an almost sure statement over uncountably many indices. The correction is to restrict to a countable set, or supply a regularity argument.
+
+The error is to believe that bounded in L one implies uniformly integrable. The correction is to check the tails: bounded in L p for some p greater than one, domination by one integrable variable, or a de la Vallée-Poussin function; the family n times the indicator of zero to one over n is bounded in L one and is not uniformly integrable.
+
+The error is to infer independence from a constant conditional expectation. The correction is: a constant conditional mean is mean independence only; independence needs the whole conditional law to be constant, as the epsilon times Y example shows.
+
+The error is to use the independence property with pairwise independence. The correction is to require that the joint sigma-algebra of X and script G 1 be independent of script G 2; the product of two fair signs is pairwise independent of each sign and still determined by both.
+
+The error is to drop sigma-finiteness in Radon-Nikodym. The correction is to remember Lebesgue measure against counting measure on the unit interval: absolutely continuous, and no density.
+
+Support part two: the spoken formula sheet. For active recall: hear the name of the formula, pause, say it yourself, then hear the answer.
+
+The defining property of conditional expectation. Answer: Z is script G measurable and integrable, and the expectation of Z times the indicator of G equals the expectation of X times the indicator of G, for every G in script G.
+
+The partition formula. Answer: the conditional expectation of X given a finite partition is the sum over atoms of the expectation of X on the atom divided by the probability of the atom, times the indicator of the atom.
+
+Uniform integrability. Answer: the limit as c tends to infinity of the supremum over the family of the expectation of the absolute value of X on the event that the absolute value of X exceeds c is zero.
+
+Vitali. Answer: convergence in L one is equivalent to convergence in probability together with uniform integrability.
+
+Radon-Nikodym. Answer: nu of A equals the integral over A of f d mu, with f equal to d nu over d mu, for sigma-finite measures with nu absolutely continuous with respect to mu.
+
+The von Neumann density. Answer: f equals h over one minus h off the set where h equals one, and zero on it, where h represents the functional g to the integral of g d nu in L two of mu plus nu.
+
+The tower property. Answer: for script H contained in script G, the conditional expectation given script H of the conditional expectation given script G equals the conditional expectation given script H.
+
+Conditional Jensen. Answer: phi of the conditional expectation of X is at most the conditional expectation of phi of X, for convex phi with phi of X integrable.
+
+The variance decomposition. Answer: the variance of X equals the expectation of the conditional variance plus the variance of the conditional expectation.
+
+The freezing lemma. Answer: the conditional expectation of phi of X and Y given script G equals h of X, where h of x is the expectation of phi of x and Y, for X script G measurable and Y independent of script G.
+
+Exponential conditioning. Answer: the conditional expectation of X 1 given X 1 plus X 2 is half the sum, and given the sum, X 1 is uniform on zero to the sum.
+
+Poisson conditioning. Answer: the conditional expectation of N of s given N of t is s over t times N of t.
+
+Gaussian conditioning. Answer: the conditional expectation of X given Y is c over sigma Y squared times Y, with conditional variance sigma X squared minus c squared over sigma Y squared.
+
+The Gaussian shift density. Answer: d Q over d P equals the exponential of theta X minus theta squared over 2, with mean 1 and variance e to the theta squared minus 1.
+
+Pythagoras for conditional expectation. Answer: the expectation of X squared equals the expectation of the square of the conditional expectation plus the expectation of the squared residual.
+
+The Bayes formula. Answer: the P star conditional expectation of X given script G is the P conditional expectation of X times xi divided by the P conditional expectation of xi, where xi is the density of P star with respect to P.
+
+The uniform integrability bound for an L two bounded family. Answer: every tail expectation above c is at most the bound on the second moments divided by c.
+
+Support part three: implementation. Three routines, described in part seven: the dyadic cell average, the orthogonality test with exact cell means, and the rate fit by quadrature with the Radon-Nikodym weight check. The rule file adds a fourth form of the rate routine: compute the dyadic cell averages exactly by numerical quadrature on each cell, compute the L two error by quadrature as well, for n from 2 to 8 with f equal to sine, and fit the slope of the log error on the log of 2 to the minus n, expecting about 1. The rule file also describes the orthogonality check with a seeded Monte Carlo: draw U, form X minus its conditional expectation given script F n, test it against random script F n measurable Z equal to g of the integer part of 2 to the n times U, and report the mean and standard error under the 3 standard error rule of the Labs README. The single trap across all of them: never test the defining property with in-sample cell means.
+
+Support part four: the reading route. Start with Schilling chapters 3 to 6 for sigma-algebras, pi-lambda and Carathéodory; chapters 9 to 14 for the integral, the convergence theorems, L p and Fubini; chapter 20 for Radon-Nikodym; chapter 22 for uniform integrability and Vitali; chapter 27 for conditional expectation. Then Resnick sections 10.1 to 10.3, PDF pages 345 to 364. Then Le Gall appendix A1, PDF page 272, for the monotone class lemma, and Le Gall corollary 1.10, book page 9, for Gaussian conditioning. Exercises: Resnick section 10.17, exercises 1 to 13, starting on printed page 430; Schilling problems 27.1 to 27.10.
+
+Support part five: self-test. Seventeen questions: the seven from the deck, the seven from the rule file, and three from the deep version. Pause after each one.
+
+Question one. Why does the pi-lambda theorem need script P to be closed under intersections? Give two measures agreeing on a non-pi generating class but not everywhere. Pause.
+
+Question two. In Vitali's proof, where exactly is uniform integrability used, and where convergence in probability? Pause.
+
+Question three. Which step of route one fails if L two of script G is replaced by a non-closed subspace of L two? Pause.
+
+Question four. Why is conditional expectation an L one contraction? Which property is used? Pause.
+
+Question five. State the conditional dominated convergence theorem and explain why the almost sure part needs the supremum over m at least n. Pause.
+
+Question six. Give a script G and an X with the conditional expectation of X equal to the expectation of X, but X not independent of script G. Pause.
+
+Question seven. Why does a regular conditional distribution need a Polish, or standard Borel, space? Pause.
+
+Question eight. Show that the conditional expectation is the L two projection, and that projection minimises mean squared error over L two of script G. Pause.
+
+Question nine. Prove conditional Jensen. Where is the countable representation of a convex function used? Pause.
+
+Question ten. Give an almost surely convergent sequence that does not converge in L one, and identify which part of Vitali fails. Pause.
+
+Question eleven. Prove that the conditional expectations of a fixed integrable X, over all sub-sigma-algebras, form a uniformly integrable family. Pause.
+
+Question twelve. Why does agreement of two laws on cylinder sets identify the law of a process, but not decide whether its paths are continuous? Pause.
+
+Question thirteen. State and prove the freezing lemma, and use it to compute the conditional expectation of e to the W t given script F s for a Brownian motion W. Pause.
+
+Question fourteen. If Q is absolutely continuous with respect to P with density Z, express the Q conditional expectation of X given script G through P conditional expectations: the Bayes formula. Pause.
+
+Three more questions, from the deep version of this narration.
+
+Question fifteen. On three equally likely outcomes with X equal to the outcome, compute the conditional expectations given two non-nested sigma-algebras in both orders, and show that they differ. Pause.
+
+Question sixteen. Give two probability measures that agree on a generating class that is not a pi-system and differ on the generated sigma-algebra. Pause.
+
+Question seventeen. Run von Neumann's proof of Radon-Nikodym on a three-point space with masses of your choice, and check that h over one minus h equals the ratio of the masses. Pause.
+
+Support part six: glossary.
+
+Sigma-algebra: a collection of sets containing omega, closed under complements and countable unions.
+
+Pi-system: a collection closed under finite intersections.
+
+Lambda-system, or Dynkin system: a collection containing omega, closed under proper differences and increasing unions.
+
+Pre-measure: a set function on a ring or semiring that is sigma-additive there.
+
+Uniform integrability: the tail contributions above a level c vanish uniformly over the family as c grows.
+
+Absolute continuity: every mu-null set is nu-null.
+
+Radon-Nikodym derivative: the density f with nu of A equal to the integral over A of f d mu.
+
+Conditional expectation: the almost surely unique script G measurable integrable variable with the same integrals as X over every set in script G.
+
+Version: one representative of the almost sure equivalence class.
+
+Regular conditional distribution: a kernel that is a probability measure for every omega and a version of the conditional probability for every set.
+
+Conditional independence: factorisation of conditional probabilities given script G.
+
+Freezing lemma: the rule that freezes the known variable and integrates out the independent one.
+
+Polish space: a separable completely metrisable space, where regular conditional distributions exist.
+
+Cylinder set: an event that depends on finitely many coordinates of a path.
+
+Atom: a nonempty set of a sigma-algebra with no nonempty proper subset in the sigma-algebra; on a finite partition, the blocks.
+
+Mean independence: the conditional expectation of X given script G equals the constant expectation of X; weaker than independence.
+
+De la Vallée-Poussin function: a superlinear G whose expectation, bounded over a family, certifies uniform integrability.
+
+Doob-Dynkin lemma: a variable is sigma of Y measurable exactly when it is a measurable function of Y.
+
+Support part seven: the whole topic in five lines.
+
+One: conditioning is on a sigma-algebra, never on a null event, and the answer is a random variable defined almost surely.
+
+Two: the conditional expectation is the script G measurable Z with the same integrals as X over every set in script G; on L two it is the orthogonal projection, and in general it is a Radon-Nikodym density on script G.
+
+Three: pi-lambda proves identities on a generating pi-system and extends them to the whole sigma-algebra; that is how uniqueness, independence and the freezing lemma are proved.
+
+Four: uniform integrability plus convergence in probability is exactly L one convergence, and the conditional expectations of one integrable variable are uniformly integrable.
+
+Five: an almost sure statement is free over countably many indices and needs a regularity argument over uncountably many; that is why Jensen uses rational supporting lines and why continuous time needs modifications.

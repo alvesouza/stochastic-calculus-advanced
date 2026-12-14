@@ -1,0 +1,151 @@
+Class 01, part 3 of 6: uniform integrability and the Radon-Nikodym theorem.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. Parts three and four of class 01 come next. Part two set up sigma-algebras, the integral and the three classical convergence theorems. Part three asks when a limit can be taken through an expectation without a dominating function, and answers with uniform integrability and Vitali's theorem. Part four builds densities between measures, the Radon-Nikodym theorem, which is the second engine behind conditional expectation.
+
+Part three: uniform integrability.
+
+Three point one, the definition. A family script X of integrable random variables is uniformly integrable, abbreviated U I, if the limit, as c tends to infinity, of the supremum over X in the family of the expectation of the absolute value of X times the indicator that the absolute value of X exceeds c, equals zero. In words: the tail contribution above level c goes to zero uniformly over the family.
+
+Two equivalent conditions, on a probability space, from Schilling theorem 22.9. First: the supremum over the family of the expectation of the absolute value of X is finite, and the family is uniformly absolutely continuous: for every epsilon there is a delta such that, whenever the probability of A is less than delta, the supremum over the family of the expectation of the absolute value of X on A is less than epsilon. Second, de la Vallée-Poussin: there is an increasing function G from zero to infinity into zero to infinity, with G of x over x tending to infinity, such that the supremum over the family of the expectation of G of the absolute value of X is finite.
+
+Two sufficient conditions. Bounded in L p for some p greater than 1 implies U I: take G of x equal to x to the power p. And dominated by a single integrable Y implies U I.
+
+The rule file states the de la Vallée-Poussin function with the letter phi instead of G, and writes the definition with K in place of c; the content is the same.
+
+Three point two, a sequence that is not uniformly integrable. On the unit interval with the Borel sigma-algebra and Lebesgue measure, let X n equal n times the indicator of the open interval from zero to one over n. Three facts. X n tends to zero almost surely, because every omega greater than zero eventually leaves the interval from zero to one over n. The expectation of X n equals one for every n, so X n does not tend to zero in L one. And the expectation of X n on the event that X n exceeds c equals one for every n greater than c, so the supremum over n never drops.
+
+The contrast: Y n equals the square root of n times the indicator of the interval from zero to one over n. Its second moment is one for every n, so it is bounded in L two, hence uniformly integrable, and its mean is n to the minus one half, which tends to zero.
+
+The picture on the slide shows three rectangles, at heights 2, 4 and 10, over the intervals from zero to one half, one quarter and one tenth: area one each. The mass escapes to a shrinking set. That is the signature of non-uniform integrability.
+
+A deeper look at the definition of uniform integrability, with numbers. Compute the uniform integrability functional, the supremum over the family of the tail expectation above c, for the two families of the slide.
+
+For X n equal to n times the indicator of zero to one over n: when n exceeds c, the event that X n exceeds c is the whole interval from zero to one over n, and the tail expectation is n times one over n, which is 1. So the supremum over n is 1 for every c. It never decreases: not uniformly integrable.
+
+For Y n equal to the square root of n times the same indicator: the tail expectation is nonzero only when the square root of n exceeds c, that is, n exceeds c squared, and then it equals the square root of n times one over n, which is one over the square root of n, less than one over c. So the supremum is at most one over c. With c equal to 10, it is at most 0.1. This matches the general bound for a family bounded in L two: on the event that the absolute value of X exceeds c, the absolute value of X is at most X squared over c, so the tail expectation is at most the second moment over c, here 1 over c.
+
+A third family, from in-class exercise four, part b, which is uniformly integrable without any L p bound: X n equal to n over the log of n, times the indicator of zero to one over n. The deck shows directly that the tail expectations are one over the log of n, which tend to zero, slowly: computed, 0.434 at n equal to 10, 0.217 at n equal to 100, 0.145 at n equal to 1000. An illustration, not from the deck, of the de la Vallée-Poussin criterion for the same family: take G of x equal to x times the log of x for x at least 1, which grows faster than x. The expectation of G of X n is one over n times n over log n times the log of n over log n, which simplifies to the log of n over log n, divided by the log of n. Computed, it is about 0.638 at n equal to 10, 0.668 at n equal to 100, 0.720 at n equal to 1000, and 0.810 at n equal to one million; it stays below 1 for all n. A bounded expectation of a superlinear G is exactly the de la Vallée-Poussin condition, so the family is uniformly integrable. Bounded in L p for p greater than 1 is the special case G of x equal to x to the p.
+
+Discussion. Why uniform integrability is the right notion. A single integrable variable has vanishing tails: the expectation of the absolute value of X above c tends to zero, by dominated convergence. A finite family therefore does too. What can fail for an infinite family is uniformity: each member's tail vanishes, but at different speeds, and the slowest member can be pushed further and further out. Uniform integrability asks for one speed for all.
+
+A common confusion: "bounded in L one implies uniformly integrable". False, and the first family is the counterexample: every member has expectation 1, yet the tails never shrink. Bounded in L one controls the total mass; uniform integrability controls where the mass sits.
+
+A second confusion: "uniformly integrable implies dominated". Also false: the third family is uniformly integrable, but its pointwise supremum is roughly one over omega times a logarithmic factor, which is not integrable: the same computation as in part two now produces the sum of one over n times the log of n, which diverges, even more slowly than the harmonic series.
+
+Three point three, Vitali's convergence theorem. Theorem, Vitali, Schilling theorem 22.7, probability version. Let X n and X be integrable. The following are equivalent. Statement a: X n converges to X in L one. Statement b: X n converges to X in probability, and the family X n is uniformly integrable.
+
+Two remarks. Dominated convergence is the special case "dominated implies U I". And this is the criterion behind L one martingale convergence in class 02, closure of martingales, optional stopping for uniformly integrable martingales in classes 02 and 03, and the class D condition of Doob-Meyer in class 03.
+
+Proof of Vitali, a implies b. Convergence in probability: by Markov's inequality, the probability that the absolute value of X n minus X exceeds epsilon is at most the expectation of the absolute value of X n minus X, divided by epsilon, which tends to zero.
+
+Uniform integrability, through criterion one. The supremum of the expectation of the absolute value of X n is finite, because the expectation of the absolute value of X n is at most the expectation of the absolute value of X plus the expectation of the absolute value of X n minus X. For uniform absolute continuity, fix epsilon greater than zero, in three steps. Step one: choose N such that the expectation of the absolute value of X n minus X is less than epsilon over 2 for n greater than N. Step two: the finite family X, X 1, up to X N is uniformly integrable, because each integrable Y satisfies: the expectation of the absolute value of Y on A tends to zero as the probability of A tends to zero, by dominated convergence. Take a delta that works for this finite family with epsilon over 2. Step three: for n greater than N and the probability of A less than delta, the expectation of the absolute value of X n on A is at most the expectation of the absolute value of X on A plus the expectation of the absolute value of X n minus X, which is less than epsilon. Hence the family X n is uniformly integrable. End of the first direction.
+
+Proof of Vitali, b implies a, by truncation. Let phi c of x be x clipped at level c: the maximum of minus c and the minimum of x and c. Then the absolute value of x minus phi c of x is at most the absolute value of x times the indicator that the absolute value of x exceeds c. Four steps.
+
+Step one, split. The expectation of the absolute value of X n minus X is at most the sum of three terms: the expectation of the absolute value of X n minus phi c of X n; plus the expectation of the absolute value of phi c of X n minus phi c of X; plus the expectation of the absolute value of phi c of X minus X.
+
+Step two, the first term. It is at most the supremum over m of the expectation of the absolute value of X m on the event that the absolute value of X m exceeds c. This is small for large c, by uniform integrability.
+
+Step three, the third term. It is at most the expectation of the absolute value of X on the event that the absolute value of X exceeds c, small for large c by dominated convergence.
+
+Step four, the middle term. Phi c is 1-Lipschitz, so phi c of X n converges to phi c of X in probability, and the absolute value of the difference is at most 2 c.
+
+Conclusion. Bounded convergence in probability: if the absolute value of Y n is at most 2 c and Y n tends to zero in probability, then the expectation of the absolute value of Y n is at most epsilon plus 2 c times the probability that the absolute value of Y n exceeds epsilon, which tends to epsilon. Since epsilon is arbitrary, the middle term tends to zero for every fixed c.
+
+Assemble. Given eta greater than zero, choose c so that terms one and three are each less than eta over 3; then choose n large so that term two is less than eta over 3. Then the expectation of the absolute value of X n minus X is less than eta. End of proof.
+
+Key idea: uniform integrability is exactly what stops mass from escaping to infinity along sets of vanishing probability. Convergence in probability controls the bulk; uniform integrability controls the tail.
+
+A deeper look at Vitali's theorem: the hypotheses one at a time.
+
+Hypothesis one, convergence in probability. Without it, uniform integrability alone gives nothing about convergence. An illustration, not from the book: let X n be independent fair signs, plus 1 or minus 1. They are bounded by 1, so the family is uniformly integrable, but X n minus X n plus 1 equals plus or minus 2 with probability one half, so the sequence is not Cauchy in probability and has no limit in L one. Uniform integrability controls the tails; it says nothing about the bulk.
+
+Hypothesis two, uniform integrability. Without it, convergence in probability, even almost sure convergence, does not give L one convergence; the slide's family n times the indicator of zero to one over n is the counterexample.
+
+Hypothesis three, hidden in the setting: a probability space, finite total mass. What if we change that? On the real line with Lebesgue measure, let f n be one over n times the indicator of the interval from zero to n. Then f n is at most one over n everywhere, so it converges to zero uniformly, and its tails above any level c vanish as soon as one over n is below c: this family is uniformly integrable in the probability sense. Yet the integral of f n is 1 for every n, so it does not converge to zero in L one. The mass escaped, not to a tall thin spike, but to spatial infinity, along a long flat plateau. On an infinite measure space Vitali needs an extra tightness condition, item v a of Schilling's theorem 22.9, which says the mass is uniformly concentrated on a set of finite measure. On a probability space that condition is automatic, with the whole space as the set.
+
+Hypothesis four: the limit X is integrable. This is part of the statement. It is in fact automatic under b: along an almost surely convergent subsequence, Fatou gives the expectation of the absolute value of X at most the liminf of the expectations of the absolute value of X n, which is finite because a uniformly integrable family is bounded in L one.
+
+The intuition, said once more. Convergence in probability says: outside a set of small probability, X n is close to X. Uniform integrability says: what happens on sets of small probability cannot carry a non-negligible part of the expectation. Together, nothing is left over. That is the truncation proof: the clipped part is handled by bounded convergence, the tails by uniform integrability.
+
+The five foundations of Vitali's theorem, said explicitly. The problem: when may a limit be taken through an expectation, that is, when does X n converging to X imply the expectation of X n converging to the expectation of X, and even the expectation of the absolute difference converging to zero? The condition: the family is uniformly integrable, and X n converges to X in probability. The assumptions and what each buys: convergence in probability controls the bulk; uniform integrability controls the tails; finite total mass prevents escape to spatial infinity; integrability of each X n makes the expectations meaningful. The formal statement: on a probability space, for integrable X n and X, L one convergence is equivalent to convergence in probability together with uniform integrability. How it is tested numerically: estimate the tail functional, the sample mean of the absolute value of X n on the event that it exceeds c, as a function of c and n, and check whether its supremum over n falls as c grows; part eight shows the warning sign, a sample mean carried by fewer and fewer samples.
+
+Where it is used later. Class 02: a martingale converges in L one if and only if it is uniformly integrable, and then it is closed by its limit. Classes 02 and 03: optional stopping at unbounded stopping times for uniformly integrable martingales. Class 03: the class D condition in Doob-Meyer is uniform integrability of the values at stopping times. Class 06: a local martingale is a true martingale exactly when the right family is uniformly integrable.
+
+Checklist for part three. You should be able to state the definition of uniform integrability and its two equivalent forms; explain why bounded in L p for p greater than one is enough and bounded in L one is not; give the example n times the indicator of zero to one over n; and prove Vitali in both directions, saying where uniform integrability is used and where convergence in probability is used.
+
+Think-aloud checks for part three.
+
+Check one. A family is bounded in L two. Give an explicit c beyond which every tail expectation is below 0.01. Pause here and think it through before you go on.
+
+Answer, with the reasoning. On the event that the absolute value of X exceeds c, the absolute value of X is less than X squared divided by c. So every tail expectation is at most the supremum of the second moments divided by c. If the second moments are bounded by M, any c larger than 100 times M works. For the slide's square-root family, M is 1 and c equal to 100 suffices.
+
+Check two. In the proof of b implies a, where exactly would the argument break for X n equal to n times the indicator of zero to one over n? Pause here and think it through before you go on.
+
+Answer. At step two, the first term. The expectation of the absolute value of X n minus its clipped version equals the tail above c, and for every n greater than c it is 1 minus c over n, close to 1, not small. The middle term still goes to zero, because the clipped variables converge to zero in probability and are bounded. The third term is zero because the limit is zero. So the whole failure sits in the uniform tail control, exactly where uniform integrability is used.
+
+Check three. Is every uniformly integrable family bounded in L one? Pause here and think it through before you go on.
+
+Answer. Yes, on a probability space. Choose c with every tail expectation below 1. Then the expectation of the absolute value of X is at most c, from the part below c, plus 1, from the tail. So every member has L one norm at most c plus 1. This is how criterion one of the slide starts, and why Vitali's limit is integrable.
+
+Part four: the Radon-Nikodym theorem.
+
+Four point one, the statement. Nu is absolutely continuous with respect to mu, written nu much less than mu, if mu of A equal to zero implies nu of A equal to zero. Theorem, Radon-Nikodym, Schilling theorem 20.2, Resnick 10.1. Let mu and nu be sigma-finite, with nu absolutely continuous with respect to mu. There is a measurable nonnegative function f, unique mu almost everywhere, with nu of A equal to the integral over A of f d mu, for all measurable A. We write f equals d nu over d mu.
+
+Two facts. The chain rule, Resnick 10.17 exercise 1 b: d nu over d lambda equals d nu over d mu times d mu over d lambda, almost everywhere. Change of measure, Resnick 10.17 exercise 2 a: the Q expectation of X equals the P expectation of X times d Q over d P, for nonnegative X.
+
+Four point two, the proof via L two, due to von Neumann, part one. Take mu and nu finite; the sigma-finite case follows by gluing on a partition. Four steps.
+
+Step one. Let rho be mu plus nu. The linear functional ell of g, defined as the integral of g d nu, satisfies: the absolute value of ell of g is at most the integral of the absolute value of g d rho, which by Cauchy-Schwarz is at most the square root of rho of omega times the L two of rho norm of g. So ell is a bounded linear functional on L two of rho.
+
+Step two. By Riesz representation in L two of rho, there is h in L two of rho with the integral of g d nu equal to the integral of g times h d rho, for all g in L two of rho. Call this identity star.
+
+Step three. Put g equal to the indicator of A: nu of A equals the integral over A of h d rho, and this lies between zero and rho of A. So h is between zero and one, rho almost everywhere.
+
+Step four. Rewrite star using rho equals mu plus nu: the integral of g times one minus h, d nu, equals the integral of g times h, d mu.
+
+Part two of the proof. Step five. On the set B where h equals one, put g equal to the indicator of B: mu of B equals the integral over B of h d mu, which equals the integral over B of one minus h d nu, which is zero. By absolute continuity, nu of B is zero too.
+
+Step six. For measurable A, put g equal to the indicator of A times the finite geometric sum 1 plus h plus up to h to the n. The identity becomes: the integral over A of one minus h to the n plus one, d nu, equals the integral over A of h times 1 plus h plus up to h to the n, d mu.
+
+Step seven. Let n tend to infinity. On the left, h to the n plus one tends to the indicator of B, and nu of B is zero, so dominated convergence gives nu of A. On the right, monotone convergence gives the integral over A of f d mu, with f equal to h over one minus h off B, and f equal to zero on B.
+
+Step eight, uniqueness. If the integrals of f and f prime over A agree for all A, take A to be the set where f exceeds f prime, with truncation if needed, to get f at most f prime almost everywhere, and symmetrically. End of proof.
+
+Key idea: Hilbert-space geometry, through Riesz, does the existence; monotone and dominated convergence do the clean-up. The same two ingredients build the conditional expectation.
+
+A deeper look at Radon-Nikodym, with von Neumann's proof run on three points. An illustration, not from the book. Let omega have three points. Let mu put masses one half, one quarter and one quarter on them, and let nu put masses one quarter, one quarter and one half. Both are probabilities, and nu is absolutely continuous with respect to mu, since mu charges every point.
+
+The direct answer. On a finite space the density is the ratio of masses: f equals nu over mu, which is 0.5, 1 and 2 at the three points. Check on the set of the second and third points: the integral of f with respect to mu is 1 times one quarter plus 2 times one quarter, which is 0.75, and nu of that set is one quarter plus one half, also 0.75.
+
+Von Neumann's route on the same example. Step one: rho equals mu plus nu has masses 0.75, 0.5 and 0.75. Step two: the Riesz representative h is the density of nu with respect to rho, the ratio nu over rho, which is one third, one half and two thirds. Step three: h lies between zero and one, as promised. Step five: h never equals one, so the bad set B is empty. Step seven: f equals h over one minus h, which is one third over two thirds, that is 0.5; one half over one half, that is 1; and two thirds over one third, that is 2. The same density. On a finite space nothing about the proof is mysterious: the Riesz representative is a ratio, and the geometric-sum trick converts a density with respect to mu plus nu into a density with respect to mu.
+
+A second illustration, not from the book, with densities. Under P let X be exponential with mean 1; under Q let X be exponential with rate 2, density 2 e to the minus 2 x. On sigma of X, d Q over d P is the ratio of the densities, 2 e to the minus X. Its P expectation is 2 times the expectation of e to the minus X, which is 2 times one half, so 1, as it must be. Its P variance is the expectation of 4 e to the minus 2 X, which is four thirds, minus 1, so one third.
+
+Discussion: why each hypothesis. Absolute continuity is necessary: if mu of A is zero, then any integral over A with respect to mu is zero, so a density forces nu of A to be zero as well. The counterexample is nu equal to the point mass at zero and mu equal to Lebesgue measure on the line: mu of the singleton zero is zero but nu of it is one, so no density exists.
+
+Sigma-finiteness of mu cannot be dropped. Take mu to be counting measure on the unit interval, which is not sigma-finite because the interval is uncountable, and nu to be Lebesgue measure. The only set with counting measure zero is the empty set, so nu is absolutely continuous with respect to mu. If a density f existed, then for each point x, nu of the singleton x, which is zero, would equal f of x times 1, so f would vanish everywhere, and nu would be the zero measure. It is not. In the von Neumann proof this is where the finite measure rho fails to exist.
+
+A common confusion: thinking of d nu over d mu as a pointwise ratio of "masses at points". On the line every point has mass zero under both measures, and the density is only defined almost everywhere: it is an equivalence class, exactly like a conditional expectation.
+
+What if we take mu and nu equivalent, each absolutely continuous with respect to the other? Then the density is strictly positive almost everywhere, and d mu over d nu is its reciprocal, by the chain rule. This is the situation of Girsanov's theorem, where P and Q are equivalent on each finite horizon.
+
+Where it is used later. Part five, existence route two, is Radon-Nikodym on the smaller sigma-algebra script G. Unit 09: the density process Z t, the conditional expectation of d Q over d P given script F t, is a martingale, and Girsanov's theorem identifies how Brownian motion changes under Q. Unit 16: the fundamental theorem of asset pricing is a statement about the existence of an equivalent measure, hence of a strictly positive density.
+
+Checklist for part four. You should be able to state Radon-Nikodym with its hypotheses, sigma-finiteness and absolute continuity; reproduce von Neumann's proof, including why h is between zero and one, why the set where h equals one is null, and the geometric-sum trick; and use the change-of-measure formula.
+
+Think-aloud checks for part four.
+
+Check one. In von Neumann's proof, why do we pass through rho equal to mu plus nu instead of working in L two of mu directly? Pause here and think it through before you go on.
+
+Answer, with the reasoning. We need the functional g to the integral of g d nu to be bounded on the Hilbert space, so that Riesz applies. In L two of mu that can fail: nu may be large where mu is small, so a g with a small L two of mu norm can have a large nu integral. In L two of rho, the bound is automatic, because nu is at most rho: the integral of the absolute value of g d nu is at most the integral of the absolute value of g d rho, then Cauchy-Schwarz. Absolute continuity enters only later, to kill the set where h equals one.
+
+Check two. Two equivalent probability measures P and Q have density Z equal to d Q over d P. What is d P over d Q, and what is the P expectation of Z? Pause here and think it through before you go on.
+
+Answer. d P over d Q is one over Z, almost surely, by the chain rule: d P over d Q times d Q over d P equals d P over d P, which is 1. The P expectation of Z is the integral of Z d P over omega, which is Q of omega, which is 1. That is the check carried out by Monte Carlo in worked example five.
+
+Check three. Let mu be Lebesgue measure on the unit interval and nu the measure with density 3 u squared. What is nu of the interval from zero to one half, and what does it say about where nu puts its mass? Pause here and think it through before you go on.
+
+Answer. The integral from zero to one half of 3 u squared is u cubed at one half, which is one eighth. So nu puts only one eighth of its mass on the left half of the interval, and seven eighths on the right half, while Lebesgue measure splits it evenly. The density is the local exchange rate between the two measures.

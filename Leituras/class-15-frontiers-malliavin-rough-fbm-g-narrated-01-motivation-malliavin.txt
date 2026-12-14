@@ -1,0 +1,229 @@
+Class 15, Frontiers: Malliavin calculus, rough paths, fractional Brownian motion, and G-expectation. Split file 1 of 5: motivation and Malliavin calculus, parts one to four.
+
+Class 15. Frontiers: Malliavin calculus, rough paths, fractional Brownian motion, and G-expectation. A narrated study script for Advanced Stochastic Calculus, the measure-theoretic course.
+
+How to listen.
+
+This is the listening version of class 15 of the self-study course Advanced Stochastic Calculus. It carries the same content as the lecture deck and the unit's rules file. The class is a menu of four half-units, and this script covers all four. Half-unit a is Malliavin calculus: the isonormal Gaussian process, the Malliavin derivative, the basic integration-by-parts lemma with its proof, closability, the Wiener chaos, the Skorokhod integral and its isometry, the Clark–Ocone formula with the full chaos proof that class 09 deferred, and the sensitivity weight with its proof. Half-unit b is rough paths: Hölder regularity and Young integration, rough paths and Chen's relation, the sewing lemma with its full proof, controlled paths, Gubinelli's rough integral with its proof, Brownian motion as a rough path with its Itô and Stratonovich lifts, rough differential equations, the Wong–Zakai theorem, and Davie's formulation with the Milstein scheme. Half-unit c is fractional Brownian motion: its covariance, memory, self-similarity, Hölder regularity, the p-variation index with its proof, why it is not a semimartingale, and how to integrate against it. Half-unit d is the G-expectation of Peng: sublinear expectations, the G-normal law, the G-heat equation, convex payoffs with proof, the robust central limit theorem and G-Brownian motion. Then come five worked examples with every number, three code routines described in words, the numerical verification tables, the deck's pitfalls, four in-class exercises with their answers, the lab, the readings, and the self-check questions.
+
+The script has twenty-one parts. Parts one to fourteen follow the deck, section by section. Part one places the class; part two is the motivation; parts three and four are Malliavin calculus; parts five and six are rough paths; part seven is fractional Brownian motion; part eight is the G-expectation; parts nine and ten are the worked examples; part eleven is the code and the numerical verification; part twelve is the deck's own pitfalls; part thirteen holds the in-class exercises, read as questions with a pause, then answered; part fourteen is the wrap-up with the lab, the readings, the self-check questions, the summary and the next class. Parts fifteen to twenty-one are the support parts: pitfalls in error and correction form, a spoken formula sheet, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines.
+
+All mathematics is spoken in words. A few conventions, said once now.
+
+W is a Brownian motion on the interval from zero to T, and "F t" is the sigma-field of information at time t. "Script H" is the Hilbert space L two of the interval from zero to T, with its inner product and norm; the letter H on its own is reserved for the Hurst parameter of fractional Brownian motion. "W of h" is the Wiener integral of a deterministic function h against d W. "D t F" is the Malliavin derivative of the random variable F, evaluated at time t, and "D F" is the whole process. "Delta of u", said with the word delta, is the Skorokhod integral of the process u; the Greek letter delta is also used for the increment operator of the sewing lemma, and the script says which one is meant each time. "I n of f n" is the n-fold multiple Wiener–Itô integral of a symmetric kernel f n. "D one two" is the domain of the Malliavin derivative, the space the deck writes with a double-struck D and the superscripts one and two. "The bracket of F and G", where F and G are functions, is their inner product in script H.
+
+For rough paths: "X s t" is the increment X at t minus X at s. "Blackboard X s t", the deck's double-struck X, is the second-order process, thought of as the iterated integral of X against itself; the pair of X and blackboard X, printed in bold, is "the rough path bold X". "Blackboard B Itô" and "blackboard B Stratonovich" are the two lifts of Brownian motion. "Alpha-Hölder" means Hölder continuous with exponent alpha. "Tensor" is the tensor product of two vectors, a matrix.
+
+For fractional Brownian motion, "B H" is a fractional Brownian motion with Hurst parameter H, and "rho H of n" is the correlation of increments at lag n. For the G-expectation, "E hat" is the sublinear expectation, "upper sigma" and "lower sigma" are the upper and lower volatilities, the deck's sigma with a bar above and sigma with a bar below. "x plus" is the positive part of x, the maximum of x and zero; "x minus" is the negative part, the maximum of minus x and zero. "Phi" is the standard normal distribution function and "small phi" is the standard normal density.
+
+Book names are said in full. The deck abbreviates four of them. "Biagini, Hu, Øksendal and Zhang" is their book Stochastic Calculus for Fractional Brownian Motion and Applications. "Friz and Hairer" is their A Course on Rough Paths, first edition. "Peng" is Nonlinear Expectations and Stochastic Calculus under Uncertainty. "Kloeden and Platen" is Numerical Solution of Stochastic Differential Equations.
+
+Three scope notes. First, this is an optional class: the lab asks for two of the four half-units, but the deck, and so this script, covers all four. Second, every number in the worked examples and the numerical verification comes from the deck's script, which the deck calls d15 nums dot py in the course-build scratch folder; it is seeded, and a rerun with another seed will move the last digits. Third, the deck's figures are described in words where they occur, and its tables are walked row by row.
+
+When the deck and the rules file differ, this script follows the deck and says once what the rules file has instead.
+
+Part one. Where this class sits, the agenda, and the learning goals.
+
+The agenda has six items. One: motivation, three things classical Itô calculus cannot do. Two: half-unit a, Malliavin calculus: the derivative, the chaos, the Skorokhod integral, Clark–Ocone with the proof deferred from class 09, integration by parts and sensitivity weights. Three: half-unit b, rough paths: Young integration, the sewing lemma, rough paths and Chen's relation, controlled paths, the Itô versus the Stratonovich lifts, Wong–Zakai, and Davie and Milstein. Four: half-unit c, fractional Brownian motion: covariance, memory, self-similarity, p-variation, why it is not a semimartingale, integration, and arbitrage. Five: half-unit d, the G-expectation: sublinear expectations, the G-normal law, the G-heat equation, the robust central limit theorem, and G-Brownian motion. Six: worked examples, code, numerical verification, pitfalls, exercises, and the lab, where you pick two of the four half-units.
+
+Where this sits. The previous class, class 14, treated Lévy processes and stochastic differential equations with jumps: the end of the semimartingale core of the course.
+
+There are earlier hooks. Class 09 stated the Clark–Ocone formula without proof. Class 07 met the Stratonovich integral against the Itô integral. Class 10 measured that the Milstein scheme reaches strong order one only when the noise is commutative.
+
+This class is an optional menu of four half-units. All four are covered here; the lab asks for two.
+
+The next class, class 16, is arbitrage and the fundamental theorem of asset pricing: the theorem that explains why fractional Brownian motion with pathwise integrals is a bad price model, which is Example 3 today.
+
+The model course. There is none with a public schedule; the course syllabus says so in its section 3, unit 15. Karatzas's Columbia courses G7260 and G8263 list Clark–Ocone; the rest is driven by the books: Biagini, Hu, Øksendal and Zhang; Friz and Hairer; and Peng. The rules file adds that Hairer's free notes, Advanced Stochastic Analysis, are course notes, with the course and term not verified.
+
+Six learning goals. By the end of the class you can do the following.
+
+One. Define the Malliavin derivative and the Skorokhod integral, prove the Gaussian integration-by-parts lemma and the Clark–Ocone formula, and derive a sensitivity weight.
+
+Two. State and prove the sewing lemma and use it to build Young and rough integrals; and explain why the second-order object blackboard X, the area, must be given as data.
+
+Three. Distinguish the Itô and the Stratonovich lifts of Brownian motion, and state Wong–Zakai.
+
+Four. Prove that fractional Brownian motion with H different from one half has p-variation index one over H and is not a semimartingale.
+
+Five. Define sublinear expectations and the G-normal law, and compute G-expectations from the G-heat equation.
+
+Six. Implement and verify Malliavin weights, Davies–Harte simulation of fractional Brownian motion, Hurst estimation, Lévy-area effects, and a G-heat solver.
+
+The rules file phrases the goals per half-unit. For a: define the derivative and the Skorokhod integral, prove Clark–Ocone, use integration by parts for sensitivities. For b: explain why Itô and Stratonovich are two different rough-path lifts, solve rough differential equations, see Wong–Zakai and Lévy-area numerics. For c: know the covariance, self-similarity and long memory, why it is not a semimartingale, and how to integrate against it. For d: work with sublinear expectations, the G-normal law and G-Brownian motion, and read volatility uncertainty off the G-heat equation. The rules file also names the proofs to write out, chosen per half-unit: Clark–Ocone via chaos; the difference of the Stratonovich and Itô lifts being one half of t minus s times the identity; the n to the power one minus two H scaling of the quadratic variation of fractional Brownian motion; and the monotonicity of G with the convex-payoff reduction. All of them are covered below.
+
+Checklist for part one. You should be able to name the four half-units and the one thing classical Itô calculus cannot do that each of them repairs; say which earlier classes each one picks up, namely class 09 for Clark–Ocone, class 07 for Stratonovich, and class 10 for Milstein; and say why class 16 needs Example 3.
+
+Part two. Motivation: three things classical Itô calculus cannot do.
+
+Motivation one: formulas for the integrand, and derivatives of expectations.
+
+Class 09 proved that every F in L two of F T is its expectation plus the integral from zero to T of h t d W t. But the proof gave no formula for h. Clark–Ocone gives one: h t is the conditional expectation of D t F given F t, where D is a derivative on Wiener space.
+
+Second, sensitivities. Consider the partial derivative in x of the expectation of f of X x T, where X x T is the value at time T of a process started at x, and f is an indicator. Differentiating inside the expectation fails, because the derivative of an indicator is a Dirac delta. Finite differences are biased and noisy.
+
+Malliavin integration by parts moves the derivative from f onto a weight. The partial derivative in x of the expectation of f of X x T equals the expectation of f of X x T times pi, where pi is an explicit random variable. That is Example 1.
+
+Motivation two: the solution map is not continuous in the driver.
+
+Take the ordinary differential equation d Y equals f of Y d X, for a smooth path X. It defines Y as a function of X; call that map capital Phi. Is capital Phi continuous in the uniform topology? No.
+
+Friz and Hairer, Exercise 2.17. Let X n at time t be one over n times the exponential of two pi i n squared t, a point in the complex plane, which we identify with the real plane. The supremum over t of the modulus of X n t is one over n, which tends to zero. But the area it sweeps on the interval from s to t tends to pi times t minus s. Ordinary differential equations driven by X n feel that area. That is Example 2.
+
+The Brownian version is the Wong–Zakai theorem: piecewise-linear approximations of B give solutions of ordinary differential equations that converge to the Stratonovich stochastic differential equation, not to the Itô one. The extra term is a hidden area.
+
+The key idea of this slide. A path alone does not determine the integral against it once the path is rougher than one-half-Hölder. One must specify the iterated integral, blackboard X s t, the integral from s to t of X s r tensor d X r.
+
+Motivation three: beyond semimartingales, and beyond one probability.
+
+Memory. Hurst's Nile data, in Biagini, Hu, Øksendal and Zhang, section 1.1: the normalised range grows like n to the power H, with H about 0.7, which is incompatible with independent increments. Fractional Brownian motion has correlated increments, and it is not a semimartingale for H different from one half: Itô calculus does not apply.
+
+Model uncertainty. If the volatility is only known to lie in the interval from lower sigma to upper sigma, the relevant "expectation" is a supremum over a family of laws, and those laws are mutually singular. Peng's G-expectation makes that a calculus, with its own normal law and its own central limit theorem.
+
+The figure on this slide is a hub with four spokes. In the centre is a box labelled Itô calculus, classes 06 to 14. Arrows go out to four boxes. On the left, upper: a, Malliavin, a derivative on omega. On the left, lower: b, rough paths, pathwise integrals. On the right, upper: c, fractional Brownian motion, a non-semimartingale. On the right, lower: d, G-expectation, many laws at once. The two on the left extend the calculus on the same Brownian space; the two on the right leave the semimartingale world or the single-probability world.
+
+Checklist for part two. You should be able to say what Clark–Ocone adds to the representation theorem of class 09; why differentiating an indicator inside an expectation fails and what a weight does instead; why a path that tends to zero uniformly can still drive an equation to a nonzero limit; and which two classical assumptions, the semimartingale property and the single probability, fractional Brownian motion and the G-expectation drop.
+
+Part three. Half-unit a: Malliavin calculus, the derivative, the chaos and the Skorokhod integral.
+
+The setup: the isonormal Gaussian process.
+
+W is a Brownian motion on the interval from zero to T, F t is its completed filtration, and script H is L two of the interval from zero to T.
+
+For h in script H, W of h is the Wiener integral from zero to T of h of t d W t. Then W of h is normal with mean zero and variance the squared norm of h, and the expectation of W of h times W of g is the inner product of h and g. So the map that sends h to W of h is a linear isometry from script H into L two of omega. This is equation A.4 of Biagini, Hu, Øksendal and Zhang.
+
+Smooth cylindrical variables, the class the deck calls script S. These are the random variables F equal to f of W of h one, up to W of h n, where f is infinitely differentiable on n-dimensional space with f and all its derivatives of polynomial growth, and the h i are in script H.
+
+Script S is dense in L two of omega, F T, P. The reason: it contains the trigonometric exponentials of Le Gall's Lemma 5.19, which class 09 showed are dense.
+
+The Malliavin derivative on script S.
+
+Definition. For F equal to f of W of h one up to W of h n, in script S, the Malliavin derivative is the script-H-valued random variable D t F equal to the sum over i from one to n of the partial derivative of f in its i-th argument, evaluated at W of h one up to W of h n, times h i of t, for t in the interval from zero to T.
+
+It is a directional derivative. Biagini, Hu, Øksendal and Zhang, Definition A.3.1: the inner product of D F with g is the limit, as epsilon tends to zero, of one over epsilon times the difference between F evaluated at omega plus epsilon times the integral of g from zero to the running time, and F evaluated at omega. So it is a derivative in the Cameron–Martin directions of class 09. It is not a derivative in t.
+
+Four examples. First, D t of W of h equals h of t; that is Example A.3.2 of Biagini, Hu, Øksendal and Zhang. Second, D t of W s equals the indicator that t lies in the interval from zero to s. Third, D t of W T squared equals two W T times the indicator of the interval from zero to T. Fourth, D t of f of W s equals f prime of W s times the indicator that t is at most s.
+
+The chain rule. D of phi of F one up to F m equals the sum over k of the partial of phi in its k-th argument, evaluated at F, times D F k. Biagini, Hu, Øksendal and Zhang prove it as Theorem A.3.3 for Lipschitz phi.
+
+The basic integration-by-parts lemma.
+
+Lemma. For F in script S and h in script H, the expectation of the inner product of D F and h equals the expectation of F times W of h.
+
+The proof has three steps.
+
+Step one. Both sides are linear in h, so we may assume the norm of h is one. Write F as f of W of e one up to W of e n, with e one equal to h and the e i orthonormal. This is possible by Gram–Schmidt, together with a change of the function f.
+
+Step two. Then the inner product of D F and h is the partial of f in its first argument, evaluated at xi, where xi is the vector W of e one up to W of e n. Because the e i are orthonormal, xi is a standard normal vector in n dimensions, with density phi n of x equal to two pi to the power minus n over two, times the exponential of minus the squared norm of x over two.
+
+Step three. Gaussian integration by parts in the first coordinate x one, using the identity that the partial of phi n in x one equals minus x one times phi n. The expectation of the partial of f at xi is the integral of the partial of f times phi n d x. Integrating by parts, that equals the integral of f of x times x one times phi n of x d x. And that is the expectation of F times W of e one, which is W of h. The boundary terms vanish because f has polynomial growth while the Gaussian density decays faster than any polynomial. End of proof.
+
+So Gaussianity enters exactly at step three: the derivative of the Gaussian density is minus x times the density.
+
+Consequences: the product rule, closability, and the space D one two.
+
+Apply the lemma to the product F G, and use the product rule D of F G equals F times D G plus G times D F. The result: the expectation of G times the inner product of D F and h equals the expectation of minus F times the inner product of D G and h, plus F G times W of h.
+
+Closability. Suppose F n is in script S, F n tends to zero in L two, and D F n tends to some eta in L two of omega with values in script H. Then for every G in script S, the expectation of G times the inner product of eta and h is the limit of the expectation of minus F n times the inner product of D G and h, plus F n G W of h. Both terms contain F n, which tends to zero, so the limit is zero. Since script S is dense, eta is zero.
+
+So D extends to the closure of script S under the norm whose square is the expectation of F squared plus the expectation of the integral from zero to T of D t F squared d t. That closure is D one two.
+
+D one two is the domain in the Clark–Ocone statement of class 09. Indicators of events A with probability strictly between zero and one are not in D one two.
+
+The Wiener chaos, Biagini, Hu, Øksendal and Zhang, Theorem A.1.2.
+
+Theorem, the Wiener–Itô chaos expansion. Every F in L two of P has a unique expansion: F equals the sum over n from zero to infinity of I n of f n, with convergence in L two of P. The second moment is the expectation of F squared, equal to the sum over n of n factorial times the squared norm of f n in L two of the cube from zero to T in n dimensions. The f n are symmetric. I zero of f zero is the expectation of F. And I n of f n is n factorial times the iterated integral from zero to T, of the integral from zero to t n, and so on down to the integral from zero to t two, of f n of t one up to t n, d W t one up to d W t n.
+
+Hermite polynomials, equation A.5 of Biagini, Hu, Øksendal and Zhang. Small h zero is one, small h one is x, small h two is x squared minus one, small h three is x cubed minus three x. The generating function: e to the t x minus t squared over two equals the sum over n of t to the n times small h n of x over n factorial.
+
+For a unit vector e, I n of the n-fold tensor power of e equals small h n of W of e. Hence the stochastic exponential of W of g at time T, which is e to the W of g minus one half the squared norm of g, equals the sum over n of I n of the n-fold tensor power of g, over n factorial.
+
+The proof idea: iterate the representation theorem of class 09 on the integrand h. Orthogonality of different chaoses follows from the Itô isometry.
+
+D and delta in chaos coordinates.
+
+Proposition. If F is the sum of I n of f n, then F is in D one two if and only if the sum over n of n times n factorial times the squared norm of f n is finite, and then D t F is the sum over n at least one of n times I n minus one of f n with its last argument set to t.
+
+Check on one chaos. D t of small h n of W of e equals small h n prime of W of e times e of t, which is n times small h n minus one of W of e times e of t, which is n times I n minus one of the n minus one fold tensor power of e, times e of t. Biagini, Hu, Øksendal and Zhang, Theorem A.3.5, states the same in the Hermite basis.
+
+The energy. The expectation of the integral from zero to T of D t F squared d t equals the sum over n of n squared times n minus one factorial times the squared norm of f n, which is the sum over n of n times n factorial times the squared norm of f n. So D acts like the number operator: on the n-th chaos it multiplies the energy by n.
+
+An example. F equals W T cubed. Since small h three of x is x cubed minus three x, and W T is the square root of T times a standard normal xi, F equals I three of the threefold tensor power of the constant function one, plus three T times I one of one. Then D t F equals three times I two of the twofold tensor power of one, plus three T. And I two of one tensor one is W T squared minus T, so D t F equals three times W T squared minus T, plus three T, which is three W T squared. Consistent with the chain rule.
+
+The Skorokhod integral, delta, the adjoint of D.
+
+Definition. A process u in L two of omega with values in script H is in the domain of delta if the absolute value of the expectation of the inner product of D F and u is at most a constant c u times the L two norm of F, for all F in script S. Then delta of u, an element of L two of omega, is defined by the duality: the expectation of F times delta of u equals the expectation of the integral from zero to T of D t F times u t d t, for all F in D one two.
+
+The basic lemma says that delta of h equals W of h for deterministic h.
+
+The product formula. For F in D one two and h in script H, with F times h in the domain of delta, delta of F h equals F times W of h minus the inner product of D F and h.
+
+Proof of the product formula, in three equalities. Take G smooth. The expectation of G times delta of F h equals, by duality, the expectation of the inner product of D G and F h. By the product rule, F times D G is D of F G minus G times D F, so this is the expectation of the inner product of D of F G with h, minus G times the inner product of D F and h. By the basic lemma applied to F G, the first term is the expectation of F G W of h. So the whole is the expectation of G times the quantity F W of h minus the inner product of D F and h. Since G is arbitrary, the formula follows.
+
+Biagini, Hu, Øksendal and Zhang write delta of u as the integral of u t delta B t; the duality is their Corollary A.3.10.
+
+Delta extends the Itô integral.
+
+Proposition. If u in L two of omega times the interval from zero to T is adapted, then u is in the domain of delta, and delta of u is the Itô integral from zero to T of u t d W t.
+
+Proof for simple adapted u, the sum over j of F j times the indicator of the interval from t j, open, to t j plus one, closed, where each F j is in script S and F t j measurable. By the product formula, delta of F j times that indicator is F j times W t j plus one minus W t j, minus the integral from t j to t j plus one of D t F j d t. And D t F j is zero for t greater than t j, by adaptedness. So delta of u is the sum over j of F j times the increment of W, which is the Itô integral. The general case follows from the closedness of delta and the Itô isometry. End of proof.
+
+The Itô–Skorokhod isometry, Biagini, Hu, Øksendal and Zhang, Theorem A.3.11. The expectation of delta of u squared equals the expectation of the integral from zero to T of u t squared d t, plus the expectation of the double integral over s and t of D t u s times D s u t d s d t. For adapted u, D t u s is zero when t is greater than s, so the product D t u s times D s u t vanishes almost everywhere, and we recover the Itô isometry.
+
+The picture: the three operators. The figure has three boxes. On the left, L two of omega, containing D one two. On the right, L two of omega with values in script H, containing the domain of delta. Below the right box, the adapted L two processes. A curved arrow from left to right is labelled D, the gradient. A curved arrow back from right to left is labelled delta equals D star, the divergence. A short arrow from the adapted processes up to the right box says they are a subset. And a dashed arrow from the adapted processes back to the left box is labelled: the Itô integral is delta restricted to adapted processes.
+
+Clark–Ocone closes the loop. The predictable projection, the conditional expectation of D F at each time given F at that time, maps D F to an adapted process; and F equals its expectation plus delta of that projection, where on adapted processes delta is Itô's integral.
+
+Checklist for part three. You should be able to define smooth cylindrical variables and the Malliavin derivative, and compute D of W of h, of W s, of W T squared, and of f of W s; prove the basic integration-by-parts lemma in three steps and say where Gaussianity enters; prove closability; state the chaos expansion with its isometry and the Hermite link; state the chaos form of D and verify it on W T cubed; define delta by duality, prove the product formula, prove that delta extends the Itô integral on simple processes; and state the Itô–Skorokhod isometry and why its second term vanishes for adapted integrands.
+
+Part four. Half-unit a continued: the Clark–Ocone theorem and its proof, and the sensitivity weight.
+
+The Clark–Ocone theorem. For F in D one two, F equals its expectation plus the integral from zero to T of the conditional expectation of D t F given F t, d W t.
+
+Three remarks. First, the integrand is defined d t d P almost everywhere, as the predictable projection of D F. Second, Biagini, Hu, Øksendal and Zhang, section 3.10, prove a fractional version, their Theorem 3.10.8, the "fractional Clark–Haussmann–Ocone" theorem; Øksendal mentions the formula before his Theorem 4.3.4. The proof below is the standard chaos proof. The rules file notes that a second route exists, by duality together with the representation theorem of class 09; the deck uses the chaos route. Third, the plan has three steps: one, write each chaos as an Itô integral; two, compute the conditional expectation of D t F chaos by chaos; three, compare and sum.
+
+Proof of Clark–Ocone, step one of three: each chaos is an Itô integral.
+
+For symmetric f n, split the simplex by its largest time, t equal to t n. Then I n of f n equals n factorial times the integral from zero to T of an inner integral, d W t. The inner integral is the iterated integral over times t one less than t two, and so on, less than t n minus one, less than t, of f n of t one up to t n minus one and t, d W t one up to d W t n minus one.
+
+The inner iterated integral equals one over n minus one factorial, times I n minus one of f n with last argument t, multiplied by the indicator of the cube from zero to t in n minus one dimensions. So I n of f n equals the integral from zero to T of n times I n minus one of f n with last argument t times that indicator, d W t.
+
+The integrand is F t measurable, because it only involves W on the interval from zero to t.
+
+A check with n equal to two and f two equal to one tensor one: I two equals two times the integral from zero to T of W t d W t, which is W T squared minus T. Correct.
+
+Step two of three: the conditional expectation of a chaos.
+
+Lemma. The conditional expectation of I m of g given F t equals I m of g times the indicator of the cube from zero to t in m dimensions, for symmetric g in L two of the m-dimensional cube.
+
+Proof. Take first g equal to the m-fold tensor power of e. By the generating function, the stochastic exponential of lambda times W of e, at time T, equals the sum over m of lambda to the m times I m of the m-fold tensor power of e, over m factorial. And its conditional expectation given F t is the stochastic exponential of lambda times W of e times the indicator of the interval from zero to t, because a stochastic exponential is a martingale. Identify the powers of lambda on both sides. Linear combinations of such g are dense, and both sides are continuous in g in L two. End of proof.
+
+Apply the lemma to D t F, which is the sum over n of n times I n minus one of f n with last argument t. The result: the conditional expectation of D t F given F t is the sum over n at least one of n times I n minus one of f n with last argument t, times the indicator of the cube from zero to t in n minus one dimensions.
+
+Step three of three: sum the chaoses. Four steps.
+
+One. By step one, the n-th term of the conditional expectation of D t F given F t is exactly the Itô integrand of I n of f n.
+
+Two. So the partial sums satisfy: the sum from n equal zero to N of I n of f n equals the expectation of F plus the integral from zero to T of the sum from n equal one to N of n times I n minus one of f n with last argument t times the indicator, d W t.
+
+Three. Let N tend to infinity. The left side converges to F in L two. On the right, the integrands converge in L two of omega times the interval from zero to T, because the expectation of the integral of D t F squared is finite, since F is in D one two, and conditional expectation is a contraction in L two. The Itô isometry transfers the convergence of the integrands to convergence of the integrals.
+
+Four. Hence F equals its expectation plus the integral from zero to T of the conditional expectation of D t F given F t, d W t. End of proof.
+
+The key idea of this slide: Clark–Ocone is the chaos expansion read along the time of the last integration.
+
+The sensitivity by integration by parts.
+
+Proposition. Let X x T be x times the exponential of minus one half sigma squared T plus sigma W T, with x, sigma and T positive. For every bounded measurable f, the partial derivative in x of the expectation of f of X x T equals the expectation of f of X x T times W T over x sigma T.
+
+Proof for f continuously differentiable and bounded with bounded derivative. Three steps.
+
+Step one. The partial in x of the expectation of f of X T equals the expectation of f prime of X T times X T over x. We may differentiate inside because f prime is bounded, and the derivative of X T in x is X T over x.
+
+Step two. D t X T equals sigma X T times the indicator of the interval from zero to T, by the chain rule on the exponential. So D t of f of X T is f prime of X T times sigma X T. Integrating over t: f prime of X T times X T equals one over sigma T, times the integral from zero to T of D t f of X T d t, which is one over sigma T times the inner product of D f of X T with the indicator of the interval from zero to T.
+
+Step three. The basic lemma with h equal to the indicator of the interval from zero to T: the expectation of the inner product of D f of X T and h equals the expectation of f of X T times W of h, which is the expectation of f of X T times W T. Putting the three steps together gives the weight W T over x sigma T.
+
+The extension to bounded measurable f. The right side is continuous in f under bounded almost-everywhere convergence, because the law of X T has a density. And so is the left side, the partial in x of the expectation of f of X x T, which equals the integral of f of y times the partial in x of the transition density p of x and y, d y. Approximate f by smooth functions and pass to the limit on both sides. End of proof.
+
+Checklist for part four. You should be able to state Clark–Ocone with its domain; write a chaos as an Itô integral by splitting at the largest time, and check it on the second chaos; prove that conditioning on F t restricts the kernel to the cube from zero to t, through the generating function; sum the chaoses with the isometry and the contraction property; and prove the geometric Brownian weight W T over x sigma T in three steps plus the extension to indicators.

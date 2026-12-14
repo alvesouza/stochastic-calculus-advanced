@@ -1,0 +1,155 @@
+Class 08, part 1 of 4: the framing slides, the motivation, and Itô's formula.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Before part one, three framing slides: the agenda, where this class sits, and the learning goals.
+
+The agenda has nine items. One: motivation, a chain rule with a second-order term. Two: Itô's formula for continuous semimartingales, with proof; the product rule; the time-dependent version. Three: functions defined on open sets, by localisation. Four: stochastic exponentials. Five: Lévy's characterisation of Brownian motion, with proof. Six: Dambis–Dubins–Schwarz, continuous martingales are time-changed Brownian motions, with proof; and Knight's theorem. Seven: the Burkholder–Davis–Gundy inequalities, with the upper bound proved for all p greater than zero. Eight: Bessel processes, recurrence and transience. Nine: worked examples, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 07, built the integral of H against d X for continuous semimartingales X; the stochastic dominated convergence theorem; left-point Riemann sums; and the identity X t squared equals X zero squared, plus two times the integral of X against d X, plus the bracket of X at t.
+
+This class is the calculus: Itô's formula and its first consequences.
+
+The next unit, unit 09, is martingale representation and Girsanov's theorem, built on the stochastic exponential and on Lévy's theorem.
+
+The model courses: Karatzas's Columbia course G4153, lecture 21, on Burkholder–Gundy and time-changed Brownian motion, and lecture 23, on exponential martingales and Lévy; CMU 21-880, taught by Geng in 2017, section 3.5; and CMU 21-880, taught by Iyer in 2013, lectures 10 to 11.
+
+The primary text: Le Gall sections 5.2 to 5.3, PDF pages 125 to 138; and Karatzas and Shreve sections 3.3 to 3.4.C.
+
+The learning goals are six. One: prove and apply the multidimensional Itô formula for continuous semimartingales. Two: use the stochastic exponential of M, and know why solving d Z equals Z d M does not make it a martingale. Three: prove Lévy's characterisation and the Dambis–Dubins–Schwarz theorem. Four: prove the Burkholder–Davis–Gundy upper bound for all p greater than zero, by Itô plus Doob for p at least 2, and by a Lenglart-type argument for p less than 2; and know the lower bound. Five: classify Bessel processes by recurrence and transience. Six: measure Burkholder–Davis–Gundy ratios, test the Dambis–Dubins–Schwarz increments, and check Itô's formula pathwise.
+
+Part one: motivation. This part covers the deck's first section, three motivation slides.
+
+Motivation one: the chain rule fails for Brownian paths.
+
+For a continuously differentiable path x, f of x t minus f of x zero equals the integral from zero to t of f prime of x s against d x s. For Brownian motion, apply Taylor's formula on a partition: f of B t minus f of B zero equals the sum over i of f prime of B at t i times the increment Delta i B, plus one half the sum over i of f double prime of xi i times Delta i B squared, where xi i is an intermediate point.
+
+Three observations. First, the first sum tends to the integral from zero to t of f prime of B against d B: these are left-point Riemann sums, from class 07.
+
+Second, the second sum does not vanish. Delta B squared is approximately Delta t, so the second sum tends to one half the integral from zero to t of f double prime of B s d s.
+
+Third, the third-order terms vanish: the sum of the absolute values of Delta B cubed is at most the maximum of the absolute value of Delta B times the sum of Delta B squared, and that tends to zero.
+
+The key idea of the slide: Itô's formula is Taylor to second order, with d B squared equal to d t; that is, d X squared equals d of the bracket of X.
+
+Motivation two: what the formula buys. Once Itô's formula is available, five things follow.
+
+First, martingales from partial differential equations: F of the bracket of M and M is a local martingale when the partial derivative of F in r plus one half the second partial derivative of F in x is zero. That gives exponential martingales, and later Feynman–Kac, in unit 12.
+
+Second, identification of Brownian motion: a continuous local martingale with bracket at time t equal to t is a Brownian motion. That is Lévy's theorem.
+
+Third, universality: every continuous local martingale is a Brownian motion run with the clock given by its bracket. That is Dambis–Dubins–Schwarz.
+
+Fourth, moment control: the expectation of the supremum of the absolute value of M to the power p is comparable, up to constants, with the expectation of the bracket of M to the power p over two, for every p greater than zero. That is Burkholder–Davis–Gundy, the workhorse estimate for stochastic differential equations in unit 10.
+
+Fifth, the geometry of Brownian motion: the absolute value of B is a Bessel process; there is recurrence in dimension d at most 2, and transience in dimension d at least 3.
+
+Motivation three: one picture of the time change.
+
+Let M t be the integral from zero to t of sigma s against d W s. It moves fast when the absolute value of sigma is large, and slowly when it is small. Its clock, the bracket of M at time t, equal to the integral from zero to t of sigma s squared d s, measures exactly that.
+
+Two points. First, read M at the times tau u when the clock shows u: beta u equals M at tau u. Second, Dambis–Dubins–Schwarz says that beta is a Brownian motion and that M t equals beta evaluated at the bracket of M at time t.
+
+The figure on the right of the slide plots the bracket of M at time t against t, as an increasing curve from zero to one. Three equally spaced levels u are drawn on the vertical axis, at 0.25, 0.5 and 0.75, and dashed lines run from each level across to the curve and down to the time axis, landing at about 0.39, 0.47 and 0.81. The first and third are labelled tau u one and tau u three. The caption: a schematic clock; equally spaced levels u correspond to unequally spaced real times tau u.
+
+Checklist for part one. You should be able to explain, with the Taylor expansion on a partition, why the second-order term survives for Brownian motion and the third-order terms do not. You should be able to list the five things Itô's formula buys. And you should be able to describe the time change: the clock, the inverse times tau u, and beta u equal to M at tau u.
+
+Part two: Itô's formula. This part covers the deck's second section: the theorem; its proof for p equal to one in two steps; the proof for p at least 2 and the polynomial route; special cases; first computations; space–time harmonic functions; functions defined only on an open set; and Itô's formula in Stratonovich form.
+
+Itô's formula. The theorem, LG Theorem 5.10; KS Theorems 3.3.3 and 3.3.6.
+
+Let X one up to X p be continuous semimartingales, and let F be twice continuously differentiable on p-dimensional space. Then, almost surely, for every t at least zero: F of X t equals F of X zero, plus the sum, for i from 1 to p, of the integral from zero to t of partial i of F at X s against d X i s, plus one half the sum, over i and j from 1 to p, of the integral from zero to t of partial i j of F at X s against d of the bracket of X i and X j at s.
+
+Three remarks. First, F of X is again a continuous semimartingale, and its canonical decomposition is read off directly: the martingale part is the sum over i of the integral of partial i of F at X against d M i, where M i is the martingale part of X i; the finite-variation part is the rest.
+
+Second, the differential shorthand: d F of X equals the gradient of F dotted with d X, plus one half the sum of partial i j of F times d of the bracket of X i and X j.
+
+Third, twice continuously differentiable suffices. For a convex F that is not twice continuously differentiable, for example the absolute value of x, the correction becomes local time, in unit 13.
+
+Proof for p equal to one, step one: Taylor along a subdivision.
+
+Fix t, and increasing subdivisions zero equals t n zero, less than and so on, up to t n p n equals t, with mesh tending to zero. Telescope, and apply Taylor–Lagrange to the function of theta given by F of X at t i plus theta times the increment X at t i plus one minus X at t i. The result: F of X t minus F of X zero equals the sum over i of F prime of X at t i times Delta i X, plus one half the sum over i of f n i times Delta i X squared. Here f n i is F double prime evaluated at X at t i plus c times Delta i X, for some c in the closed interval from zero to one.
+
+Item one, the first sum. By LG Proposition 5.9 with H equal to F prime of X, which is continuous and adapted, the sum over i of F prime of X at t i times Delta i X tends to the integral from zero to t of F prime of X s against d X s, in probability.
+
+Item two, replace f n i by F double prime of X at t i. The supremum over i of the absolute value of f n i minus F double prime of X at t i tends to zero almost surely, by uniform continuity of F double prime on the compact range of the path, and uniform continuity of the path itself. And the sum over i of Delta i X squared converges in probability, by LG Proposition 4.21. So the difference of the two second-order sums tends to zero in probability.
+
+Proof for p equal to one, step two: the second-order sum.
+
+It remains to show, LG 5.16, that the sum over i of F double prime of X at t i times Delta i X squared tends to the integral from zero to t of F double prime of X s against d of the bracket of X at s, in probability.
+
+Item three. Introduce random measures mu n on the interval from zero to t: mu n is the sum over i of Delta i X squared times the point mass at t i. Then the sum is the integral of F double prime of X s against mu n.
+
+Item four. For each r in the countable set D of all subdivision points, mu n of the interval from zero to r tends to the bracket of X at r, in probability, by LG Proposition 4.21.
+
+Item five, diagonal extraction. There is a subsequence along which mu n of the interval from zero to r tends to the bracket of X at r almost surely, for all r in D simultaneously. Then mu n converges weakly to the indicator of the interval from zero to t times d of the bracket of X, almost surely.
+
+Item six. The function sending s to F double prime of X s is continuous and bounded on the interval from zero to t, so weak convergence gives the limit, almost surely along the subsequence.
+
+To conclude: every subsequence has a further subsequence with the same limit, and that implies convergence in probability. Both sides of Itô's formula are continuous in t, so the formula holds almost surely for every t. That ends the proof.
+
+The proof for p at least 2, and the polynomial route.
+
+General p, as in Le Gall. Use the same Taylor expansion of the function of theta given by F of X at t i plus theta times Delta i X, now in p-dimensional space. The first-order terms are handled by Proposition 5.9. The mixed terms, f k l n i times Delta i X k times Delta i X l, are handled by the same random-measure argument, with measures mu n k l built from the products Delta X k times Delta X l. These are signed measures, but of bounded total mass by Cauchy–Schwarz, and they converge to d of the bracket of X k and X l.
+
+The alternative, from the rule file, in the style of Karatzas and Shreve, in four steps.
+
+Step one: the product rule, X Y equals X zero Y zero, plus the integral of X against d Y, plus the integral of Y against d X, plus the bracket of X and Y. It follows by polarising the identity X squared equals X zero squared plus two times the integral of X against d X plus the bracket of X, from class 07.
+
+Step two: by induction, the formula is true for all polynomials.
+
+Step three: localise so that X stays in a compact set K; by Weierstrass, polynomials F n converge to F in the twice-continuously-differentiable norm on K.
+
+Step four: the stochastic dominated convergence theorem, from class 07, passes the formula to the limit.
+
+Special cases. Three of them.
+
+Integration by parts, with F of x and y equal to x y: X t Y t equals X zero Y zero, plus the integral from zero to t of X s against d Y s, plus the integral from zero to t of Y s against d X s, plus the bracket of X and Y at t. With X and Y both equal to a continuous local martingale M: M squared minus the bracket of M equals M zero squared plus two times the integral of M against d M. That is the local martingale of class 06, now identified.
+
+Brownian motion in dimension d, with the bracket of B i and B j equal to delta i j times t, by LG Proposition 4.16: F of B t equals F of B zero, plus the integral from zero to t of the gradient of F at B s dotted with d B s, plus one half the integral from zero to t of the Laplacian of F at B s, d s.
+
+The time-dependent version, with X one t equal to t, X two equal to B, and F once continuously differentiable in time and twice in space: F of t and B t equals F of zero and B zero, plus the integral from zero to t of the partial derivative of F in x at s and B s against d B s, plus the integral from zero to t of the partial derivative in t plus one half the second partial derivative in x, applied to F at s and B s, d s.
+
+First computations. Five of them.
+
+First. d of W t cubed equals three W t squared d W t plus three W t d t. So W cubed minus three times the integral from zero to t of W s d s is a martingale, because the expectation of the integral from zero to t of W to the fourth d s is finite.
+
+Second. Geometric Brownian motion: S t equal to S zero times the exponential of sigma W t plus mu minus one half sigma squared, times t, satisfies d S equals S times mu d t plus sigma d W.
+
+Third. d of the logarithm of X t equals d X t over X t, minus d of the bracket of X at t over two X t squared, for a positive semimartingale; this uses the open-set localisation described below.
+
+Fourth. For a d-dimensional Brownian motion and F harmonic, meaning the Laplacian of F is zero: F of B t equals F of B zero plus the integral of the gradient of F at B dotted with d B, which is a local martingale.
+
+Fifth. The bracket of X, for X equal to the integral of H against d W plus the integral of b d s: d of the bracket of X is H squared d t. The drift never enters.
+
+The key idea of the slide, the recipe: expand F to second order; replace d X i d X j by d of the bracket of X i and X j; and replace d X d t, and d t squared, by zero.
+
+Space–time harmonic functions. For F once continuously differentiable in its first variable and twice in its second, on the half-line times the real line, and a continuous local martingale M, Itô's formula for the pair, bracket of M at t and M t, gives: F of the bracket of M at t and M t equals F of zero and M zero, plus the integral from zero to t of the partial derivative of F in x against d M, plus the integral from zero to t of the partial derivative of F in r plus one half the second partial derivative of F in x, against d of the bracket of M.
+
+So F of the bracket of M and M is a local martingale whenever the partial derivative in r plus one half the second partial derivative in x is zero. That is the backward heat equation. Two families of solutions.
+
+First, x; x squared minus r; x cubed minus three r x; and x to the fourth minus six r x squared plus three r squared. These are the Hermite polynomials, r to the n over two times h n of x over the square root of r.
+
+Second, the exponential of lambda x minus lambda squared over two times r: the generating function of the Hermite family, used in the next frames.
+
+With M equal to W: W to the fourth minus six t W squared plus three t squared is a martingale. Optional stopping at exit times gives the expectation of tau squared for the exit from the interval from minus a to a: it equals five thirds a to the fourth, the value quoted in class 07.
+
+F defined only on an open set; this is Le Gall's "important remark".
+
+Often F is twice continuously differentiable only on an open set U; for example the logarithm of x on the positive half-line, or the absolute value of y to the power two minus d on d-dimensional space minus the origin. Four steps.
+
+Step one. Take an open set V with X zero in V almost surely, and the closure of V contained in U; for example, the points at distance greater than epsilon from the complement of U.
+
+Step two. T V, the infimum of the times t at which X t is not in V, is a stopping time. Choose G twice continuously differentiable on the whole space with G equal to F on the closure of V.
+
+Step three. Itô's formula for G of X stopped at T V, which equals F of X stopped at T V: only derivatives of F on V appear.
+
+Step four. If X almost surely never leaves U, let V increase to U: the formula holds for F of X t in the usual form.
+
+The pitfall on the slide: step four needs "X never leaves U" as a separate fact. For one over the absolute value of B in dimension 3, that fact is LG Exercise 5.33, part 5, from class 06. Applying Itô's formula to the logarithm of the absolute value of B for one-dimensional Brownian motion, which hits zero, gives nonsense.
+
+Itô's formula in Stratonovich form. Recall from class 07 that the Stratonovich integral of Y, circle, d X, equals the Itô integral of Y against d X plus one half the bracket of Y and X. Take Y equal to partial i of F at X. Itô's formula for partial i of F gives that the bracket of partial i of F at X and X i equals the sum over j of the integral of partial i j of F at X against d of the bracket of X j and X i. Hence, for F three times continuously differentiable: F of X t equals F of X zero plus the sum over i of the Stratonovich integral from zero to t of partial i of F at X s, circle, d X i s. That is the ordinary chain rule.
+
+Two remarks. First, the price: F must be three times continuously differentiable, one more derivative, and the integral is not a local martingale. Second, this is why Stratonovich calculus is used on manifolds and for Wong–Zakai limits, Øksendal section 3.3, and Itô calculus for martingale arguments.
+
+Checklist for part two. You should be able to state the multidimensional Itô formula with all its hypotheses, and read off the canonical decomposition of F of X. You should be able to prove the one-dimensional case: Taylor–Lagrange, the first sum by Proposition 5.9, the replacement of the intermediate points, the random measures, the diagonal extraction and weak convergence, and the subsequence argument. You should be able to outline the polynomial route in four steps. You should be able to write the product rule, the Brownian and the time-dependent versions, and the five first computations. You should be able to list the space–time harmonic polynomials and derive the exponential martingale. And you should be able to explain the open-set localisation, and why "never leaves U" must be proved separately.

@@ -1,0 +1,185 @@
+Class 16, Arbitrage and the fundamental theorem of asset pricing. Split file 2 of 4: continuous time, doubling, Delbaen–Schachermayer, Brownian markets and bubbles, parts six to eight.
+
+Part six. Continuous time: the market, admissibility, the doubling strategy, and the equivalent local martingale measure.
+
+The continuous-time market.
+
+The filtered space is omega, F, the filtration F t for t up to T, and P, with the usual conditions. The numeraire is identically 1: we work in discounted units, and Øksendal's Exercise 12.1 and Steele's Exercise 14.3 justify the reduction. S, the vector of S one up to S d, is a continuous semimartingale of discounted prices.
+
+A strategy is a predictable H in L of S, the S-integrable processes. Its gains process is the stochastic integral H dot S at time t, the integral from zero to t of H u d S u, from class 07. Self-financing with initial capital x means the value is V x H t equal to x plus H dot S at time t; the cash position is then determined, as in Lemma 10.16.2, or Øksendal's equation 12.1.17.
+
+The key idea of this slide. In continuous time the gains process is a stochastic integral, so the space of strategies is huge. By Dudley's theorem, Øksendal's Theorem 12.1.5, every F T measurable F is the integral from zero to T of H d B for some H with the integral of H squared from zero to T finite almost surely.
+
+Admissibility and arbitrage.
+
+Three definitions. H is a-admissible, for a at least zero, if H dot S at time t is at least minus a for all t in the interval from zero to T, almost surely; it is admissible if it is a-admissible for some a. This is Øksendal's Definition 12.1.2: a lower bound on the value process. An arbitrage is an admissible H with H dot S at time T at least zero almost surely, and positive with positive probability; Øksendal's Definition 12.1.3. No arbitrage means that no arbitrage exists.
+
+Two remarks. The financial reading is a credit line. In Øksendal's definition the bound may be random, a constant K depending on omega; here we take a constant, the standard choice in Delbaen–Schachermayer. And Steele calls the strategies whose value is at least zero the class S F plus, for the credit constraint.
+
+Theorem: the doubling strategy. Steele, section 14.5; compare Øksendal, Example 12.1.4.
+
+Let d S t equal sigma S t d B t, with S zero equal to 1 and sigma positive, the numeraire identically 1, and horizon T. There is a self-financing strategy H in L of S with V zero equal to zero and V T equal to 1 almost surely. It is not admissible: the probability that the infimum over t up to T of V t is below minus a equals one over one plus a, for every a positive.
+
+Two remarks. The underlying S is a true P martingale, so P itself is an equivalent martingale measure. Hence "an equivalent martingale measure exists" does not exclude arbitrage among all self-financing strategies. Admissibility is not cosmetic.
+
+Doubling, proof step one: a Brownian motion on a clock that explodes.
+
+On the interval from zero to T, open at T, put H t equal to one over sigma S t times T minus t. Then H t d S t equals d B t over T minus t. So V t is the integral from zero to t of d B s over T minus s, and its bracket at time t is the integral from zero to t of d s over T minus s squared. That integral is one over T minus t minus one over T, which is t over T times T minus t.
+
+For each t less than T the bracket is finite, so V is a continuous local martingale on the interval from zero to T, open at T, and its bracket increases to infinity as t increases to T.
+
+By Dambis–Dubins–Schwarz, from class 08, there is a Brownian motion beta with V t equal to beta evaluated at the bracket of V at time t, for t from zero up to T.
+
+Doubling, proof step two: stop at 1.
+
+Let tau one be the first time beta hits 1. It is finite almost surely, by the recurrence of linear Brownian motion. Since the map from t to the bracket of V at time t is a continuous increasing bijection from the interval zero to T onto the interval zero to infinity, sigma one, the first time before T at which V equals 1, is the inverse of the bracket evaluated at tau one, and it is less than T almost surely.
+
+Use H times the indicator of the interval from zero to sigma one. It is S-integrable on the interval from zero to T: the integral from zero to sigma one of H t squared d of the bracket of S equals the bracket of V at sigma one, which is tau one, finite almost surely. Then V T equals V at sigma one, which is 1, almost surely, and V zero is zero. The cash position is fixed by the self-financing identity, Steele's equation 14.36.
+
+Doubling, proof step three: the credit line is unbounded.
+
+The infimum of V t over t up to T equals the infimum of beta u over u up to tau one. For a positive, let rho be the first time beta leaves the interval from minus a to 1; rho is finite almost surely. The stopped process beta stopped at rho is a bounded martingale, so optional stopping gives: zero equals the expectation of beta at rho, which is 1 times the probability that beta at rho equals 1, minus a times the probability that beta at rho equals minus a. Since the two probabilities add to one, the probability that beta at rho equals minus a is one over one plus a.
+
+The event that beta at rho equals minus a is the event that beta reaches minus a before 1, that is, that the infimum of beta up to tau one is at most minus a. So for every a, the strategy's debt exceeds a with probability one over one plus a, which is positive: there is no constant lower bound. And the expected maximal debt, the expectation of minus the infimum of V, is the integral from zero to infinity of d a over one plus a, which is infinite. End of proof.
+
+The diagram: the doubling wealth path. The horizontal axis is time t, with a dashed vertical line at T. A dashed horizontal line at height 1 is labelled "target 1". The wealth path starts at zero, wanders up a little, then drifts down in ever larger swings, reaching a deep low of almost minus 2 shortly before T; then it shoots up and touches 1 at a time labelled sigma one, just before T, and stays flat at 1 until T. A double arrow measures the depth of the low, labelled: debt before success, with probability of exceeding a equal to one over one plus a. The caption: as t increases to T, the position H t grows like one over T minus t: ever larger bets in ever shorter time, the continuous-time version of the casino doubling strategy.
+
+The rules file builds the doubling strategy in a different market: S equal to the Brownian motion W itself, the Bachelier model with zero rate, with the position theta t equal to one over the square root of T minus t. Then the gains are a time-changed Brownian motion run on the clock equal to the logarithm of T over T minus t, which also tends to infinity as t increases to T. The deck uses the geometric market and the clock t over T times T minus t; the argument is the same.
+
+Proposition: an equivalent local martingale measure excludes admissible arbitrage. Øksendal, Lemma 12.1.6; Steele, Proposition 14.4.
+
+If there is Q equivalent to P under which S is a local martingale, an equivalent local martingale measure, then there is no admissible arbitrage.
+
+Proof. Let H be a-admissible. V, equal to H dot S, is a Q local martingale, because it is an integral against a local martingale, and V is at least minus a. Take a localising sequence tau n increasing to infinity, and apply the conditional Fatou lemma to the nonnegative variables V plus a: the conditional expectation under Q of V t plus a given F s is at most the limit inferior over n of the conditional expectation under Q of V at t minimum tau n, plus a, given F s, and that equals V s plus a. So V is a Q supermartingale, and the expectation under Q of V T is at most V zero, which is zero. If V T is at least zero P almost surely, then also Q almost surely, by equivalence; so V T is zero Q almost surely, hence P almost surely: not an arbitrage. End of proof.
+
+The doubling strategy escapes only because V is unbounded below: the supermartingale step fails.
+
+Suicide strategies and non-unique replication. Five points.
+
+One. The suicide strategy, Steele section 14.5: start the doubling construction at V zero equal to 1, and stop at the first time V hits zero; this time is before T almost surely. Then V t is at least zero, so the strategy is in S F plus, V zero is 1, and V T is zero almost surely.
+
+Two. Adding a suicide strategy to a hedge raises its initial cost and still replicates the same claim. So "the" replication cost is ambiguous within S F plus.
+
+Three. Øksendal, Exercise 12.4: two different admissible strategies replicate F equal to zero in the market where X one is B, starting from capital 1 and from capital 2; use the doubling construction with targets minus 1 and minus 2.
+
+Four. The cure in both books: require the discounted value to be a Q martingale; Steele, Definition 14.3, and Øksendal, Definition 12.2.4, part b. Then the initial cost is the expectation under Q of X, and the strategy is unique; Steele, Proposition 14.7.
+
+Five. Among the replicating strategies in S F plus, the martingale one is the cheapest; Steele, Proposition 14.6. The value is a supermartingale, so V zero is at least the expectation under Q of X.
+
+Checklist for part six. You should be able to define the continuous-time market, the gains process and a-admissibility; state Dudley's theorem and say why it makes the strategy space huge; state the doubling theorem and prove it in three steps: the bracket t over T times T minus t, the Dambis–Dubins–Schwarz time change, stopping at the first hit of 1, and the gambler's-ruin probability one over one plus a with its infinite mean; prove that an equivalent local martingale measure excludes admissible arbitrage by Fatou; and explain suicide strategies and the martingale cure.
+
+Part seven. No free lunch with vanishing risk, the Delbaen–Schachermayer theorem, and Brownian markets.
+
+No free lunch with vanishing risk: the right notion of no arbitrage.
+
+Definition, Delbaen–Schachermayer. Let K zero be the set of terminal gains H dot S at T, over admissible H. Let C be K zero minus the nonnegative random variables L zero plus, intersected with L infinity: the claims that can be super-replicated at zero cost. No arbitrage means that C meets the nonnegative bounded variables only at zero. No free lunch with vanishing risk means that the closure of C, in the norm of L infinity, meets the nonnegative bounded variables only at zero.
+
+Two remarks. A free lunch with vanishing risk is a sequence f n equal to H n dot S at T, with the supremum norm of the negative part of f n tending to zero, and f n tending almost surely to some f at least zero with the probability that f is positive itself positive: the downside vanishes uniformly. And an equivalent formulation: no free lunch with vanishing risk holds if and only if no arbitrage and no unbounded profit with bounded risk both hold, where no unbounded profit with bounded risk says that the set of terminal gains of one-admissible strategies is bounded in probability.
+
+The Delbaen–Schachermayer theorem: the fundamental theorem in continuous time, stated, not proved here.
+
+Part one, 1994. If S is a locally bounded semimartingale, for example a continuous one, then no free lunch with vanishing risk holds if and only if there is Q equivalent to P under which S is a local martingale.
+
+Part two, 1998. For a general d-dimensional semimartingale, no free lunch with vanishing risk holds if and only if there is Q equivalent to P under which S is a sigma-martingale.
+
+Four remarks. First, the direction from the measure to no free lunch with vanishing risk is our proposition plus a short limiting argument: the uniform L infinity control of the negative parts passes through the supermartingale bound. Second, the converse is the deep part: no free lunch with vanishing risk makes C weak-star closed, and then Kreps–Yan applies. Third, the theorem says "local martingale", not "martingale": it allows bubbles, later in the class. Fourth, the source in this course is Delbaen and Schachermayer's 1997 summary, which is free; their book is not on disk.
+
+The diagram: how the no-arbitrage conditions fit. Five boxes. On the left, "there exists an equivalent martingale measure, a true martingale"; an arrow from it points to the central box, "no free lunch with vanishing risk". From the central box a double arrow, labelled "Delbaen–Schachermayer 1994 and 1998", goes to the right box: "there is Q equivalent to P under which S is a Q sigma-martingale, a local martingale if S is locally bounded". From the central box two arrows go down, to "no arbitrage" and to "no unbounded profit with bounded risk". Under them the note: no arbitrage together with no unbounded profit with bounded risk implies no free lunch with vanishing risk. The caption: on a finite sample space or in discrete time, all the boxes collapse to "no arbitrage if and only if an equivalent martingale measure exists". In continuous time, an equivalent martingale measure is sufficient, an equivalent local martingale measure is necessary and sufficient, and no arbitrage alone is not enough.
+
+The Brownian market: the market price of risk.
+
+The normalised market of Øksendal, section 12.1: X zero is identically 1, and for i from 1 to n, d X i of t equals mu i of t d t plus the sum over j from 1 to m of sigma i j of t d B j of t, where B is an m-dimensional Brownian motion and the coefficients are adapted.
+
+Theorem, Øksendal Theorem 12.1.8. Part a: if the equation sigma of t and omega times u of t and omega equals mu of t and omega has a solution u with the expectation of the exponential of one half the integral from zero to T of the squared modulus of u finite, then the market has no arbitrage. Part b: conversely, if there is no arbitrage, an adapted u with sigma u equal to mu exists for almost all t and omega.
+
+The proof of part a. Define Q by d Q equal to the stochastic exponential of minus u dot B, at time T, times d P. It is a probability by Novikov, class 09. By Girsanov, B tilde, equal to B plus the integral of u d t, is a Q Brownian motion, and d X equals sigma d B tilde. So X is a Q local martingale, and the proposition applies.
+
+The proof idea of part b. If mu is not in the range of sigma on a set F t, pick a vector v orthogonal to the columns of sigma with v dot mu nonzero. Holding the sign of v dot mu times v there earns the integral of the indicator of F t times the absolute value of v dot mu, d t, which is at least zero, risk-free.
+
+Completeness if and only if martingale representation.
+
+Theorem, Øksendal Theorem 12.2.5. Assume a u as in Theorem 12.1.8, part a, exists, Q is as above, and claims are bounded below, in L two of Q, and measurable with respect to the m-dimensional Brownian sigma-field at time T. The market is complete if and only if sigma of t and omega has a left inverse for almost all t and omega, that is, the rank of sigma is m.
+
+Three remarks. "Complete", Øksendal's Definition 12.2.4, means: every claim is z plus the integral from zero to T of theta d X, with an admissible theta whose value is a Q martingale. The consequence, Corollary 12.2.6: completeness forces n at least m, at least as many risky assets as noises, and makes u unique, hence Q unique. This is the continuous-time second fundamental theorem in the Brownian case; its engine is the martingale representation theorem of class 09.
+
+Proof of the direction from full rank to completeness: the hedge is the representation integrand. A sketch in three steps.
+
+Let capital Lambda be a left inverse: Lambda times sigma is the m by m identity. Fix a claim F.
+
+Step one. Martingale representation under Q in the filtration of B tilde, which is Øksendal's Lemma 12.2.1, a result of Yor, with class 09 for the filtration subtlety: F equals the expectation under Q of F plus the integral from zero to T of phi of t dot d B tilde t, with phi adapted and the expectation under Q of the integral of the squared modulus of phi finite.
+
+Step two. The gains of theta are the integral of theta d X, which is the integral of theta sigma dot d B tilde. Solve theta sigma equal to phi transposed: theta equal to phi transposed times Lambda works, because Lambda sigma is the identity.
+
+Step three. Set z equal to the expectation under Q of F. Then V t, equal to z plus the integral from zero to t of phi dot d B tilde, is the conditional expectation under Q of F given F t: a Q martingale, with V T equal to F, and V bounded below because F is. The cash leg comes from Øksendal's equation 12.1.17. End of sketch.
+
+The key idea of this slide: hedging is martingale representation read backwards. The hedge ratio is the representation integrand pulled back through sigma.
+
+Proof of the direction from completeness to full rank. A sketch in four steps.
+
+Step one. Every admissible martingale value process is z plus the integral of theta sigma d B tilde: its integrand lies in the row space of sigma.
+
+Step two. Take any adapted phi with the expectation under Q of the integral of its squared modulus finite, and the claim F equal to the integral from zero to T of phi dot d B tilde, made bounded below by the exponential choice in step four. By completeness, F equals z plus the integral of theta sigma d B tilde.
+
+Step three. Uniqueness of the representation integrand, by the Itô isometry, gives phi equal to the transpose of theta sigma, d t d Q almost everywhere. So phi of t and omega lies in the row space of sigma of t and omega.
+
+Step four. Running phi over the exponential family, Øksendal's Lemma 4.3.2, the same density argument as the representation proof in class 09, shows that the row space is all of m-dimensional space almost everywhere: the rank of sigma is m. End of sketch.
+
+A non-attainable claim when the rank is deficient: pick w of t orthogonal to the rows of sigma, and use a claim whose representation integrand is proportional to w. That is Worked Example 2.
+
+The rules file states the second fundamental theorem in general form: under no free lunch with vanishing risk, the market is complete, every bounded claim being c plus a terminal gain, if and only if the equivalent local martingale measure is unique. It illustrates it with a one-asset Brownian market d S equal to S sigma times d W plus theta d t, with sigma invertible, where uniqueness comes from martingale representation and the integrand is the hedge; and it notes that with more noise than assets, as with stochastic volatility or jumps, Q is not unique. The deck proves the Brownian case through Øksendal and, in Worked Example 3, warns that "unique measure implies complete" needs the class of integrands fixed consistently.
+
+Checklist for part seven. You should be able to define the cone C and state no arbitrage and no free lunch with vanishing risk as properties of C and of its norm closure; describe a free lunch with vanishing risk as a sequence; state both Delbaen–Schachermayer theorems and say which direction is deep; describe the diagram of conditions; state Øksendal's Theorem 12.1.8 and prove part a by Novikov and Girsanov and part b by a riskless portfolio; and state and sketch both directions of Theorem 12.2.5, including the hedge theta equal to phi transposed times Lambda.
+
+Part eight. Strict local martingales, bubbles, and superreplication.
+
+Definition. Under no free lunch with vanishing risk, with a fixed equivalent local martingale measure Q, the fundamental value of an asset at time zero is the expectation under Q of S T, and its bubble is S zero minus the expectation under Q of S T, which is at least zero.
+
+Four remarks. First, S at least zero is a Q local martingale, hence a Q supermartingale, by Fatou as in the proposition: so the bubble is at least zero. Second, the bubble is positive if and only if S is a strict local martingale on the interval from zero to T, as in class 06. Third, no free lunch with vanishing risk still holds, since an equivalent local martingale measure exists; and shorting the overpriced asset is not an admissible arbitrage, because the short position is unbounded below. Fourth, a bounded local martingale is a martingale, by dominated convergence along a localising sequence; so bubbles need unbounded prices.
+
+The canonical example: the inverse Bessel three process.
+
+Let B be a three-dimensional Brownian motion with B zero equal to x, a nonzero point, let r be the modulus of x, and let S t be one over the modulus of B t.
+
+Four facts. First, B never hits zero in dimension three, by class 08 on Bessel processes, so S is a continuous semimartingale. Second, h of y, equal to one over the modulus of y, is harmonic on three-dimensional space without the origin. The partial derivative of h in y i is minus y i over the modulus of y cubed, and the second partial in y i twice is minus one over the modulus of y cubed plus three y i squared over the modulus of y to the fifth. Summing over the three coordinates, the Laplacian of h is minus three over the modulus of y cubed plus three over the modulus of y cubed, which is zero. Third, by Itô's formula, class 08, d S t equals the gradient of h at B t dot d B t, which is minus S t squared times the unit vector B t over the modulus of B t, dot d B t. Localising at tau n, the first time the modulus of B t is at most one over n, which increases to infinity, shows that S is a local martingale. Fourth, d of the bracket of S equals S t to the fourth d t; and with W equal to the integral of B over the modulus of B dot d B, which is a Brownian motion by Lévy's characterisation, d S t equals minus S t squared d W t.
+
+Is it a martingale? Compute the expectation of S t, starting from x.
+
+Deriving the expectation of one over the modulus of B t, step one: the law of the modulus of B t.
+
+Write y minus x in spherical coordinates around the axis given by the unit vector x over the modulus of x. Let rho be the modulus of y; then the squared modulus of y minus x is rho squared plus r squared minus two rho r cosine theta, where theta is the angle to the axis. So the probability, from x, that the modulus of B t lies in d rho equals rho squared d rho over two pi t to the power three halves, times the exponential of minus rho squared plus r squared over two t, times the double integral, over the azimuth from zero to two pi and over theta from zero to pi, of the exponential of rho r cosine theta over t, times sine theta, d theta d azimuth.
+
+The inner integral is two pi times t over rho r, times e to the rho r over t minus e to the minus rho r over t. So the density of the modulus of B t is f t of rho equal to rho over r times the square root of two pi t, times the bracket e to the minus rho minus r squared over two t, minus e to the minus rho plus r squared over two t, for rho positive.
+
+The check on the constant: two pi t to the minus three halves, times two pi t, is two pi t to the minus one half.
+
+Step two: the closed form.
+
+Dividing by rho cancels the prefactor rho. So the expectation of one over the modulus of B t is one over r times the integral from zero to infinity of one over the square root of two pi t, times the same bracket of two Gaussian exponentials, d rho. Each term is a normal density with variance t, centred at r and at minus r. So the expectation is one over r times the probability that a normal variable with mean r and variance t is positive, minus the probability that a normal variable with mean minus r and variance t is positive.
+
+The result. The expectation of S t, from x, equals one over the modulus of x times the quantity two Phi of the modulus of x over the square root of t, minus one. That is strictly less than one over the modulus of x, which is S zero, for t positive.
+
+Two remarks. It is strictly decreasing in t and tends to zero as t tends to infinity: S is a strict local martingale. And with the modulus of x equal to 1, the expectation of S t is 0.8427 at t equal to 0.5, 0.6827 at t equal to 1, 0.5205 at t equal to 2, and 0.3453 at t equal to 5; the deck's script d16 examples dot py.
+
+The rules file writes the same formula in terms of S zero: the expectation under Q of S T equals S zero times the quantity two Phi of one over S zero times the square root of T, minus one; and the parity gap, S zero minus that expectation, as two S zero times one minus Phi of one over S zero times the square root of T.
+
+Bubble consequences.
+
+Take Q under which S, equal to one over the modulus of B, with the modulus of B zero equal to 1, is the discounted price, the interest rate zero, and T equal to 1.
+
+Four points. First, the bubble: S zero minus the expectation under Q of S one is 1 minus 0.6827, which is 0.3173.
+
+Second, put-call parity fails. With the call C equal to the expectation under Q of the positive part of S T minus K, and the put P equal to the expectation under Q of the positive part of K minus S T, C minus P equals the expectation under Q of S T minus K, which is not S zero minus K. The "synthetic forward", C minus P, is worth less than the asset minus K, by exactly the bubble.
+
+Third, the put is bounded, so its price is its Q expectation without controversy; the call is not bounded, and the gap shows up there.
+
+Fourth, this is not an arbitrage: buying the forward and shorting the stock requires holding minus one share of an unbounded price, which is not admissible.
+
+The numerical check is lab c and the Monte Carlo frame in part eleven.
+
+Superreplication and the optional decomposition: stated.
+
+Theorem, the superhedging duality, stated; El Karoui and Quenez 1995, Kramkov 1996. Assume no free lunch with vanishing risk, S locally bounded, and let script M be the set of equivalent local martingale measures. For a claim X at least zero whose supremum over Q in script M of the expectation under Q of X is finite: the superhedging price, pi sup of X, defined as the infimum of the x for which there is an admissible H with x plus H dot S at T at least X almost surely, equals the supremum over Q in script M of the expectation under Q of X; and the infimum is attained. Moreover, U t, the essential supremum over Q in script M of the conditional expectation under Q of X given F t, has the optional decomposition: U equals U zero plus H dot S minus C, with C increasing, adapted, and C zero equal to zero.
+
+Three remarks. First, the inequality "price at least the supremum" is easy: if x plus H dot S at T is at least X, then under each Q the supermartingale bound gives x at least the expectation under Q of X. Second, in a complete market script M is the single measure Q, the superhedging price is the expectation under Q of X, and C is identically zero. Third, on a finite sample space the duality is linear-programming duality; that is Worked Example 1.
+
+Checklist for part eight. You should be able to define the fundamental value and the bubble and prove the bubble is at least zero; say why bubbles need unbounded prices; verify that one over the modulus of y is harmonic in three dimensions and that S is a local martingale; derive the density of the modulus of B t through spherical coordinates and the closed form of the expectation; quote the four values at the modulus of x equal to 1; explain why put-call parity fails and why it is not an arbitrage; and state the superhedging duality and the optional decomposition, proving the easy inequality.

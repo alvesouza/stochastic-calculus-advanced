@@ -1,0 +1,659 @@
+% =============================================================================
+% L05 --- Markov property and Brownian sample-path properties: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L05-brownian-path-properties.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L05-brownian-path-properties-gabarito
+%                         "\def\buildkey{}\input{lista-L05-brownian-path-properties.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L05-check.py (every number; -v prints them)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L05 --- Markov property and Brownian sample-path properties}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L05\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (8.27).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Eleven exercises on Class 05 (\texttt{rules/05\_brownian-path-properties.md},
+deck \texttt{Aula/class-05/}\allowbreak\texttt{class-05-brownian-path-properties.tex}): the Blumenthal $0$--$1$ law, the
+reflection principle and the joint law of $(M_t,W_t)$, quadratic variation along partitions, passage times and their Laplace
+transforms, the strong Markov property and the subordinator $(T_a)_{a\ge0}$, exit from an interval, the zero set, the
+failure of $\tfrac12$-H\"older continuity (L\'evy's modulus), discrete monitoring of a barrier, the arcsine laws, and
+dyadic quadratic variation against $2$-variation over all partitions. Nine are book exercises (Karatzas--Shreve,
+\textit{Brownian Motion and Stochastic Calculus}; Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus};
+Schilling--Partzsch, \textit{Brownian Motion}), reproduced verbatim after a source line; anything a statement refers to
+follows it in a \emph{Referenced material} block. Two (Questions~9 and~11) are original and marked as such. Difficulty:
+Questions 1--3 basic, 4--9 medium, 10--11 hard. Solutions are written as full proofs; the numbers in the answer key are
+reproduced by \texttt{Listas/check/L05-check.py} (exact formulas by quadrature and seeded simulation, with exact
+Brownian-bridge sampling where grid bias would otherwise enter). Show every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{Sign changes near time $0$.}
+\fonte{I.~Karatzas, S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Springer GTM 113, 1991,
+Ch.~2, \S2.7.C, Problem 7.18, printed p.~94 [PDF p.~117]; solution in KS \S2.10, printed p.~123 [PDF p.~146] (checked:
+it argues through the hitting times of $(0,\infty)$ and $(-\infty,0)$, as below; we agree). Basic.}
+\textbf{7.18 Problem.} Show that, with probability one, a standard, one-dimensional Brownian motion changes sign
+infinitely many times in any time-interval $[0,\varepsilon]$, $\varepsilon>0$.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $W$ standard BM, $\F^W_t=\sigma(W_s,s\le t)$, $\F^W_{0+}=\bigcap_{s>0}\F^W_s$.
+\item Blumenthal's $0$--$1$ law (KS Thm.~7.17; LG Thm.~2.13): $\PP(A)\in\{0,1\}$ for every $A\in\F^W_{0+}$.
+\end{notacao}
+\passo{1 --- the event lies in the germ field}{Let $A^+=\bigcap_{n\ge1}\{\sup_{0<s\le1/n}W_s>0\}$. By path continuity the
+supremum may be taken over rational $s$, so $\{\sup_{0<s\le1/n}W_s>0\}\in\F^W_{1/n}$. The sets decrease in $n$, so
+$A^+=\bigcap_{n\ge m}\{\cdots\}\in\F^W_{1/m}$ for every $m$, i.e.\ $A^+\in\F^W_{0+}$. Likewise
+$A^-=\bigcap_n\{\inf_{0<s\le1/n}W_s<0\}\in\F^W_{0+}$.}
+\passo{2 --- positive probability}{$\{\sup_{0<s\le1/n}W_s>0\}\supseteq\{W_{1/n}>0\}$, which has probability $\tfrac12$.
+The events decrease to $A^+$, so $\PP(A^+)=\lim_n\PP(\sup_{0<s\le1/n}W_s>0)\ge\tfrac12$. By Blumenthal, $\PP(A^+)=1$;
+by the symmetry $W\mapsto-W$, $\PP(A^-)=1$.}
+\passo{3 --- infinitely many sign changes}{Fix $\omega\in A^+\cap A^-$ and $\varepsilon>0$. On $A^+$, every interval
+$(0,\delta]$ contains a time where $W>0$; on $A^-$, a time where $W<0$. Choose $s_1\in(0,\varepsilon]$ with
+$W_{s_1}>0$, then $u_1\in(0,s_1)$ with $W_{u_1}<0$, then $s_2\in(0,u_1)$ with $W_{s_2}>0$, and so on. This gives
+$\varepsilon\ge s_1>u_1>s_2>u_2>\cdots>0$ with alternating signs, so $W$ changes sign on each $[u_k,s_k]$ and
+$[s_{k+1},u_k]$: infinitely many sign changes in $[0,\varepsilon]$ (and, by the intermediate value theorem,
+infinitely many zeros accumulating at $0$).}
+\passo{4 --- answer}{The single event $A^+\cap A^-$ has probability one and on it the conclusion holds for
+\emph{every} $\varepsilon>0$ simultaneously. The key is that ``$W$ is positive at arbitrarily small times'' is a germ
+event; the bound $\PP\ge\frac12$ comes from one fixed time, and the $0$--$1$ law upgrades it to $1$.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Blumenthal 0-1 law'', Self-check 1; KS \S2.7.C; LG Thm.~2.13,
+Prop.~2.14(i); deck class 05, Sect.\ ``Markov property and invariances''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{The joint law of the running maximum and the endpoint.}
+\fonte{R.~L.~Schilling, L.~Partzsch, \textit{Brownian Motion: An Introduction to Stochastic Processes}, De Gruyter 2012,
+Ch.~6, Problem 8, printed p.~85 [PDF p.~99]; solution in Schilling's \textit{Solution Manual} (update of June 12, 2017),
+Problem 6.8, p.~51 [PDF p.~51] (checked: same density, derived there from the strong Markov property and from SP
+Thm.~6.18; we agree). Basic.}
+\textbf{8.} Let $(B_t)_{t\geqslant0}$ be a BM$^1$ and set $M_t:=\sup_{s\leqslant t}B_s$. Find the distribution of
+$(M_t,B_t)$.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\tau_m=\inf\{s\ge0:B_s=m\}$, $m>0$; $\{M_t\ge m\}=\{\tau_m\le t\}$ by continuity.
+\item $\Phi,\varphi$: standard normal cdf and density; $B^{(\tau)}_s=B_{\tau+s}-B_\tau$.
+\end{notacao}
+\passo{1 --- strong Markov at $\tau_m$}{$\tau_m$ is a stopping time, finite a.s.\ (LG Prop.~2.14(ii)). By the strong
+Markov property $B':=B^{(\tau_m)}$ is a BM independent of $\F_{\tau_m}$, and on $\{\tau_m\le t\}$,
+$B_t=m+B'_{t-\tau_m}$. Fix $m>0$, $x\le m$. The map $(s,w)\mapsto\ind_{\{s\le t\}}\ind_{\{w(t-s)\le x-m\}}$ is jointly
+measurable on $\R_+\times C(\R_+)$, $\tau_m$ is $\F_{\tau_m}$-measurable and $B'$ is independent of $\F_{\tau_m}$, so the
+freezing lemma gives
+\begin{equation}
+\PP(\tau_m\le t,\ B_t\le x)=\E\bigl[\ind_{\{\tau_m\le t\}}\,g(\tau_m)\bigr],\qquad g(s)=\PP(B'_{t-s}\le x-m).\label{q2:fr}
+\end{equation}}
+\passo{2 --- reflection}{By symmetry of $B'$, $g(s)=\PP(B'_{t-s}\ge m-x)$, and the same freezing argument read
+backwards turns the right side of \eqref{q2:fr} into $\PP(\tau_m\le t,\ B_t\ge2m-x)$. Since $2m-x\ge m$, $\{B_t\ge2m-x\}
+\subseteq\{\tau_m\le t\}$. Hence, for $m\ge0$, $x\le m$ (the case $m=0$ is trivial, $M_t\ge0$),
+\begin{equation}
+\PP(M_t\ge m,\ B_t\le x)=\PP(B_t\ge2m-x)=1-\Phi\bigl((2m-x)/\sqrt t\bigr).\label{q2:refl}
+\end{equation}}
+\passo{3 --- the density}{Write $F(m,x)$ for \eqref{q2:refl} and $z=(2m-x)/\sqrt t$. Then $\partial_xF=\varphi(z)/\sqrt t$ and
+$\partial_m\partial_xF=\varphi'(z)\cdot2/t=-2z\varphi(z)/t$. Since $\PP(M_t\in dm,B_t\in dx)=-\partial_m\partial_xF\,dm\,dx$,
+\begin{equation}
+\PP(M_t\in dm,\ B_t\in dx)=\frac{2(2m-x)}{\sqrt{2\pi t^3}}\exp\Bigl(-\frac{(2m-x)^2}{2t}\Bigr)\ind_{\{m\ge0,\ x\le m\}}\,dm\,dx.\label{q2:dens}
+\end{equation}
+It integrates to $1$ (checked by quadrature), so $(M_t,B_t)$ has no mass off $\{m\ge0,x\le m\}$.}
+\passo{4 --- marginals and numbers}{Taking $x=m$ in \eqref{q2:refl} and adding $\PP(B_t>m)$ (on $\{B_t>m\}$, $M_t\ge m$): $\PP(M_t\ge m)=2\PP(B_t\ge m)=\PP(|B_t|\ge m)$.
+With $y=m-x\ge0$ the density of $M_t-B_t$ is $\int_0^\infty\frac{2(m+y)}{\sqrt{2\pi t^3}}e^{-(m+y)^2/2t}dm=\frac{2}{\sqrt{2\pi t}}
+e^{-y^2/2t}$, so $M_t\overset d=|B_t|\overset d=M_t-B_t$ (KS (8.3)). For $t=1$: $\PP(M_1\ge1)=2(1-\Phi(1))=0.31731$;
+$\PP(M_1\ge1,B_1\le0)=1-\Phi(2)=0.02275$; $\E M_1=\sqrt{2/\pi}=0.79788$. A seeded exact simulation ($2\cdot10^6$ draws of
+$B_1$ and of the bridge maximum $M_1=\frac12(B_1+\sqrt{B_1^2-2\log U})$) gives $0.31729$ and $0.02271$.}
+\passo{5 --- answer}{$(M_t,B_t)$ has density \eqref{q2:dens} on $\{m\ge0,\ x\le m\}$. Pitfall: \eqref{q2:refl} needs
+$x\le m$; for $x>m$, $\{B_t>x\}\subseteq\{M_t\ge m\}$ and $\PP(M_t\ge m,B_t\le x)=\PP(M_t\ge m)-\PP(B_t>x)$.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Reflection principle'', Self-check 2; KS Prop.~2.8.1 and
+Problem 2.8.2; LG Thm.~2.21; deck class 05, Sect.\ ``Strong Markov property''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Quadratic variation along uniform partitions.}
+\fonte{R.~L.~Schilling, L.~Partzsch, \textit{Brownian Motion}, Ch.~9, Problem 5, printed p.~151 [PDF p.~165]; solution in
+Schilling's \textit{Solution Manual}, Problem 9.5, pp.~82--84 [PDF pp.~82--84] (checked; we agree on all four parts).
+Basic.}
+\textbf{5.} (Quadratic variation) Let $(B(t))_{t\geqslant0}$ be a one-dimensional Brownian motion. Consider the random
+variables $Y_n:=\sum_{k=1}^n\bigl(B(\frac kn)-B(\frac{k-1}n)\bigr)^2$.
+\begin{enumerate}[label=(\alph*)]
+\item Find $\E Y_n$ and $\mathbb VY_n$.
+\item Determine the probability density of $Y_n$.
+\item Find the characteristic function $\phi_n(\xi)=\E e^{i\xi Y_n}$, $\xi\in\R$, and determine the limit
+$\lim_{n\to\infty}\phi_n(\xi)$.
+\item Show that $\lim\E\bigl[(Y_n-c)^2\bigr]=0$ and determine the constant $c$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\Delta_k=B(\frac kn)-B(\frac{k-1}n)$, iid $N(0,\frac1n)$; $Z_k=\sqrt n\Delta_k$ iid $N(0,1)$, $Y_n=\frac1n\sum_kZ_k^2$.
+\item $\mathbb V$: variance; $\mathrm{Gamma}(\alpha,\lambda)$ density $\lambda^\alpha s^{\alpha-1}e^{-\lambda s}/\Gamma(\alpha)$, $s>0$.
+\end{notacao}
+\passo{1 --- (a)}{$\E\Delta_k^2=\frac1n$, so $\E Y_n=1$. $\E Z^4=3$ gives $\mathbb V(Z^2)=2$ and, by independence,
+$\mathbb VY_n=n\cdot\frac{1}{n^2}\cdot2=\frac2n$.}
+\passo{2 --- (b)}{For $s>0$, $\PP(Z^2\le s)=2\Phi(\sqrt s)-1$, so $Z^2$ has density $(2\pi s)^{-1/2}e^{-s/2}$: it is
+$\mathrm{Gamma}(\frac12,\frac12)$. If $U\sim\mathrm{Gamma}(\alpha,\lambda)$ and $V\sim\mathrm{Gamma}(\beta,\lambda)$ are
+independent, the convolution formula for the density of $U+V$ at $s$ contains, after the substitution $u=rs$,
+$\int_0^s\!u^{\alpha-1}(s-u)^{\beta-1}du=s^{\alpha+\beta-1}\mathrm B(\alpha,\beta)$, so $U+V\sim\mathrm{Gamma}(\alpha+\beta,\lambda)$.
+By induction $\sum_{k=1}^nZ_k^2\sim\mathrm{Gamma}(\frac n2,\frac12)=\chi^2_n$, and scaling by $\frac1n$,
+\begin{equation}
+f_{Y_n}(s)=\frac{n\,(ns)^{n/2-1}e^{-ns/2}}{2^{n/2}\Gamma(n/2)}\,\ind_{(0,\infty)}(s),\qquad\text{i.e. }Y_n\sim\mathrm{Gamma}\bigl(\tfrac n2,\tfrac n2\bigr).\label{q3:dens}
+\end{equation}}
+\passo{3 --- (c)}{For real $z<\frac12$, $\E e^{zZ^2}=\frac{1}{\sqrt{2\pi}}\int e^{-(1-2z)x^2/2}dx=(1-2z)^{-1/2}$. Both sides are
+analytic in $\{\operatorname{Re}z<\frac12\}$ (the left by dominated convergence and Morera; the right with the principal
+branch), so they agree there; at $z=i\xi$, $\E e^{i\xi Z^2}=(1-2i\xi)^{-1/2}$. By independence,
+\[
+\phi_n(\xi)=\Bigl(1-\frac{2i\xi}n\Bigr)^{-n/2}=\exp\Bigl(-\frac n2\operatorname{Log}\Bigl(1-\frac{2i\xi}n\Bigr)\Bigr)\xrightarrow[n\to\infty]{}e^{i\xi},
+\]
+because $\operatorname{Log}(1-w)=-w+O(|w|^2)$. The limit is the characteristic function of $\delta_1$: $Y_n\Rightarrow1$.}
+\passo{4 --- (d)}{$\E(Y_n-c)^2=\mathbb VY_n+(1-c)^2=\frac2n+(1-c)^2$, which tends to $0$ iff $c=1$.}
+\passo{5 --- answer}{(a) $\E Y_n=1$, $\mathbb VY_n=2/n$; (b) density \eqref{q3:dens}; (c) $\phi_n(\xi)=(1-2i\xi/n)^{-n/2}\to e^{i\xi}$;
+(d) $c=1$: $Y_n\to1$ in $L^2$. The same computation on any partition of $[0,t]$ gives
+$\E(\sum(\Delta B)^2-t)^2=2\sum(\Delta t_j)^2\le2t\|\pi\|$, the $L^2$ statement of KS Problem 2.9.8. The check script
+reproduces the moments and the density by quadrature, and $\mathbb VY_{100}$ by simulation ($0.02003$ against $0.02$).}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Quadratic variation vs $p$-variation''; SP Thm.~9.1; deck class 05,
+Sect.\ ``Quadratic variation''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{The Laplace transform of a passage time by optional sampling.}
+\fonte{I.~Karatzas, S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~2, \S2.8.A, Exercise 8.4,
+printed p.~96 [PDF p.~119]; no solution in the book. Medium.}
+\textbf{8.4 Exercise.} Derive (8.6) (and consequently (8.5)) by applying the optional sampling theorem to the
+$\{\F_t\}$-martingale
+\[
+X_t=\exp\{\lambda W_t-\tfrac12\lambda^2t\};\quad0\le t<\infty,\qquad\qquad(8.7)
+\]
+with $\lambda=\sqrt{2\alpha}>0$.
+\begin{refmaterial}
+KS \S2.8.A, printed p.~95 [PDF p.~118]: ``Throughout this section, $\{W_t,\F_t;0\le t<\infty\}$, $(\Omega,\F)$,
+$\{P^x\}_{x\in\R}$ will be a one-dimensional Brownian family. We recall from (6.1) the \emph{passage times}
+$T_b=\inf\{t\ge0;W_t=b\}$, $b\in\R$, and define the \emph{running maximum} (or maximum-to-date)
+$M_t=\max_{0\le s\le t}W_s$.\ (8.1)'' KS Remark 8.3, printed p.~96 [PDF p.~119]: ``From (8.3) we see that
+\[
+P^0[T_b\le t]=P^0[M_t\ge b]=\frac{2}{\sqrt{2\pi}}\int_{b/\sqrt t}^\infty e^{-x^2/2}dx;\quad b>0.\qquad(8.4)
+\]
+By differentiation, we recover the passage time density (6.3):
+\[
+P^0[T_b\in dt]=\frac{b}{\sqrt{2\pi t^3}}e^{-b^2/2t}dt;\quad b>0,\ t>0.\qquad(8.5)
+\]
+For future reference, we note that this density has Laplace transform
+\[
+E^0e^{-\alpha T_b}=e^{-b\sqrt{2\alpha}};\quad b>0,\ \alpha>0.\qquad(8.6)
+\]
+By letting $t\uparrow\infty$ in (8.4) or $\alpha\downarrow0$ in (8.6), we see that $P^0[T_b<\infty]=1$. It is clear from
+(8.5), however, that $E^0T_b=\infty$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item Under $P^0$, $W_0=0$, $X_0=1$; $b>0$, $\alpha>0$, $\lambda=\sqrt{2\alpha}$, so $\frac12\lambda^2=\alpha$; $e^{-\alpha T_b}:=0$ on $\{T_b=\infty\}$.
+\end{notacao}
+\passo{1 --- $X$ is a martingale}{For $s<t$, $W_t-W_s\sim N(0,t-s)$ is independent of $\F_s$, so by the freezing lemma
+$E^0[X_t\mid\F_s]=X_s\,E e^{\lambda(W_t-W_s)-\frac12\lambda^2(t-s)}=X_s$.}
+\passo{2 --- optional sampling at bounded times}{$T_b$ is a stopping time and $t\wedge T_b$ is bounded, so
+$E^0X_{t\wedge T_b}=E^0X_0=1$. For $s\le T_b$, $W_s\le b$, hence $0<X_{t\wedge T_b}\le e^{\lambda b}$.}
+\passo{3 --- let $t\to\infty$}{On $\{T_b<\infty\}$, $X_{t\wedge T_b}\to X_{T_b}=e^{\lambda b-\alpha T_b}$. On $\{T_b=\infty\}$,
+$W_t\le b$ for all $t$ and $X_t\le e^{\lambda b-\alpha t}\to0$. Bounded convergence gives
+\[
+1=E^0\bigl[e^{\lambda b-\alpha T_b}\ind_{\{T_b<\infty\}}\bigr],\qquad\text{i.e.}\qquad E^0e^{-\alpha T_b}=e^{-b\sqrt{2\alpha}},
+\]
+which is (8.6). Letting $\alpha\downarrow0$ (monotone convergence on the left) gives $P^0(T_b<\infty)=1$.}
+\passo{4 --- the transform of (8.5)}{Let $J(A,C)=\int_0^\infty t^{-3/2}e^{-A/t-Ct}dt$ and $K(A,C)=\int_0^\infty t^{-1/2}e^{-A/t-Ct}dt$,
+$A,C>0$. The substitution $t=A/(Cs)$ gives $\sqrt AJ=\sqrt CK$. With $u=\sqrt{A/t}-\sqrt{Ct}$, which decreases from $+\infty$ to
+$-\infty$, $du=-\frac12(\sqrt At^{-3/2}+\sqrt Ct^{-1/2})dt$ and $A/t+Ct=u^2+2\sqrt{AC}$, so
+\[
+\sqrt AJ+\sqrt CK=2e^{-2\sqrt{AC}}\int_{-\infty}^\infty e^{-u^2}du=2\sqrt\pi\,e^{-2\sqrt{AC}},\qquad J=\sqrt{\pi/A}\,e^{-2\sqrt{AC}}.
+\]
+With $A=b^2/2$, $C=\alpha$: $\int_0^\infty e^{-\alpha t}\frac{b}{\sqrt{2\pi t^3}}e^{-b^2/2t}dt=\frac b{\sqrt{2\pi}}J=e^{-b\sqrt{2\alpha}}$.}
+\passo{5 --- consequently (8.5)}{The law of $T_b$ (a probability on $[0,\infty)$ by Step 3) and the measure with density
+(8.5) have the same Laplace transform for all $\alpha>0$. Laplace transforms determine finite measures on $[0,\infty)$
+(the functions $t\mapsto e^{-\alpha t}$ span, after $x=e^{-t}$, the polynomials, dense in $C[0,1]$), so $T_b$ has density
+(8.5).}
+\passo{6 --- answer}{$E^0e^{-\alpha T_b}=e^{-b\sqrt{2\alpha}}$, $P^0(T_b<\infty)=1$, and $T_b$ has density (8.5). Also
+$E^0[T_be^{-\alpha T_b}]=-\frac{d}{d\alpha}e^{-b\sqrt{2\alpha}}=\frac{b}{\sqrt{2\alpha}}e^{-b\sqrt{2\alpha}}\uparrow\infty$
+as $\alpha\downarrow0$, so $E^0T_b=\infty$ by monotone convergence. For $b=\alpha=1$: $E^0e^{-T_1}=e^{-\sqrt2}=0.24312$
+(quadrature of (8.5) agrees to $10^{-9}$). The bound in Step 2 is essential: for $\lambda<0$ the stopped martingale is
+unbounded and the same computation fails.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Passage times'', Self-check 3; KS \S2.8.A; deck class 05,
+Sect.\ ``Strong Markov property''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{Passage times have stationary independent increments.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Springer GTM 274, 2016, Ch.~2,
+Exercise 2.26, printed p.~38 [PDF p.~51]; no solution in the book. Medium.}
+\textbf{Exercise 2.26} For every real $a\ge0$, we set $T_a=\inf\{t\ge0:B_t=a\}$. Show that the process $(T_a)_{a\ge0}$
+has stationary independent increments, in the sense that, for every $0\le a\le b$, the variable $T_b-T_a$ is independent
+of the $\sigma$-field $\sigma(T_c,0\le c\le a)$ and has the same distribution as $T_{b-a}$.
+\begin{refmaterial}
+LG, preamble to the Exercises of Ch.~2, printed p.~38 [PDF p.~51]: ``In all exercises below, $(B_t)_{t\ge0}$ is a real
+Brownian motion started from $0$, and $S_t=\sup_{0\le s\le t}B_s$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $(\F_t)$: the filtration of $B$; $\F_T$: the $\sigma$-field of a stopping time $T$; $B^{(T)}_t=B_{T+t}-B_T$.
+\item $\tau_c(w)=\inf\{t\ge0:w(t)=c\}$ for $w\in C(\R_+,\R)$; then $T_c=\tau_c(B)$.
+\end{notacao}
+\passo{1 --- $T_a$ is a finite stopping time}{$\{T_a\le t\}=\{\inf_{s\in([0,t]\cap\Q)\cup\{t\}}|B_s-a|=0\}\in\F_t$ by
+continuity, and $T_a<\infty$ a.s.\ by LG Prop.~2.14(ii). For $a=0$, $T_0=0$ and there is nothing to prove.}
+\passo{2 --- $\tau_c$ is measurable}{$\{w:\tau_c(w)\le t\}=\{w:\inf_{s\in([0,t]\cap\Q)\cup\{t\}}|w(s)-c|=0\}$ is in the
+product $\sigma$-field of $C(\R_+,\R)$, so $\tau_c$ is a measurable map into $[0,\infty]$.}
+\passo{3 --- the increment is a functional of the restarted path}{Let $0<a\le b$. Since $B_0=0<a$, continuity gives
+$B_s<a\le b$ for $s<T_a$, so $T_b\ge T_a$ and $B_{T_a}=a$. Therefore
+\[
+T_b-T_a=\inf\{t\ge0:B_{T_a+t}=b\}=\inf\{t\ge0:B^{(T_a)}_t=b-a\}=\tau_{b-a}\bigl(B^{(T_a)}\bigr).
+\]}
+\passo{4 --- strong Markov}{By the strong Markov property (LG Thm.~2.20), $B^{(T_a)}$ is a Brownian motion started from
+$0$, independent of $\F_{T_a}$. Hence $T_b-T_a=\tau_{b-a}(B^{(T_a)})\overset d=\tau_{b-a}(B)=T_{b-a}$, and $T_b-T_a$ is
+independent of $\F_{T_a}$.}
+\passo{5 --- the past of $(T_c)$ is in $\F_{T_a}$}{For $0\le c\le a$, $T_c\le T_a$ are stopping times, so $\F_{T_c}\subseteq
+\F_{T_a}$, and $T_c$ is $\F_{T_c}$-measurable (standard properties of stopping times, LG \S2.4 / Ch.~3). Thus
+$\sigma(T_c,0\le c\le a)\subseteq\F_{T_a}$, and Step 4 gives the claimed independence.}
+\passo{6 --- answer and consequences}{For $0\le a\le b$, $T_b-T_a$ is independent of $\sigma(T_c,c\le a)$ with law
+$T_{b-a}$. By induction, for $0=a_0<a_1<\dots<a_n$ the increments $T_{a_k}-T_{a_{k-1}}$ are independent: $(T_a)$ is a
+L\'evy process with nondecreasing paths (a subordinator). With Question~4, $\E e^{-\alpha T_a}=e^{-a\sqrt{2\alpha}}$,
+consistent with $e^{-a\sqrt{2\alpha}}e^{-(b-a)\sqrt{2\alpha}}=e^{-b\sqrt{2\alpha}}$; and $T_{ca}\overset d=c^2T_a$ by scaling,
+so $(T_a)$ is the stable subordinator of index $\frac12$. Its paths are left-continuous with jumps at the levels where
+$B$ makes an excursion below its running maximum. The check script confirms the product formula by simulation from the
+exact law $T_c\overset d=c^2/Z^2$, $Z\sim N(0,1)$ (equivalent to (8.4) of Question~4).}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Passage times'' (subordinator); KS Prop.~2.8.5; LG Thm.~2.20;
+deck class 05, Sect.\ ``Strong Markov property''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Exit from an interval: Laplace transforms by optional sampling.}
+\fonte{I.~Karatzas, S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~2, \S2.8.C, Problem 8.12,
+printed p.~100 [PDF p.~123]; solution in KS \S2.10, printed p.~124 [PDF p.~147] (checked: same two equations from
+$\lambda=\pm\sqrt{2\alpha}$; we agree, and add the justification that $T_0\wedge T_a<\infty$ a.s.). Medium.}
+\textbf{8.12 Problem.} Derive the formulas (8.27), (8.28) by applying the optional sampling theorem to the martingale of
+(8.7).
+\begin{refmaterial}
+KS, printed p.~100 [PDF p.~123], for $0<x<a$ (the range fixed in Exercise 8.11 and (8.24)):
+\[
+E^x\bigl[e^{-\alpha T_0}\ind_{\{T_0<T_a\}}\bigr]=\frac{\sinh((a-x)\sqrt{2\alpha})}{\sinh(a\sqrt{2\alpha})},\qquad(8.27)\qquad
+E^x\bigl[e^{-\alpha T_a}\ind_{\{T_a<T_0\}}\bigr]=\frac{\sinh(x\sqrt{2\alpha})}{\sinh(a\sqrt{2\alpha})}.\qquad(8.28)
+\]
+(8.7) is the martingale $X_t=\exp\{\lambda W_t-\frac12\lambda^2t\}$, $0\le t<\infty$, of Question~4; $T_b=\inf\{t\ge0;W_t=b\}$
+and $\{P^x\}$ is the Brownian family of KS \S2.8 (see Question~4).
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $0<x<a$, $\alpha>0$, $\mu=\sqrt{2\alpha}$, $T=T_0\wedge T_a$; $L_0$, $L_a$: the left sides of (8.27), (8.28).
+\end{notacao}
+\passo{1 --- $T<\infty$ a.s.}{Under $P^x$, $W-x$ is a standard BM, so $T\le T_a$ and Question~4 (for $b=a-x$) give
+$P^x(T<\infty)=1$. Also $T_0\neq T_a$ on $\{T<\infty\}$ since $W_T\in\{0,a\}$ takes one value.}
+\passo{2 --- optional sampling}{For every real $\lambda$, $X_t=\exp(\lambda W_t-\frac12\lambda^2t)$ is a $P^x$-martingale with
+$X_0=e^{\lambda x}$, so $E^xX_{t\wedge T}=e^{\lambda x}$. For $s\le T$, $0\le W_s\le a$, so $0<X_{t\wedge T}\le e^{|\lambda|a}$.
+Letting $t\to\infty$ (Step 1 and bounded convergence), with $\frac12\lambda^2=\alpha$,
+\[
+e^{\lambda x}=E^x\bigl[e^{\lambda W_T-\alpha T}\bigr]=L_0+e^{\lambda a}L_a .
+\]}
+\passo{3 --- two equations}{$\lambda=\mu$ and $\lambda=-\mu$ give $e^{\mu x}=L_0+e^{\mu a}L_a$ and $e^{-\mu x}=L_0+e^{-\mu a}L_a$.
+Subtracting, $2\sinh(\mu x)=2\sinh(\mu a)L_a$, which is (8.28). Then
+\[
+L_0=e^{\mu x}-e^{\mu a}\frac{\sinh\mu x}{\sinh\mu a}=\frac{e^{\mu x}\sinh\mu a-e^{\mu a}\sinh\mu x}{\sinh\mu a}=\frac{\sinh(\mu(a-x))}{\sinh\mu a},
+\]
+since the numerator is $\frac12(e^{\mu(a-x)}-e^{-\mu(a-x)})$. This is (8.27).}
+\passo{4 --- exit probability and mean exit time}{As $\alpha\downarrow0$, monotone convergence in (8.28) gives
+$P^x(T_a<T_0)=\lim\sinh(\mu x)/\sinh(\mu a)=x/a$ and $P^x(T_0<T_a)=(a-x)/a$ (KS Exercise 8.13). Adding (8.27) and (8.28)
+gives (8.29), $E^xe^{-\alpha T}=\cosh((x-\frac a2)\mu)/\cosh(\frac a2\mu)=1-\alpha x(a-x)+O(\alpha^2)$, so
+$E^xT=\lim_{\alpha\downarrow0}(1-E^xe^{-\alpha T})/\alpha=x(a-x)$ (KS Problem 8.14; monotone convergence since
+$(1-e^{-\alpha T})/\alpha\uparrow T$).}
+\passo{5 --- numbers}{For $a=1$, $x=0.3$, $\alpha=1$: $L_0=0.59933$, $L_a=0.22589$, $P^x(T_a<T_0)=0.3$, $E^xT=0.21$. The
+check script also integrates the series densities (8.25), (8.26) against $e^{-\alpha t}$ (agreement to $10^{-8}$), and a seeded
+simulation ($4\cdot10^4$ paths, step $10^{-4}$, bridge correction at both barriers) gives $0.5997$, $0.2256$, $0.2993$ and
+$0.2098$.}
+\passo{6 --- answer}{(8.27) and (8.28) hold for $0<x<a$, $\alpha>0$; they follow from the two martingales $\lambda=\pm\sqrt{2\alpha}$
+stopped at the bounded exit time. Note the contrast with Question~4: here the stopped martingale is bounded for both
+signs of $\lambda$ because the path is confined to $[0,a]$.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Passage times'' (exit from $(-a,b)$); KS \S2.8.C; deck class 05,
+In-class exercise 1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{Zeros of Brownian motion in an interval.}
+\fonte{R.~L.~Schilling, L.~Partzsch, \textit{Brownian Motion}, Ch.~6, Problem 12, printed p.~85 [PDF p.~99]; solution in
+Schilling's \textit{Solution Manual}, Problem 6.12, p.~54 [PDF p.~54] (checked: same three answers; the manual quotes SP
+Thm.~6.19 for (a), we derive it; it reads (c) as the limit $u\downarrow0$ of (b), as we do). Medium.}
+\textbf{12.} Let $(B_t)_{t\geqslant0}$ be a BM$^1$ and $0<u<v<w<\infty$. Find the following probabilities:
+\begin{enumerate}[label=(\alph*)]
+\item $\PP\bigl(B_t=0\text{ for some }t\in(u,v)\bigr)$;
+\item $\PP\bigl(B_t\neq0\ \forall t\in(u,w)\bigm|B_t\neq0\ \forall t\in(u,v)\bigr)$;
+\item $\PP\bigl(B_t\neq0\ \forall t\in(0,w)\bigm|B_t\neq0\ \forall t\in(0,v)\bigr)$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $B'_s=B_{u+s}-B_u$, a BM independent of $\F_u$ (simple Markov property); $N,N'$ iid $N(0,1)$.
+\item $p(u,v):=\PP(B_t\neq0\ \forall t\in(u,v))$.
+\end{notacao}
+\passo{1 --- reduction to a maximum}{$B_u\neq0$ a.s. On $\{B_u>0\}$, $B$ has no zero in $(u,v)$ iff $\min_{s\le v-u}B'_s>-B_u$
+(the endpoint $s=v-u$ is irrelevant: $\PP(B_v=0)=0$), i.e.\ iff $\max_{s\le v-u}(-B'_s)<B_u$; on $\{B_u<0\}$ iff
+$\max_{s\le v-u}B'_s<-B_u$. So $p(u,v)=\PP(S<|B_u|)$ with $S=\max_{s\le v-u}(-\sgn(B_u)B'_s)$.}
+\passo{2 --- independence}{Conditionally on $\F_u$, $-\sgn(B_u)B'$ is a BM ($B'$ is independent of $\F_u$ and symmetric).
+Its conditional law does not depend on $\F_u$, so it is a BM independent of $\F_u$; hence $S$ is independent of $|B_u|$ and
+$S\overset d=|N'|\sqrt{v-u}$ by Question~2, while $|B_u|\overset d=|N|\sqrt u$.}
+\passo{3 --- (a)}{$(N,N')$ is rotation invariant, so its polar angle is uniform and
+$\PP(|N'|/|N|<r)=\frac2\pi\arctan r$. With $r=\sqrt{u/(v-u)}$ and $\arctan\sqrt{u/(v-u)}=\arcsin\sqrt{u/v}$,
+\[
+p(u,v)=\PP\bigl(\sqrt{v-u}\,|N'|<\sqrt u\,|N|\bigr)=\frac2\pi\arcsin\sqrt{\frac uv},\qquad
+\PP\bigl(\exists t\in(u,v):B_t=0\bigr)=1-\frac2\pi\arcsin\sqrt{\frac uv}.
+\]}
+\passo{4 --- (b)}{The event for $(u,w)$ is contained in the one for $(u,v)$, so the conditional probability is
+\[
+\frac{p(u,w)}{p(u,v)}=\frac{\arcsin\sqrt{u/w}}{\arcsin\sqrt{u/v}} .
+\]}
+\passo{5 --- (c): a null conditioning event}{By Question~1, zeros accumulate at $0$, so $p(0,v)=0$ and the elementary
+conditional probability is undefined. The natural meaning, used by the manual, is the limit of (b) as $u\downarrow0$; since
+$\arcsin y\sim y$ as $y\to0$,
+\[
+\lim_{u\downarrow0}\frac{\arcsin\sqrt{u/w}}{\arcsin\sqrt{u/v}}=\sqrt{\frac vw}.
+\]
+(This is the probability that a Brownian meander of length $v$ survives up to $w$; the answer depends on how the null event
+is approximated, which is why the limit has to be specified.)}
+\passo{6 --- answer and numbers}{(a) $1-\frac2\pi\arcsin\sqrt{u/v}$; (b) $\arcsin\sqrt{u/w}/\arcsin\sqrt{u/v}$; (c) $\sqrt{v/w}$
+(as a limit). For $u=1,v=2,w=4$: (a) $\frac12$, (b) $\frac23$, (c) $\frac1{\sqrt2}=0.70711$. A seeded simulation ($2\cdot10^5$ paths,
+64 steps on each of $[u,v]$ and $[v,w]$, zero-crossings between grid points accounted for by the bridge probability
+$e^{-2xy/\Delta}$) gives $0.5012$ and $0.6684$.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Zero set'', ``Markov property''; KS Problem 2.8.18; deck class 05,
+Sect.\ ``The zero set''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Brownian paths are not $\tfrac12$-H\"older continuous.}
+\fonte{R.~L.~Schilling, L.~Partzsch, \textit{Brownian Motion}, Ch.~9, Problem 6, printed p.~151 [PDF p.~165]; solution in
+Schilling's \textit{Solution Manual}, Problem 9.6, pp.~84--85 [PDF pp.~84--85] (checked: we agree with the results; the
+manual reads the threshold in (b) as $c\sqrt{n2^{-n}}$, as we do, and its display for the lower bound in (a) has a sign slip
+--- it writes $\int_x^\infty e^{-y^2/2}dy<\int_x^\infty\frac{x^2}{y^2}e^{-y^2/2}dy$, whereas the inequality is $>$, which is
+what the stated conclusion needs). Medium.}
+\textbf{6.} Show that BM$^1$ is almost surely not $1/2$-H\"older continuous:
+\begin{enumerate}[label=(\alph*)]
+\item For all $Z\sim\mathsf N(0,1)$ and $x>0$ we have
+\[
+\frac1{\sqrt{2\pi}}\,\frac{xe^{-x^2/2}}{x^2+1}<\PP(Z>x)<\frac1{\sqrt{2\pi}}\,\frac{e^{-x^2/2}}{x}.
+\]
+\item Set $A_{k,n}=\bigl\{|B((k+1)2^{-n})-B(k2^{-n})|>c\sqrt n\,2^{-n}\bigr\}$ and show that for all $c<\sqrt{2\log2}$ one has
+$\PP\bigl(\overline{\lim}_{n\to\infty}\bigcup_{k=1}^{2^n}A_{k,n}\bigr)=1$. For this, use the lower bound of the first part and
+consider the complement of the set $\overline{\lim}_{n\to\infty}\bigcup_{k=1}^{2^n}A_{k,n}$.
+\item Conclude from the previous part, that BM$^1$ is a.\,s.\ not $1/2$-H\"older continuous.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\overline{\lim}_n E_n=\limsup_nE_n=\bigcap_m\bigcup_{n\ge m}E_n$; $E_n:=\bigcup_{k=1}^{2^n}A_{k,n}$.
+\item The threshold is printed as $c\sqrt n\,2^{-n}$; it must be read as $c\sqrt{n2^{-n}}=c\sqrt n\,2^{-n/2}$. With the
+printed one, (b) is trivial (the threshold is far below the typical increment $2^{-n/2}$) and (c) does not follow.
+\end{notacao}
+\passo{1 --- (a), upper bound}{For $y>x>0$, $1<y/x$, so $\int_x^\infty e^{-y^2/2}dy<\int_x^\infty\frac yxe^{-y^2/2}dy=\frac{e^{-x^2/2}}x$.}
+\passo{2 --- (a), lower bound}{Let $I=\int_x^\infty e^{-y^2/2}dy$. Integrating by parts with $e^{-y^2/2}=\frac1y\cdot ye^{-y^2/2}$,
+\[
+I=\frac{e^{-x^2/2}}x-\int_x^\infty\frac{e^{-y^2/2}}{y^2}dy>\frac{e^{-x^2/2}}x-\frac1{x^2}I,
+\]
+because $y^{-2}<x^{-2}$ on $(x,\infty)$. Hence $(1+x^{-2})I>e^{-x^2/2}/x$, i.e.\ $I>xe^{-x^2/2}/(1+x^2)$. Divide by $\sqrt{2\pi}$.}
+\passo{3 --- (b), one level}{The increments over $[k2^{-n},(k+1)2^{-n}]$, $k=1,\dots,2^n$, are independent $N(0,2^{-n})$, so
+with $p_n=\PP(A_{1,n})=\PP(|Z|>c\sqrt n)=2\PP(Z>c\sqrt n)$ and $1-p\le e^{-p}$,
+\[
+\PP(E_n^c)=(1-p_n)^{2^n}\le\exp(-2^np_n),\qquad 2^np_n\ge\frac{2}{\sqrt{2\pi}}\,\frac{c\sqrt n}{c^2n+1}\,e^{n(\log2-c^2/2)} .
+\]
+For $c<\sqrt{2\log2}$ the exponent $\log2-c^2/2$ is positive, so $2^np_n\to\infty$ and $\PP(E_n)\to1$.}
+\passo{4 --- (b), infinitely many levels}{$\PP(\limsup_nE_n)\ge\limsup_n\PP(E_n)=1$ (reverse Fatou; equivalently the
+complement $\liminf_nE_n^c$ has probability $\le\liminf_n\PP(E_n^c)=0$, as the hint suggests).}
+\passo{5 --- (c)}{Suppose that on an event $H$ of positive probability the path is $\frac12$-H\"older on $[0,2]$, $|B_t-B_s|\le L(\omega)
+|t-s|^{1/2}$. All intervals in (b) lie in $[0,2]$, so on $H$, $|B((k+1)2^{-n})-B(k2^{-n})|\le L2^{-n/2}$ for all $k,n$. On
+$H\cap\limsup_nE_n$ (positive probability) there are infinitely many $n$ with some increment $>c\sqrt n\,2^{-n/2}$, so
+$L\ge c\sqrt n$ for infinitely many $n$: impossible. Hence a.s.\ the path is not $\frac12$-H\"older on $[0,2]$; applying this to the
+BM $B_{s+(t-s)r}-B_s$ (rescaled) for rational $s<t$ gives: a.s.\ not $\frac12$-H\"older on any interval.}
+\passo{6 --- answer and the modulus}{BM is a.s.\ nowhere-locally $\frac12$-H\"older. Rewriting (b): a.s.\ for infinitely many $n$,
+$\max_k|\Delta_{k,n}B|/\sqrt{2\cdot2^{-n}\log2^n}>c/\sqrt{2\log2}$ for every $c<\sqrt{2\log2}$, which is the lower half of L\'evy's
+modulus, $\limsup_{\delta\downarrow0}\sup_{|t-s|\le\delta}|B_t-B_s|/\sqrt{2\delta\log(1/\delta)}\ge1$. Numbers:
+$\sqrt{2\log2}=1.17741$; on one seeded path at $n=22$, $\max_k|\Delta_{k,n}B|/\sqrt{n2^{-n}}=1.106$ ($0.94$ of $\sqrt{2\log2}$).}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``LIL and modulus''; KS Thm.~2.9.25; SP Cor.~9.3, Ch.~10; deck class 05,
+Sect.\ ``LIL and modulus''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Discrete monitoring of a barrier and the Brownian-bridge correction.}
+\origem{original exercise on discrete monitoring and the bridge crossing probability, built on
+\texttt{rules/05\_brownian-path-properties.md}, ``Discrete monitoring and the continuity correction''; deck class 05, Worked
+example 4; Glasserman, \textit{Monte Carlo Methods in Financial Engineering}, \S6.4.}
+Let $W$ be a standard BM, $M_1=\max_{s\le1}W_s$, $a>0$, and the grid $t_k=k\Delta$, $\Delta=1/m$, $k=0,\dots,m$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $x<a$, $y<a$. Show that, for a BM started at $x$, $\PP_x(\max_{s\le\Delta}W_s\ge a,\ W_\Delta\in dy)=\varphi_\Delta(2a-x-y)\,dy$
+($\varphi_\Delta$ the $N(0,\Delta)$ density), and deduce that the bridge crossing probability is
+\[
+p(x,y):=\PP_x\bigl(\max_{s\le\Delta}W_s\ge a\bigm|W_\Delta=y\bigr)=\exp\Bigl(-\frac{2(a-x)(a-y)}{\Delta}\Bigr).
+\]
+\item Show that the processes $Z^k_s=W_{t_k+s}-W_{t_k}-\frac s\Delta(W_{t_{k+1}}-W_{t_k})$, $s\in[0,\Delta]$, $k<m$, are independent of
+each other and of $G=(W_{t_1},\dots,W_{t_m})$. Conclude that $\PP(M_1\ge a\mid G)=1-\prod_{k<m}(1-p_k)$ with
+$p_k=p(W_{t_k},W_{t_{k+1}})$ if both values are $<a$ and $p_k=1$ otherwise.
+\item Take $a=1$. Compute $\PP(M_1\ge1)$, explain why $\PP(\max_kW_{t_k}\ge1)<\PP(M_1\ge1)$, and evaluate the
+Broadie--Glasserman--Kou approximation $\PP(\max_kW_{t_k}\ge1)\approx2(1-\Phi(1+\beta\sqrt\Delta))$, $\beta=-\zeta(\frac12)/\sqrt{2\pi}$, for
+$m=16$ and $m=64$. Which of the two estimators $\ind\{\max_kW_{t_k}\ge1\}$ and $1-\prod_k(1-p_k)$ is unbiased for $\PP(M_1\ge1)$?
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\varphi_\Delta(z)=(2\pi\Delta)^{-1/2}e^{-z^2/2\Delta}$; $\Phi$ standard normal cdf; $D_k=W_{t_{k+1}}-W_{t_k}$.
+\end{notacao}
+\passo{1 --- (a), the joint law}{$W-x$ is a BM from $0$, so by \eqref{q2:refl} of Question~2 with $m=a-x>0$ and the level
+$y-x\le a-x$: $\PP_x(M_\Delta\ge a,\ W_\Delta\le y)=\PP(W_\Delta-x\ge2a-x-y)$ for $y\le a$. Differentiating in $y$,
+$\PP_x(M_\Delta\ge a,W_\Delta\in dy)=\varphi_\Delta(2a-x-y)\,dy$ on $(-\infty,a)$.}
+\passo{2 --- (a), the conditional probability}{$W_\Delta$ has density $\varphi_\Delta(y-x)$ under $\PP_x$, so a regular version of
+the conditional probability is the ratio of densities. Since $(2a-x-y)^2-(y-x)^2=(2a-2y)(2a-2x)=4(a-x)(a-y)$,
+\[
+p(x,y)=\frac{\varphi_\Delta(2a-x-y)}{\varphi_\Delta(y-x)}=\exp\Bigl(-\frac{2(a-x)(a-y)}\Delta\Bigr),\qquad x,y<a .
+\]}
+\passo{3 --- (b), independence}{The family $(Z^k_s)_{k,s}$, $G$ is jointly Gaussian. $Z^k$ is a function of the increments of $W$ on
+$[t_k,t_{k+1}]$, hence independent of the increments outside it; and $\Cov(Z^k_s,D_k)=s-\frac s\Delta\Delta=0$. Each $W_{t_j}$ is a sum
+of the $D_i$, so $Z^k$ is uncorrelated with $G$ and with $Z^j$, $j\neq k$ (disjoint increments). For a Gaussian family
+uncorrelated blocks are independent.}
+\passo{4 --- (b), the conditional crossing probability}{On $[t_k,t_{k+1}]$, $W_{t_k+s}=W_{t_k}+\frac s\Delta D_k+Z^k_s$, so
+$\{M_1<a\}=\bigcap_k\{\max_{s\le\Delta}(W_{t_k}+\frac s\Delta D_k+Z^k_s)<a\}$. By Step 3 and the freezing lemma,
+$\PP(M_1<a\mid G=g)=\prod_kq(g_k,g_{k+1})$ with $q(x,y)=\PP(\max_s(x+\frac s\Delta(y-x)+Z^0_s)<a)$. The same decomposition for one step
+shows that $x+\frac s\Delta(y-x)+Z^0_s$ is a version of the law of $(W_s)_{s\le\Delta}$ under $\PP_x$ given $W_\Delta=y$, so
+$q(x,y)=1-p(x,y)$ for a.e.\ $y<a$ by Step 2, and $q=0$ if $x\ge a$ or $y\ge a$. This proves the formula.}
+\passo{5 --- (c)}{$\PP(M_1\ge1)=2(1-\Phi(1))=0.31731$. Pathwise $\max_kW_{t_k}\le M_1$, and by Step 4 the event
+$\{\max_kW_{t_k}<1\le M_1\}$ has probability $\E[\ind_{\{\max_kW_{t_k}<1\}}(1-\prod_k(1-p_k))]>0$, so the inequality is strict.
+$\beta=-\zeta(\frac12)/\sqrt{2\pi}=0.58260$; BGK gives $2(1-\Phi(1+\beta/4))=0.2519$ for $m=16$ and $2(1-\Phi(1+\beta/8))=0.2833$ for
+$m=64$. By Step 4 and the tower property, $\E[1-\prod_k(1-p_k)]=\PP(M_1\ge1)$: the bridge estimator is unbiased; the discrete
+indicator is biased downwards.}
+\passo{6 --- answer and simulation}{$p(x,y)=e^{-2(a-x)(a-y)/\Delta}$; $\PP(M_1\ge a\mid G)=1-\prod(1-p_k)$; $\PP(M_1\ge1)=0.31731$;
+BGK $0.2519$ ($m=16$), $0.2833$ ($m=64$). Seeded simulation ($2\cdot10^5$ paths, SE $\approx0.001$): discrete $0.2545$ and $0.2836$,
+bridge $0.3169$ and $0.3163$. The discrete deficit ($0.063$, then $0.034$) roughly halves when $m$ quadruples: it is of order
+$\sqrt\Delta$, the mean overshoot of the Gaussian walk over the barrier. For a down-barrier $-a$ the shift is again outward,
+$-a-\beta\sqrt\Delta$.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Discrete monitoring and the continuity correction'', Self-check 7;
+deck class 05, Worked example 4; Glasserman \S6.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Arcsine laws for the time of the maximum and the last zero.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~2, Exercise 2.32, printed p.~39
+[PDF p.~52]; no solution in the book. Hard.}
+\textbf{Exercise 2.32} (\textit{Arcsine law}) Set $T:=\inf\{t\ge0:B_t=S_1\}$.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Show that $T<1$ a.s.\ (one may use the result of the previous exercise) and then that $T$ is not a stopping time.
+\item Verify that the three variables $S_t$, $S_t-B_t$ and $|B_t|$ have the same law.
+\item Show that $T$ is distributed according to the so-called arcsine law, whose density is
+\[
+g(t)=\frac{1}{\pi\sqrt{t(1-t)}}\,\mathbf 1_{(0,1)}(t).
+\]
+\item Show that the results of questions \textbf{1.}\ and \textbf{3.}\ remain valid if $T$ is replaced by $L:=\sup\{t\le1:B_t=0\}$.
+\end{enumerate}
+\begin{refmaterial}
+LG, printed p.~38 [PDF p.~51]: ``In all exercises below, $(B_t)_{t\ge0}$ is a real Brownian motion started from $0$, and
+$S_t=\sup_{0\le s\le t}B_s$.'' The previous exercise, LG Exercise 2.31, printed p.~39 [PDF p.~52]: ``(\textit{Time reversal}) We
+set $B'_t=B_1-B_{1-t}$ for every $t\in[0,1]$. Show that the two processes $(B_t)_{t\in[0,1]}$ and $(B'_t)_{t\in[0,1]}$ have the same
+law (as in the definition of Wiener measure, this law is a probability measure on the space of all continuous functions from
+$[0,1]$ into $\R$).'' Used in the solution: LG Proposition 2.14(i), printed p.~30 [PDF p.~43]: ``We have, a.s.\ for every
+$\varepsilon>0$, $\sup_{0\le s\le\varepsilon}B_s>0$, $\inf_{0\le s\le\varepsilon}B_s<0$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $B^{(t)}_s=B_{t+s}-B_t$; $S'_r=\max_{s\le r}B^{(t)}_s$; $N,N'$ iid $N(0,1)$.
+\item Fact used twice (Question~7, Step 3): $\PP(|N'|/|N|<r)=\frac2\pi\arctan r$, and $\arctan\sqrt{t/(1-t)}=\arcsin\sqrt t$.
+\end{notacao}
+\passo{1 --- part 1, $T<1$}{Exercise 2.31 holds: $B'$ is centred Gaussian with $\Cov(B'_s,B'_t)=1-(1-s)-(1-t)+(1-s\vee t)=s\wedge t$
+and continuous paths, so it is a BM on $[0,1]$. If $T=1$, the maximum $S_1$ is attained only at time $1$, so $B_1-B_{1-s}>0$, i.e.\
+$B'_s>0$, for all $s\in(0,1]$. By Prop.~2.14(i) applied to $B'$, $\inf_{0\le s\le\varepsilon}B'_s<0$ for every $\varepsilon$ a.s.
+Hence $\PP(T=1)=0$.}
+\passo{2 --- part 1, $T$ is not a stopping time}{Suppose it were. Since $T<1<\infty$ a.s., the strong Markov property makes
+$B^{(T)}$ a BM, and Prop.~2.14(i) gives $\sup_{0\le s\le1-T}B^{(T)}_s>0$ a.s.\ (note $1-T>0$). Then $B_{T+s}>B_T=S_1$ for some
+$T+s\le1$, contradicting the definition of $S_1$. So $T$ is not a stopping time (it looks into the future up to time $1$).}
+\passo{3 --- part 2}{$S_t\overset d=|B_t|$ is Question~2, Step 4 (LG Thm.~2.21). For the other, $S_t-B_t=\sup_{u\le t}(B_{t-u}-B_t)=
+\sup_{u\le t}(-\widetilde B_u)$ with $\widetilde B_u=B_t-B_{t-u}$. As in Step 1 (with $1$ replaced by $t$), $\widetilde B$ is a BM on
+$[0,t]$, so is $-\widetilde B$, and $S_t-B_t\overset d=S_t$.}
+\passo{4 --- part 3}{Fix $t\in(0,1)$. Since $T$ is the first time $S_1$ is reached, $\{T\le t\}=\{\max_{[0,t]}B\ge\max_{[t,1]}B\}=
+\{S_t-B_t\ge S'_{1-t}\}$. The left variable is $\F_t$-measurable with law $\sqrt t|N|$ (part 2); $S'_{1-t}$ is a functional of
+$B^{(t)}$, independent of $\F_t$ (simple Markov), with law $\sqrt{1-t}|N'|$. So
+\[
+\PP(T\le t)=\PP\Bigl(\frac{|N'|}{|N|}\le\sqrt{\frac t{1-t}}\Bigr)=\frac2\pi\arctan\sqrt{\frac t{1-t}}=\frac2\pi\arcsin\sqrt t,
+\]
+and differentiating, $\frac{d}{dt}\frac2\pi\arcsin\sqrt t=\frac2\pi\cdot\frac{1}{\sqrt{1-t}}\cdot\frac1{2\sqrt t}=g(t)$.}
+\passo{5 --- part 4}{$L$: the zero set is closed, so $B_L=0$; $L<1$ since $\PP(B_1=0)=0$. If $L$ were a stopping time
+($L\le1$ finite), $B^{(L)}$ would be a BM and by Prop.~2.14(i) it would take both signs in $(0,1-L]$, hence (intermediate values)
+vanish at some time in $(0,1-L)$: a zero of $B$ in $(L,1)$, contradiction. For the law, $\{L\le t\}=\{B\text{ has no zero in }(t,1]\}$,
+and Question~7, Steps 1--3 (with $u=t$, $v=1$) give $\PP(L\le t)=\frac2\pi\arcsin\sqrt t$: the same arcsine law.}
+\passo{6 --- answer}{$T<1$ and $L<1$ a.s., neither is a stopping time, and both have density $1/(\pi\sqrt{t(1-t)})$ on $(0,1)$. For
+$t=\frac14$: $\PP(T\le\frac14)=\PP(L\le\frac14)=\frac2\pi\arcsin\frac12=\frac13$. An exact seeded simulation ($10^6$ draws of
+$(B_{1/4},B_1)$ with the two bridge maxima, resp.\ the bridge zero-avoidance probability) gives $0.3339$ and $0.3334$. The
+density is largest near $0$ and $1$: the maximum is most likely attained near an endpoint.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Common pitfalls'' (first item), Self-check 4; KS Problems 2.8.17--2.8.18;
+deck class 05, In-class exercise 6.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q11
+\questao{Dyadic quadratic variation versus $2$-variation over all partitions.}
+\origem{original exercise on almost sure dyadic quadratic variation and infinite strong $2$-variation, built on
+\texttt{rules/05\_brownian-path-properties.md}, ``Quadratic variation vs $p$-variation'', ``LIL and modulus'', Self-check 6;
+deck class 05, Sect.\ ``Quadratic variation''; SP \S9.1--9.2.}
+Let $W$ be a standard BM, $V_n=\sum_{k=1}^{2^n}(W_{k2^{-n}}-W_{(k-1)2^{-n}})^2$ and, for a finite partition
+$\pi=\{0=t_0<\dots<t_r=1\}$, $S_2(\pi)=\sum_j(W_{t_j}-W_{t_{j-1}})^2$; $\mathrm{VAR}_2(W;1)=\sup_\pi S_2(\pi)$. You may use the LIL at
+$0$, $\limsup_{h\downarrow0}W_h/\sqrt{2h\log\log(1/h)}=1$ a.s.\ (KS Thm.~2.9.23(i)), and the Vitali covering lemma: if every point of
+$E\subseteq\R$, $\lambda(E)<\infty$, lies in intervals of a family $\mathcal V$ of closed nondegenerate intervals of arbitrarily small
+length, then there are disjoint $I_1,I_2,\ldots\in\mathcal V$ with $\lambda(E\setminus\bigcup_jI_j)=0$.
+\begin{enumerate}[label=(\alph*)]
+\item Compute $\E V_n$ and $\Var V_n$, and prove $V_n\to1$ a.s.
+\item Deduce that a.s.\ $W$ has infinite total variation on every interval $[s,t]$, $s<t$.
+\item Prove that $\mathrm{VAR}_2(W;1)=\infty$ a.s.
+\item Explain why (a) and (c) do not contradict each other, and show that a.s., for every $\delta>0$ and $K>0$, there is a partition
+$\pi$ of mesh $<\delta$ with $S_2(\pi)>K$. Why does the proof of (a) fail for a deterministic sequence $(\pi_n)$ with
+$\sum_n\|\pi_n\|=\infty$?
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\lambda$: Lebesgue measure; $\|\pi\|$: mesh; $R(t,\omega)=\limsup_{h\downarrow0}(W_{t+h}-W_t)^2/h$.
+\end{notacao}
+\passo{1 --- (a), moments}{The $2^n$ increments are iid $N(0,2^{-n})$, so $\E V_n=1$ and $\Var V_n=2^n\cdot2(2^{-n})^2=2^{1-n}$.}
+\passo{2 --- (a), Borel--Cantelli}{By Chebyshev, $\PP(|V_n-1|>\varepsilon)\le2^{1-n}/\varepsilon^2$, and $\sum_n2^{1-n}/\varepsilon^2=2/\varepsilon^2<\infty$.
+By Borel--Cantelli, a.s.\ $|V_n-1|\le\varepsilon$ for all large $n$. Intersecting over $\varepsilon=1/k$, $V_n\to1$ a.s.}
+\passo{3 --- (b)}{$V_n\le\max_k|\Delta_{k,n}W|\cdot\sum_k|\Delta_{k,n}W|\le\max_k|\Delta_{k,n}W|\cdot\mathrm{TV}(W;[0,1])$. By uniform
+continuity the maximum tends to $0$, while $V_n\to1$; so $\mathrm{TV}(W;[0,1])=\infty$ a.s. For rational $s<t$, apply this to the BM
+$r\mapsto(W_{s+r(t-s)}-W_s)/\sqrt{t-s}$; a countable union of null sets is null, and every interval contains one with rational
+endpoints.}
+\passo{4 --- (c), a full-measure set of good times}{Fix $t\in[0,1)$. $h\mapsto W_{t+h}-W_t$ is a BM, so by the LIL at $0$, a.s.\
+$(W_{t+h}-W_t)^2/h\ge(1-\varepsilon)^2\,2\log\log(1/h)$ along a sequence $h\downarrow0$; hence $\PP(R(t,\cdot)=\infty)=1$. By continuity in
+$h>0$, the $\limsup$ may be taken over rational $h$, so $R$ is $\B[0,1)\otimes\F$-measurable. By Fubini,
+$\E\,\lambda\{t\in[0,1):R(t,\cdot)<\infty\}=\int_0^1\PP(R(t,\cdot)<\infty)\,dt=0$, so a.s.\ the set $G_\omega=\{t:R(t,\omega)=\infty\}$ has
+$\lambda(G_\omega)=1$.}
+\passo{5 --- (c), Vitali}{Fix such an $\omega$ and $K>0$. For $t\in G_\omega$ and every $\delta>0$ there is $h\in(0,\delta)$ with $t+h\le1$ and
+$(W_{t+h}-W_t)^2>Kh$; the intervals $[t,t+h]$ form a Vitali cover $\mathcal V$ of $G_\omega$. Take disjoint $I_1,I_2,\ldots\in\mathcal V$ covering
+$G_\omega$ up to a null set, so $\sum_j|I_j|\ge\lambda(G_\omega)=1$, and $N$ with $\sum_{j\le N}|I_j|\ge\frac12$. Let $\pi$ consist of $0$, $1$
+and the endpoints of $I_1,\dots,I_N$. Each $I_j$ is a cell of $\pi$ and all terms are nonnegative, so
+\[
+S_2(\pi)\ge\sum_{j\le N}\bigl(W(I_j)\bigr)^2>K\sum_{j\le N}|I_j|\ge K/2 .
+\]
+$K$ is arbitrary: $\mathrm{VAR}_2(W;1)=\infty$ a.s.}
+\passo{6 --- (d)}{The partition in Step 5 depends on $\omega$: it is chosen after seeing the path, at the times where the path
+oscillates at the LIL scale. Statement (a) concerns one fixed sequence; ``a.s.'' cannot be taken uniformly over the uncountably
+many partitions. Mesh: choose all $I_j$ with length $<\delta$ (allowed in $\mathcal V$) and add points inside the gaps only; this
+leaves the terms $W(I_j)^2$ untouched and adds nonnegative terms, so a partition of mesh $<\delta$ with $S_2>K/2$ exists for every
+$K$ --- mesh $\to0$ alone does not force $S_2\to1$. For deterministic $(\pi_n)$, Chebyshev gives
+$\PP(|S_2(\pi_n)-1|>\varepsilon)\le2\|\pi_n\|/\varepsilon^2$, summable only if $\sum\|\pi_n\|<\infty$; otherwise Borel--Cantelli is unavailable
+(a.s.\ convergence still holds for nested partitions, by a reversed-martingale argument, and under $\|\pi_n\|=o(1/\log n)$, SP
+Thms.~9.4--9.5).}
+\passo{7 --- answer and numbers}{(a) $\E V_n=1$, $\Var V_n=2^{1-n}$, $V_n\to1$ a.s.; (b) infinite total variation on every interval;
+(c) $\mathrm{VAR}_2(W;1)=\infty$ a.s.; (d) the maximising partitions are path-dependent. On one seeded path of $2^{20}$ steps the
+check script gives $V_n=0.904,\ 0.850,\ 0.977,\ 1.000,\ 1.003$ for $n=4,8,12,16,20$, while the supremum of $S_2$ over partitions with points on
+the level-$k$ grid of the same path (dynamic programming) is $3.45,\ 3.97,\ 4.46,\ 4.93$ for $k=6,8,10,12$: it keeps growing (slowly,
+at the $\log\log$ scale) as the grid is refined.}
+\refbib{\texttt{rules/05\_brownian-path-properties.md}, ``Quadratic variation vs $p$-variation'', ``Common pitfalls'' (fourth
+item); KS Problem 2.9.8, Thm.~2.9.23; SP Ch.~9; deck class 05, Worked example 5.}
+\end{sol}
+
+\end{document}

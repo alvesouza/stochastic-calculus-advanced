@@ -1,0 +1,219 @@
+Class 13, local time, Tanaka's formula and reflected Brownian motion, split file 6: parts twelve to eighteen, the support parts.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part twelve. Pitfalls.
+
+The deck has four pitfall frames, and the rules file lists five pitfalls. They are merged here. Each is said as the error, then the correction.
+
+Pitfall one, two normalisations. The error is mixing Le Gall's L, defined by the absolute value of X minus a equals the rest plus L at a, with Karatzas–Shreve's local time, which is one half of Le Gall's and enters their formula for the absolute value of W minus a as two times their L of a. The correction is to fix one convention and check it. Karatzas–Shreve Remark 3.6.4 says there is "no universal agreement" on whether L or two L is called local time. In Le Gall's normalisation: the expectation of L at zero, time t, is the square root of two t over pi, the epsilon-occupation factor is one over two epsilon, and Lévy's theorem pairs the absolute value of W with L at zero. In Karatzas–Shreve's: the expectation is one half the square root of two t over pi, the factor is one over four epsilon, and Lévy's theorem pairs the absolute value of W with two times their local time at zero. The rules file says the same: some books define a capital Lambda equal to one half L; fix one and check the mean against the square root of two t over pi.
+
+Pitfall two, Itô's formula for the absolute value. The error is writing d of the absolute value of W t equals the sign of W t, d W t, and getting only the integral of the sign. The correction: the right side is a Brownian motion with mean zero, while the left side has mean the square root of two t over pi, so the local time at zero is missing. The general rule: for f convex, f of X equals f of X zero, plus the integral of f prime minus of X, d X, plus one half the integral of L at a against f double prime of d a; the second-order term is a measure in space. And the formal expression, the integral from zero to t of delta a of W s, d s, is meaningful only as L at a, time t, the occupation density, not as the Lebesgue integral of a function.
+
+Pitfall three, continuity in a is not automatic. The error is saying "local time is jointly continuous" for every semimartingale. The correction: in general it is only càdlàg in a, with jumps two times the integral of the indicator that X equals a, d V, by Theorem 9.4. Example three: the local time of the absolute value of W at zero is two L at zero of W, while its left limit at zero is zero. Joint continuity holds for continuous local martingales, Trotter for Brownian motion, and for processes of the form sigma d B plus b d t with sigma nonzero almost everywhere, Le Gall Exercise 9.18. And with no martingale part there is no local time at all, Le Gall Corollary 9.8. The rules file words it: do not expect L at a to be continuous in a for a semimartingale with nonzero drift on the level set.
+
+Pitfall four, the sign of zero and left derivatives. The error is using the sign of zero equal to zero, or the right derivative f prime plus, while quoting formulas proved with the sign of zero equal to minus one and the left derivative f prime minus. The correction: for Brownian motion the choice is invisible, because the time Brownian motion spends at zero has Lebesgue measure zero. For semimartingales whose finite-variation parts live on level sets, such as the absolute value of W or reflected processes, the choice changes L at a into L at a minus, or into the symmetric local time, one half of L at a plus L at a minus. State the convention next to every Tanaka formula you write.
+
+Pitfall five, from the rules file, epsilon-occupation on a coarse grid. The error is computing the epsilon-occupation estimator with a time step comparable to epsilon squared. The correction: the time step must be much smaller than epsilon squared, or the estimator is biased low. The same holds for crossing counts: the coarsened grid in example one undercounted by about 40 per cent.
+
+Pitfall six, from the numerical threats, a factor of two that passes every internal check. The error is trusting agreement between estimators that share a convention mistake, such as upcrossings of the interval from zero to epsilon against crossings of the interval from minus epsilon to epsilon. The correction is to test the mean against the square root of two t over pi.
+
+Pitfall seven, slow Tanaka sums. The error is treating the Tanaka estimator at a moderate grid as converged. The correction: it converges like n to the minus one quarter, because the sign is discontinuous where local time lives; use the finest grid as the reference and report the rate.
+
+Checklist for part twelve. You should be able to state each error and its correction, and name the single numerical test that catches the convention errors.
+
+Part thirteen. The spoken formula sheet.
+
+For active recall: pause after each formula's name, say the formula yourself, then hear the answer.
+
+Formula one, the corrected Itô formula for the absolute value of W. The absolute value of W t equals beta t plus L at zero, time t, with beta t the integral from zero to t of the sign of W s, d W s, a Brownian motion. The expectation of L at zero, time t, is the square root of two t over pi.
+
+Formula two, Le Gall equation 9.13. For convex f with f double prime finite, supported in the interval from minus K to K, and f zero up to minus K: f of x equals the integral of the positive part of x minus a, against f double prime of d a; and f prime minus of x equals the integral of the indicator that a is less than x, against f double prime of d a.
+
+Formula three, Proposition 9.1. For f convex: f of X t equals f of X zero, plus the integral from zero to t of f prime minus of X s, d X s, plus an increasing process A f at time t.
+
+Formula four, Tanaka's formula, three forms. The absolute value of X t minus a equals the absolute value of X zero minus a, plus the integral from zero to t of the sign of X s minus a, d X s, plus L at a, time t. The positive part of X t minus a equals the positive part of X zero minus a, plus the integral of the indicator that X s is greater than a, d X s, plus one half L at a, time t. The negative part of X t minus a equals the negative part of X zero minus a, minus the integral of the indicator that X s is at most a, d X s, plus one half L at a, time t.
+
+Formula five, the support property. The integral from zero to infinity of the indicator that X s differs from a, d L at a at time s, is zero.
+
+Formula six, the jump in the level, Theorem 9.4. L at a, time t, minus L at a minus, time t, equals two times the integral from zero to t of the indicator that X s equals a, d V s.
+
+Formula seven, Meyer–Itô–Tanaka, Theorem 9.6. For f a difference of convex functions: f of X t equals f of X zero, plus the integral from zero to t of f prime minus of X s, d X s, plus one half the integral over the real line of L at a, time t, against f double prime of d a.
+
+Formula eight, the occupation-times formula, Corollary 9.7. The integral from zero to t of phi of X s, d of the bracket of X at s, equals the integral over the real line of phi of a times L at a, time t, d a. General form: the integral from zero to infinity of F of s and X s, d of the bracket of X, equals the integral over a of the integral from zero to infinity of F of s and a, d L at a in s.
+
+Formula nine, the moment bound, Corollary 9.10. The expectation of L at a, time t, to the power p is at most C p times the sum of the expectation of the bracket of M at t to the power p over two and the expectation of the total variation of V up to t, to the power p.
+
+Formula ten, epsilon-occupation, Proposition 9.9. L at a, time t, is the limit as epsilon decreases to zero of one over epsilon times the integral from zero to t of the indicator that X s lies between a and a plus epsilon, d of the bracket of X. With the symmetric window and the factor one over two epsilon, the limit is one half of L at a plus L at a minus.
+
+Formula eleven, crossings, Proposition 9.11. Epsilon times the number of upcrossings of the interval from zero to epsilon before t converges in probability to one half L at zero, time t. So L at zero, time t, is approximately two epsilon times the number of downcrossings.
+
+Formula twelve, the Skorokhod map. k of t equals the larger of zero and the maximum over s up to t of minus the quantity z plus y of s; and x of t equals z plus y of t plus k of t.
+
+Formula thirteen, Lévy's theorem. The process of pairs S t and S t minus B t is equal in law to the process of pairs L at zero, time t, and the absolute value of B t. Pathwise: L at zero, time t, equals the maximum over s up to t of minus beta s.
+
+Formula fourteen, the law of L at zero. L at zero, time t, is equal in law to S t and to the absolute value of B t; the probability that L at zero, time t, exceeds x is two times the probability that B t exceeds x.
+
+Formula fifteen, local time at hitting times. L at zero, time T a, is exponential with mean two times the absolute value of a. L at zero at U a, the exit time of the absolute value of B from the interval below a, has Laplace transform one over one plus lambda a: exponential with mean a.
+
+Formula sixteen, scaling. L at zero, time epsilon, is equal in law to the square root of epsilon times L at zero, time one; and the family L at a, time t, is equal in law to the family square root of t times L at a over the square root of t, time one.
+
+Formula seventeen, additive functionals. A t over the square root of t converges in distribution to the integral of g times the absolute value of a standard normal.
+
+Formula eighteen, the call-type function. The positive part of W T minus K equals the positive part of minus K, plus the integral from zero to T of the indicator that W s is greater than K, d W s, plus one half L at K, time T. For K equal to 0.5 and T equal to one, the expectation of L at 0.5, time one, is 0.3956.
+
+Formula nineteen, the change of normalisation. The Karatzas–Shreve local time is one half of Le Gall's. Its mean at zero is the square root of t over two pi: 0.3989 at t equal to one.
+
+Formula twenty, local times of a function of X, Le Gall Exercise 9.16. For f increasing and a difference of convex functions: the local time of f of X at f of a equals f prime plus of a times the local time of X at a; and the left limits match with f prime minus.
+
+Checklist for part thirteen. You should be able to say each of the twenty formulas without prompting.
+
+Part fourteen. Implementation routines.
+
+Routine one, the three estimators of L at zero, time one. Simulate a fine Brownian path, at least two to the sixteen steps. Pick epsilon so that the square root of Delta t is much smaller than epsilon. Compute the epsilon-occupation estimate with the symmetric window and the factor one over two epsilon; the Tanaka estimate from left-point sums with the sign of zero set to minus one; and two epsilon times the number of downcrossings of the interval from zero to epsilon, counted on the full grid. The trap: a coarse grid, which biases the crossing count low.
+
+Routine two, the downcrossing correction. Widen the crossing band to epsilon plus two times 0.5826 times the square root of Delta t, the discrete-monitoring shift from class 05, before counting. What remains is the last, incomplete crossing.
+
+Routine three, the refinement study. Compute the Tanaka estimate on the same path at successively coarser grids, from two to the eight up to two to the fourteen, measure the root-mean-square distance to the finest grid over many paths, and fit the slope on log scales; expect about minus one quarter.
+
+Routine four, the occupation-formula check. Build a level grid with spacing 0.01 at cell midpoints spanning the path's range. Compute the Tanaka local time at every level. Compare the time integral of a test function along the path with the midpoint-rule integral over levels of the test function times local time. The trap: discontinuous test functions need a finer time grid and midpoint rules aligned with the discontinuities.
+
+Routine five, Skorokhod reflection. Take the driver, form the running maximum of its negative floored at zero, add it to the driver, and assert two things: the result is nonnegative, and the push increases only where the result is zero.
+
+Routine six, the Lévy check. Collect many Tanaka estimates of L at zero, time one, and run a Kolmogorov–Smirnov test against the law of the absolute value of a standard normal, with distribution function two Phi of x minus one. Also compare the joint law of the pair absolute value of W one and L one with that of M one minus W one and M one.
+
+Routine seven, the convention test. Before anything else, check the mean of L at zero, time one, against 0.7979, within three standard errors. This is the one test that catches a factor of two.
+
+Checklist for part fourteen. You should be able to describe each routine's inputs, steps and trap without looking at code.
+
+Part fifteen. The reading route.
+
+Addresses only; the textbook exercises are referenced by number, not read.
+
+Primary: Le Gall, chapter 9, "Local Times", sections 9.1 to 9.5, PDF pages 246 to 270. Section 9.1 is "Tanaka's Formula and the Definition of Local Times"; 9.2, "Continuity of Local Times and the Generalized Itô Formula"; 9.3, "Approximations of Local Times"; 9.4, "The Local Time of Linear Brownian Motion"; 9.5, "The Kallianpur–Robbins Law".
+
+Supplementary: Karatzas–Shreve section 3.6, "Local Time and a Generalized Itô Rule for Brownian Motion", parts A to E, and section 3.7, "Local Time for Continuous Semimartingales", PDF pages 224 to 261. The parts of section 3.6 are: A, "Definition of local time and the Tanaka formula"; B, "The Trotter existence theorem"; C, "Reflected Brownian motion and the Skorohod equation"; D, "A generalized Ito rule for convex functions"; E, "The Engelbert-Schmidt zero-one law".
+
+Supplementary, as a survey: Karatzas–Shreve chapter 6, "P. Lévy's Theory of Brownian Local Time", sections 6.2 to 6.4, PDF pages 423 to 459.
+
+Supplementary: Arguin section 5.6; Klebaner section 8.7; and Çinlar chapter eight, sections five and six.
+
+Exercises cited in this class, by number: Le Gall Exercise 9.16, local times of f of X; Le Gall Exercise 9.18, joint continuity with a nondegenerate diffusion coefficient; Le Gall Exercise 9.23, additive functionals; Le Gall Exercise 9.25, Yamada–Watanabe with local times; and Karatzas–Shreve Corollary 3.6.28, the integrability dichotomy.
+
+Checklist for part fifteen. You should know which sections are primary, and where the survey material lives.
+
+Part sixteen. Self-test.
+
+Ten questions, from the deck's self-check list and the rules file's. After each question, pause and answer aloud; then hear a short answer.
+
+Question one. Prove Tanaka's formula from Itô's formula applied to convex twice-differentiable approximations of the absolute value. Where does the left derivative appear?
+
+Pause here and try it.
+
+Answer: mollify with a kernel supported in the interval from zero to one over n, so the derivatives converge to the left derivative; localise; pass to the limit in the stochastic integral by stochastic dominated convergence; the second-order term converges and stays increasing by convexity. The left derivative of the absolute value of x minus a at a is minus one, which is the sign of zero.
+
+Question two. Prove the support property of d L at a.
+
+Pause here and try it.
+
+Answer: apply Itô's formula to Y squared, where Y is the absolute value of X minus a, using Tanaka for Y; compare with Itô applied directly to the square of X minus a; the difference is two times the integral of the absolute value of X minus a, d L at a, which must be zero.
+
+Question three. Prove the occupation-times formula for continuous compactly supported phi, then extend it.
+
+Pause here and try it.
+
+Answer: take f with second derivative phi; compare Itô's formula with the Meyer formula; the second-order terms agree. Extend to all t by continuity, to a countable dense family of phi, then to all nonnegative Borel phi and to F of time and space by the monotone class theorem.
+
+Question four. Solve the Skorokhod problem and prove uniqueness.
+
+Pause here and try it.
+
+Answer: k of t is the larger of zero and the running maximum of minus the quantity z plus y. For uniqueness, take the last time tau before T where two solutions agree; on the interval after tau the larger one is positive, so its push is flat, and the monotonicity of the other push gives zero less than zero.
+
+Question five. Deduce Lévy's theorem and compute the expectation of L at zero, time t, two ways.
+
+Pause here and try it.
+
+Answer: Tanaka shows the absolute value of B and L at zero solve the Skorokhod problem driven by beta, so L at zero is the running maximum of minus beta, a Brownian motion. The mean is the square root of two t over pi, from Tanaka by taking expectations, or from Lévy by the law of the running maximum.
+
+Question six. Why does the local time of the absolute value of W, as a function of the level, jump at zero, and by how much?
+
+Pause here and try it.
+
+Answer: the absolute value of W has a finite-variation part, L at zero of W, living on its zero set. Theorem 9.4 gives a jump of two times L at zero of W; the left limit is zero because negative levels are never visited.
+
+Question seven. Explain how Tanaka's formula shows that Tanaka's stochastic differential equation has no strong solution.
+
+Pause here and try it.
+
+Answer: any solution X is a Brownian motion, and Tanaka gives W equals the absolute value of X minus the local time of X at zero, a functional of the absolute value of X. A strong solution would make X adapted to the filtration of its own absolute value, which is impossible because the sign is lost.
+
+Question eight. Use the Meyer formula to write the positive part of W t minus K as a stochastic integral plus local time. What is the expectation of one half L at K, time T?
+
+Pause here and try it.
+
+Answer: the positive part of W T minus K equals the positive part of minus K, plus the integral of the indicator that W is greater than K, d W, plus one half L at K, time T. So one half the expectation of L at K, time T, is the expectation of the positive part of W T minus K minus the positive part of minus K: 0.1978 for K equal to 0.5 and T equal to one.
+
+Question nine. What is the law of L at zero at the first hitting time of one, and why?
+
+Pause here and try it.
+
+Answer: exponential with mean two. Memorylessness from the strong Markov property at the inverse local time, and the mean from Tanaka's positive-part formula and dominated convergence.
+
+Question ten. Your three estimators agree with each other, but the mean is 0.399. What went wrong?
+
+Pause here and try it.
+
+Answer: a factor-of-two convention error. 0.3989 is the Karatzas–Shreve mean at t equal to one; in Le Gall's normalisation it should be 0.7979.
+
+Part seventeen. Glossary.
+
+Local time: the increasing process L at a that completes Itô's formula for the absolute value of X minus a, growing only when X equals a.
+
+Tanaka's formula: the identity expressing the absolute value of X minus a, or its positive or negative part, as a stochastic integral plus local time.
+
+Support property: d L at a is carried by the set of times at which X equals a.
+
+Occupation measure: the measure giving to a set A the time spent in A, measured by the bracket of X.
+
+Occupation-times formula: the occupation measure has density L at a, time t, in the level a.
+
+Second-derivative measure: the nonnegative Radon measure f double prime of d a of a convex function, built from increments of its right derivative.
+
+Meyer–Itô–Tanaka formula: Itô's formula for differences of convex functions, with the second-order term one half the integral of L at a against f double prime of d a.
+
+Symmetric local time: one half of L at a plus L at a minus, the limit of the symmetric epsilon window.
+
+Càdlàg in the level: right-continuous with left limits as a function of a; the regularity of local time for a general semimartingale.
+
+Trotter's theorem: Brownian local time exists, is unique, and is jointly continuous in level and time.
+
+Skorokhod problem: find the minimal nondecreasing push k that keeps z plus y plus k nonnegative, acting only at zero.
+
+Reflected Brownian motion: Brownian motion pushed up at zero; the absolute value of W, or M minus W.
+
+Lévy's theorem: the pair absolute value of B and L at zero is equal in law to the pair S minus B and S.
+
+Inverse local time: tau s, the first time local time at zero exceeds s; a stable subordinator of index one half.
+
+Excursion: a piece of path between consecutive zeros; excursions indexed by local time form Itô's Poisson point process.
+
+Engelbert–Schmidt zero–one law: the path integral of f of W is finite for all t with positive probability, if and only if with probability one, if and only if f is locally integrable.
+
+Ray–Knight theorem: Brownian local time at the hitting time of one, as a process in the level, is a squared Bessel process of dimension two.
+
+Karatzas–Shreve normalisation: local time defined as one half of Le Gall's.
+
+Tanaka's stochastic differential equation: d X equals the sign of X, d W; it has weak solutions but no strong solution.
+
+Part eighteen. The whole topic in five lines.
+
+One. Itô's formula for the absolute value of X minus a misses an increasing term, the local time L at a, and it grows only when X equals a.
+
+Two. Local time is the occupation density: the integral of phi of X, d of the bracket of X, equals the integral of phi of a, L at a, d a.
+
+Three. Meyer–Itô–Tanaka: f of X equals f of X zero, plus the integral of f prime minus of X, d X, plus one half the integral of L at a against f double prime of d a, for any difference of convex functions.
+
+Four. Local time is continuous in the level for local martingales and jumps by two times the drift on the level set otherwise; it is approximated by epsilon windows and by two epsilon times the crossings, on grids fine enough to see them.
+
+Five. Reflection is a pathwise map, so Tanaka plus Skorokhod gives Lévy's theorem: the absolute value of W with its local time looks exactly like the running maximum minus W with the running maximum, and the mean of L at zero is the square root of two t over pi.

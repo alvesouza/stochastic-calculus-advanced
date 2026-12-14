@@ -1,0 +1,1057 @@
+Class 04 narration: Gaussian Processes and the Constructions of Brownian Motion. Advanced Stochastic Calculus, the measure-theoretic course.
+
+How to listen. This is the spoken version of the class 04 slide deck, together with the unit rule file on Gaussian processes and the constructions of Brownian motion. It is not a summary. Every definition, every theorem with its hypotheses, every proof step, every worked example and every computed number on the slides is spoken, in deck order.
+
+Mathematics is spoken in words. "s minimum t" is the smaller of s and t, and "s maximum t" the larger. N of m comma sigma squared is the normal law with mean m and variance sigma squared. Script F, script B and script C are sigma-fields. R to the power "zero to infinity" is the space of all real functions on the half-line, and C of zero to infinity is the space of continuous ones. A "modification" of a process agrees with it at each fixed time almost surely. "f d d" stands for finite-dimensional distributions; you will hear it spelled out the first few times. The Haar function h n k and the Schauder tent g n k carry two indices, a level n and a position k; you hear them as "h n k" and "g n k". When a formula is long, you hear it in full and then in plain words.
+
+The narration follows the deck's sections. Part one, motivation: finite-dimensional laws are easy, paths are hard; three constructions and three tools; a simulation is a construction. Part two, Gaussian vectors and Gaussian spaces: orthogonality is independence, and conditioning is projection. Part three, Gaussian white noise and pre-Brownian motion, with its four characterisations. Part four, the Kolmogorov-Čentsov theorem with its full proof, and Wiener measure. Part five, the Lévy-Ciesielski construction with its full proof. Part six, weak convergence on path space: Prohorov, Arzelà-Ascoli and the tightness criterion, with proof. Part seven, Donsker's invariance principle, the Brownian bridge and d-dimensional Brownian motion. Part eight, six worked examples. Part nine, computation, described as routines; no code is read aloud. Part ten, numerical verification. Part eleven, pitfalls. Part twelve, five in-class exercises. Part thirteen, the wrap-up: the lab, the readings, the self-check questions, the summary and the next class.
+
+After that come the support parts: pitfalls as error and correction, a spoken formula sheet, implementation, the reading route, a self-test, a glossary, and the whole topic in five lines.
+
+The same text is also split into six track files for listening in an app that treats each file as a track. Track one holds parts one to three; track two, parts four and five; track three, parts six and seven; track four, the worked examples; track five, parts nine to thirteen; track six, the support parts.
+
+Each in-class exercise is read as a question. When you hear the pause cue, stop the audio and work it out before you hear the answer.
+
+Where the slides and the unit rule file differ, the narration follows the slides, which are newer, and mentions the rule-file version once, where it comes up.
+
+On the slides the two main texts are abbreviated L G, for Le Gall, "Brownian Motion, Martingales, and Stochastic Calculus", and K S, for Karatzas and Shreve, "Brownian Motion and Stochastic Calculus", second edition. The narration says the names.
+
+Part one: motivation, and where this class sits.
+
+The agenda has nine items. One, motivation: finite-dimensional laws are easy, paths are hard. Two, Gaussian vectors, Gaussian spaces, and conditioning as projection. Three, Gaussian white noise and pre-Brownian motion. Four, Kolmogorov's extension theorem, and why it cannot produce continuous paths. Five, the Kolmogorov-Čentsov continuity theorem, with proof, and Wiener measure. Six, the Lévy-Ciesielski construction by Haar and Schauder functions, with proof. Seven, weak convergence on the space of continuous paths: Prohorov, Arzelà-Ascoli, and tightness, with proof. Eight, Donsker's invariance principle, the Brownian bridge, and d-dimensional Brownian motion. Nine, worked examples, code, numerical verification, pitfalls, exercises and the lab.
+
+Where this sits. The previous class, class 03, was on continuous-time martingales: modifications and indistinguishability, regularisation of paths, and the Doob-Meyer decomposition. This class shows that Brownian motion exists, in three ways, and each construction teaches a tool used for the rest of the course. The next class, class 05, takes up the Markov and strong Markov properties, reflection, and the fine structure of the paths: quadratic variation, nowhere differentiability, and the law of the iterated logarithm.
+
+The model courses are CMU 21-880, Iyer, 2013, lectures 6 and 7, which build Brownian motion by consistency plus Kolmogorov-Čentsov and give an alternate construction; Princeton MAT 486, Sly, 2019, September 23 to October 2, on Gaussian processes and Donsker; and MIT 18.676, which follows Le Gall chapters 1 and 2. The main text is Le Gall, chapter 1 and sections 2.1 and 2.2, and Karatzas and Shreve, sections 2.1 to 2.4.
+
+The learning goals. Six of them. One: characterise Gaussian vectors and processes by mean and covariance; prove that orthogonality is independence inside a Gaussian space, and that conditioning there is orthogonal projection. Two: build pre-Brownian motion from a Gaussian white noise and characterise it four ways. Three: prove the Kolmogorov-Čentsov theorem and read off the Hölder exponents it gives. Four: prove that the Lévy-Ciesielski series converges uniformly almost surely to a Brownian motion. Five: prove the tightness criterion on the space of continuous paths and use it for Donsker's invariance principle. Six: verify each theorem numerically, and know what a simulation can and cannot test.
+
+The rule file states four goals in nearly the same terms. It lists the three constructions together as one goal, and adds the definition of Wiener measure on C of zero to infinity, which the deck covers in part four.
+
+One point one, motivation one: the finite-dimensional laws are easy, the path is not.
+
+Everything we want from Brownian motion is written in its finite-dimensional laws. The probability that B at t one lies in d x one, and so on, up to B at t n in d x n, equals the product over i from 1 to n of p sub t i minus t i minus one, evaluated at x i minus x i minus one, times d x one up to d x n. Here p t of x is e to the minus x squared over 2 t, divided by the square root of 2 pi t: the Gaussian heat kernel. In words: start at zero, and each increment is an independent centred normal whose variance is the elapsed time.
+
+Three observations follow. First, Kolmogorov's extension theorem turns a consistent family of such laws into a measure on R to the power zero to infinity, the space of all functions. Second, the events we care about, "the path is continuous", "the maximum of B t over t up to 1 exceeds a", "B hits zero before time 1", involve uncountably many times. Third, these events are not measurable for the product sigma-field; that is worked example 1.
+
+The key idea: a process is more than its finite-dimensional laws. Constructing Brownian motion means constructing a random continuous function with those laws.
+
+One point two, motivation two: three constructions, three tools. The slide shows three boxes, all pointing to one law.
+
+The first box is Kolmogorov extension plus Kolmogorov-Čentsov. Its tool: a moment bound on increments gives a continuous modification, by dyadic chaining.
+
+The second box is Lévy-Ciesielski, the Haar and Schauder series. Its tool: white noise expanded in an orthonormal basis, plus Gaussian tails and Borel-Cantelli.
+
+The third box is Donsker, the scaled random walk. Its tool: weak convergence on path space, tightness, and the continuous mapping theorem.
+
+All three arrows end at the same law, written double-struck W, on C of zero to infinity: Wiener measure.
+
+Each tool returns later in the course. Kolmogorov-Čentsov comes back for solutions of stochastic differential equations in class 10, and for stochastic flows. White-noise expansions come back for Wiener integrals in class 07 and for Malliavin calculus in class 15. Weak convergence comes back for diffusion approximation and the martingale problem in class 11.
+
+One point three, motivation three: a simulation is a construction.
+
+There are two standard ways to draw a Brownian path on a computer. First, the random walk: cumulative sums of plus or minus one steps, or Gaussian steps, scaled by one over the square root of n. Second, midpoint refinement: draw B at 1, then B at one half given B at zero and B at 1, then the quarter points, and so on. That is Brownian-bridge interpolation.
+
+Which statements about the path, such as the maximum, a hitting time, or the modulus of continuity, do these pictures get right? Two answers. Method two is exact on the dyadic grid at every level and converges uniformly: it is the Lévy-Ciesielski series. Method one is exact only in the limit, and only for functionals that are continuous on C of zero to one: that is Donsker's theorem. Its error for the maximum is of order n to the minus one half, and the class computes it exactly.
+
+The key idea: every theorem today has a numerical shadow, and each one is checked with a seeded script.
+
+Checklist for part one. You should be able to say why the finite-dimensional laws do not determine path events on the space of all functions. You should be able to name the three constructions and the tool each one teaches. And you should be able to say which of the two simulation methods is exact on its grid.
+
+Part two: Gaussian vectors and Gaussian spaces.
+
+Two point one, Gaussian variables and L two limits, Le Gall section 1.1.
+
+X is N of m comma sigma squared when the expectation of e to the i u X equals e to the i u m minus sigma squared u squared over 2. Sigma equal to zero is allowed: then X is a constant. Sums of independent Gaussians are Gaussian.
+
+Le Gall proposition 1.1. Let X n be N of m n comma sigma n squared, and suppose X n converges in L two to X. Then, first, X is N of m comma sigma squared, with m the limit of m n and sigma the limit of sigma n. Second, the convergence holds in every L p, for p from 1 to infinity, infinity excluded.
+
+Proof of the first claim, in two steps. Step one: L two convergence gives m n, the expectation of X n, converging to the expectation of X, which we call m; and sigma n squared, the variance of X n, converging to the variance of X, which we call sigma squared. Step two: L two convergence implies convergence in law, so the expectation of e to the i u X is the limit of e to the i u m n minus sigma n squared u squared over 2, which is e to the i u m minus sigma squared u squared over 2.
+
+The second claim uses that the supremum over n of the expectation of the absolute value of X n to the q is finite for every q, because Gaussian moments are polynomial in m n and sigma n. That gives uniform integrability of the absolute value of X n minus X, to the p.
+
+Two point two, Gaussian vectors, Le Gall section 1.2.
+
+Definition. X with values in R d is a Gaussian vector if the inner product of u with X is a real Gaussian variable for every u in R d.
+
+Three facts. First: with m the expectation of X and K the covariance matrix of X, the expectation of e to the i times the inner product of u and X equals e to the i times the inner product of u and m, minus one half the inner product of u with K u. The law is N of m comma K, determined by the pair m, K.
+
+Second, Le Gall proposition 1.2: the coordinates of a Gaussian vector are independent if and only if K is diagonal. Proof: if K is the diagonal matrix of the sigma j squared, the characteristic function factorises into the product over j of the expectation of e to the i u j X j.
+
+Third, Le Gall theorem 1.3: for every symmetric nonnegative matrix K there is a centred Gaussian vector with covariance K. Take X equal to the square root of K times Y, with Y standard. In an eigenbasis of K, X is the sum over j up to r of Y j times epsilon j, with independent Y j distributed N of zero comma lambda j, where r is the rank of K and the epsilon j are the eigenvectors.
+
+The slide's pitfall: "each coordinate is normal" does not make a Gaussian vector. Joint Gaussianity is a property of all linear combinations.
+
+Two point three, Gaussian spaces and Gaussian processes, Le Gall section 1.3.
+
+Definitions, Le Gall 1.4 and 1.6. A centred Gaussian space is a closed linear subspace of L two of omega, script F, P, containing only centred Gaussian variables. A process X t, t in an index set T, is a centred Gaussian process if every finite linear combination, the sum of c i times X at t i, is centred Gaussian.
+
+Three facts. First, Le Gall proposition 1.7: the closed span in L two of the variables X t is a Gaussian space, the Gaussian space generated by X. Proof: an L two limit of centred Gaussians is centred Gaussian, by proposition 1.1.
+
+Second: the law of a centred Gaussian process, meaning its finite-dimensional laws, is fixed by the covariance function, capital Gamma of s comma t, equal to the expectation of X s times X t. This function is symmetric and of positive type: the double sum over i and j of c i c j times Gamma of t i comma t j equals the expectation of the square of the sum of c i X at t i, which is at least zero.
+
+Third, the example that matters: Gamma of s comma t equal to s minimum t, on the half-line. It is of positive type because s minimum t is the inner product, in L two of the half-line, of the indicator of zero to s with the indicator of zero to t.
+
+Two point four, orthogonality is independence: Le Gall theorem 1.9, printed page 8.
+
+Theorem. Let H be a centred Gaussian space and H i, for i in an index set I, linear subspaces of H. The H i are pairwise orthogonal in L two if and only if the sigma-fields generated by the H i are independent.
+
+Proof. The easy direction, from independence to orthogonality: take X in H i and Y in H j, with i different from j. Then the expectation of X Y equals the expectation of X times the expectation of Y, which is zero.
+
+The other direction, from orthogonality to independence. Independence of a family means independence of every finite subfamily, sigma of H i one up to sigma of H i p. Four steps.
+
+Step one. By a monotone-class argument it suffices to show that finite vectors, xi j one up to xi j n j, taken from H i j, for j from 1 to p, are independent.
+
+Step two. Choose an orthonormal basis, eta j one up to eta j m j, of the span of xi j one up to xi j n j.
+
+Step three. The concatenated vector, eta one up to eta p, is Gaussian, because its components lie in H, and it has identity covariance, because of orthogonality across j. So its components are independent, by proposition 1.2.
+
+Step four. Each xi j is a linear function of eta j, so the vectors xi one up to xi p are independent. End of proof.
+
+Two point five, the common Gaussian space is essential. This is Le Gall's remark after theorem 1.9.
+
+Take X distributed N of zero comma one, and epsilon equal to plus one or minus one with probability one half each, independent of X. Put X one equal to X and X two equal to epsilon times X.
+
+Three facts. Both are N of zero comma one, and the expectation of X one X two equals the expectation of epsilon times the expectation of X squared, which is zero. They are not independent: the absolute value of X one equals the absolute value of X two. And the pair X one, X two is not Gaussian: X one plus X two equals zero with probability one half, an atom that no Gaussian variable with positive variance has.
+
+The picture on the slide: the joint law lives on two lines through the origin, the diagonal where epsilon is plus one, and the anti-diagonal where epsilon is minus one. Uncorrelated, dependent, not Gaussian.
+
+Computed, with the class script d04, on 10 to the 6 draws: the estimated correlation of X one and X two is minus 0.0005; the estimated correlation of X one squared and X two squared is 1.0; and the estimated probability that X one plus X two equals zero is 0.5.
+
+Two point six, conditioning in a Gaussian space is projection: Le Gall corollary 1.10.
+
+Corollary. Let H be a centred Gaussian space, K a closed subspace of H, p K the orthogonal projection onto K, and X in H. First: the conditional expectation of X given sigma of K equals p K of X. Second: given sigma of K, X has law N of p K of X comma sigma squared, where sigma squared is the expectation of X minus p K X, squared.
+
+Proof, three steps. Step one: X minus p K X lies in H and is orthogonal to K; by theorem 1.9 it is independent of sigma of K. Step two: the conditional expectation of X given sigma of K equals p K X plus the expectation of X minus p K X, which is p K X. Step three, for the second claim: X equals p K X plus X minus p K X; the first term is sigma of K measurable, the second is independent and distributed N of zero comma sigma squared. Apply the freezing lemma from class 01. End of proof.
+
+The picture shows a plane K, a vector X above it, its foot p K X in the plane, and the dashed residual perpendicular to K. Two facts are worth keeping: conditioning is linear, and the conditional variance is non-random. Both facts fail outside a common Gaussian space; that is pitfall 2.
+
+Two point seven, existence of Gaussian processes: Kolmogorov extension.
+
+Theorem, Daniell-Kolmogorov, Karatzas and Shreve theorem 2.2.2, printed page 50. Let Q sub bold t be a consistent family of finite-dimensional distributions, indexed by finite sequences bold t equal to t one up to t n of distinct times. Consistent means two things. First, invariance under permuting the t i together with the coordinates. Second, Q sub bold t of A times R equals Q sub bold s of A, when bold s drops the last time. Then there is a probability P on R to the power zero to infinity, with its product sigma-field, such that the probability that the vector omega of t one up to omega of t n lies in A equals Q sub bold t of A.
+
+Three remarks. First, the sigma-field on R to the power zero to infinity is the product sigma-field, generated by cylinder sets: sets of the form "omega of t one up to omega of t n lies in A". Second, Le Gall theorem 1.11: for any symmetric function Gamma of positive type on T times T there is a centred Gaussian process with covariance Gamma, because the family of normal laws N of zero comma the matrix Gamma of t i comma t j is consistent. Third, Karatzas and Shreve corollary 2.2.6: hence there is a measure on R to the power zero to infinity under which the coordinate process has the Brownian finite-dimensional laws.
+
+The slide's pitfall: this measure says nothing about continuity. C of zero to infinity is not in the product sigma-field; that is worked example 1.
+
+Checklist for part two. You should be able to prove that an L two limit of Gaussians is Gaussian. You should be able to prove that orthogonal subspaces of a Gaussian space generate independent sigma-fields, and give the X and epsilon X counterexample when the common Gaussian space is missing. You should be able to prove that conditioning in a Gaussian space is orthogonal projection with non-random conditional variance. And you should be able to state the Daniell-Kolmogorov theorem and say what it does not give.
+
+Part three: Gaussian white noise and pre-Brownian motion.
+
+Three point one, Gaussian white noise, Le Gall section 1.4.
+
+Definition, Le Gall 1.12. Let E, script E, mu be a sigma-finite measure space. A Gaussian white noise with intensity mu is a linear isometry G from L two of E, script E, mu into a centred Gaussian space. So the expectation of G of f times G of g is the integral of f g d mu, and G of A, defined as G of the indicator of A, is distributed N of zero comma mu of A.
+
+Existence, Le Gall proposition 1.13. Take an orthonormal basis f i of L two of mu, countable when L two of mu is separable, and independent standard normals xi i. Set G of f equal to the sum over i of the inner product of f with f i, times xi i.
+
+Proof. The xi i are orthonormal in L two of P, and the sum over i of the squared inner products of f with f i equals the squared norm of f, which is finite, by Parseval. So the series converges in L two of P, and the expectation of G of f squared is the squared norm of f. G is linear and maps an orthonormal basis to an orthonormal system: it is an isometry. Its values lie in the closed span of the xi i, which is a Gaussian space by proposition 1.7. End of proof.
+
+Le Gall proposition 1.14: if partitions of A into pieces A n j have mesh, the largest mu of A n j, tending to zero, then the sum over j of G of A n j squared converges to mu of A in L two. This is quadratic variation in embryo.
+
+Three point two, pre-Brownian motion, Le Gall section 2.1.
+
+Definition and proposition, Le Gall 2.1 and 2.2. Let G be a white noise on the half-line with Lebesgue intensity. B t, defined as G of the indicator of zero to t, is a pre-Brownian motion: a centred Gaussian process with the expectation of B s B t equal to the integral from zero to infinity of the indicator of zero to s times the indicator of zero to t, d r, which is s minimum t.
+
+Three remarks. First, the Wiener integral: the integral from zero to infinity of f of s d B s is defined as G of f, distributed N of zero comma the integral of f squared. It is consistent with the integral from u to v of d B s being G of the interval from u to v, which is B v minus B u.
+
+Second, it is defined as an L two limit, not path by path: a white noise is not a random measure, omega mapped to G of dot evaluated at omega. Class 07 extends this to random integrands. The rule file calls the Wiener integral the deterministic precursor of unit 07.
+
+Third, why "pre": nothing is said yet about paths. Each B t is an equivalence class in L two; the map from t to B t of omega is not even well defined until versions are chosen.
+
+Three point three, four characterisations of pre-Brownian motion: Le Gall proposition 2.3, printed page 20.
+
+For a real process X t, t at least zero, the following are equivalent.
+
+One: X is a pre-Brownian motion.
+
+Two: X is a centred Gaussian process with covariance s minimum t.
+
+Three: X zero equals zero almost surely, and for zero at most s less than t, X t minus X s is independent of the sigma-field generated by X r, r at most s, and is distributed N of zero comma t minus s.
+
+Four: X zero equals zero almost surely, and for zero equal to t zero, less than t one, less than and so on up to t p, the increments X at t i minus X at t i minus one are independent and distributed N of zero comma t i minus t i minus one.
+
+Two of the implications are short. One implies two is proposition 2.2. Three implies four is immediate, by peeling off the last increment.
+
+Le Gall corollary 2.4: characterisation four gives the density of the vector B at t one up to B at t n. It is the product over i of p sub t i minus t i minus one of x i minus x i minus one, with x zero equal to zero.
+
+Three point four, proof of two implies three, and four implies one.
+
+Two implies three. Let H be the Gaussian space generated by X. Three steps. Step one: the variance of X zero is zero minimum zero, which is zero, so X zero is zero almost surely. Step two: fix s. Let H s be the span of the X r for r at most s, and H tilde s the span of the increments X at s plus u minus X s, for u at least zero. For r at most s, the expectation of X r times X at s plus u minus X s equals r minimum s plus u, minus r minimum s, which is r minus r, zero. Step three: both spaces lie in H, so by theorem 1.9 the sigma-fields of H s and H tilde s are independent; and the variance of X t minus X s is t minus 2 s plus s, which is t minus s.
+
+Four implies one. X is centred Gaussian, as a linear image of independent Gaussians. Three steps. Step one: for a step function f equal to the sum of lambda i times the indicator of the interval from t i minus one to t i, put G of f equal to the sum of lambda i times the increment X at t i minus X at t i minus one. This is well defined: refine two subdivisions to a common one. Step two: independence of increments gives the expectation of G of f times G of g equal to the integral of f g d t; G is an isometry on step functions. Step three: step functions are dense in L two of the half-line, so G extends to a white noise, and G of the indicator of zero to t equals X t. End of proof.
+
+Three point five, invariances, Le Gall proposition 2.5, and the general recipe.
+
+If B is a pre-Brownian motion, so are the following. Minus B: symmetry. B lambda t, defined as lambda to the minus one times B at lambda squared t, for lambda positive: scaling. B s plus t minus B s, which is moreover independent of the sigma-field generated by B r, r at most s: the simple Markov property. t times B at one over t: time inversion, Le Gall exercise 2.25. And, on zero to one, B one minus B at 1 minus t: time reversal, Le Gall exercise 2.31.
+
+The rule file writes scaling as c to the minus one half times B at c t, which is the same with c equal to lambda squared, and writes reversal on a general horizon T.
+
+The recipe. To show that a process Y is a pre-Brownian motion: first, Y is a linear image of B, hence centred Gaussian; second, compute the expectation of Y s Y t and find s minimum t; third, conclude by proposition 2.3, characterisation two.
+
+Example: the expectation of lambda to the minus 2 times B at lambda squared s times B at lambda squared t equals lambda to the minus 2 times lambda squared s minimum lambda squared t, which is s minimum t.
+
+The key idea. For Brownian motions, with continuous paths, the same recipe gives equality of laws on C of zero to infinity, because the finite-dimensional laws determine a law on C; that is Wiener measure, below. Continuity at zero of t B at one over t needs an extra argument; that is in-class exercise 2 of class 05. The rule file's self-check asks to prove that time inversion is a Brownian motion; the deck's version asks for a pre-Brownian motion and flags continuity at zero as the separate step.
+
+Checklist for part three. You should be able to define a Gaussian white noise and build one from an orthonormal basis. You should be able to define pre-Brownian motion and the Wiener integral, and say why the integral is not path by path. You should be able to state and prove the four characterisations. And you should be able to apply the three-step recipe to scaling, time inversion and time reversal.
+
+Part four: Kolmogorov-Čentsov.
+
+Four point one, modifications and indistinguishability, a recap of class 03.
+
+Definitions, Le Gall 2.7 and 2.8. X tilde is a modification of X if the probability that X tilde t equals X t is one, for every t. X tilde is indistinguishable from X if there is a null set N with X tilde t of omega equal to X t of omega for all t and all omega outside N.
+
+Three facts. First, a modification has the same finite-dimensional laws, but may have very different paths. Example: X identically zero, and X tilde t equal to the indicator that t equals U, with U uniform on zero to one. At each fixed t the two agree almost surely, yet every path of X tilde has a jump. Second, two modifications with continuous, or even right-continuous, paths are indistinguishable: they agree almost surely on the nonnegative rationals, hence everywhere by continuity. Third, so "the continuous modification" is unique up to indistinguishability, and its law on C of zero to infinity is unique.
+
+The key idea: Kolmogorov-Čentsov turns a moment bound on increments into a continuous modification.
+
+Four point two, the Kolmogorov-Čentsov theorem: Le Gall theorem 2.9, called Kolmogorov's lemma, printed page 24; and Karatzas and Shreve theorem 2.2.8, printed page 53.
+
+Theorem. Let X equal to X t, for t in I, a bounded interval, take values in a complete metric space E with metric d. Suppose there are positive constants q, epsilon and C with the expectation of d of X s comma X t, to the power q, at most C times the absolute value of t minus s, to the power 1 plus epsilon, for all s and t in I. Then X has a modification X tilde whose paths are Hölder continuous with exponent gamma, for every gamma strictly between zero and epsilon over q. That is: for each omega and each such gamma there is a finite constant C gamma of omega with d of X tilde s of omega comma X tilde t of omega at most C gamma of omega times the absolute value of t minus s, to the gamma.
+
+Three remarks. First, Karatzas and Shreve's notation: the expectation of the absolute value of X t minus X s, to the power alpha, at most C times the absolute value of t minus s to the power 1 plus beta, with exponents gamma less than beta over alpha. The rule file uses this alpha, beta notation; the deck follows Le Gall's q and epsilon. They are the same theorem with alpha equal to q and beta equal to epsilon. Second, for I the whole half-line: apply the theorem on zero to one, one to two, and so on, and glue; the result is locally Hölder. Third, it suffices to treat one fixed gamma: modifications for a sequence gamma k increasing to epsilon over q are continuous, hence indistinguishable.
+
+Four point three, proof, step one: one dyadic level, by Chebyshev.
+
+Take I equal to zero to one and fix gamma between zero and epsilon over q. For a positive a, Markov's inequality and the hypothesis give: the probability that d of X s comma X t is at least a is at most a to the minus q times the expectation of d of X s comma X t to the q, which is at most C times a to the minus q times the absolute value of t minus s to the 1 plus epsilon.
+
+Apply this to s equal to i minus one times 2 to the minus n, t equal to i times 2 to the minus n, and a equal to 2 to the minus gamma n. The probability that the distance between X at i minus one times 2 to the minus n and X at i times 2 to the minus n is at least 2 to the minus gamma n is at most C times 2 to the n q gamma times 2 to the minus 1 plus epsilon, times n.
+
+Take the union over the 2 to the n increments of level n. The probability that at least one of them is at least 2 to the minus gamma n is at most C times 2 to the minus n times epsilon minus q gamma.
+
+The key idea: the extra "1 plus" in the exponent pays for the 2 to the n terms of the union bound; what is left, epsilon minus q gamma, which is positive, makes the bound summable in n.
+
+Four point four, proof, step two: all levels, by Borel-Cantelli.
+
+Since epsilon minus q gamma is positive, the sum over n of C times 2 to the minus n times epsilon minus q gamma is finite. By Borel-Cantelli, almost surely there is n zero of omega such that the distance between X at i minus one times 2 to the minus n and X at i times 2 to the minus n is at most 2 to the minus gamma n, for all n at least n zero of omega and all i from 1 to 2 to the n.
+
+Hence K gamma of omega, defined as the supremum over n at least 1 of the maximum over i from 1 to 2 to the n of that distance divided by 2 to the minus gamma n, is finite almost surely. For n at least n zero the ratio is at most one, and only finitely many levels remain.
+
+What remains is deterministic: a function on the dyadics, the set D of numbers i times 2 to the minus n, whose adjacent dyadic increments are bounded by K times 2 to the minus gamma n, is gamma-Hölder on all of D. That is lemma 2.10.
+
+Four point five, lemma 2.10: dyadic chaining.
+
+Le Gall lemma 2.10. Let f map D into E, with d of f at i minus one times 2 to the minus n comma f at i times 2 to the minus n at most K times 2 to the minus gamma n, for all n at least 1 and i from 1 to 2 to the n. Then d of f of s comma f of t is at most 2 K over 1 minus 2 to the minus gamma, times the absolute value of t minus s to the gamma, for all s and t in D.
+
+The picture on the slide. The interval zero to one is marked at the eighths. The anchor is k times 2 to the minus p, equal to one half. The point s is five sixteenths and the point t is twenty-one thirty-seconds. From the anchor, a red path walks down to s in two steps, minus 2 to the minus 3, then minus 2 to the minus 4; a green path walks up to t in two steps, plus 2 to the minus 3, then plus 2 to the minus 5. Here t minus s is eleven thirty-seconds, so p equals 2 and k equals 2. You walk from the anchor down to s and up to t with at most one step per level; the leading coefficient epsilon prime zero is zero here. The result is two geometric series.
+
+Four point six, proof of lemma 2.10.
+
+Fix s less than t in D. Let p be the smallest integer, at least 1, with 2 to the minus p at most t minus s, and k the smallest integer with k times 2 to the minus p at least s. Then s is at most k times 2 to the minus p, which is less than s plus 2 to the minus p, which is at most t; and t minus k times 2 to the minus p is less than 2 to the minus p plus 1. So, using binary expansions, which are finite since s and t are dyadic:
+
+s equals k times 2 to the minus p, minus epsilon one times 2 to the minus p minus 1, minus and so on, down to minus epsilon l times 2 to the minus p minus l.
+
+t equals k times 2 to the minus p, plus epsilon prime zero times 2 to the minus p, plus epsilon prime one times 2 to the minus p minus 1, and so on, up to epsilon prime m times 2 to the minus p minus m.
+
+Each epsilon i and epsilon prime j is zero or one. Let s i and t j be the partial sums, with s zero equal to k times 2 to the minus p and t zero equal to k times 2 to the minus p plus epsilon prime zero times 2 to the minus p. Each consecutive pair is either equal, or one adjacent step of level p plus i, or p plus j. So by the hypothesis, d of f of s comma f of t is at most: K times 2 to the minus gamma p, for the pair s zero, t zero; plus the sum over i from 1 to l of K times 2 to the minus gamma times p plus i; plus the sum over j from 1 to m of K times 2 to the minus gamma times p plus j. That total is at most 2 K over 1 minus 2 to the minus gamma, times 2 to the minus gamma p, which is at most 2 K over 1 minus 2 to the minus gamma, times t minus s to the gamma. The last step uses that 2 to the minus p is at most t minus s. End of proof.
+
+Four point seven, proof, step three: extension and modification.
+
+Step one. On the event that K gamma is finite, which has probability one, lemma 2.10 applied to f equal to the path of X at omega gives d of X s comma X t at most C gamma of omega times the absolute value of t minus s to the gamma, on D, with C gamma equal to 2 K gamma over 1 minus 2 to the minus gamma. So the path is uniformly continuous on D.
+
+Step two. E is complete, so the path restricted to D extends uniquely to a continuous map on zero to one, still gamma-Hölder. Define X tilde t of omega as the limit of X s of omega, as s tends to t through D, if K gamma of omega is finite; and X tilde t of omega equal to a fixed point x zero otherwise.
+
+Step three, modification. Fix t. By the hypothesis and Markov's inequality, X s converges to X t in probability as s tends to t. Along s in D tending to t, the same variables converge almost surely to X tilde t. Limits in probability are almost surely unique, so X tilde t equals X t almost surely. End of proof.
+
+The slide's pitfall: X tilde equals X on D only almost surely, and elsewhere only at each fixed t. The original X can have wild paths, as in motivation 1. Everything continuous is a property of X tilde.
+
+Four point eight, corollary: Brownian motion exists and is gamma-Hölder for gamma less than one half.
+
+Corollary, Le Gall 2.11, and definition, Le Gall 2.12. A pre-Brownian motion has a modification with continuous, locally gamma-Hölder paths for every gamma less than one half. A Brownian motion is a pre-Brownian motion all of whose paths are continuous.
+
+Proof. B t minus B s has the law of the square root of t minus s times U, with U standard normal. So for every positive q, the expectation of the absolute value of B t minus B s to the q equals C q times the absolute value of t minus s to the q over 2, where C q, the expectation of the absolute value of U to the q, is finite. For q greater than 2, this is the hypothesis with epsilon equal to q over 2 minus 1, which gives every gamma less than epsilon over q, that is, q minus 2 over 2 q, that is, one half minus one over q. Let q tend to infinity. End of proof.
+
+Two remarks. First, q equal to 2 gives epsilon equal to zero, and nothing. The variance alone cannot decide continuity; that is pitfall 3, with the Poisson process. Second, one half is sharp: Brownian motion is nowhere gamma-Hölder for gamma greater than one half; that is class 05.
+
+Four point nine, Wiener measure and the canonical process, Le Gall section 2.2.
+
+Five points. First: take C of the half-line into R, with the sigma-field script C generated by the coordinate maps, w mapped to w of t, for t at least zero. Script C equals the Borel sigma-field of the topology of uniform convergence on compacts. That topology is metrised by rho of w comma w prime, the sum over n at least 1 of 2 to the minus n times the minimum of one and the maximum over t up to n of the absolute value of w of t minus w prime of t. That is Karatzas and Shreve equation 4.1. The space is Polish.
+
+Second: a Brownian motion is a measurable map from omega to its path in C; its image law is the Wiener measure, double-struck W.
+
+Third: on cylinder sets, for zero equal to t zero less than and so on up to t n, the Wiener measure of the event that w of t one lies in A one, and so on, up to w of t n in A n, is the integral over A one times up to A n of the product over i of p sub t i minus t i minus one of x i minus x i minus one, d x.
+
+Fourth: cylinder sets form a pi-system generating script C. So the Wiener measure is determined by them, and the law of Brownian motion does not depend on the construction.
+
+Fifth: the canonical process, X t of w equal to w of t, on C of the half-line, script C, Wiener measure, is a Brownian motion.
+
+The key idea: on C, "same finite-dimensional laws" implies "same law". On R to the power zero to infinity, the continuity event is not even measurable.
+
+The rule file works on C of zero to one with the sup norm, where the Borel sigma-field is again generated by the coordinate maps; the deck works on C of zero to infinity with the metric rho. The statements are the same on each compact time interval.
+
+Checklist for part four. You should be able to state Kolmogorov-Čentsov in both notations and give the Hölder range. You should be able to carry out the three steps of the proof: Chebyshev on one dyadic level, Borel-Cantelli over levels, and the deterministic chaining lemma with its constant 2 K over 1 minus 2 to the minus gamma. You should be able to deduce every exponent below one half for Brownian motion, and say why q equal to 2 gives nothing. And you should be able to define Wiener measure and explain why it does not depend on the construction.
+
+Part five: the Lévy-Ciesielski construction.
+
+Five point one, Haar and Schauder functions.
+
+The deck uses Le Gall's indexing, from Le Gall exercise 1.18, and the lab uses it too. h zero is identically one. For n at least zero and k from zero to 2 to the n minus one, h n k equals 2 to the n over 2 times the indicator of L n k minus the indicator of R n k. Here L n k is the half-open interval from 2 k times 2 to the minus n minus 1 to 2 k plus 1 times 2 to the minus n minus 1, and R n k is the half-open interval from 2 k plus 1 times 2 to the minus n minus 1 to 2 k plus 2 times 2 to the minus n minus 1. These are the two halves of the dyadic interval I n k.
+
+The Schauder function g n k of t is the integral from zero to t of h n k of s d s. Two facts. First, it is a tent supported on I n k, the closed interval from k times 2 to the minus n to k plus 1 times 2 to the minus n, with peak 2 to the n over 2 times 2 to the minus n minus 1, which is 2 to the minus n over 2 minus 1, at the midpoint. Second, at a fixed level n the supports have disjoint interiors.
+
+Karatzas and Shreve, section 2.3, index by odd k and with levels shifted by one, so their heights are 2 to the minus n plus 1 over 2: the same functions. The rule file writes the Schauder functions as s n k; the deck writes g n k.
+
+The pictures. Top: the Haar function h 2 1, which is plus 2 on one quarter to three eighths and minus 2 on three eighths to one half. Bottom: the tents. g zero zero, one tent over all of zero to one, with height one half. The level-one tents g 1 k, two of them, with height one over 2 times the square root of 2. The level-two tents g 2 k, four of them, with height one quarter.
+
+Five point two, the Haar system is an orthonormal basis of L two of zero to one.
+
+Orthonormality, three checks. First, the squared norm of h n k is 2 to the n times 2 to the minus n, which is one; and the inner product of h zero with h n k is the integral of h n k, zero. Second, at the same level, for k different from k prime, the supports are disjoint. Third, for levels m less than n: h m j is constant on dyadic intervals of length 2 to the minus m minus 1, which is at least 2 to the minus n, hence constant on I n k; so the inner product of h m j with h n k is a constant times the integral of h n k, zero.
+
+Completeness, following the hint of Le Gall exercise 1.18, in four steps. Step one: let V n be the functions constant on each interval from j times 2 to the minus n to j plus 1 times 2 to the minus n; its dimension is 2 to the n. Step two: h zero and the h m k for m less than n lie in V n, are orthonormal, and number 1 plus the sum over m less than n of 2 to the m, which is 2 to the n; so they form a basis of V n. Step three: the union of the V n is dense in L two of zero to one, because it uniformly approximates continuous functions, which are dense. Step four: a function orthogonal to all Haar functions is orthogonal to the closure of the union of the V n, which is all of L two; so it is zero. End of proof.
+
+Five point three, the series: white noise in the Haar basis.
+
+Take independent standard normals N zero and N n k, for n at least zero and k from zero to 2 to the n minus one. By proposition 1.13, G of f equal to the inner product of f with h zero times N zero, plus the sum over n and k of the inner product of f with h n k times N n k, is a white noise on zero to one. Since the inner product of the indicator of zero to t with h zero is t, and with h n k is g n k of t, we get
+
+B t equal to G of the indicator of zero to t, which is t times N zero plus the double sum over n from zero to infinity and k from zero to 2 to the n minus one of g n k of t times N n k, with convergence in L two of P.
+
+Three remarks. First, this is a pre-Brownian motion on zero to one; that is Le Gall exercise 1.18, part 3. Its covariance, by Parseval: the expectation of B s B t equals s t plus the sum over n and k of g n k of s times g n k of t, which is the inner product of the indicators of zero to s and zero to t, that is s minimum t.
+
+Second, computed with the script d04: s t plus the sum over n less than 20 and all k of g n k of s times g n k of t, minus s minimum t, is zero to machine precision, at four pairs s, t: 0.25 and 0.75; 0.3 and 0.6; 0.125 and 0.5; and one third and 0.9.
+
+Third: L two convergence for each t says nothing about the path. The theorem is that the partial sums converge uniformly in t, almost surely.
+
+Five point four, the theorem: uniform convergence of the Lévy-Ciesielski series. This is Karatzas and Shreve lemma 2.3.1 and theorem 2.3.2, printed pages 57 to 58, and Le Gall exercise 1.18, parts 4 and 5.
+
+Theorem. Let B m t equal t times N zero plus the sum over n less than m and all k of g n k of t times N n k. Almost surely, B m converges uniformly on zero to one to a continuous function B prime, and B prime t, for t in zero to one, is a Brownian motion on zero to one.
+
+The plan of the proof, in three frames. One: a Gaussian tail bound and Borel-Cantelli show that the maximum over k of the absolute value of N n k is at most 2 times the square root of n, for all large n, almost surely. Two: by disjoint supports, the level-n block has sup norm at most 2 to the minus n over 2 minus 1 times that maximum, which is summable. Three: the uniform limit is almost surely equal to the L two limit, so it is a continuous pre-Brownian motion, that is, a Brownian motion.
+
+The key idea: Gaussian maxima grow only like the square root of the log of the number of variables, here the square root of n log 2, while the tents shrink geometrically. The square root of n times 2 to the minus n over 2 is summable.
+
+Five point five, proof, step one: the Gaussian tail and Borel-Cantelli.
+
+The tail bound, from the hint of Le Gall exercise 1.18. For N standard normal and a at least one, with phi the standard normal density: the probability that the absolute value of N is at least a equals 2 times the integral from a to infinity of phi of x d x. That is at most 2 times the integral from a to infinity of x over a times phi of x d x, which equals 2 phi of a over a, which equals the square root of 2 over pi times e to the minus a squared over 2, divided by a, which is at most e to the minus a squared over 2.
+
+The union over level n. With a equal to 2 times the square root of n, which is at least one for n at least one: the probability that the maximum over k from zero to 2 to the n minus one of the absolute value of N n k exceeds 2 times the square root of n is at most 2 to the n times e to the minus 2 n, which is 2 e to the minus 2, to the power n. The sum over n of 2 e to the minus 2, to the n, is finite.
+
+Borel-Cantelli: almost surely there is n one of omega with the maximum over k of the absolute value of N n k at most 2 times the square root of n, for all n at least n one of omega.
+
+Computed: at a equal to 1, 2 and 3, the probability that the absolute value of N is at least a is 0.31731, 0.04550 and 0.00270, against e to the minus a squared over 2 equal to 0.60653, 0.13534 and 0.01111. The bound is valid, not tight. Any constant c greater than the square root of 2 log 2, about 1.18, works in place of 2. Karatzas and Shreve use the threshold n instead.
+
+The rule file states the threshold as the square root of 2 times 1 plus epsilon, times log of 2 to the n, which is the same as c times the square root of n with c just above the square root of 2 log 2.
+
+Five point six, proof, step two: disjoint supports give a summable sup norm.
+
+For fixed n and t, at most one g n k of t is nonzero, and each g n k lies between zero and 2 to the minus n over 2 minus 1. Hence the supremum over t in zero to one of the absolute value of the sum over k of g n k of t times N n k equals 2 to the minus n over 2 minus 1 times the maximum over k of the absolute value of N n k, which is at most the square root of n times 2 to the minus n over 2, for n at least n one of omega.
+
+Since the sum over n of the square root of n times 2 to the minus n over 2 is finite, for m prime greater than m, both at least n one: the supremum over t of the absolute value of B m prime t minus B m t is at most the sum over n from m to m prime minus one of the square root of n times 2 to the minus n over 2, which tends to zero as m tends to infinity.
+
+So the sequence B m of omega is Cauchy in C of zero to one with the sup norm, which is complete. It converges uniformly to a continuous function B prime of omega.
+
+Why the supports matter: without disjointness, we could only bound by the sum over k of the absolute value of N n k times 2 to the minus n over 2 minus 1, which is about 2 to the n over 2, and diverges. The Schauder basis is "local" at each level.
+
+Five point seven, proof, step three: the limit is a Brownian motion.
+
+Step one. Let omega zero be the event of uniform convergence; its probability is one. Set B prime equal to the limit of B m on omega zero, and B prime identically zero off omega zero. Every path is continuous.
+
+Step two. For fixed t: B m t converges to B t in L two, by the white-noise series, and B m t converges to B prime t almost surely. A subsequence of the first converges almost surely, so B prime t equals B t almost surely.
+
+Step three. Hence B prime is a modification of the pre-Brownian motion B: centred Gaussian with covariance s minimum t, and continuous paths. That is a Brownian motion on zero to one. End of proof.
+
+On the half-line: take independent copies B zero, B one, and so on, on zero to one, and glue. B t equals the sum over j less than the integer part of t of B j at 1, plus B indexed by the integer part of t, evaluated at t minus its integer part. That is Karatzas and Shreve corollary 2.3.4. Independent stationary Gaussian increments and continuity are preserved.
+
+Karatzas and Shreve exercise 2.3.3 proves the same theorem without Parseval, by checking the increments directly on dyadic times and passing to limits.
+
+Five point eight, truncation equals Brownian-bridge midpoint refinement.
+
+Karatzas and Shreve, section 2.3, equation 3.1. For s less than t, given B s equal to x and B t equal to z, B at the midpoint s plus t over 2 is distributed normal with mean x plus z over 2 and variance t minus s over 4.
+
+Two facts. First, B m is piecewise linear with nodes at j times 2 to the minus m, where it is exact: the vector of B m at the nodes has the same law as the vector of B at the nodes. Second, going from m to m plus 1 adds g m k of t times N m k, a tent of height 2 to the minus m over 2 minus 1 at each midpoint. The midpoint moves from the linear interpolation, x plus z over 2, by 2 to the minus m over 2 minus 1 times N m k, whose variance is 2 to the minus m minus 2, that is 2 to the minus m, over 4. Exactly the bridge law.
+
+The slide's pitfall: refining with the unconditional variance, for example t minus s over 2 instead of t minus s over 4, produces a process with the wrong covariance. The general bridge law: given B s and B u, B t is normal with mean u minus t times B s plus t minus s times B u, all over u minus s, and variance t minus s times u minus t, over u minus s.
+
+The rule file says truncating at level n gives the piecewise-linear interpolation of Brownian motion on the dyadic grid of mesh 2 to the minus n plus 1. That matches the deck once you note that B m on the slide sums the levels below m.
+
+Five point nine, one realisation at levels zero, one, two, three and six.
+
+The figure is a seeded realisation from the script coords, with seed 40. The grey line is level zero, the chord from zero to B at 1, which here is about minus 1.142. The green line is level one, which bends at one half, to about minus 1.106. The red line is level two, with new nodes at one quarter, about minus 0.821, and three quarters, about minus 0.852. The light-blue line is level three, adding the eighths. The black line is level six, with 65 nodes. Each level keeps all the earlier nodes and moves only the new midpoints. The figure is the analogue of Le Gall figure 1.1, which shows levels zero to three.
+
+Checklist for part five. You should be able to define the Haar and Schauder functions in Le Gall's indexing and give the tent heights. You should be able to prove that the Haar system is an orthonormal basis. You should be able to write the series as a white noise in the Haar basis and verify the covariance by Parseval. You should be able to prove uniform convergence: the Gaussian tail bound, the union over 2 to the n variables, Borel-Cantelli, disjoint supports, and the summability of the square root of n times 2 to the minus n over 2. And you should be able to show that truncation is midpoint refinement with the bridge variance t minus s over 4.
+
+Part six: weak convergence on path space.
+
+Six point one, weak convergence and tightness, Karatzas and Shreve section 2.4, part A.
+
+Definitions, Karatzas and Shreve 2.4.3 and 2.4.6. Let S be a metric space with metric rho. P n converges weakly to P if the integral of f d P n converges to the integral of f d P for every bounded continuous f from S to R. A family capital Pi of probability measures is relatively compact if every sequence in the family has a weakly convergent subsequence. It is tight if for every positive epsilon there is a compact K with P of K at least 1 minus epsilon for all P in the family.
+
+Prohorov's theorem, Karatzas and Shreve theorem 2.4.7, printed page 62. On a complete separable metric space, a family of probability measures is relatively compact if and only if it is tight.
+
+Two remarks. First, the continuous mapping theorem: if X n converges in law to X in S and F from S to S prime is continuous, then F of X n converges in law to F of X. This is immediate from the definition, because f composed with F is bounded and continuous. Second, our space is S equal to C of zero to infinity with the metric rho of Karatzas and Shreve equation 4.1, which is complete and separable.
+
+Six point two, compactness in C of zero to infinity: Arzelà-Ascoli.
+
+The modulus of continuity on zero to T, Karatzas and Shreve equation 4.3: m T of omega comma delta is the maximum of the absolute value of omega of s minus omega of t, over s and t in zero to T with the absolute value of s minus t at most delta. It is continuous in omega, nondecreasing in delta, and tends to zero as delta decreases to zero; that is Karatzas and Shreve problem 2.4.8.
+
+Theorem, Karatzas and Shreve 2.4.9, printed page 62. A subset A of C of zero to infinity has compact closure if and only if two conditions hold. Condition 4.4: the supremum over omega in A of the absolute value of omega of zero is finite. Condition 4.5: for every positive T, the limit as delta decreases to zero of the supremum over omega in A of m T of omega comma delta is zero.
+
+The proof idea, for the "if" direction. Conditions 4.4 and 4.5 bound the absolute value of omega of t uniformly on zero to T, by chaining from zero in steps of a fixed delta one. A diagonal argument gives a subsequence converging at every rational. Equicontinuity, condition 4.5, upgrades this to uniform convergence on zero to T for every T, by an epsilon over three argument.
+
+For the "only if" direction: the sets K delta, the omega in the closure of A with m T of omega comma delta at least epsilon, are compact and decrease to the empty set, so one of them is empty.
+
+Six point three, the tightness criterion on C of zero to infinity: Karatzas and Shreve theorem 2.4.10, printed page 63.
+
+Theorem. A sequence P n of probability measures on C of zero to infinity with its Borel sigma-field is tight if and only if two conditions hold. Condition 4.6: the limit as lambda increases to infinity of the supremum over n of P n of the event that the absolute value of omega of zero exceeds lambda is zero. Condition 4.7: for every positive T and epsilon, the limit as delta decreases to zero of the supremum over n of P n of the event that m T of omega comma delta exceeds epsilon is zero.
+
+The "only if" direction. Given eta, take a compact K with P n of K at least 1 minus eta for all n. By Arzelà-Ascoli, the absolute value of omega of zero is at most some lambda on K, and m T of omega comma delta is at most epsilon on K for delta at most some delta zero. So both probabilities are at most eta.
+
+In words: tightness means "starting points do not escape" plus "uniform control of the modulus of continuity in probability". The rule file states the same criterion on C of zero to one.
+
+Six point four, proof of the tightness criterion, the "if" direction.
+
+Fix a positive eta. Four steps.
+
+Step one. By condition 4.6, choose lambda with the supremum over n of P n of the event that the absolute value of omega of zero exceeds lambda at most eta over 2.
+
+Step two. By condition 4.7, for each integer T at least one and each k at least one, choose a positive delta T k with the supremum over n of P n of the event that m T of omega comma delta T k exceeds one over k at most eta times 2 to the minus T plus k plus 1.
+
+Step three. Let A be the set where the absolute value of omega of zero is at most lambda, intersected, over all T and k at least one, with the sets where m T of omega comma delta T k is at most one over k. A satisfies conditions 4.4 and 4.5, so its closure K is compact by Arzelà-Ascoli. In fact A is closed, because m T of dot comma delta is continuous.
+
+Step four, the union bound. For every n, P n of the complement of K is at most eta over 2 plus the double sum over T at least one and k at least one of eta times 2 to the minus T plus k plus 1. The double sum is eta over 2. So the total is eta over 2 plus eta over 2, which is eta. End of proof.
+
+The key idea: a countable family of "small modulus" constraints, each violated with summably small probability, cuts out one compact set. The same summation pattern drove Borel-Cantelli in Kolmogorov-Čentsov.
+
+Six point five, finite-dimensional convergence plus tightness gives weak convergence: Karatzas and Shreve theorem 2.4.15, printed page 65.
+
+Theorem. Let X n be a tight sequence of continuous processes such that, for all zero at most t one less than and so on up to t d, the vector X n at t one up to X n at t d converges in law. Then the laws P n on C of zero to infinity converge weakly to a P under which the coordinate process has those limiting finite-dimensional laws.
+
+Proof, three steps. Step one: every subsequence is tight, hence, by Prohorov, has a further subsequence converging to some P. Step two: two such limits P and Q have the same finite-dimensional laws, because the projections from omega to the vector of omega of t i are continuous; so P equals Q, because cylinders determine a law on C. Step three: if P n does not converge weakly to P, then some bounded continuous f and some subsequence keep the absolute value of the integral of f d P n prime minus the integral of f d P at least epsilon. No further subsequence can then converge to P, contradicting steps one and two. End of proof.
+
+Six point six, finite-dimensional convergence alone is not enough: Karatzas and Shreve exercise 2.4.14, printed page 65.
+
+The book's exercise considers the nonrandom processes X n t equal to n t on zero to one over 2 n, equal to 1 minus n t on one over 2 n to one over n, and zero afterwards, for n at least one, and X t identically zero. It asks to show that all finite-dimensional distributions of X n converge weakly to those of X, but the processes X n do not converge in distribution to X.
+
+The answer. For fixed positive t, X n t is zero once one over n is less than t; and X n zero is zero. So every finite-dimensional law converges. But the maximum over t of X n t is one half for every n, and the maximum is continuous on C of zero to one. If X n converged in law to zero, then one half would converge to zero. Tightness fails: m 1 of X n comma delta equals one half once one over 2 n is at most delta.
+
+The picture: a tent of height one half squeezed into zero to one over n, drawn for n equal to 2, n equal to 8, and a larger n. It is invisible to any fixed finite set of times.
+
+Checklist for part six. You should be able to define weak convergence, relative compactness and tightness, and state Prohorov. You should be able to state Arzelà-Ascoli on C of zero to infinity with the modulus m T. You should be able to prove the tightness criterion in both directions, including the choice eta times 2 to the minus T plus k plus 1. You should be able to prove that finite-dimensional convergence plus tightness gives weak convergence. And you should be able to explain the moving-tent counterexample.
+
+Part seven: Donsker's invariance principle.
+
+Seven point one, the interpolated random walk, Karatzas and Shreve section 2.4, part D.
+
+Let xi one, xi two, and so on be independent and identically distributed, with mean zero and variance sigma squared, strictly between zero and infinity. S zero is zero and S k is the sum of xi j for j up to k. Define Y t equal to S at the integer part of t, plus t minus its integer part, times xi at the integer part of t plus one. And define X n t equal to one over sigma times the square root of n, times Y at n t. These are Karatzas and Shreve equations 4.9 and 4.10. The process is continuous and piecewise linear, and its slope changes only at times in one over n times the integers.
+
+Increments over the intervals from k over n to k plus 1 over n are independent with mean zero and variance one over n: "approximately" a Brownian motion. No normality is assumed: the central limit theorem supplies it.
+
+The picture shows three seeded plus-or-minus-one walks from the script coords: grey with n equal to 8, red with n equal to 32, and blue with n equal to 512, drawn at every sixteenth node.
+
+Seven point two, step one: finite-dimensional convergence, Karatzas and Shreve theorem 2.4.17, printed page 67.
+
+Theorem. For zero at most t one less than and so on up to t d, the vector X n at t one up to X n at t d converges in law to B at t one up to B at t d, with B a standard Brownian motion.
+
+Proof, for d equal to 2 and s less than t, in five steps.
+
+Step one, the interpolation error. The absolute value of X n t minus one over sigma root n times S at the integer part of t n is at most the absolute value of xi at the integer part of t n plus one, over sigma root n. By Chebyshev, the probability that this exceeds epsilon is at most one over epsilon squared times n, which tends to zero. By Karatzas and Shreve problem 2.4.16, Slutsky's lemma on a metric space, it suffices to treat the pair one over sigma root n times S at the integer part of s n and S at the integer part of t n.
+
+Step two. Equivalently, treat the pair one over sigma root n times S at the integer part of s n, and S at the integer part of t n minus S at the integer part of s n. That pair is a continuous image of the first.
+
+Step three. The two blocks are sums over disjoint index sets, so they are independent, and the characteristic function factorises.
+
+Step four. The central limit theorem for each block: one over sigma root n times S at the integer part of s n converges in law to N of zero comma s, and the second block converges in law to N of zero comma t minus s.
+
+Step five. The limit is a pair of independent normals, N of zero comma s and N of zero comma t minus s: the law of B s and B t minus B s. End of proof.
+
+Seven point three, step two: a maximal inequality, Karatzas and Shreve lemmas 2.4.18 and 2.4.19, printed pages 68 to 69.
+
+Lemma. Under the same assumptions, for every positive epsilon and T, two statements hold.
+
+Statement a: the limit as delta decreases to zero of the limsup as n tends to infinity of one over delta times the probability that the maximum over j up to the integer part of n delta plus one of the absolute value of S j exceeds epsilon sigma root n, is zero.
+
+Statement b: the limit as delta decreases to zero of the limsup as n tends to infinity of the probability that the maximum, over j from 1 to the integer part of n delta plus one and over k from zero to the integer part of n T plus one, of the absolute value of S j plus k minus S k exceeds epsilon sigma root n, is zero.
+
+The idea of statement a, in three steps. Step one: the central limit theorem for the endpoint. The probability that the absolute value of S at the integer part of n delta plus one is at least lambda sigma times the square root of n delta tends to the probability that the absolute value of a standard normal Z is at least lambda, which is at most the expectation of the absolute value of Z cubed, over lambda cubed. Step two: an Ottaviani-type argument, as in Kolmogorov's inequality. At the first j with the absolute value of S j above epsilon sigma root n, the rest of the walk falls back by sigma times the square root of 2 n delta with probability at most one half, by Chebyshev. So the probability of the maximum is at most twice the endpoint probability, with epsilon replaced by epsilon minus the square root of 2 delta. Step three: with lambda equal to epsilon minus the square root of 2 delta, over the square root of delta, the bound is of order delta to the 3 over 2, which is small compared with delta.
+
+Seven point four, step two continued: from one block to every window, Karatzas and Shreve lemma 2.4.19.
+
+Proof of statement b from statement a. Let L be the integer part of n delta plus one, and m, depending on delta and at least 2, the integer with T over m less than delta at most T over m minus one. Four steps.
+
+Step one. For large n, the integer part of n T plus one is at most L m: the times from zero to the integer part of n T plus one fit in m blocks, from p L to p plus 1 times L, for p less than m.
+
+Step two. A window from k to k plus j, with j at most L, lies in one block or straddles two consecutive ones. If the absolute value of S k plus j minus S k exceeds epsilon sigma root n, then some increment from a block's left end, the absolute value of S at p L plus i minus S at p L with i at most L, exceeds one third of epsilon sigma root n. That is the triangle inequality over at most three pieces.
+
+Step three. By stationary increments, each block's event has the probability of the event that the maximum over i up to L of the absolute value of S i exceeds one third epsilon sigma root n. The union bound gives: the probability that the maximum over j and k of the absolute value of S j plus k minus S k exceeds epsilon sigma root n is at most m plus 1 times the probability that the maximum over i up to L of the absolute value of S i exceeds one third epsilon sigma root n.
+
+Step four. m plus 1 is less than T over delta plus 2, and by statement a with epsilon over 3, the last probability is small compared with delta as n tends to infinity and then delta decreases to zero. The product tends to zero. End of proof.
+
+The key idea: the per-block bound must be small compared with delta, not just small, because there are about T over delta blocks. The central limit theorem's third moment supplies order delta to the 3 over 2.
+
+Seven point five, Donsker's theorem: Donsker 1951, Karatzas and Shreve theorem 2.4.20, printed page 70.
+
+Theorem. Let the xi i be independent and identically distributed with mean zero and variance sigma squared strictly between zero and infinity, and X n as in equation 4.10. The laws P n of X n on C of zero to infinity converge weakly to a measure P star under which the coordinate process is a standard Brownian motion.
+
+Proof. By theorem 2.4.15 and step one, it remains to show tightness, by theorem 2.4.10. Three steps. Step one: condition 4.6 is trivial, because X n zero is zero. Step two: for condition 4.7, finitely many n can be handled by shrinking delta, so it suffices to bound the limsup in n. Since Y is piecewise linear with kinks at the integers, m T of X n comma delta is at most one over sigma root n times the maximum, over j from 1 to the integer part of n delta plus one and k from zero to the integer part of n T plus one, of the absolute value of S j plus k minus S k. Step three: lemma 2.4.19 gives condition 4.7. End of proof.
+
+Karatzas and Shreve definition 2.4.21: the limit P star is the Wiener measure. Donsker is a third existence proof of Brownian motion, needing only the central limit theorem and Prohorov.
+
+Seven point six, using Donsker: continuous functionals.
+
+If F from C of zero to one into R is continuous, or continuous off a Wiener-null set, then F of X n converges in law to F of B. The slide's table has five rows; here they are as a list.
+
+First, the maximum of omega of t over t up to 1. It is continuous, indeed 1-Lipschitz. The limit is the maximum of B t over t up to 1, which has the law of the absolute value of a standard normal; that is class 05.
+
+Second, the integral from zero to 1 of omega of t d t. It is continuous. The limit is N of zero comma one third.
+
+Third, the integral from zero to 1 of the indicator that omega of t is positive, d t: the occupation time of the positive half-line. It is continuous off a Wiener-null set. The limit is the arcsine law; that is class 12.
+
+Fourth, the first time omega reaches a level a. It is continuous off a Wiener-null set. The limit is the law of the passage time T a; that is class 05.
+
+Fifth, omega at one half. It is continuous. The limit is N of zero comma one half, and here the finite-dimensional laws already suffice.
+
+Two remarks. First, for the maximum: the maximum over t up to 1 of X n t equals the maximum over k up to n of S k, divided by sigma root n, because a piecewise linear function peaks at a node. Second, "invariance": the limit does not depend on the law of xi. Compute with the easiest walk, often plus or minus one, or compute the Brownian answer and transfer it to every walk.
+
+Seven point seven, the Brownian bridge and d-dimensional Brownian motion.
+
+The Brownian bridge: b t equal to B t minus t B 1, for t in zero to one. Three facts. First, it is centred Gaussian and continuous, with b zero equal to b one equal to zero, and the covariance of b s and b t is s minimum t minus s t. Second, the covariance of b t and B 1 is t minus t, which is zero, and the pair b, B 1 is jointly Gaussian; so b is independent of B 1, by theorem 1.9. So B equal to b plus t B 1 splits B into independent pieces, and b is "B given B 1 equal to zero"; that is worked example 4. Third, the empirical process: the uniform empirical distribution function satisfies the square root of n times F n of t minus t converging in law to b. That is Donsker's theorem for empirical processes, not proved here, and it underlies the Kolmogorov-Smirnov test.
+
+d-dimensional Brownian motion, Le Gall definition 2.24 and Karatzas and Shreve definition 2.5.1: B equal to B one up to B d, with independent real Brownian motions as coordinates. Two facts. First, it is Gaussian with the expectation of B i s times B j t equal to delta i j times s minimum t, where delta i j is one when i equals j and zero otherwise. For an orthogonal matrix O, O B has the same covariance, so d-dimensional Brownian motion is rotation invariant. Second, Kolmogorov-Čentsov applies coordinatewise, or with E equal to R d directly.
+
+Checklist for part seven. You should be able to define the interpolated walk and prove finite-dimensional convergence by the central limit theorem and Slutsky. You should be able to state the maximal inequality and explain why the per-block bound must be small compared with delta. You should be able to prove Donsker from tightness plus finite-dimensional convergence. You should be able to transfer continuous functionals, and say which ones need continuity only off a Wiener-null set. And you should be able to give the bridge covariance and its independence from B 1.
+
+Part eight: worked examples.
+
+Each example opens with its source, then the problem, the method, the steps, and the answer with its interpretation. If you want to try one yourself, pause after the problem.
+
+Eight point one, worked example 1: the product sigma-field cannot see continuity.
+
+Source: Karatzas and Shreve, exercise 2.2.7, printed page 53, PDF page 76. The book gives no solution.
+
+The statement, as on the slide: "Show that the only measurable set, for the product sigma-field on R to the power zero to infinity, contained in C of zero to infinity is the empty set." The book's hint: a typical set in the product sigma-field has the form E equal to the set of omega such that the sequence omega of t one, omega of t two, and so on, lies in A, where A is a Borel set of the countable product of copies of R.
+
+The method: show that every measurable set depends on countably many coordinates; then perturb a path at one more time.
+
+Step one, countably many coordinates. Let script D be the class of sets of the hint's form. It contains every set of the form "omega of t lies in A one". It is closed under complements. And it is closed under countable unions: merge the countably many time sequences into one. So script D is a sigma-field containing the generators, and script D equals the product sigma-field.
+
+Step two, perturb. Let E be in the product sigma-field and contained in C of zero to infinity, and take omega in E, with its time sequence t i. Pick a time s not among the t i, and let omega prime be omega plus the indicator of the single point s. Then omega prime agrees with omega at every t i, so omega prime lies in E. But omega prime is not continuous. This is a contradiction, so E is empty.
+
+The picture shows a smooth path, dashed vertical lines at the times t i, and the perturbed value omega prime of s equal to omega of s plus one, sitting above the path at a time between the dashed lines.
+
+Interpretation. The inner measure of C of zero to infinity under the Kolmogorov extension is zero; "the probability that the path is continuous" has no meaning there. Hence the detour through a continuous modification.
+
+Eight point two, worked example 2: moments of increments give the Hölder exponent.
+
+Source: Karatzas and Shreve, problem 2.2.10, printed page 55, PDF page 78. The book gives no solution.
+
+The statement: if B t minus B s, for zero at most s less than t, is normally distributed with mean zero and variance t minus s, then for each positive integer n there is a positive constant C n with the expectation of the absolute value of B t minus B s, to the 2 n, equal to C n times the absolute value of t minus s, to the n.
+
+Solution, three steps.
+
+Step one. Integration by parts, using that z times phi of z equals minus phi prime of z, gives the expectation of Z to the 2 n equal to 2 n minus 1 times the expectation of Z to the 2 n minus 2. So the expectation of Z to the 2 n is the double factorial of 2 n minus 1: the product of the odd numbers up to 2 n minus 1.
+
+Step two. Scaling: B t minus B s has the law of the square root of t minus s times Z. So C n is the double factorial of 2 n minus 1, which equals 2 n factorial over 2 to the n times n factorial. C one is 1, C two is 3, and C three is 15.
+
+Step three. Kolmogorov-Čentsov with alpha equal to 2 n and beta equal to n minus 1 gives exponents gamma less than n minus 1 over 2 n. For n equal to 1, 2, 3 that is zero, one quarter, one third, and the sequence increases to one half.
+
+Computed, with the script d04, on 10 to the 6 normals: the estimated second, fourth and sixth moments are 0.998, 2.982 and 14.8, against 1, 3 and 15. The sixth moment has a large Monte Carlo variance: the variance of Z to the sixth is 10395 minus 225.
+
+Eight point three, worked example 3: the Kalman filter as projection.
+
+Source: Le Gall, exercise 1.16, printed page 15, PDF page 29. The book gives no answer.
+
+The statement, in words. Two independent sequences of independent Gaussian variables: epsilon n, each distributed N of zero comma sigma squared, and eta n, each distributed N of zero comma delta squared, with sigma and delta positive. Two further sequences are defined by X zero equal to zero; X n plus 1 equal to a n times X n plus epsilon n plus 1; and Y n equal to c times X n plus eta n, where c and the a n are positive constants. X is the hidden state and Y the observation. Set X hat n slash n, spoken "X hat n given n", equal to the conditional expectation of X n given Y zero up to Y n; and X hat n plus 1 given n equal to the conditional expectation of X n plus 1 given Y zero up to Y n.
+
+The four parts. Part 1: verify that X hat n plus 1 given n equals a n times X hat n given n. Part 2: show that, for every n at least 1, X hat n given n equals X hat n given n minus 1, plus the expectation of X n Z n over the expectation of Z n squared, times Z n, where Z n is Y n minus c times X hat n given n minus 1. Part 3: evaluate the expectation of X n Z n and of Z n squared in terms of P n, the expectation of X n minus X hat n given n minus 1, squared, and infer that X hat n plus 1 given n equals a n times the quantity X hat n given n minus 1 plus c P n over c squared P n plus delta squared, times Z n. Part 4: verify that P 1 equals sigma squared and that P n plus 1 equals sigma squared plus a n squared times delta squared P n over c squared P n plus delta squared.
+
+The method. Everything lives in the Gaussian space spanned by the epsilons and the etas. So, by corollary 1.10, the conditional expectation of any V in that space given Y zero up to Y n is the projection of V onto H n, the span of Y zero up to Y n.
+
+Part 1. epsilon n plus 1 is independent of Y zero up to Y n, so X hat n plus 1 given n equals a n times X hat n given n plus the expectation of epsilon n plus 1, which is a n times X hat n given n.
+
+Part 2, the innovation. The projection of Y n onto H n minus 1 is c times X hat n given n minus 1, because eta n is orthogonal to H n minus 1. So Z n, which is Y n minus its projection onto H n minus 1, is orthogonal to H n minus 1, and H n is the orthogonal sum of H n minus 1 and the line through Z n. Projections onto orthogonal sums add: X hat n given n equals X hat n given n minus 1 plus the inner product of X n and Z n, over the squared norm of Z n, times Z n.
+
+Part 3. Z n equals c times X n minus X hat n given n minus 1, plus eta n; and X hat n given n minus 1 is orthogonal to X n minus X hat n given n minus 1. So the expectation of X n Z n is c P n, and the expectation of Z n squared is c squared P n plus delta squared.
+
+Part 4. P 1 is the expectation of epsilon 1 squared, which is sigma squared, because X 1 equals epsilon 1, which is orthogonal to Y zero equal to eta zero. Next, X n plus 1 minus X hat n plus 1 given n equals a n times X n minus X hat n given n, plus epsilon n plus 1. By Pythagoras, the expectation of X n minus X hat n given n, squared, equals P n minus c squared P n squared over c squared P n plus delta squared, which is delta squared P n over c squared P n plus delta squared. Multiply by a n squared and add sigma squared to get P n plus 1.
+
+The numbers. Computed with the script d04, with the same values as the check script of list L04: sigma equal to 1, delta equal to 0.5, c equal to 1, and a n identically 0.9. P 1 is 1, P 2 is 1.162, P 3 is 1.166647, and P n converges to P infinity equal to 1.166767. That limit is the positive root of P squared minus 0.9525 P minus 0.25 equal to zero: the fixed point of the Riccati map, P mapped to 1 plus 0.2025 P over P plus 0.25.
+
+Interpretation, three points. First, the filter is linear in the data and its error variance P n is deterministic: both are Gaussian-space facts, corollary 1.10 part two, not properties of L two projection in general. Second, the gain, c P n over c squared P n plus delta squared, trades prior uncertainty P n against observation noise delta squared. Third, the continuous-time version, Kalman-Bucy, is a stochastic differential equation driven by the innovation process, which is itself a Brownian motion: a theme for class 09, on representation, and class 10.
+
+Eight point four, worked example 4: the Brownian bridge.
+
+Source: Le Gall, exercise 2.27, printed pages 38 to 39, PDF pages 51 to 52. The book gives no answer.
+
+The statement. Set W t equal to B t minus t B 1, for every t in zero to one. Part 1: show that W is a centred Gaussian process and give its covariance function. Part 2: for zero less than t one less than and so on up to t p less than one, show that the law of the vector W at t one up to W at t p has density g of x one up to x p equal to the square root of 2 pi, times p sub t one of x one, times p sub t two minus t one of x two minus x one, and so on, up to p sub t p minus t p minus one of x p minus x p minus one, times p sub 1 minus t p of minus x p, where p t of x is one over the square root of 2 pi t times the exponential of minus x squared over 2 t. Explain why this law can be read as the conditional law of B at t one up to B at t p given that B 1 equals zero. Part 3: verify that W t and W at 1 minus t, as processes on zero to one, have the same distribution.
+
+The method: the Gaussian recipe for parts 1 and 3; for part 2, independence of W and B 1, plus the joint density of B at t one up to B at t p together with B 1.
+
+The steps.
+
+Part 1. W is a linear image of B, hence centred Gaussian. The expectation of W s W t is s minimum t minus s t minus s t plus s t, which is s minimum t minus s t.
+
+Independence. The covariance of W t and B 1 is zero, and they are jointly Gaussian; so W is independent of B 1, and the vector of B values equals the vector of W values plus the vector of times multiplied by B 1.
+
+Part 2. The vector B at t one up to B at t p, together with B 1, has density q of x and y equal to the product over i of p sub t i minus t i minus one of x i minus x i minus one, times p sub 1 minus t p of y minus x p. For bounded f and psi, the expectation of f of the B vector times psi of B 1 equals the integral of psi of y times the expectation of f of the W vector plus the times multiplied by y, times p 1 of y, d y. It also equals the integral of psi of y times the integral of f of x times q of x and y, d x, d y. So the expectation of f of the W vector plus the times multiplied by y equals the integral of f of x times q of x and y over p 1 of y, d x, for almost every y, and for all y by continuity. At y equal to zero the density is q of x and zero over p 1 of zero, which is g, because one over p 1 of zero is the square root of 2 pi.
+
+Interpretation. The map from y to the law of the W vector plus the times multiplied by y is the continuous version of the conditional law of the B vector given B 1 equal to y; at y equal to zero, it is the law of the W vector.
+
+Part 3. 1 minus s minimum 1 minus t, minus 1 minus s times 1 minus t, equals s minimum t minus s t: the same covariance, continuous paths, so the same law on C of zero to one.
+
+Computed, with the script d04, on 2 times 10 to the 5 Lévy-Ciesielski paths at level 6: the estimated covariance of W at 0.25 and W at 0.75 is 0.0622, exact 0.0625; the estimated variance of W at 0.5 is 0.2494, exact 0.25; and the estimated covariance of W at 0.5 and B 1 is 0.0012, exact zero, with a standard error of about 0.0011.
+
+Eight point five, worked example 5: a moment criterion for tightness.
+
+Source: Karatzas and Shreve, problem 2.4.11, printed page 64, PDF page 87. The solution is in Karatzas and Shreve section 2.10.
+
+The statement. Let X m, for m from 1 to infinity, be a sequence of continuous stochastic processes on the same probability space, satisfying two conditions. Condition one: the supremum over m of the expectation of the absolute value of X m at zero, to the power nu, is a finite constant M. Condition two: the supremum over m of the expectation of the absolute value of X m t minus X m s, to the power alpha, is at most C T times the absolute value of t minus s to the 1 plus beta, for every positive T and all s and t in zero to T. Here alpha, beta and nu are positive universal constants, and C T depends on T. Show that the laws P m of the X m on C of zero to infinity form a tight sequence. The hint: follow the proof of the Kolmogorov-Čentsov theorem to verify conditions 4.6 and 4.7 of theorem 4.10.
+
+Conditions 4.6 and 4.7 are the tightness criterion stated in part six, and m T is the modulus of equation 4.3.
+
+The method: Markov's inequality for condition 4.6; for condition 4.7, the Kolmogorov-Čentsov chaining with every constant tracked, so that the probability of the bad event does not depend on m.
+
+The steps. Fix T, gamma between zero and beta over alpha, the dyadic grid D n of points k T times 2 to the minus n, and c gamma equal to 2 times 2 to the minus gamma over 1 minus 2 to the minus gamma.
+
+Step one, condition 4.6. By Markov, the supremum over m of the probability that the absolute value of X m at zero exceeds lambda is at most M times lambda to the minus nu, which tends to zero.
+
+Step two, deterministic chaining, in the shape of lemma 2.10. If all level-n adjacent increments of a function f in C of zero to T are at most 2 to the minus gamma n, for n at least N, then m T of f comma delta is at most c gamma times 2 to the minus gamma n whenever delta is less than T times 2 to the minus n, with n at least N.
+
+Step three, the bad event A m N: some level n at least N fails. Uniformly in m, by Chebyshev and condition two, its probability is at most the sum over n at least N of 2 to the n times 2 to the alpha gamma n times C T times T times 2 to the minus n, to the 1 plus beta. That equals C T times T to the 1 plus beta times the sum over n at least N of 2 to the minus n times beta minus alpha gamma. Call this eta N; it tends to zero.
+
+Step four, condition 4.7. Given epsilon and eta, pick N with c gamma times 2 to the minus gamma N less than epsilon and eta N less than eta. For delta less than T times 2 to the minus N, the event that m T of X m comma delta exceeds epsilon is contained in A m N. So the supremum over m of P m of m T exceeding epsilon is at most eta.
+
+The answer: the sequence is tight. Its use: a proof of Donsker for walks with a finite fourth moment, with alpha equal to 4 and beta equal to 1 at grid times, as an alternative to lemmas 2.4.18 and 2.4.19. The book's solution follows the same dyadic route.
+
+Eight point six, worked example 6: the maximum of a walk, and the rate.
+
+Origin: an original exercise, list L04, question 8, on Donsker's principle and the continuous mapping theorem, built on the unit rule file and Karatzas and Shreve section 2.4.
+
+The problem. The xi i are fair plus or minus one steps, and M n is the maximum over k up to n of S k. Part a: show that M n over the square root of n converges in law to the absolute value of a standard normal. Part b: prove that the probability that M n is at least m equals the probability that S n is at least m plus the probability that S n exceeds m, for integers m at least 1. Part c: compute D n, the supremum over x of the absolute value of the probability that M n over root n is at most x, minus the positive part of 2 Phi of x minus 1, where Phi is the standard normal distribution function.
+
+Method and steps.
+
+Part a. F of omega, the maximum over t up to 1 of omega of t, is 1-Lipschitz for the sup norm. Apply the continuous mapping theorem, Donsker, and reflection: the maximum over t up to 1 of B t has the law of the absolute value of B 1; that is class 05.
+
+Part b. Reflect the path after tau, the first k with S k equal to m. That is a bijection between the event "M n at least m and S n less than m" and the event "S n greater than m", and it preserves the uniform measure on the 2 to the n sign sequences.
+
+Part c. Part b gives the exact law of M n from the binomial law with parameters n and one half: no simulation is needed. Evaluate both one-sided limits at every jump.
+
+The answer, computed exactly with the script d04. The slide's table, read row by row. For n equal to 100, D n is 0.079589 and root n times D n is 0.7959. For n equal to 400, D n is 0.039869 and root n times D n is 0.7974. For n equal to 1600, D n is 0.019944 and root n times D n is 0.7978. The least-squares slope of log D n on log n, for n from 2 to the 4 up to 2 to the 14, is minus 0.4984.
+
+Two remarks. First, root n times D n converges to the square root of 2 over pi, which is 0.797885. The supremum sits at x equal to zero, where the probability that M n equals zero, which is the probability that S n is zero or minus one, behaves like the square root of 2 over pi n, by the local central limit theorem, while the limit law has no atom. This is a lattice effect. Second, a check at n equal to 1024: the probability that M n equals zero is 0.02493, equal to the square root of 2 over pi n to 5 decimals.
+
+The picture plots log base 2 of D n against log base 2 of n, for n from 2 to the 4 to 2 to the 14. The points fall on a dashed line of slope minus one half: D n is about the square root of 2 over pi n.
+
+Checklist for part eight. You should be able to show that every product-measurable set depends on countably many coordinates, and conclude that C is not measurable. You should be able to compute the even Gaussian moments and the Hölder exponents they give. You should be able to derive the Kalman recursion by projection and innovations, and compute P 2 for the slide's parameters. You should be able to derive the bridge covariance, its independence from B 1, and its time reversal. You should be able to prove the moment criterion for tightness. And you should be able to compute the exact law of the maximum of the simple random walk by reflection, and explain the rate square root of 2 over pi n.
+
+Part nine: computation. No code is read aloud; each routine is described as its inputs, its steps, and the trap that breaks it.
+
+Nine point one, routine one: Lévy-Ciesielski by midpoint refinement.
+
+The routine takes the number of levels, the number of paths and a seeded random generator, and returns Brownian motion on the grid of mesh 2 to the minus the number of levels. Start with two nodes per path, at times zero and one: the value at zero is zero, and the value at one is a standard normal, which is N zero, level zero. Then, for each level n from zero up to the number of levels minus one: take the half-spacing, dt equal to 2 to the minus n plus 1; compute every midpoint as the average of its two neighbours plus the square root of dt over 2 times a fresh standard normal; and interleave, keeping the old nodes in the even positions and inserting the midpoints in the odd ones.
+
+Two remarks from the slide. First, the midpoint standard deviation, the square root of dt over 2, equals 2 to the minus n over 2 minus 1, the tent height at level n. So the code is the Schauder series truncated at level "number of levels minus one", evaluated at its nodes. Second, verify it by comparing the empirical covariance on the grid with s minimum t. Values at level N restricted to a coarser grid are exact in law, so any N at least 6 tests the 64-point grid.
+
+The trap: using the unconditional variance, dt instead of dt over 2, at the midpoints. The covariance test then fails.
+
+Nine point two, routine two: level gaps, and the exact Donsker distance.
+
+The first half samples the sup-norm gap between levels n minus 1 and n, G n, equal to 2 to the minus n over 2 minus 1 times the maximum over k of the absolute value of 2 to the n standard normals. For each n from 4 to 16 it averages 2000 such draws. No paths are needed, because the supremum over a level is a maximum over disjoint tents.
+
+The second half computes D n exactly. Take the binomial probabilities for k from zero to n with parameter one half, and the endpoint S n equal to 2 k minus n. For each integer m from zero to n plus 1, the probability that M n is at least m is one for m equal to zero, and otherwise the probability that S n is at least m plus the probability that S n exceeds m. From that, build the distribution function of M n at m and its left limit at m, compare both with 2 Phi of m over root n minus 1, and take the largest absolute difference. Checking both one-sided limits at every jump of the step distribution function is what makes the supremum exact.
+
+The trap: comparing only the right-continuous values, which misses the supremum at a jump.
+
+Nine point three, routine three: checking the Kolmogorov-Čentsov mechanism on one path.
+
+Build one path at level 16, 65537 nodes, and fix gamma equal to 0.4. First loop: for each level n from 1 to 16, subsample the path at spacing 2 to the minus n, take the largest absolute adjacent increment, and divide by 2 to the minus gamma n. The largest ratio is K gamma of omega from the proof, truncated at level 16. Second loop: for h equal to 2 to the minus 4, 2 to the minus 8 and 2 to the minus 12, compute the modulus of continuity at h, the largest absolute difference over lags up to h, and compare it with Lévy's modulus, the square root of 2 h log of one over h, which is class 05.
+
+The trap: reading a Hölder exponent off one scale. Results and their limited meaning come next.
+
+Part ten: numerical verification.
+
+Ten point one, theorem to test. The slide's table has six rows.
+
+Row one. Theorem: the Lévy-Ciesielski series has covariance s minimum t. Estimator: the sample covariance on a 64 by 64 grid. Test: the largest absolute deviation from s minimum t below 10 to the minus 2. That is lab task a.
+
+Row two. Theorem: uniform convergence, with the level gap of the order of root n times 2 to the minus n over 2. Estimator: the Monte Carlo mean of G n. Test: the slope of the log of the mean of G n over root n, against the log of 2 to the n, equal to minus 0.5 plus or minus 0.1.
+
+Row three. Theorem: Donsker for the maximum. Estimator: the exact D n, from the binomial law. Test: slope minus 0.5 plus or minus 0.1 in log n.
+
+Row four. Theorem: Donsker, simulated. Estimator: the empirical distribution function of M 1024 over 32. Test: within the Dvoretzky-Kiefer-Wolfowitz band, abbreviated D K W.
+
+Row five. Theorem: the bridge covariance, and time reversal. Estimator: the sample covariance. Test: within 3 standard errors.
+
+Row six. Theorem: the Kolmogorov-Čentsov Hölder exponent. Estimator: K gamma of omega on one path. Test: exhibit only; see the threats.
+
+Seeds: the script d04 uses the default generator with seed 4; the figures come from the script coords, with seed 40. The rule file's code example uses seed 11.
+
+Ten point two, the results.
+
+Covariance, lab task a. 10 to the 6 paths, in ten batches of 10 to the 5, at level 6, on 64 grid points. The largest absolute deviation of the estimated covariance of W s and W t from s minimum t, over the 64 by 64 grid, is 0.0013. The estimated variance of W 1 is 1.001. The standard error at s equal to t equal to 1 is the square root of 2 over 10 to the 6, which is 0.0014. Pass, since 0.0013 is below 10 to the minus 2.
+
+Series rate, lab task b. 2000 draws of each level maximum; the lab asks for 10 to the 4. The slide's table, read by level. At n equal to 4, the estimated mean of G n is 0.25823, against the heuristic, the square root of 2 n log 2 times 2 to the minus n over 2 minus 1, of 0.29435. At n equal to 8: 0.09505 against 0.10407. At n equal to 12: 0.02965 against 0.03186. At n equal to 16: 0.00867 against 0.00920. The fitted slope of the log of the estimated mean of G n over root n, against the log of 2 to the n, for n from 4 to 16, is minus 0.492. Pass. The heuristic square root of 2 n log 2 overstates the expected maximum at small n; that is the log log correction.
+
+Donsker, lab task c. The exact slope is minus 0.4984. Pass. Simulated, 10 to the 5 walks with n equal to 1024: the supremum of the absolute difference between the empirical and the exact distribution functions is 0.0022, against the D K W 99 per cent band, the square root of log 200 over 2 times 10 to the 5, which is 0.0051. The mean of M n over root n is 0.7802 empirically, 0.7825 exactly, and its limit is the square root of 2 over pi, 0.7979.
+
+Ten point three, what one path can say about Hölder exponents.
+
+One path, level 16, gamma equal to 0.4, from the script d04. The slide's table, by level. At level 4: the largest absolute increment is 0.4629, 2 to the minus 0.4 n is 0.3299, and Lévy's value, the square root of 2 times 2 to the minus n times log 2 to the n, is 0.5887. At level 8: 0.1833, 0.1088, 0.2081. At level 12: 0.0631, 0.0359, 0.0637. At level 16: 0.0163, 0.0118, 0.0184.
+
+Two remarks. First, no level n up to 16 satisfies "largest increment at most 2 to the minus 0.4 n"; the truncated K 0.4 of omega is 2.02. The theorem is not violated: n zero of omega lies beyond the grid. The typical size, the square root of 2 n log 2 times 2 to the minus n over 2, drops below 2 to the minus 0.4 n only from n equal to 26. Second, the modulus against the square root of 2 h log of one over h, at h equal to 2 to the minus 4, 2 to the minus 8 and 2 to the minus 12: 0.6178 against 0.5887, 0.2319 against 0.2081, and 0.0713 against 0.0637. The ratios are 1.05 to 1.12, approaching one slowly; that is class 05.
+
+The key idea: Hölder exponents are asymptotic. Estimate them from the slope of the modulus over many scales, never from one scale.
+
+Ten point four, threats. Five of them.
+
+First, finite-dimensional tests cannot see paths. A covariance check passes for any modification, including discontinuous ones, as in motivation 1. Path statements need path functionals, such as the maximum or the modulus, at several resolutions.
+
+Second, Monte Carlo error. Report standard errors. The covariance error 0.0013 is one standard error; a "pass" with a threshold far above the standard error, here 10 to the minus 2, tests little. Tighten until the test can fail.
+
+Third, lattice effects. For the plus-or-minus-one walk the Donsker error is dominated by the atom at zero. Continuous xi remove it, though the rate is still of order n to the minus one half in general: measure it, do not assume it.
+
+Fourth, asymptotic constants. The expected maximum of the absolute values of m standard normals, against the square root of 2 log m, and n zero of omega in Borel-Cantelli, are far from their limits at simulable sizes. Fit slopes over ranges; plot, do not threshold.
+
+Fifth, exact beats simulated. Where a reflection or binomial formula exists, as for Donsker and the maximum, compute the exact law and use simulation only as a cross-check of the code.
+
+Checklist for parts nine and ten. You should be able to describe the midpoint-refinement routine and say why its midpoint standard deviation equals the tent height. You should be able to compute D n exactly from the binomial law. You should be able to state each test with its target, and explain why one path cannot reveal a Hölder exponent.
+
+Part eleven: pitfalls.
+
+Pitfall 1: believing Kolmogorov extension gives continuous paths. It gives a measure on R to the power zero to infinity with the right finite-dimensional laws, and nothing more. C of zero to infinity is not measurable and has inner measure zero; that is worked example 1. "The probability that B is continuous equals one" only makes sense after replacing B by a continuous modification and pushing the law to C of zero to infinity. The same issue holds for the supremum of X t over t up to 1: on R to the power zero to infinity it is not a random variable. On a separable or continuous modification it is the supremum over the rationals in zero to one. The slide's warning: never write the supremum over t in zero to one of X t for a process you have only through its finite-dimensional laws.
+
+Pitfall 2: Gaussian marginals, and "uncorrelated" taken to mean independent. X and epsilon X, from Le Gall's remark after theorem 1.9, are both N of zero comma one and uncorrelated, but their absolute values coincide. Theorem 1.9 needs the variables in a common Gaussian space. A Gaussian vector embedded in a non-Gaussian process gives no such guarantee: the conditional expectation of X given Y need not be linear. Example: Y equal to X plus eta, with eta Laplace, not Gaussian. Then the conditional expectation of X given Y is a nonlinear function of Y; the best linear predictor still exists but is not the conditional expectation. The slide's warning: "each B t is normal" does not make a Gaussian process. Check linear combinations, or build everything as linear images of one Gaussian family.
+
+Pitfall 3: Kolmogorov-Čentsov with beta equal to zero. Three points. First, the Poisson process with rate lambda: the expectation of the absolute value of N t minus N s is lambda times the absolute value of t minus s, so alpha is 1 and beta is zero. Higher moments do not help: the expectation of the absolute value of N t minus N s to the alpha is at least the probability that N t differs from N s, which is about lambda times the absolute value of t minus s, for every alpha. Its paths jump: with lambda equal to 1, the probability of a jump in zero to one is 1 minus e to the minus 1, which is 0.6321. Second, Brownian motion with alpha equal to 2: the expectation of B t minus B s, squared, is the absolute value of t minus s, so beta is zero again. Continuity of Brownian motion comes from the higher moments, that is, from Gaussian tails. Third, the exponent beta, positive, beats the 2 to the n terms of the union bound; in dimension d, for random fields, one needs d plus beta; that is Karatzas and Shreve problem 2.2.9, in-class exercise 2. The slide's warning: a second-moment bound, the expectation of X t minus X s squared at most C times the absolute value of t minus s, proves nothing about continuity.
+
+Pitfall 4: finite-dimensional convergence is not weak convergence on C. Karatzas and Shreve exercise 2.4.14: a moving tent converges to zero in every finite-dimensional law, but its maximum is always one half. The maximum, hitting times and occupation times are functionals of the whole path; only weak convergence on C of zero to one, which is finite-dimensional convergence plus tightness, lets them pass to the limit. A continuous mapping theorem needs continuity of F at Wiener-almost every path. The first time omega reaches a is discontinuous at paths that touch a without crossing, a Wiener-null set; that is class 05. The slide's warning: "the walk converges to Brownian motion" is a statement about laws on C, and needs tightness. Step-function walks, which are càdlàg, need the Skorokhod space D instead.
+
+Pitfall 5: the bridge variance, and the white-noise "measure". Three points. First, the bridge: given B s equal to x and B u equal to z, the variance of B t is t minus s times u minus t, over u minus s. At the midpoint that is u minus s over 4; not t minus s, and not u minus s over 2. A refinement with the wrong variance passes no covariance test. Second, white noise: G of A is defined up to null sets for each A; there is no version with A mapped to G of A at omega a signed measure. Otherwise Brownian motion would have finite variation, contradicting class 05. The integral of f d B is an L two object. Third, indexing: Karatzas and Shreve and Le Gall index the Haar functions differently, odd k and shifted levels against k from zero to 2 to the n minus 1, with tent heights 2 to the minus n plus 1 over 2 against 2 to the minus n over 2 minus 1. Mixing conventions in code breaks the covariance.
+
+Part twelve: in-class exercises. Each is read as a question. At the pause cue, stop the audio and work it out.
+
+In-class exercise 1: time reversal. Source: Le Gall, exercise 2.31, printed page 39, PDF page 52. The book gives no answer.
+
+The question. Set B prime t equal to B 1 minus B at 1 minus t, for every t in zero to one. Show that the processes B t and B prime t, for t in zero to one, have the same law, as a probability measure on the space of continuous functions from zero to one into R, as in the definition of Wiener measure.
+
+Pause here and work it out.
+
+The answer. B prime is a linear image of B: centred Gaussian, continuous, with B prime zero equal to zero. The expectation of B prime s times B prime t equals 1, minus 1 minus t, minus 1 minus s, plus 1 minus s minimum 1 minus t. That is s plus t minus 1 plus 1 minus s maximum t, which is s minimum t. Same finite-dimensional laws and continuous paths, so the same law on C of zero to one, because cylinders generate its Borel sigma-field. Computed: the estimated covariance of B prime at 0.25 and B prime at 0.75 is 0.2507, exact 0.25, on 2 times 10 to the 5 paths.
+
+In-class exercise 2: Kolmogorov-Čentsov for random fields. Source: Karatzas and Shreve, problem 2.2.9, printed page 55, PDF page 78. The solution is in Karatzas and Shreve section 2.10.
+
+The question. A random field is a collection of random variables X t, with t in a partially ordered set. Suppose X t, for t in zero to T to the power d, with d at least 2, is a random field satisfying the expectation of the absolute value of X t minus X s to the alpha at most C times the norm of t minus s to the d plus beta, for some positive constants alpha, beta and C; that is the book's equation 2.13. Show that the conclusion of theorem 2.8 holds, with its equation 2.8 replaced by equation 2.14: with probability one, the supremum, over s and t in zero to T to the d with the norm of t minus s strictly between zero and a random h of omega, of the absolute value of X tilde t minus X tilde s over the norm of t minus s to the gamma, is at most a constant delta. And: where in the proof does d enter?
+
+Pause here and work it out.
+
+The answer. The level-n lattice, the points k times 2 to the minus n in each coordinate, has at most d times 2 to the d times n plus 1 neighbour pairs. Chebyshev gives the probability that the largest neighbour increment is at least 2 to the minus gamma n at most d times C times 2 to the d times 2 to the minus n times beta minus alpha gamma, which is summable. Chaining joins u j minus 1 to u j by at most d neighbour steps, so the Hölder constant picks up a factor d. The exponent d plus beta is exactly what beats the 2 to the n d pairs. For the Brownian sheet, every gamma less than one half works.
+
+In-class exercise 3: L two derivatives. Source: Le Gall, exercise 1.15, part 4, printed pages 14 to 15, PDF pages 28 to 29. The book gives no answer.
+
+The question, with the standing assumptions. Let X t, for t in zero to one, be a centred Gaussian process with covariance function K, and assume K is twice continuously differentiable. Show that, for every t in zero to one, the limit X dot t, of X s minus X t over s minus t as s tends to t, exists in L two of omega. Verify that X dot is a centred Gaussian process and compute its covariance function. Then: why does Brownian motion have no L two derivative?
+
+Pause here and work it out.
+
+The answer. With D s equal to X s minus X t over s minus t: the expectation of D s D u equals one over s minus t times u minus t, times the double integral, from t to s and from t to u, of the mixed second partial derivative of K. That converges to the mixed partial of K at t comma t. So the expectation of D s minus D u, squared, tends to zero: D s is Cauchy in L two. The limit lies in the Gaussian space of X, by proposition 1.1: it is centred Gaussian, and the expectation of X dot s times X dot t is the mixed second partial of K at s comma t. For Brownian motion, K equal to s minimum t is not twice continuously differentiable, and the expectation of D s squared is one over the absolute value of s minus t, which tends to infinity.
+
+In-class exercise 4: the level-n term and the choice of threshold.
+
+The question. In the Lévy-Ciesielski proof we used the threshold "the maximum over k of the absolute value of N n k at most 2 root n". Part a: for which constants c does "the maximum at most c root n" eventually hold almost surely, by the same argument? Part b: would the cruder threshold 2 to the n over 4, from Le Gall's hint, still give uniform convergence? Part c: what goes wrong with the threshold 1?
+
+Pause here and work it out.
+
+The answer. Part a: the probability that the maximum exceeds c root n is at most 2 to the n times e to the minus c squared n over 2, which is summable if and only if c squared over 2 exceeds log 2, that is, c greater than the square root of 2 log 2, about 1.18. Part b: yes. The probability that the maximum exceeds 2 to the n over 4 is at most 2 to the n times e to the minus 2 to the n over 2, over 2, which is summable; and the level-n block is at most 2 to the minus n over 2 minus 1 times 2 to the n over 4, which is at most 2 to the minus n over 4, summable. Part c: the probability that the maximum exceeds 1 is 1 minus, 1 minus 0.31731, to the power 2 to the n, which tends to one. The event fails at almost every level, and Borel-Cantelli gives nothing.
+
+In-class exercise 5: a continuous functional under Donsker.
+
+The question. Let X n be the interpolated plus-or-minus-one walk. Find the limit in law of A n, equal to one over n to the 3 over 2 times the sum of S k for k from 1 to n, and justify each step.
+
+Pause here and work it out.
+
+The answer. F of omega, the integral from zero to 1 of omega of t d t, is 1-Lipschitz for the sup norm. F of X n equals one over n to the 3 over 2 times the quantity: the sum of S k for k from 1 to n, minus S n over 2. That is the trapezoid rule on a piecewise linear function. So the absolute value of A n minus F of X n is at most one over 2 root n, which tends to zero. By Donsker and continuous mapping, plus Slutsky, A n converges in law to the integral from zero to 1 of B t d t. That is a Gaussian variable, by Le Gall exercise 1.15, part 3, with variance the double integral over the unit square of s minimum t, which is one third.
+
+Part thirteen: wrap-up.
+
+Thirteen point one, lab 04, in the folder Labs, lab-04-brownian-constructions: a Python notebook with five tasks.
+
+Task a, covariance: N equal to 10, 10 to the 6 paths, a 64 by 64 grid, with the largest absolute deviation of the estimated covariance from s minimum t below 10 to the minus 2; report the standard error at s equal to t equal to 1.
+
+Task b, series rate: the mean of G n for n from 4 to 16, with the slope of the log of the mean of G n over root n, against the log of 2 to the n, in minus 0.5 plus or minus 0.1. Explain how the finiteness of the sum of root n times 2 to the minus n over 2, together with Borel-Cantelli, gives uniform convergence.
+
+Task H, the Hölder check: the modulus of one path at N equal to 16 against the square root of 2 h log of one over h.
+
+Task c, Donsker exactly: D n for n from 2 to the 4 to 2 to the 16, slope minus 0.5 plus or minus 0.1.
+
+Task d, simulation cross-check: n equal to 1024, 10 to the 5 walks, a Kolmogorov-Smirnov p-value above 0.01 against the exact law.
+
+The class's own run of the same checks is on the slides "Numerical verification: results".
+
+Thirteen point two, readings. Primary: Le Gall, chapter 1, sections 1.1 to 1.4, and sections 2.1 to 2.2, with exercises 1.15 to 1.18, 2.27 and 2.31; PDF pages 15 to 41. Karatzas and Shreve, second edition, sections 2.1 to 2.4, PDF pages 70 to 93. Supporting: Schilling and Partzsch, "Brownian Motion", chapters 2 to 4 and 20, on simulation; Steele, chapter 3 and section 5.4; Çinlar, section VIII.8; Arguin, chapter 2 and section 3.3; Resnick, section 9.6, on the selection theorem, tightness and Prohorov. Free: Mörters and Peres, "Brownian Motion", sections 1.1 to 1.2, not on disk.
+
+Thirteen point three, the self-check questions. Seven of them; they are repeated in the self-test at the end, with pause cues.
+
+One: prove that conditional expectation within a Gaussian space is linear; why does this fail for a Gaussian marginal vector embedded in a non-Gaussian process? Two: in Kolmogorov-Čentsov, where is epsilon positive used, and where is completeness of E used? Three: show that the sum over n and k of g n k of s times g n k of t, plus s t, equals s minimum t. Four: bound the level-n term of the Lévy-Ciesielski series and conclude uniform convergence. Five: prove that t B at one over t is a pre-Brownian motion; where must continuity at zero be proved separately? Six: state Prohorov's theorem and the Arzelà-Ascoli tightness criterion, and verify tightness for the interpolated random walk. Seven: use Donsker to identify the limit law of one over n times the number of k up to n with S k positive; the answer is in class 12.
+
+Thirteen point four, the summary, in seven points.
+
+One. Gaussian spaces: orthogonal if and only if independent; the conditional expectation of X given sigma of K is p K X, with a non-random conditional variance.
+
+Two. White noise G is an isometry from L two of mu into a Gaussian space; pre-Brownian motion is B t equal to G of the indicator of zero to t; there are four equivalent definitions.
+
+Three. Kolmogorov extension gives finite-dimensional laws, never continuity: C is not in the product sigma-field.
+
+Four. Kolmogorov-Čentsov: the expectation of d of X s comma X t to the q at most C times the absolute value of t minus s to the 1 plus epsilon gives a gamma-Hölder modification for gamma less than epsilon over q; for Brownian motion, every gamma less than one half.
+
+Five. Lévy-Ciesielski: B t equal to t N zero plus the sum of g n k of t times N n k converges uniformly almost surely, because Gaussian maxima grow like root n while the tents have height 2 to the minus n over 2 minus 1 and are disjoint.
+
+Six. On C of zero to infinity: tight if and only if relatively compact; tight if and only if conditions 4.6 and 4.7 hold; finite-dimensional convergence plus tightness gives weak convergence.
+
+Seven. Donsker: interpolated walks converge to Brownian motion; continuous functionals transfer; the rate for the maximum with plus-or-minus-one steps is the square root of 2 over pi n.
+
+Thirteen point five, the next class: class 05, Brownian path properties. The Markov property, Brownian filtrations, and Blumenthal's zero-one law; the strong Markov property and the reflection principle, under which the maximum of B t over t up to 1 has the law of the absolute value of B 1, used today; passage times and the zero set; quadratic variation, infinite variation and nowhere differentiability; and the law of the iterated logarithm with Lévy's modulus of continuity. Today's tools that reappear: the Gaussian recipe for invariances, dyadic approximation, now of stopping times, Borel-Cantelli along dyadic levels, and Wiener measure on C of zero to infinity.
+
+Checklist for parts eleven to thirteen. You should be able to state each pitfall and its correction. You should be able to answer the five in-class exercises without notes. And you should be able to run the lab's five checks and say what each one can and cannot detect.
+
+Support part one: pitfalls, as error and correction.
+
+One. The error is to believe that Kolmogorov's extension theorem produces continuous paths. The correction: it produces a measure on the product sigma-field of R to the power zero to infinity, where C of zero to infinity is not even measurable; continuity comes from a continuous modification, by Kolmogorov-Čentsov or by a uniformly convergent series.
+
+Two. The error is to write the supremum of X t over t in zero to one for a process known only through its finite-dimensional laws. The correction: that supremum is not a random variable on the product space; on a continuous modification it is the supremum over the rationals.
+
+Three. The error is to treat normal marginals that are uncorrelated as independent. The correction: theorem 1.9 needs a common Gaussian space; X and epsilon X are uncorrelated, standard normal, and dependent.
+
+Four. The error is to assume that conditional expectation is linear whenever the variables involved are normal. The correction: linearity and non-random conditional variance hold inside a Gaussian space; with Laplace noise the conditional expectation is nonlinear, and the best linear predictor is a different object.
+
+Five. The error is to apply Kolmogorov-Čentsov with beta equal to zero, for instance with the second moment of Brownian increments, or with the Poisson process. The correction: the exponent must be 1 plus a positive beta; the Poisson process satisfies the bound with beta zero and jumps, and Brownian continuity comes from higher moments.
+
+Six. The error is to read a Hölder exponent off one scale of one simulated path. The correction: exponents are asymptotic; n zero of omega can lie far beyond any simulable level, so fit the slope of the modulus over many scales.
+
+Seven. The error is to take finite-dimensional convergence for weak convergence on C. The correction: add tightness; the moving tent converges in every finite-dimensional law while its maximum stays at one half.
+
+Eight. The error is to apply the continuous mapping theorem to a functional that is discontinuous on a set of positive Wiener measure. The correction: the functional must be continuous at Wiener-almost every path; the hitting time and the occupation time qualify, because their discontinuity sets are Wiener-null.
+
+Nine. The error is to refine a Brownian path at midpoints with the unconditional variance. The correction: given the two endpoints, the midpoint variance is the length of the interval over 4; in general, t minus s times u minus t over u minus s.
+
+Ten. The error is to treat the white noise as a random signed measure, path by path. The correction: G of A is defined up to a null set for each A, and the Wiener integral is an L two limit; a measure-valued version would give Brownian motion finite variation.
+
+Eleven. The error is to mix the Le Gall and the Karatzas and Shreve indexing of the Haar functions. The correction: Le Gall's tents at level n have height 2 to the minus n over 2 minus 1; Karatzas and Shreve's, with shifted levels, have height 2 to the minus n plus 1 over 2; pick one convention and keep it.
+
+Twelve. The error is to trust a pass whose threshold is far above the standard error. The correction: the covariance deviation 0.0013 is one standard error, so the 10 to the minus 2 threshold tests little; tighten the test until it can fail.
+
+Support part two: the spoken formula sheet. Pause after the formula number, say the formula yourself, then hear it.
+
+Formula 1, the Brownian finite-dimensional density. The density of B at t one up to B at t n is the product over i of p sub t i minus t i minus one of x i minus x i minus one, with x zero equal to zero, and p t of x equal to e to the minus x squared over 2 t, over the square root of 2 pi t.
+
+Formula 2, the Gaussian vector's characteristic function. The expectation of e to the i times the inner product of u and X equals e to the i times the inner product of u and m, minus one half the inner product of u with K u.
+
+Formula 3, positive type. The double sum of c i c j times Gamma of t i comma t j equals the expectation of the square of the sum of c i X at t i, which is at least zero.
+
+Formula 4, conditioning in a Gaussian space. The conditional expectation of X given sigma of K equals p K X; the conditional law is N of p K X comma the expectation of X minus p K X squared.
+
+Formula 5, the white noise isometry. The expectation of G of f times G of g is the integral of f g d mu; G of A is N of zero comma mu of A.
+
+Formula 6, white noise from a basis. G of f equals the sum over i of the inner product of f with f i, times xi i.
+
+Formula 7, pre-Brownian motion. B t equals G of the indicator of zero to t, and the expectation of B s B t equals s minimum t.
+
+Formula 8, the Kolmogorov-Čentsov hypothesis. The expectation of d of X s comma X t to the q is at most C times the absolute value of t minus s to the 1 plus epsilon; conclusion: gamma-Hölder for every gamma less than epsilon over q.
+
+Formula 9, one dyadic level. The probability that some level-n adjacent increment is at least 2 to the minus gamma n is at most C times 2 to the minus n times epsilon minus q gamma.
+
+Formula 10, the chaining lemma. d of f of s comma f of t is at most 2 K over 1 minus 2 to the minus gamma, times the absolute value of t minus s to the gamma.
+
+Formula 11, Brownian moments. The expectation of the absolute value of B t minus B s to the q equals C q times the absolute value of t minus s to the q over 2; for even powers 2 n, C n is the double factorial of 2 n minus 1, so 1, 3, 15.
+
+Formula 12, the Brownian Hölder range. Gamma less than one half minus one over q, for every q greater than 2; hence every gamma less than one half.
+
+Formula 13, the Wiener measure metric. rho of w comma w prime is the sum over n of 2 to the minus n times the minimum of one and the maximum over t up to n of the absolute value of w of t minus w prime of t.
+
+Formula 14, the Haar function. h n k equals 2 to the n over 2 times the indicator of the left half of I n k minus the indicator of its right half; the Schauder tent g n k has height 2 to the minus n over 2 minus 1.
+
+Formula 15, the Lévy-Ciesielski series. B t equals t N zero plus the double sum over n and k of g n k of t times N n k.
+
+Formula 16, the Parseval identity for tents. s t plus the sum over n and k of g n k of s times g n k of t equals s minimum t.
+
+Formula 17, the Gaussian tail. For a at least one, the probability that the absolute value of N is at least a is at most the square root of 2 over pi times e to the minus a squared over 2 over a, which is at most e to the minus a squared over 2.
+
+Formula 18, the level maximum. The probability that the largest of 2 to the n absolute standard normals exceeds 2 root n is at most 2 e to the minus 2, to the n.
+
+Formula 19, the level-n block. Its sup norm is 2 to the minus n over 2 minus 1 times the maximum over k of the absolute value of N n k, at most root n times 2 to the minus n over 2 eventually.
+
+Formula 20, the bridge law. Given B s and B u, B t is normal with mean u minus t times B s plus t minus s times B u, over u minus s, and variance t minus s times u minus t, over u minus s; at the midpoint, mean x plus z over 2 and variance t minus s over 4.
+
+Formula 21, the modulus of continuity. m T of omega comma delta is the maximum of the absolute value of omega of s minus omega of t over s and t in zero to T at distance at most delta.
+
+Formula 22, the tightness criterion. Condition 4.6: the supremum over n of P n of the absolute value of omega of zero exceeding lambda tends to zero as lambda grows. Condition 4.7: for every T and epsilon, the supremum over n of P n of m T of omega comma delta exceeding epsilon tends to zero as delta shrinks.
+
+Formula 23, the interpolated walk. X n t equals one over sigma root n times Y at n t, where Y t is S at the integer part of t plus t minus its integer part times xi at the integer part of t plus one.
+
+Formula 24, the window bound in Donsker. m T of X n comma delta is at most one over sigma root n times the maximum over j up to the integer part of n delta plus one and k up to the integer part of n T plus one of the absolute value of S j plus k minus S k.
+
+Formula 25, the walk's reflection identity. For integers m at least one, the probability that M n is at least m equals the probability that S n is at least m plus the probability that S n exceeds m.
+
+Formula 26, the Donsker rate for the maximum. Root n times D n tends to the square root of 2 over pi, 0.797885.
+
+Formula 27, the Brownian bridge covariance. The covariance of b s and b t is s minimum t minus s t; b is independent of B 1.
+
+Formula 28, the Kalman recursion. P 1 equals sigma squared, and P n plus 1 equals sigma squared plus a n squared times delta squared P n over c squared P n plus delta squared; the gain is c P n over c squared P n plus delta squared.
+
+Formula 29, the integral of Brownian motion. The integral from zero to 1 of B t d t is normal with variance one third.
+
+Support part three: implementation. Each routine is described, never read as code.
+
+Routine one, Lévy-Ciesielski by midpoint refinement. Inputs: number of levels, number of paths, seeded generator. Steps: set B at zero to zero and B at one to a standard normal; at each level, compute each new midpoint as the average of its neighbours plus the square root of half the new spacing times a fresh normal; interleave old and new nodes. Check: the sample covariance on the grid against s minimum t, with the standard error reported. The trap: the unconditional variance at the midpoints, or mixing Haar conventions.
+
+Routine two, the level gaps. Inputs: levels n from 4 to 16, a number of draws per level. Steps: for each level, draw 2 to the n standard normals, take the largest absolute value, multiply by 2 to the minus n over 2 minus 1, and average; fit the slope of the log of the average over root n against the log of 2 to the n. The trap: comparing with the heuristic square root of 2 n log 2 at small n, where it overstates.
+
+Routine three, the exact Donsker distance. Inputs: n. Steps: binomial probabilities for the number of up-steps; the endpoint S n; the probability that M n is at least m for each m by the reflection identity; the distribution function and its left limit at each m; the largest gap to 2 Phi of m over root n minus 1, over both one-sided values. The trap: checking only one side of each jump.
+
+Routine four, the simulated cross-check. Inputs: n equal to 1024, 10 to the 5 walks. Steps: simulate walks, record each maximum, compare the empirical distribution with the exact one from routine three, by the D K W band or a Kolmogorov-Smirnov p-value. The trap: using the Brownian limit instead of the exact law as the reference, which mixes simulation error with the lattice bias.
+
+Routine five, the Kolmogorov-Čentsov exhibit. Inputs: one path at level 16, gamma equal to 0.4. Steps: for each level, the largest adjacent increment divided by 2 to the minus gamma n; the modulus at a few scales against the square root of 2 h log of one over h. The trap: concluding anything about the exponent from one scale.
+
+Support part four: the reading route and the exercises. Addresses only.
+
+Read first Le Gall, chapter 1, sections 1.1 to 1.4, and chapter 2, sections 2.1 and 2.2, PDF pages 15 to 41. Key anchors: theorem 1.9 on printed page 8; proposition 2.3 on printed page 20; theorem 2.9, Kolmogorov's lemma, on printed page 24.
+
+Then Karatzas and Shreve, sections 2.1 to 2.4, PDF pages 70 to 93. Key anchors: theorem 2.2.2 on printed page 50; theorem 2.2.8 on printed page 53; lemma 2.3.1 and theorem 2.3.2 on printed pages 57 to 58; Prohorov, theorem 2.4.7, and Arzelà-Ascoli, theorem 2.4.9, on printed page 62; the tightness criterion, theorem 2.4.10, on printed page 63; theorem 2.4.15 on printed page 65; theorem 2.4.17 on printed page 67; lemmas 2.4.18 and 2.4.19 on printed pages 68 to 69; Donsker, theorem 2.4.20, on printed page 70.
+
+Exercises used in class. Karatzas and Shreve exercise 2.2.7, printed page 53, PDF page 76. Karatzas and Shreve problem 2.2.9, printed page 55, PDF page 78, solved in section 2.10. Karatzas and Shreve problem 2.2.10, printed page 55, PDF page 78. Karatzas and Shreve problem 2.4.11, printed page 64, PDF page 87, solved in section 2.10. Karatzas and Shreve exercise 2.4.14, printed page 65. Le Gall exercise 1.15, printed pages 14 to 15, PDF pages 28 to 29. Le Gall exercise 1.16, printed page 15, PDF page 29. Le Gall exercise 1.18, the Haar construction. Le Gall exercise 2.27, printed pages 38 to 39, PDF pages 51 to 52. Le Gall exercise 2.31, printed page 39, PDF page 52. And list L04 of the course, whose question 8 is worked example 6.
+
+Supporting reading: Schilling and Partzsch, chapters 2 to 4 and 20; Steele, chapter 3 and section 5.4; Çinlar, section VIII.8; Arguin, chapter 2 and section 3.3; Resnick, section 9.6.
+
+Support part five: self-test. Each question is followed by a pause cue. Answer aloud before you listen on.
+
+Question one. Why is the event "the path is continuous" not measurable for the product sigma-field?
+
+Pause.
+
+Answer: every product-measurable set depends on countably many coordinates; changing a continuous path at one extra time keeps it in the set but makes it discontinuous, so the only measurable subset of C is empty.
+
+Question two. In a Gaussian space, what is the conditional expectation of X given a closed subspace K, and what is the conditional law?
+
+Pause.
+
+Answer: the orthogonal projection p K X; the conditional law is normal with mean p K X and the non-random variance the expectation of X minus p K X squared.
+
+Question three. Give two standard normal variables that are uncorrelated but not independent.
+
+Pause.
+
+Answer: X and epsilon X, with epsilon an independent fair sign; their absolute values coincide, and their sum is zero with probability one half.
+
+Question four. In Kolmogorov-Čentsov, where is the positive epsilon used, and where is completeness of E used?
+
+Pause.
+
+Answer: epsilon minus q gamma positive makes the level bounds summable, so Borel-Cantelli applies after the union over 2 to the n increments; completeness lets the uniformly continuous path on the dyadics extend to the whole interval.
+
+Question five. What Hölder exponents does Kolmogorov-Čentsov give Brownian motion from the 2 n-th moment, and what happens at n equal to one?
+
+Pause.
+
+Answer: every gamma less than n minus 1 over 2 n, increasing to one half; at n equal to one, beta is zero and the theorem gives nothing.
+
+Question six. Show that s t plus the sum of g n k of s times g n k of t equals s minimum t.
+
+Pause.
+
+Answer: the left side is the Parseval expansion, in the Haar basis, of the inner product of the indicators of zero to s and zero to t, whose coefficients are t, against h zero, and g n k of t, against h n k; that inner product is s minimum t.
+
+Question seven. Bound the level-n block of the Lévy-Ciesielski series and conclude.
+
+Pause.
+
+Answer: by disjoint supports its sup norm is 2 to the minus n over 2 minus 1 times the largest of the absolute N n k; by the tail bound and Borel-Cantelli, that maximum is eventually at most 2 root n, so the block is eventually at most root n times 2 to the minus n over 2, which is summable; the partial sums are Cauchy in the sup norm.
+
+Question eight. Why is the midpoint variance in the refinement t minus s over 4?
+
+Pause.
+
+Answer: the new tent at level m has height 2 to the minus m over 2 minus 1, so the midpoint moves by that height times a standard normal, with variance 2 to the minus m over 4, the interval length over 4; this is the bridge variance.
+
+Question nine. Is t B at one over t a Brownian motion, and what has to be checked separately?
+
+Pause.
+
+Answer: it is a linear image of B with covariance s minimum t, hence a pre-Brownian motion; continuity for positive t is inherited, and continuity at zero must be proved separately, which is class 05.
+
+Question ten. State the tightness criterion on C of zero to infinity.
+
+Pause.
+
+Answer: the starting values are tight, condition 4.6, and for every T and epsilon the probability that the modulus m T at delta exceeds epsilon tends to zero as delta shrinks, uniformly in n, condition 4.7.
+
+Question eleven. Why does the per-block bound in Donsker's maximal inequality need to be small compared with delta?
+
+Pause.
+
+Answer: about T over delta blocks are combined by a union bound, so a per-block probability of order delta to the 3 over 2, from the central limit theorem's third moment, makes the total of order the square root of delta.
+
+Question twelve. What is the limit in law of one over n to the 3 over 2 times the sum of S k for a plus-or-minus-one walk?
+
+Pause.
+
+Answer: the integral from zero to 1 of B t d t, normal with mean zero and variance one third, by Donsker, the 1-Lipschitz integral functional, and Slutsky for the trapezoid correction.
+
+Question thirteen. Why does the Kolmogorov distance between the law of M n over root n and its limit behave like the square root of 2 over pi n for the plus-or-minus-one walk?
+
+Pause.
+
+Answer: the sup sits at zero, where M n equals zero with probability the probability that S n is zero or minus one, which is about the square root of 2 over pi n by the local central limit theorem, while the limit law has no atom.
+
+Question fourteen. Use Donsker to identify the limit law of one over n times the number of k up to n with S k positive.
+
+Pause.
+
+Answer: the occupation-time functional, continuous off a Wiener-null set, transfers the limit to the time Brownian motion spends positive on zero to one, which has the arcsine law; the derivation is in class 12.
+
+Support part six: glossary. One sentence per term.
+
+Gaussian vector: a random vector whose every linear combination of coordinates is normal.
+
+Gaussian space: a closed linear subspace of L two made of centred Gaussian variables.
+
+Gaussian process: a process whose finite linear combinations are all Gaussian.
+
+Positive type: a covariance function whose quadratic forms are all nonnegative.
+
+Gaussian white noise: a linear isometry from an L two space of functions into a Gaussian space.
+
+Wiener integral: the white noise applied to a deterministic square-integrable function.
+
+Pre-Brownian motion: a centred Gaussian process with covariance s minimum t, with no statement about paths.
+
+Brownian motion: a pre-Brownian motion all of whose paths are continuous.
+
+Modification: a process equal to the original at each fixed time almost surely.
+
+Indistinguishable: equal at all times outside one null set.
+
+Kolmogorov extension: the theorem building a measure on the space of all functions from consistent finite-dimensional laws.
+
+Kolmogorov-Čentsov theorem: a moment bound on increments with exponent above one gives a Hölder-continuous modification.
+
+Dyadic chaining: bounding a difference by a walk through dyadic points with one step per level.
+
+Wiener measure: the law of Brownian motion on the space of continuous paths.
+
+Haar function: a plus-minus step function on a dyadic interval, scaled to unit norm.
+
+Schauder function: the integral of a Haar function, a tent on a dyadic interval.
+
+Brownian bridge: Brownian motion on zero to one minus t times its endpoint, equivalently Brownian motion conditioned to return to zero.
+
+Weak convergence: convergence of integrals of every bounded continuous function.
+
+Tight family: probability measures that all put mass at least 1 minus epsilon on one compact set.
+
+Prohorov's theorem: on a Polish space, tightness is equivalent to relative compactness.
+
+Modulus of continuity: the largest change of a path over time gaps at most delta.
+
+Donsker's invariance principle: the rescaled interpolated random walk converges in law on C to Brownian motion.
+
+Continuous mapping theorem: weak convergence passes through functionals continuous at almost every limit path.
+
+Lattice effect: the error of a discrete walk caused by atoms that the continuous limit does not have.
+
+Support part seven: the whole topic in five lines.
+
+One: a process is more than its finite-dimensional laws; Kolmogorov extension gives the laws on the space of all functions, where continuity is not even an event.
+
+Two: inside a Gaussian space, orthogonality is independence and conditioning is projection with non-random variance; white noise in any orthonormal basis gives pre-Brownian motion.
+
+Three: Kolmogorov-Čentsov turns the expectation of the q-th power of increments, bounded by the time gap to the 1 plus epsilon, into a Hölder modification for every gamma less than epsilon over q, by Chebyshev, Borel-Cantelli and dyadic chaining; Brownian motion gets every gamma below one half.
+
+Four: the Lévy-Ciesielski series in Schauder tents converges uniformly because Gaussian maxima grow like root n while disjoint tents shrink like 2 to the minus n over 2, and its truncation is exact midpoint refinement with the bridge variance.
+
+Five: on C, tightness plus finite-dimensional convergence gives weak convergence; Donsker's interpolated walk converges to Brownian motion, continuous functionals transfer, and for the plus-or-minus-one walk the maximum converges at the rate the square root of 2 over pi n.

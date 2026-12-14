@@ -1,0 +1,853 @@
+% L16 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L16-arbitrage-ftap.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L16-arbitrage-ftap-gabarito "\def\buildkey{}\input{lista-L16-arbitrage-ftap.tex}"   (twice)
+% Numbers: python check/L16-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L16}
+\newcommand{\listatema}{L16 --- Arbitrage and the Fundamental Theorem of Asset Pricing}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 16 (\texttt{rules/16\_arbitrage-ftap.md}, deck \texttt{Aula/class-16}). Ten questions.
+Seven are book exercises (Klebaner 3rd ed., Øksendal 6th ed., Chin--Ólafsson--Nel, Karatzas--Shreve 2nd ed.), reproduced verbatim and opened
+by a source line; whatever a statement refers to (an example, a definition, a numbered equation, an earlier exercise) follows it in a
+\emph{Referenced material} block, and Questions 3, 5, 6 and 7 share the Øksendal block printed before Question 3. Three are original exercises
+(a finite-$\Omega$ FTAP with LP certificates, the doubling strategy $\vartheta_t=(T-t)^{-1/2}$, the inverse-Bessel(3) bubble), marked \emph{Origin}.
+The exercises the deck already works (Resnick Exercise 56, Øksendal 12.6--12.7, Steele 14.2) are not repeated. Difficulty: Questions 1, 3, 4
+basic; 2, 5, 6, 7, 8 medium; 9 and 10 hard. Every number in the solutions is reproduced by \texttt{Listas/check/L16-check.py}. Prices are
+discounted unless a statement says otherwise; ``BM'' is Brownian motion; filtrations satisfy the usual conditions. Write complete proofs, and
+for every strategy say which admissibility condition it satisfies.\par}
+
+% =============================================================================
+\bloco{1}{Finite $\Omega$: Harrison--Pliska, incompleteness, pasting}{Resnick \S10.16, Klebaner \S11.2 \,\textbullet\, Questions 1--2}
+
+% ---------------------------------------------------------------- Q1
+\questao{The trinomial model: martingale measures and prices of attainable and unattainable claims.}
+\fonte{F.\,C. Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed.\ (Imperial College Press, 2012), ch.~11,
+Exercises 11.3 and 11.5, printed p.~322 [PDF p.~337]; short answers in the book's ``Solutions to Selected Exercises'', printed pp.~423--424
+[PDF pp.~438--439].}
+
+\textbf{Exercise 11.3:} Verify that in the model given in Example 11.7 any attainable claim has the same price under any of the martingale
+measures. Give an example of an unattainable claim $X$ and show that $\mathrm E_Q(X)$ is different for different martingale measures $Q$.
+
+\textbf{Exercise 11.5:} (Pricing in incomplete markets)
+\begin{enumerate}[label=\arabic*.]
+\item Show that if $M(t)$, $0\le t\le T$, is a martingale under two different probability measures $Q$ and $P$, then for $s<t$
+$\mathrm E_Q(M(t)|\mathcal F_s)=\mathrm E_P(M(t)|\mathcal F_s)$ almost surely. If in addition $M(0)$ is non-random, then $\mathrm E_PM(t)=\mathrm E_QM(t)$.
+\item Show that the price of an attainable claim $X$, $C(t)=\beta(t)\mathrm E_Q(X/\beta(T)|\mathcal F_t)$ is the same for all martingale measures.
+\end{enumerate}
+
+\begin{refmaterial}
+Klebaner \S11.2 (printed pp.~295--299). ``A portfolio (trading strategy) is called self-financing if all the changes in the portfolio are due to
+gains realized on investment [\dots] A strategy is called admissible if it is self-financing and the corresponding value process is
+non-negative. A contingent claim is a non-negative random variable $X$ on $(\Omega,\mathcal F_T)$.'' \textbf{Definition 11.2:} \emph{A claim $X$ is
+called attainable if there exists an admissible strategy replicating the claim, that is, $V(t)$ satisfies (11.8), $V(t)\ge0$ and $V(T)=X$.}
+(Here $V(t)=a(t)S(t)+b(t)\beta(t)$ and (11.8) is the self-financing condition $V(t)=V(0)+\sum_{i=1}^t(a(i)\Delta S(i)+b(i)\Delta\beta(i))$.)
+\textbf{Theorem 11.4:} \emph{Suppose there is a probability measure $Q$ such that the discounted stock process $Z(t)=S(t)/\beta(t)$ is a
+$Q$-martingale. Then for any admissible trading strategy the discounted value process $V(t)/\beta(t)$ is also a $Q$-martingale.} ``Such $Q$ is called
+an equivalent martingale measure (EMM) or a risk-neutral probability measure.'' \textbf{Definition 11.8:} \emph{Market models in which any claim
+is attainable are called complete.} \textbf{Theorem 11.9 (Completeness):} \emph{The market model is complete if, and only if, the martingale
+probability measure $Q$ is unique.} \textbf{Example 11.7: (An incomplete model)} ``This is the model where a stock's payoff can take three
+possible values $(d,1,u)$ and the bond with payoff $(1,1,1)$ is not complete. These vectors span a subspace of $R^3$, therefore not all possible
+returns can be replicated. For example, the claim that pays \$1 when the stock goes up and nothing in any other case has the payoff $(0,0,1)$
+and cannot be replicated. We now verify that there are many martingale measures. In order to find them we must solve $\mathrm E_QZ(1)=Z(0)$.
+\[\tfrac1r[p_uu+p_n+p_dd]=1,\qquad p_u+p_n+p_d=1.\]
+Any solution of this system makes $Z(t)$, $t=0,1$ into a martingale.
+\[p_u=\frac{r-1}{u-1}+\frac{1-d}{u-1}p_d,\quad p_n=\frac{u-r}{u-1}-\frac{u-d}{u-1}p_d,\quad 0\le p_u,p_n,p_d\le1.\text{''}\]
+(The system uses $S(0)=1$, $\beta(0)=1$, $\beta(1)=r$: the bond's payoff is proportional to $(1,1,1)$.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item States $\omega_d,\omega_n,\omega_u$ with $S(1)=d,1,u$, $d<1<u$, each with positive $P$-probability; $\beta(0)=1$, $\beta(1)=r>0$; $S(0)=1$.
+\item $\mathcal M_e$: martingale measures equivalent to $P$, i.e.\ $p_u,p_n,p_d>0$.
+\end{notacao}
+
+\passo{1 (the set of EMMs)}{Subtracting the two equations of Example 11.7 gives $p_u(u-1)+p_d(d-1)=r-1$, which is the printed $p_u$; then
+$p_n=1-p_u-p_d$ is the printed $p_n$. The book's range $0\le p\le1$ also contains measures that are not equivalent to $P$; equivalence (needed for
+the first FTAP and for prices) asks $p_u,p_n,p_d>0$:
+\[p_d>0,\qquad p_u>0\iff p_d>\frac{1-r}{1-d},\qquad p_n>0\iff p_d<\frac{u-r}{u-d}.\]
+So $\mathcal M_e=\{p_d\in(\max(0,\frac{1-r}{1-d}),\frac{u-r}{u-d})\}$, a nonempty open interval iff $\frac{u-r}{u-d}>0$ and $\frac{u-r}{u-d}>\frac{1-r}{1-d}$, i.e.\ (expanding
+the second inequality: $r(u-1)>d(u-1)$) iff $d<r<u$. Under $d<r<u$ the market is viable with a one-parameter family of EMMs. Example:
+$u=1.2$, $d=0.9$, $r=1.05$: $p_u=0.25+0.5p_d$, $p_n=0.75-1.5p_d$, $p_d\in(0,\frac12)$.}
+
+\passo{2 (attainable claims; Exercise 11.3, first part)}{One period, so a strategy is a pair $(a,b)$ of constants and is automatically
+self-financing; $X$ is attainable iff $X=aS(1)+b\beta(1)$ for some $a,b$ with $V(0)=a+b\ge0$ and $X\ge0$. For every $Q\in\mathcal M_e$,
+\[\mathrm E_Q\Bigl(\frac{X}{\beta(1)}\Bigr)=a\,\mathrm E_Q\Bigl(\frac{S(1)}{r}\Bigr)+b=a+b=V(0),\]
+the same number for all $Q$ (the martingale condition is exactly $\mathrm E_Q(S(1)/r)=1$). The representation is unique because $(d,1,u)$ and
+$(1,1,1)$ are linearly independent, so ``the'' price $a+b$ is well defined. (Klebaner's answer writes $X=aS_1+b$ and $\mathrm E_Q(X/r)=aS_0+b$, i.e.\
+it counts the bond in units worth $1/r$ at time 0; same conclusion.)}
+
+\passo{3 (an unattainable claim)}{$X=\1_{\{S(1)=u\}}=(0,0,1)$ in the order $(d,1,u)$. If $a(d,1,u)+b(1,1,1)=(0,0,1)$ then $ad+b=0=a+b$, so
+$a(d-1)=0$, $a=0$, $b=0$, and the third coordinate gives $0=1$: not attainable. Its value under $Q\in\mathcal M_e$ is
+\[\mathrm E_Q\Bigl(\frac{X}{r}\Bigr)=\frac{p_u}{r}=\frac1r\Bigl(\frac{r-1}{u-1}+\frac{1-d}{u-1}\,p_d\Bigr),\]
+strictly increasing in $p_d$ since $1-d>0$: different EMMs give different values. With $u=1.2$, $d=0.9$, $r=1.05$ the values fill the open
+interval $(0.25/1.05,\ 0.5/1.05)=(0.238095,\ 0.476190)$. Klebaner's printed answer ``$\mathrm E_Q(X)=1.5(0.2+p_d)$'' is $p_u$ for parameters with
+$\frac{1-d}{u-1}=1.5$, $\frac{r-1}{u-1}=0.3$, which the exercise does not give (and it omits the factor $1/r$); its form agrees with the display.}
+
+\passo{4 (Exercise 11.5.1)}{$M$ is a $Q$-martingale and a $P$-martingale: $\mathrm E_Q(M(t)|\mathcal F_s)=M(s)$ $Q$-a.s.\ and
+$\mathrm E_P(M(t)|\mathcal F_s)=M(s)$ $P$-a.s. When $Q\sim P$ (the case of martingale measures) the null sets agree, so the two conditional
+expectations coincide a.s.\ under both. (If $Q$ and $P$ are not equivalent the statement only makes sense measure by measure: each conditional
+expectation is defined up to its own null sets, and each equals $M(s)$.) If $M(0)=m$ is non-random, $\mathrm E_PM(t)=\mathrm E_PM(0)=m=\mathrm E_QM(0)=\mathrm E_QM(t)$.}
+
+\passo{5 (Exercise 11.5.2)}{Let $X=V(T)$ with $V$ the value of an admissible replicating strategy. For every EMM $Q$, Theorem 11.4 makes
+$V(t)/\beta(t)$ a $Q$-martingale (on a finite $\Omega$ all variables are bounded, so integrability is automatic), hence
+$\beta(t)\mathrm E_Q(X/\beta(T)|\mathcal F_t)=\beta(t)\mathrm E_Q(V(T)/\beta(T)|\mathcal F_t)=V(t)$, which does not involve $Q$. By Step 4 the
+conditional expectations under two equivalent EMMs agree a.s.}
+
+\par\smallskip\noindent\textbf{Answer.} $\mathcal M_e=\{p_d\in(\max(0,\frac{1-r}{1-d}),\frac{u-r}{u-d})\}$, nonempty iff $d<r<u$; attainable claims
+$aS(1)+b\beta(1)$ have the $Q$-independent price $a+b$; the Arrow claim $\1_{\{\text{up}\}}$ is unattainable and its value $p_u/r$ sweeps an open
+interval ($(0.2381,0.4762)$ for $u=1.2$, $d=0.9$, $r=1.05$): uniqueness of $Q$ fails exactly when completeness fails (Theorem 11.9).
+\refbib{rules/16 ``One-period / finite $\Omega$'', ``Second FTAP and completeness''; deck ``Diagram: the set of EMMs in a trinomial market''; Resnick
+Theorem 10.16.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Harrison--Pliska by separation, LP certificates, and pasting.}
+\origem{original exercise on the finite-$\Omega$ FTAP (separation and strict positivity), incomplete one-period markets and multi-period pasting,
+built on rules/16\_arbitrage-ftap.md (``One-period / finite $\Omega$'', ``Code patterns''), deck sections ``Harrison--Pliska'' and ``Beyond finite
+$\Omega$'', Resnick \S10.16.1--10.16.3 (printed pp.~416--424).}
+
+One period, zero interest (prices discounted), $\Omega=\{\omega_1,\dots,\omega_4\}$, $P(\{\omega_i\})>0$ for all $i$, two risky assets with $S_0=(1,1)$.
+An arbitrage is $\theta\in\mathbb R^2$ with $\theta\cdot\Delta S\ge0$ on $\Omega$ and $\theta\cdot\Delta S\neq0$, $\Delta S=S_1-S_0$. The two markets have
+\begin{align*}
+\text{A: }\ \bigl(\Delta S(\omega_i)\bigr)_{i=1}^4&=\tfrac1{10}\bigl((2,3),(1,-1),(-1,1),(-2,-2)\bigr),\\
+\text{B: }\ \bigl(\Delta S(\omega_i)\bigr)_{i=1}^4&=\tfrac1{10}\bigl((2,3),(1,1),(-1,-1),(-2,-1)\bigr).
+\end{align*}
+\begin{enumerate}[label=(\alph*)]
+\item Prove: there is no arbitrage iff there is $q\in\mathbb R^4$ with $q_i>0$, $\sum_iq_i=1$, $\sum_iq_i\Delta S(\omega_i)=0$. Point out where strict
+positivity of $q$ comes from.
+\item Market A: find all equivalent martingale measures; is the market complete? For the claim $X=\1_{\{\omega_1\}}$ find the set of prices that
+keep the enlarged market arbitrage-free, the superhedging price $\inf\{x:\exists\theta,\ x+\theta\cdot\Delta S\ge X\}$ with an optimal $\theta$, and the
+subhedging price; compare with $\sup$ and $\inf$ of $\mathrm E_qX$ over EMMs.
+\item Market B: exhibit an arbitrage, show that no equivalent martingale measure exists, and exhibit a martingale measure $q\ll P$. Which step of
+(a) does this $q$ fail? What does the LP ``maximise $\varepsilon$ subject to $q\ge\varepsilon$, $\sum q=1$, $q^\top\Delta S=0$'' return in A and in B?
+\item Two periods: $S_0=1$, $S_1\in\{1.2,\,0.9\}$; from $1.2$, $S_2\in\{1.5,\,1.1\}$; from $0.9$, $S_2\in\{1.0,\,0.8\}$; all four paths have positive
+probability and $\mathcal F_1=\sigma(S_1)$. Construct the EMM by pasting one-step EMMs and check the martingale property. Then prove, for any
+finite $\Omega$ and horizon $N$, that no arbitrage in the multi-period market implies no arbitrage in every one-step conditional market, and conclude
+that pasting proves the multi-period Harrison--Pliska theorem. What changes for a general $\Omega$ (Dalang--Morton--Willinger)?
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $D$: the $4\times2$ matrix with rows $\Delta S(\omega_i)$; $K=\{D\theta:\theta\in\mathbb R^2\}\subset\mathbb R^4$ (attainable zero-cost payoffs);
+$\Delta_4=\{x\in\mathbb R^4:x\ge0,\sum x_i=1\}$.
+\end{notacao}
+
+\passo{1 (a, $\Leftarrow$)}{If $q\gg0$ is a martingale measure and $D\theta\ge0$, then $\sum_iq_i(D\theta)_i=\theta\cdot(q^\top D)=0$ is a sum of nonnegative
+terms with positive weights, so $(D\theta)_i=0$ for every $i$: no arbitrage. Every state matters, which is why $q_i>0$ for \emph{all} $i$ is needed.}
+
+\passo{2 (a, $\Rightarrow$)}{No arbitrage means $K\cap\mathbb R^4_+=\{0\}$, hence $K\cap\Delta_4=\emptyset$ ($0\notin\Delta_4$). $K$ is a linear subspace (closed,
+convex) and $\Delta_4$ is compact convex, so the continuous function $(k,x)\mapsto|x-k|$ attains a positive minimum on $K\times\Delta_4$ at some $(k^*,x^*)$
+(minimise over $x\in\Delta_4$ the distance to $K$, a continuous function on a compact set). Put $q=x^*-k^*\neq0$. The standard
+nearest-point argument (expand $|x^*-(k^*+\lambda k)|^2\ge|q|^2$ and $|x^*+\lambda(x-x^*)-k^*|^2\ge|q|^2$ for small $\lambda>0$) gives
+$q\cdot k=0$ for all $k\in K$ (two-sided, $K$ is a subspace) and $q\cdot x\ge q\cdot x^*=q\cdot(q+k^*)=|q|^2>0$ for all $x\in\Delta_4$. Taking
+$x=e_i$: $q_i>0$ for each $i$. This is where strict positivity comes from: the functional separates $K$ from the \emph{whole} simplex, including
+each vertex $e_i$, which is the payoff of the Arrow claim on $\omega_i$. Normalise $q/\sum_iq_i$; taking $k=De_j$ gives $\sum_iq_i\Delta S^j(\omega_i)=0$.}
+
+\passo{3 (b, the EMMs of A)}{The conditions are $2q_1+q_2-q_3-2q_4=0$, $3q_1-q_2+q_3-2q_4=0$, $\sum q_i=1$. Adding the first two: $q_4=\frac54q_1$;
+subtracting: $q_3=q_2-\frac12q_1$; the sum then gives, with $s:=q_1$,
+\[q(s)=\Bigl(s,\ \tfrac12-\tfrac78s,\ \tfrac12-\tfrac{11}8s,\ \tfrac54s\Bigr),\qquad q(s)\gg0\iff s\in\bigl(0,\tfrac4{11}\bigr).\]
+A one-parameter family: A is viable and, by the second FTAP (or directly: the payoffs $1,\Delta S^1,\Delta S^2$ span a 3-dimensional subspace of
+$\mathbb R^4$), incomplete.}
+
+\passo{4 (b, prices of $X=\1_{\{\omega_1\}}$)}{$\mathrm E_{q(s)}X=s$. If $X$ is traded at price $p$, the enlarged market is arbitrage-free iff some
+$q\gg0$ prices all three assets, i.e.\ iff $p=s$ for some $s\in(0,\frac4{11})$ (apply (a) to the three-asset market with gains $(\Delta S,X-p)$). So the
+arbitrage-free prices form the open interval $(0,\frac4{11})=(0,\,0.363636)$. \emph{Superhedging.} For every EMM, $x+\theta\cdot\Delta S\ge X$ gives
+$x\ge\mathrm E_qX=s$, so $x\ge\sup_s s=\frac4{11}$. Complementary slackness at the limit $q(\frac4{11})=(\frac4{11},\frac2{11},0,\frac5{11})$ suggests a hedge
+that is tight on $\omega_1,\omega_2,\omega_4$: $x=\frac4{11}$ and $\frac{4}{11}+\frac{2\theta_1+3\theta_2}{10}=1$, $\frac4{11}+\frac{\theta_1-\theta_2}{10}=0$,
+$\frac4{11}-\frac{2\theta_1+2\theta_2}{10}=0$, solved by $\theta=(-\frac{10}{11},\frac{30}{11})$; the hedge pays $(1,0,\frac8{11},0)\ge X$. Hence the
+superhedging price is $\frac4{11}$, equal to $\sup_{q\in\mathcal M_e}\mathrm E_qX$ but attained only on the boundary ($q_3=0$). \emph{Subhedging.}
+$x=0$, $\theta=0$ is a subhedge, and every subhedge has $x\le\mathrm E_qX=s$ for all $s>0$, so the subhedging price is $0=\inf_s s$. The LP check in
+the script returns exactly $\frac4{11}$, $\theta=(-\frac{10}{11},\frac{30}{11})$ and $0$.}
+
+\passo{5 (c, market B)}{$\theta=(-1,1)$: $D\theta=(\Delta S^2-\Delta S^1)(\omega_i)_i=\frac1{10}(1,0,0,1)\ge0$, nonzero: an arbitrage (zero cost, never
+loses, gains on $\omega_1,\omega_4$). A martingale measure must satisfy $q\cdot(\Delta S^2-\Delta S^1)=\frac{q_1+q_4}{10}=0$, so $q_1=q_4=0$: none is
+equivalent. But $q=(0,\frac12,\frac12,0)$ satisfies $q\cdot\Delta S^1=\frac{0.1-0.1}2=0$ and $q\cdot\Delta S^2=0$: a martingale measure absolutely
+continuous with respect to $P$. It annihilates $K$ but $q\cdot e_1=0$: it separates $K$ from $\Delta_4$ only weakly, which is the failure of Step 2
+($K$ meets $\mathbb R^4_+$ at $\frac1{10}(1,0,0,1)$, so no strict separation exists). The LP of rules/16 returns $\varepsilon^*=\frac4{19}=0.2105>0$ in
+A (attained at $s=\frac4{19}$, where $q_1=q_3$) and $\varepsilon^*=0$ in B, after which the second LP returns an arbitrage.}
+
+\passo{6 (d, pasting)}{One-step EMMs (up-probabilities): at the root $q_0=\frac{1-0.9}{1.2-0.9}=\frac13$; at $1.2$, $q_u=\frac{1.2-1.1}{1.5-1.1}=\frac14$; at $0.9$,
+$q_d=\frac{0.9-0.8}{1.0-0.8}=\frac12$. Paste: $Q(\text{paths }1.5,1.1,1.0,0.8)=(\frac13\cdot\frac14,\frac13\cdot\frac34,\frac23\cdot\frac12,\frac23\cdot\frac12)=(\frac1{12},\frac14,\frac13,\frac13)$, all
+positive. Check: $\mathrm E_Q[S_2\mid S_1=1.2]=\frac14\cdot1.5+\frac34\cdot1.1=1.2$, $\mathrm E_Q[S_2\mid S_1=0.9]=\frac12(1.0+0.8)=0.9$, $\mathrm E_QS_1=\frac13\cdot1.2+\frac23\cdot0.9=1$.
+\emph{General finite case.} Let $A$ be an atom of $\mathcal F_{n-1}$ (finite $\Omega$: $\mathcal F_{n-1}$ is generated by a partition, $P(A)>0$). If
+$\theta\in\mathbb R^d$ were a one-step arbitrage on $A$ ($\theta\cdot\Delta S_n\ge0$ on $A$, $>0$ somewhere on $A$), the predictable strategy
+$\phi_k=\theta\1_A\1_{\{k=n\}}$ (financed by the cash account, Resnick Lemma 10.16.2) has discounted terminal gain $\1_A\theta\cdot\Delta S_n\ge0$,
+not identically zero: a multi-period arbitrage. So no arbitrage gives a one-step EMM $q(\cdot\mid A)\gg0$ on the children of every atom (by (a)).
+Define $Q(\{\omega\})=\prod_{n=1}^Nq(A_n(\omega)\mid A_{n-1}(\omega))$, with $A_n(\omega)$ the atom of $\mathcal F_n$ containing $\omega$: $Q\gg0$, and
+$\mathrm E_Q[\Delta S_n\mid\mathcal F_{n-1}]=0$ atom by atom by construction, so $S$ is a $Q$-martingale. Conversely an EMM makes gains martingale
+transforms and excludes arbitrage (Resnick Theorem 10.16.1). \emph{General $\Omega$.} Step 2 used compactness of $\Delta_4$ and closedness of $K$ in
+$\mathbb R^\Omega$. For infinite $\Omega$ the analogue (separating $K-L^0_+$ from $L^\infty_+$) requires proving that $K-L^0_+$ is closed in $L^0$;
+Dalang--Morton--Willinger prove it in discrete time, finite horizon, and obtain: no arbitrage $\iff$ an EMM exists, which can be taken with bounded
+density (statement level). Kreps--Yan replace closedness by taking the weak$^*$ closure (``no free lunch'').}
+
+\par\smallskip\noindent\textbf{Answer.} (b) $\mathcal M_e=\{(s,\frac12-\frac78s,\frac12-\frac{11}8s,\frac54s):0<s<\frac4{11}\}$, incomplete; arbitrage-free prices of
+$\1_{\{\omega_1\}}$: $(0,\frac4{11})$; superhedging price $\frac4{11}=0.3636$ with $\theta=(-\frac{10}{11},\frac{30}{11})$, subhedging price $0$. (c) Arbitrage
+$\theta=(-1,1)$; only non-equivalent martingale measures, e.g.\ $(0,\frac12,\frac12,0)$; LP $\varepsilon^*=\frac4{19}$ in A, $0$ in B. (d) $Q=(\frac1{12},\frac14,\frac13,\frac13)$.
+\refbib{rules/16 ``One-period / finite $\Omega$'' (proof sketch, pasting, DMW, Kreps--Yan), ``Common pitfalls'' (strict positivity), ``Code patterns'';
+deck ``Separating hyperplane in $\mathbb R^m$'', ``Dalang--Morton--Willinger (statement)''; Resnick \S10.16.3.}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Continuous time: admissibility, arbitrage, local martingale measures}{Øksendal \S12.1, CON \S4.2.3, ST \S14.5 \,\textbullet\, Questions 3--6}
+
+\noindent{\small\textbf{Referenced material shared by Questions 3, 5, 6 and 7} (B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.,
+ch.~12, verbatim). \textbf{Definition 12.1.1} (printed pp.~269--270) \emph{a) A market is an $\mathcal F^{(m)}_t$-adapted $(n+1)$-dimensional Itô process
+$X(t)=(X_0(t),X_1(t),\dots,X_n(t))$; $0\le t\le T$ which we will assume has the form $dX_0(t)=\rho(t,\omega)X_0(t)dt$; $X_0(0)=1$ (12.1.1) and
+$dX_i(t)=\mu_i(t,\omega)dt+\sum_{j=1}^m\sigma_{ij}(t,\omega)dB_j(t)=\mu_i(t,\omega)dt+\sigma_i(t,\omega)dB(t)$; $X_i(0)=x_i$, (12.1.2) where $\sigma_i$ is row
+number $i$ of the $n\times m$ matrix $[\sigma_{ij}]$; $1\le i\le n\in\mathbf N$. b) The market $\{X(t)\}_{t\in[0,T]}$ is called normalized if $X_0(t)\equiv1$.
+c) A portfolio in the market $\{X(t)\}_{t\in[0,T]}$ is an $(n+1)$-dimensional $(t,\omega)$-measurable and $\mathcal F^{(m)}_t$-adapted stochastic process
+$\theta(t,\omega)=(\theta_0(t,\omega),\theta_1(t,\omega),\dots,\theta_n(t,\omega))$; $0\le t\le T$. (12.1.3) d) The value at time $t$ of a portfolio $\theta(t)$ is
+defined by $V(t,\omega)=V^\theta(t,\omega)=\theta(t)\cdot X(t)=\sum_{i=0}^n\theta_i(t)X_i(t)$ (12.1.4) where $\cdot$ denotes inner product in $\mathbf R^{n+1}$.
+e) The portfolio $\theta(t)$ is called self-financing if}
+\[\int_0^T\Bigl\{\Bigl|\theta_0(s)\rho(s)X_0(s)+\sum_{i=1}^n\theta_i(s)\mu_i(s)\Bigr|+\sum_{j=1}^m\Bigl[\sum_{i=1}^n\theta_i(s)\sigma_{ij}(s)\Bigr]^2\Bigr\}ds<\infty\ \text{a.s.}\tag{12.1.5}\]
+\emph{and $dV(t)=\theta(t)\cdot dX(t)$ (12.1.6) i.e.\ $V(t)=V(0)+\int_0^t\theta(s)\cdot dX(s)$ for $t\in[0,T]$. (12.1.7)} ``For simplicity we will assume that
+$\rho(t,\omega)$ is bounded.'' ``we can always make the market normalized by defining $\overline X_i(t)=X_0(t)^{-1}X_i(t)$; $1\le i\le n$. (12.1.8)'' with
+$\xi(t):=X_0^{-1}(t)=\exp(-\int_0^t\rho(s,\omega)ds)$ (12.1.9); if $\theta$ is self-financing for $X$ then $\overline V^\theta(t)=\xi(t)V^\theta(t)$ satisfies
+$d\overline V^\theta(t)=\theta(t)d\overline X(t)$ (12.1.14). ``by combining (12.1.4) and (12.1.6) we get
+$\theta_0(t)X_0(t)+\sum_{i=1}^n\theta_i(t)X_i(t)=V^\theta(0)+\int_0^t\theta_0(s)dX_0(s)+\sum_{i=1}^n\int_0^t\theta_i(s)dX_i(s)$. (12.1.15)'' and ``if
+$\theta_1(t),\dots,\theta_n(t)$ are chosen, we can always make the portfolio $\theta(t)=(\theta_0(t),\theta_1(t),\dots,\theta_n(t))$ self-financing by choosing
+$\theta_0(t)$ according to (12.1.17). Moreover, we are free to choose the initial value $V^\theta(0)$ of the portfolio.'' \textbf{Definition 12.1.2}
+(printed p.~273) \emph{A portfolio $\theta(t)$ which satisfies (12.1.5) and which is self-financing is called admissible if the corresponding value
+process $V^\theta(t)$ is $(t,\omega)$ a.s.\ lower bounded, i.e.\ there exists $K=K(\theta)<\infty$ such that $V^\theta(t,\omega)\ge-K$ for a.a.\
+$(t,\omega)\in[0,T]\times\Omega$. (12.1.18)} \textbf{Definition 12.1.3} \emph{An admissible portfolio $\theta(t)$ is called an arbitrage (in the market
+$\{X_t\}_{t\in[0,T]}$) if the corresponding value process $V^\theta(t)$ satisfies $V^\theta(0)=0$ and $V^\theta(T)\ge0$ a.s.\ and $P[V^\theta(T)>0]>0$.}
+\textbf{Example 12.1.4} (printed pp.~274--275) ``Consider the following market $dX_0(t)=0$, $dX_1(t)=dB(t)$, $0\le t\le T=1$. Let
+$Y(t)=\int_0^t\frac{dB(s)}{\sqrt{1-s}}$ for $0\le t<1$. By Corollary 8.5.5 there exists a Brownian motion $\widehat B(t)$ such that $Y(t)=\widehat B(\beta_t)$, where
+$\beta_t=\int_0^t\frac{ds}{1-s}=\ln\bigl(\frac1{1-t}\bigr)$ for $0\le t<1$. Let $M<\infty$ be a given constant and define $\tau:=\tau_M:=\inf\{t>0;\widehat B(t)=M\}$ and
+$\alpha:=\alpha_M:=\inf\{t>0;Y(t)=M\}$. Then $\tau<\infty$ a.s.\ (Exercise 7.4a)) and $\tau=\ln\bigl(\frac1{1-\alpha}\bigr)$, so $\alpha<1$ a.s. Define
+$\theta_1(t)=\frac1{\sqrt{1-t}}$ for $0\le t<\alpha$, $0$ for $\alpha\le t\le1$ and choose $\theta_0(t)$ according to (12.1.17) and such that $V(0)=0$. Then
+$\theta(t)=(\theta_0(t),\theta_1(t))$ is self-financing and the corresponding value process is given by $V(t)=\int_0^{t\wedge\alpha}\frac{dB(s)}{\sqrt{1-s}}=Y(t\wedge\alpha)$
+for $0\le t\le1$. In particular, $V(1)=Y(\alpha)=M$ a.s.'' \textbf{Lemma 12.1.6} (p.~276) \emph{Suppose there exists a measure $Q$ on
+$\mathcal F^{(m)}_T$ such that $P\sim Q$ and such that the normalized price process $\{\overline X(t)\}_{t\in[0,T]}$ is a local martingale w.r.t.\ $Q$.
+Then the market $\{X(t)\}_{t\in[0,T]}$ has no arbitrage.} \textbf{Lemma 12.2.3} (p.~281) \emph{Suppose there exists an $m$-dimensional process
+$u(t,\omega)\in\mathcal V^m(0,T)$ such that, with $X(t,\omega)=(X_1(t,\omega),\dots,X_n(t,\omega))$, $\sigma(t,\omega)u(t,\omega)=\mu(t,\omega)-\rho(t,\omega)X(t,\omega)$ for a.a.\
+$(t,\omega)$ (12.2.12) and $E\bigl[\exp\bigl(\frac12\int_0^Tu^2(s,\omega)ds\bigr)\bigr]<\infty$. (12.2.13) Define the measure $Q=Q_u$ and the process $\widetilde B(t)$ as in
+(12.2.2), (12.2.3), respectively. Then $\widetilde B$ is a Brownian motion w.r.t.\ $Q$ and in terms of $\widetilde B$ we have the following representation of the
+normalized market $\overline X(t)=\xi(t)X(t)$: $d\overline X_0(t)=0$ (12.2.14), $d\overline X_i(t)=\xi(t)\sigma_i(t)d\widetilde B(t)$; $1\le i\le n$. (12.2.15) [\dots]
+In any case the normalized value process $\overline V^\theta(t)$ of an admissible portfolio $\theta$ is a local $Q$-martingale given by
+$d\overline V^\theta(t)=\xi(t)\sum_{i=1}^n\theta_i(t)\sigma_i(t)d\widetilde B(t)$} (12.2.16). Here (12.2.2) is $dQ(\omega)=\exp\bigl(-\int_0^Tu(t,\omega)dB(t)-\frac12\int_0^Tu^2(t,\omega)dt\bigr)dP(\omega)$
+and (12.2.3) is $\widetilde B(t):=\int_0^tu(s,\omega)ds+B(t)$. \textbf{Definition 12.2.4} (p.~282) \emph{a) A (European) contingent $T$-claim (or just a
+$T$-claim or claim) is a lower bounded $\mathcal F^{(m)}_T$-measurable random variable $F(\omega)\in L^2(Q)$. b) We say that the claim $F(\omega)$ is
+attainable (in the market $\{X(t)\}_{t\in[0,T]}$) if there exists an admissible portfolio $\theta(t)$ and a real number $z$ such that
+$F(\omega)=V^\theta_z(T):=z+\int_0^T\theta(t)dX(t)$ a.s.\ and such that $\overline V^\theta_z(t)=z+\int_0^t\xi(s)\sum_{i=1}^n\theta_i(s)\sigma_i(s)d\widetilde B(s)$;
+$0\le t\le T$ is a $Q$-martingale. If such a $\theta(t)$ exists, we call it a replicating or hedging portfolio for $F$. Note that we necessarily have
+$z=E_Q[F\xi(T)]$. c) The market $\{X(t)\}_{t\in[0,T]}$ is called complete if every $T$-claim is attainable.} \textbf{Theorem 4.3.3 (Itô
+representation)} (p.~52) \emph{Let $F\in L^2(\mathcal F^{(n)}_T,P)$. Then there exists a unique stochastic process $f(t,\omega)\in\mathcal V^n(0,T)$ such that
+$F(\omega)=E[F]+\int_0^Tf(t,\omega)dB(t)$.} Classes: $\mathcal V(0,T)$ = measurable adapted $f$ with $E\int_0^Tf^2dt<\infty$ (Definition 3.1.4);
+$\mathcal W(0,T)$ = the same with (iii) replaced by $P[\int_0^Tf(s,\omega)^2ds<\infty]=1$ (Definition 3.3.2).\par}
+
+% ---------------------------------------------------------------- Q3
+\questao{Normalisation does not change arbitrage; only the gain matters.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~12, Exercise 12.1, printed p.~308 [PDF p.~337]; no
+answer in the book.}
+
+\textbf{12.1.} a) Prove that the price process $\{X(t)\}_{t\in[0,T]}$ has an arbitrage iff the normalized price process $\{\overline X(t)\}_{t\in[0,T]}$ has
+an arbitrage.
+
+b) Suppose $\{X(t)\}_{t\in[0,T]}$ is normalized. Prove that $\{X(t)\}_{t\in[0,T]}$ has an arbitrage iff there exists an admissible portfolio $\theta$ such that
+\[V^\theta(0)\le V^\theta(T)\ \text{a.s.\ and}\ P[V^\theta(T)>V^\theta(0)]>0 .\tag{12.3.82}\]
+In other words, in normalized markets it is not essential that we require $V^\theta(0)=0$ for an arbitrage $\theta$, only that the gains
+$V^\theta(T)-V^\theta(0)$ is nonnegative a.s.\ and positive with positive probability.
+
+(Hint: If $\theta$ is as in (12.3.82) define $\widetilde\theta(t)=(\widetilde\theta_0(t),\dots,\widetilde\theta_n(t))$ as follows: Let $\widetilde\theta_i(t)=\theta(t)$ for
+$i=1,\dots,n$; $t\in[0,T]$. Then choose $\widetilde\theta_0(0)$ such that $V^{\widetilde\theta}(0)=0$ and define $\widetilde\theta_0(t)$ according to (12.1.15) to make
+$\widetilde\theta$ self-financing. Then
+\[V^{\widetilde\theta}(t)=\widetilde\theta(t)\cdot X(t)=\int_0^t\widetilde\theta(s)dX(s)=\int_0^t\theta(s)dX(s)=V^\theta(t)-V^\theta(0).)\]
+
+\begin{refmaterial}
+The shared Øksendal block above (Definitions 12.1.1--12.1.3, (12.1.8), (12.1.9), (12.1.14), (12.1.15)). In the hint, ``$\widetilde\theta_i(t)=\theta(t)$'' is
+to be read $\widetilde\theta_i(t)=\theta_i(t)$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\|\rho\|_\infty$: a bound for $|\rho|$; then $e^{-\|\rho\|_\infty T}\le\xi(t)\le e^{\|\rho\|_\infty T}$ on $[0,T]$, and $\xi(0)=1$.
+\item $\overline V^\theta=\theta\cdot\overline X=\xi V^\theta$ (with $\overline X_0\equiv1$).
+\end{notacao}
+
+\passo{1 (a: self-financing transfers both ways)}{Let $\theta$ be self-financing for $X$. Itô's product rule (12.1.14) gives
+$d\overline V^\theta=\sum_{i\ge1}\theta_id\overline X_i$ with $d\overline X_i=\xi[(\mu_i-\rho X_i)dt+\sigma_idB]$. The integrability (12.1.5) for $\overline X$ (where $\overline\rho=0$)
+asks $\int_0^T|\xi\sum_{i\ge1}\theta_i(\mu_i-\rho X_i)|ds<\infty$ and $\int_0^T\sum_j(\xi\sum_i\theta_i\sigma_{ij})^2ds<\infty$. The second follows from (12.1.5) for $X$ and
+$\xi\le e^{\|\rho\|_\infty T}$. For the first write $\sum_{i\ge1}\theta_i(\mu_i-\rho X_i)=(\theta_0\rho X_0+\sum_{i\ge1}\theta_i\mu_i)-\rho V^\theta$: the bracket is
+$ds$-integrable by (12.1.5) and $\rho V^\theta$ is bounded on $[0,T]$ pathwise ($V^\theta$ is a continuous Itô process). Conversely, if $\theta$ is
+self-financing for $\overline X$, then $V^\theta=\xi^{-1}\overline V^\theta$ and $d\xi^{-1}=\rho\xi^{-1}dt$ give
+\[dV^\theta=\xi^{-1}\sum_{i\ge1}\theta_id\overline X_i+\rho V^\theta dt=\sum_{i\ge1}\theta_i(dX_i-\rho X_idt)+\rho V^\theta dt=\sum_{i\ge1}\theta_idX_i+\rho\theta_0X_0dt=\theta\cdot dX,\]
+and (12.1.5) for $X$ follows by the same two estimates read backwards ($\theta_0\rho X_0+\sum\theta_i\mu_i=\rho V^\theta+\sum\theta_i(\mu_i-\rho X_i)$, and $\xi^{-1}$
+is bounded).}
+
+\passo{2 (a: arbitrage transfers)}{$V^\theta\ge-K$ implies $\overline V^\theta=\xi V^\theta\ge-Ke^{\|\rho\|_\infty T}$, and $\overline V^\theta\ge-K'$ implies
+$V^\theta\ge-K'e^{\|\rho\|_\infty T}$: admissibility is preserved (here boundedness of $\rho$ is used). Since $\xi>0$ and $\xi(0)=1$:
+$V^\theta(0)=0\iff\overline V^\theta(0)=0$, $\{V^\theta(T)\ge0\}=\{\overline V^\theta(T)\ge0\}$ and $\{V^\theta(T)>0\}=\{\overline V^\theta(T)>0\}$. So the same $\theta$ is
+an arbitrage for $X$ iff it is one for $\overline X$.}
+
+\passo{3 (b, $\Rightarrow$)}{An arbitrage satisfies (12.3.82) with $V^\theta(0)=0$.}
+
+\passo{4 (b, $\Leftarrow$)}{Let $\theta$ be admissible with (12.3.82). $\mathcal F^{(m)}_0$ is trivial, so $c:=V^\theta(0)$ is a constant. Put $\widetilde\theta_i=\theta_i$
+($i\ge1$) and, in the normalized market ($dX_0=0$), $\widetilde\theta_0(t):=\int_0^t\sum_{i\ge1}\theta_idX_i-\sum_{i\ge1}\theta_i(t)X_i(t)$; it is
+$(t,\omega)$-measurable and adapted (the stochastic integral has a continuous adapted version). Then
+$V^{\widetilde\theta}(t)=\widetilde\theta_0(t)+\sum_{i\ge1}\theta_i(t)X_i(t)=\int_0^t\sum_{i\ge1}\theta_idX_i$, so $V^{\widetilde\theta}(0)=0$ and
+$dV^{\widetilde\theta}=\sum_{i\ge1}\theta_idX_i=\widetilde\theta\cdot dX$: self-financing; (12.1.5) involves only $\theta_1,\dots,\theta_n$ when $\rho=0$, so it holds.
+Since $\theta$ is self-financing, $V^\theta(t)=c+\int_0^t\theta\cdot dX=c+\int_0^t\sum_{i\ge1}\theta_idX_i$, i.e.\ $V^{\widetilde\theta}=V^\theta-c\ge-K-c$:
+admissible. Finally $V^{\widetilde\theta}(T)=V^\theta(T)-V^\theta(0)\ge0$ a.s.\ and $>0$ with positive probability: $\widetilde\theta$ is an arbitrage.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) The same portfolio is self-financing, admissible and an arbitrage for $X$ and for $\overline X$, because
+$\overline V^\theta=\xi V^\theta$ with $\xi$ bounded above and below and $\xi(0)=1$. (b) Shift the cash position by the constant $V^\theta(0)$: the gain
+$V^\theta(T)-V^\theta(0)$ is itself the terminal value of an admissible zero-cost portfolio.
+\refbib{rules/16 ``One-period / finite $\Omega$'' (discounted prices), ``Continuous time''; deck ``Continuous-time market''; Øksendal Lemma 12.2.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{First and second FTAP in a Black--Scholes market with dividends.}
+\fonte{E. Chin, D. Nel and S. Ólafsson, \textit{Problems and Solutions in Mathematical Finance, Volume 1: Stochastic Calculus} (Wiley, 2014),
+ch.~4, \S4.2.3, Problems 10 and 11, printed pp.~232--233 [PDF pp.~250--251]; solutions printed in the book (see the remarks in the answer key).}
+
+\textbf{10.} \textit{First Fundamental Theorem of Asset Pricing.} Consider an economy consisting of a risk-free asset and a stock price (risky
+asset). At time $t$, the risk-free asset $B_t$ and the stock price $S_t$ have the following diffusion processes
+\[dB_t=r_tB_tdt,\quad dS_t=(\mu_t-D_t)S_tdt+\sigma_tS_tdW_t\]
+where $r_t$ is the risk-free rate, $\mu_t$ is the stock price growth rate, $D_t$ is the continuous dividend yield, $\sigma_t$ is the stock price volatility
+(which are all time dependent) and $\{W_t:0\le t\le T\}$ is a $\mathbb P$-standard Wiener process on the probability space $(\Omega,\mathscr F,\mathbb P)$.
+At time $t$, $0\le t\le T$ we consider a trader who has a self-financing portfolio valued at $\Pi_t$ and we define an arbitrage strategy such that
+the following criteria are satisfied: (i) $\Pi_0=0$ (ii) $\mathbb P(\Pi_T\ge0)=1$ (iii) $\mathbb P(\Pi_T>0)>0$. Prove that if the trading strategy has a
+risk-neutral probability measure $\mathbb Q$, then it does not admit any arbitrage opportunities.
+
+\textbf{11.} \textit{Second Fundamental Theorem of Asset Pricing.} Consider an economy consisting of a risk-free asset and a stock price (risky
+asset). At time $t$, the risk-free asset $B_t$ and the stock price $S_t$ have the following diffusion processes $dB_t=r_tB_tdt$,
+$dS_t=(\mu_t-D_t)S_tdt+\sigma_tS_tdW_t$ where [the same description as in Problem 10]. We consider a market model under the risk-neutral measure
+$\mathbb Q$ where at each time $t$, $0\le t\le T$, the portfolio $\Pi_t$ is constructed with $\psi_t$ number of stocks and $\phi_t$ units of non-risky
+assets. Prove that if the market is complete (i.e., every derivative security can be hedged), then the risk-neutral measure is unique.
+
+\begin{refmaterial}
+Chin--Nel--Ólafsson, printed pp.~186--189 and 227--228. \textbf{Definition 4.1(c) (Admissible Trading Strategy)} \emph{[\dots] the trading strategy
+$(\phi_t,\psi_t)$ [\dots] having a portfolio value $\Pi_t=\phi_tS_t+\psi_tB_t$ is admissible if it is self-financing and if $\Pi_t\ge-\alpha$ almost surely
+for some $\alpha>0$ and $t\in[0,T]$.} \textbf{Definition 4.1(e) (Arbitrage)} \emph{An arbitrage opportunity is an admissible strategy if the following
+criteria are satisfied: (i) $\Pi_0=0$ (ii) $\mathbb P(\Pi_T\ge0)=1$ (iii) $\mathbb P(\Pi_T>0)>0$.} \textbf{Definition 4.1(f) (Complete Market)} \emph{A market is
+said to be complete if every contingent claim is attainable (i.e., can be replicated by a self-financing trading strategy).} \textbf{Definition 4.5}
+\emph{[\dots] $\mathbb Q$ is said to be an equivalent martingale measure (or risk-neutral measure) if it satisfies: $\mathbb Q$ is equivalent to $\mathbb P$;
+the discounted price processes $\{B_t^{-1}S^{(i)}_t\}$ [\dots] are martingales under $\mathbb Q$}; ``for the case of dividend-paying assets, the
+discounted values of the asset prices with the dividends reinvested are $\mathbb Q$-martingales.'' From Problem 6 (pp.~227--228), for a dividend-paying
+stock held in $\phi_t$ shares with $\psi_t$ units of the risk-free asset: ``since the trader will receive $D_tS_tdt$ for every stock held [\dots]
+$d\Pi_t=\phi_tdS_t+\phi_tD_tS_tdt+\psi_tdB_t$'', and with $\lambda_t=\frac{\mu_t-r_t}{\sigma_t}$ (market price of risk), $\widetilde W_t=W_t+\int_0^t\lambda_udu$ is a
+$\mathbb Q$-standard Wiener process, $dS_t=(r_t-D_t)S_tdt+\sigma_tS_td\widetilde W_t$, and $d(e^{-\int_0^tr_udu}\Pi_t)=\phi_t\sigma_te^{-\int_0^tr_udu}S_td\widetilde W_t$.
+(In Problem 11 the roles of the letters are swapped: $\psi_t$ stocks, $\phi_t$ bond units.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $r,\mu,D,\sigma$ deterministic, measurable and bounded on $[0,T]$, $\sigma_t>0$ (``time dependent''); $Y_t=e^{-\int_0^tr_udu}\Pi_t$; $c:=\max_{t\le T}e^{-\int_0^tr_udu}<\infty$.
+\item ``Risk-neutral measure'': $\mathbb Q\sim\mathbb P$ on $\mathscr F_T$ under which $\widetilde W$ is a BM, equivalently the discounted stock with dividends reinvested,
+$e^{-\int_0^t(r_u-D_u)du}S_t$, is a $\mathbb Q$-(local) martingale.
+\end{notacao}
+
+\passo{1 (discounted value is only a local martingale)}{From the refmaterial, $Y_t=\Pi_0+\int_0^t\phi_s\sigma_se^{-\int_0^sr}S_sd\widetilde W_s$ for every self-financing
+portfolio (the integral exists because self-financing includes $\int_0^T\phi_s^2S_s^2ds<\infty$ a.s.). This is a continuous $\mathbb Q$-\emph{local}
+martingale; it need not be a martingale. The printed solution asserts ``the discounted portfolio is a $\mathbb Q$-martingale'', which is false in
+general. In this very market, the position $\phi_t=(T-t)^{-1/2}e^{\int_0^tr}/(\sigma_tS_t)$, held until $Y$ first reaches 1, gives
+$Y_t=\int_0^{t\wedge\tau}(T-s)^{-1/2}d\widetilde W_s$, the doubling gains of Question 5 driven by the $\mathbb Q$-BM $\widetilde W$: a self-financing portfolio with
+$\Pi_0=0$ and $\Pi_T=e^{\int_0^Tr}>0$ a.s.\ ($\mathbb Q$-a.s., hence $\mathbb P$-a.s.), whose $Y$ is not a martingale. It is excluded only because it is not
+admissible.}
+
+\passo{2 (Problem 10: admissibility gives a supermartingale)}{An arbitrage is admissible by Definition 4.1(e), so $\Pi_t\ge-\alpha$ and $Y_t\ge-\alpha c$.
+Let $\tau_n\uparrow T$ localise $Y$. For $s\le t$, conditional Fatou applied to $Y_{t\wedge\tau_n}+\alpha c\ge0$ gives
+$\mathbb E_{\mathbb Q}[Y_t+\alpha c\mid\mathscr F_s]\le\liminf_n\mathbb E_{\mathbb Q}[Y_{t\wedge\tau_n}+\alpha c\mid\mathscr F_s]=Y_s+\alpha c$: $Y$ is a $\mathbb Q$-supermartingale (integrable
+since $Y\ge-\alpha c$ and $\mathbb E_{\mathbb Q}Y_t\le Y_0$). Hence $\mathbb E_{\mathbb Q}Y_T\le Y_0=\Pi_0=0$. By (ii) and $\mathbb Q\sim\mathbb P$, $Y_T\ge0$ $\mathbb Q$-a.s.;
+a nonnegative variable with nonpositive mean vanishes, so $\mathbb Q(\Pi_T>0)=0$ and, by equivalence, $\mathbb P(\Pi_T>0)=0$, contradicting (iii). (The
+printed ``$\mathbb Q(\Pi_T\ge0)=0$'' should read $\mathbb Q(\Pi_T>0)=0$.)}
+
+\passo{3 (Problem 11: what ``hedged'' must mean)}{Read ``every derivative security can be hedged'' as: every bounded $\mathscr F_T$-measurable claim $\Psi$
+is $\Pi_T$ for a self-financing $\Pi$ whose discounted value $Y$ is bounded. (Some condition beyond admissibility is needed: with admissibility only,
+the zero claim is also hedged from any initial capital $x>0$ by a suicide strategy, Questions 6 and 9, so the initial capital of a hedge does not
+determine $\mathbb Q$-expectations.) A bounded continuous $\mathbb Q$-local martingale is a $\mathbb Q$-martingale (dominated convergence along a
+localising sequence), for every risk-neutral $\mathbb Q$.}
+
+\passo{4 (Problem 11: uniqueness)}{Let $\mathbb Q_1,\mathbb Q_2$ be risk-neutral and $A\in\mathscr F_T$. Hedge $\Psi=e^{\int_0^Tr_udu}\1_A$ (bounded) by $\Pi$ with bounded
+$Y$. Then $\mathbb Q_i(A)=\mathbb E_{\mathbb Q_i}[e^{-\int_0^Tr}\Psi]=\mathbb E_{\mathbb Q_i}Y_T=Y_0=\Pi_0$ for $i=1,2$: the same number. Hence $\mathbb Q_1=\mathbb Q_2$ on $\mathscr F_T$.
+(The printed solution defines $\Psi=0$ ``for $A\notin\mathscr F_T$''; it should be $\Psi(\omega)=0$ for $\omega\notin A$, i.e.\ $\Psi=e^{\int_0^Tr}\1_A$.)}
+
+\par\smallskip\noindent\textbf{Answer.} No admissible arbitrage exists because the discounted value of an admissible portfolio is a $\mathbb Q$-local
+martingale bounded below, hence a supermartingale with $\mathbb E_{\mathbb Q}Y_T\le0$; completeness with bounded hedges of $e^{\int r}\1_A$ forces
+$\mathbb Q_1(A)=\Pi_0=\mathbb Q_2(A)$. Both printed solutions use the martingale property, which admissibility alone does not give.
+\refbib{rules/16 ``Continuous time'' (admissible gains are supermartingales), ``Second FTAP and completeness'', ``Common pitfalls'' 1--2; deck
+``Proposition: an ELMM excludes admissible arbitrage''; Steele Proposition 14.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The doubling strategy $\vartheta_t=(T-t)^{-1/2}$: a time change, its hitting time and its unbounded credit line.}
+\origem{original exercise on arbitrage without admissibility, built on rules/16\_arbitrage-ftap.md (``Continuous time'', doubling strategy),
+deck section ``Continuous time'' (``Theorem: the doubling strategy'' and its proof), Øksendal Example 12.1.4 (printed pp.~274--275) and Steele
+\S14.5 (printed pp.~246--249).}
+
+Bachelier market with zero interest: the discounted price is $S=W$, a BM under $P$ in its augmented filtration, horizon $T>0$. Put
+$M_t=\int_0^t(T-s)^{-1/2}dW_s$ ($0\le t<T$), $\tau=\inf\{t<T:M_t=1\}$, and $\vartheta_t=(T-t)^{-1/2}\1_{\{t\le\tau\}}$ (shares held; the cash position
+makes the strategy self-financing), with gains $V_t=\int_0^t\vartheta_sdW_s$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $M_t=\beta_{A(t)}$ for a BM $\beta$ and $A(t)=\log\frac T{T-t}$; deduce $\tau<T$ a.s., $V_T=1$, and $\int_0^T\vartheta_t^2dt<\infty$ a.s.\ while
+$E\int_0^T\vartheta_t^2dt=\infty$.
+\item Show $P(\tau\le t)=2\bigl(1-\Phi\bigl(1/\sqrt{\log(T/(T-t))}\bigr)\bigr)$ and evaluate it for $T=1$ and $t=0.5,\ 0.9,\ 0.99$.
+\item Show $P(\min_{t\le T}V_t\le-a)=\frac1{1+a}$ for $a>0$, conclude that $\vartheta$ is not admissible, and compute $E[-\min_tV_t]$. Does the answer depend on
+the clock $A$?
+\item $P$ is an ELMM. Show that $V$ is a $P$-local martingale that is not a supermartingale, and explain why this does not contradict the
+supermartingale property of admissible gains (Question 4) or the absence of admissible arbitrage.
+\item Check (b) at $t=0.5$ by simulation.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $A^{-1}(u)=T(1-e^{-u})$; $\sigma_b=\inf\{u\ge0:\beta_u=b\}$ for the BM $\beta$; $\Phi$: standard normal c.d.f.
+\end{notacao}
+
+\passo{1 (a: the time change)}{For $t<T$, $(T-s)^{-1/2}$ is deterministic and square integrable on $[0,t]$, so $M$ is a continuous centred Gaussian
+$L^2$-martingale on $[0,t]$ with independent increments and $\langle M\rangle_t=\int_0^t\frac{ds}{T-s}=A(t)$, continuous, strictly increasing,
+$A(t)\uparrow\infty$ as $t\uparrow T$. Then $\beta_u:=M_{A^{-1}(u)}$, $u\ge0$, is continuous, centred Gaussian with independent increments and
+$\operatorname{Var}(\beta_u-\beta_v)=u-v$: a BM (equivalently, Dambis--Dubins--Schwarz; this is Øksendal's Corollary 8.5.5 in Example 12.1.4). BM is
+recurrent, so $\sigma_1<\infty$ a.s.\ and $\tau=A^{-1}(\sigma_1)<T$ a.s. $\vartheta$ is progressive ($\tau$ is a stopping time) and
+$\int_0^T\vartheta_t^2dt=A(\tau)=\sigma_1<\infty$ a.s., so $\vartheta\in\mathcal W(0,T)$ and $V_t=M_{t\wedge\tau}$; on $[\tau,T]$ the integrand vanishes, so
+$V_T=M_\tau=1$ a.s. But $E\int_0^T\vartheta^2=E\sigma_1=\infty$ ($P(\sigma_1>u)=2\Phi(1/\sqrt u)-1\sim\sqrt{2/(\pi u)}$ is not integrable): $\vartheta\notin\mathcal V(0,T)$,
+the integral exists only in the localised sense.}
+
+\passo{2 (b: law of $\tau$)}{$\{\tau\le t\}=\{\sigma_1\le A(t)\}=\{\max_{u\le A(t)}\beta_u\ge1\}$, and by the reflection principle
+\[P(\tau\le t)=2P\bigl(\beta_{A(t)}\ge1\bigr)=2\Bigl(1-\Phi\Bigl(\frac1{\sqrt{\log(T/(T-t))}}\Bigr)\Bigr).\]
+For $T=1$: $A(0.5)=\log2=0.6931$ gives $0.229704$; $A(0.9)=\log10$ gives $0.509889$; $A(0.99)=\log100$ gives $0.641222$. The convergence to 1 is very slow,
+$P(\tau>t)\approx\sqrt{2/(\pi\log(T/(T-t)))}$: the strategy needs times exponentially close to $T$. Only $t/T$ enters.}
+
+\passo{3 (c: the credit line)}{$\min_{t\le T}V_t=\min_{u\le\sigma_1}\beta_u$, and $\{\min\le-a\}=\{\sigma_{-a}<\sigma_1\}$. $\beta^{\sigma_{-a}\wedge\sigma_1}$ is a bounded
+martingale and $\sigma_{-a}\wedge\sigma_1<\infty$ a.s., so optional stopping gives $0=-aP(\sigma_{-a}<\sigma_1)+1\cdot P(\sigma_1<\sigma_{-a})$, i.e.\
+$P(\min_tV_t\le-a)=\frac1{1+a}$ ($=0.2$ for $a=4$). This is positive for every $a$, so no constant $K$ bounds $V$ from below: (12.1.18) fails, $\vartheta$ is
+not admissible (in CON's language no $\alpha$ works). $E[-\min V]=\int_0^\infty P(-\min V>a)da=\int_0^\infty\frac{da}{1+a}=\infty$. Since the law of the path of
+$\beta$ up to $\sigma_1$ does not involve $A$, the same holds for Steele's $(T-t)^{-1}$ integrand (deck, In-class Exercise 3); only the law of $\tau$
+depends on the clock.}
+
+\passo{4 (d: local martingale, not supermartingale)}{$V=M^\tau$ is a stopped continuous local martingale (localise by $\tau_n=\inf\{t:|V_t|\ge n\}$, at
+which $V^{\tau_n}$ is a bounded martingale). $EV_T=1>0=V_0$, so $V$ is neither a martingale nor a supermartingale. The argument of Question 4
+needs $V\ge-K$ to apply Fatou; here $V$ is unbounded below by (c). For an admissible $\vartheta'$ ($V'\ge-K$), $V'$ is a $P$-supermartingale and
+$EV'_T\le0$, so there is no admissible arbitrage (Øksendal Lemma 12.1.6), and indeed NFLVR holds (the easy half of Delbaen--Schachermayer).
+The doubling strategy is the reason the definitions restrict the integrands.}
+
+\passo{5 (e: simulation)}{Simulate $M$ exactly on 500 steps of $[0,0.5]$ (Gaussian increments of variance $A(t_{k+1})-A(t_k)$) and add the Brownian-bridge
+probability $\exp(-2(1-M_k)^+(1-M_{k+1})^+/\Delta A)$ of a crossing between grid points. With 20000 paths (seed 16): $\widehat P(\tau\le0.5)=0.2309$ (s.e.\
+$0.0030$) against $0.229704$.}
+
+\par\smallskip\noindent\textbf{Answer.} $M=\beta\circ A$ with $A(t)=\log\frac T{T-t}\uparrow\infty$, so $\tau<T$ a.s.\ and $V_T=1$ from $V_0=0$;
+$P(\tau\le t)=2(1-\Phi(1/\sqrt{\log(T/(T-t))}))$ $(=0.2297,\ 0.5099,\ 0.6412$ at $t=0.5,0.9,0.99$, $T=1)$; $P(\min V\le-a)=\frac1{1+a}$, $E[-\min V]=\infty$:
+not admissible; $V$ is a strict local martingale under the ELMM $P$.
+\refbib{rules/16 ``Continuous time'', ``Common pitfalls'' 1; deck ``Doubling, proof steps 1--3'', ``Code 3''; Øksendal Example 12.1.4; Steele \S14.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Suicide strategies: two admissible hedges of the zero claim.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~12, Exercise 12.4, printed p.~309 [PDF p.~338]; no
+answer in the book.}
+
+\textbf{12.4.} Let $B(t)$ be 1-dimensional Brownian motion. Show that there exist $\theta_1(t,\omega),\theta_2(t,\omega)\in\mathcal W$ such that if we define
+\[V_1(t)=1+\int_0^t\theta_1(s,\omega)dB(s),\quad V_2(t)=2+\int_0^t\theta_2(s,\omega)dB(s);\quad t\in[0,1]\]
+then $V_1(1)=V_2(1)=0$ and $V_1(t)\ge0$, $V_2(t)\ge0$ for a.a.\ $(t,\omega)$.
+
+Therefore both $\theta_1(t,\omega)$ and $\theta_2(t,\omega)$ are admissible portfolios for the claim $F(\omega)=0$ in the normalized market with $n=1$ and
+$X_1(t)=B(t)$. In particular, if we drop the martingale condition in Definition 12.2.4b) we have no uniqueness of replicating portfolios, even if
+we require the portfolio to be admissible. (Note, however, that we have uniqueness if we require that $\theta\in\mathcal V(0,1)$, by Theorem 4.3.3).
+
+(Hint: Use Example 12.1.4 with $M=-1$ and with $M=-2$. Then define, for $i=1,2$,
+\[\theta_i(t)=\begin{cases}\frac1{\sqrt{1-t}}&\text{for }0\le t<\alpha_{-i}\\0&\text{for }\alpha_{-i}\le t\le1\end{cases}\qquad\text{and}\qquad
+V_i(t)=i+\int_0^t\theta_i(s)dB(s)=i+Y(t\wedge\alpha_{-i});\quad0\le t\le1.)\]
+
+\begin{refmaterial}
+The shared Øksendal block above (Example 12.1.4, Definitions 12.1.2 and 12.2.4, Theorem 4.3.3, the classes $\mathcal V$ and $\mathcal W$).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $Y$, $\widehat B$, $\beta_t=\ln\frac1{1-t}$, $\tau_M$, $\alpha_M$ as in Example 12.1.4 ($T=1$); $Q=P$ here ($\mu=0$, so $u=0$ in (12.2.12)).
+\end{notacao}
+
+\passo{1 (construction)}{Fix $i\in\{1,2\}$. By Example 12.1.4 with $M=-i$: $\tau_{-i}<\infty$ a.s.\ (BM hits every level) and $\alpha_{-i}=1-e^{-\tau_{-i}}<1$
+a.s. $\theta_i$ is $(t,\omega)$-measurable and adapted ($\alpha_{-i}$ is a stopping time) and $\int_0^1\theta_i^2dt=\beta_{\alpha_{-i}}=\tau_{-i}<\infty$ a.s., so
+$\theta_i\in\mathcal W$ and $\int_0^t\theta_idB=Y(t\wedge\alpha_{-i})$ (the stochastic integral of a stopped integrand is the stopped integral).}
+
+\passo{2 (the two properties)}{By continuity of $Y$ and the definition of $\alpha_{-i}$ as the first hitting time of $-i$, $Y(t\wedge\alpha_{-i})\ge-i$ for all $t$,
+so $V_i(t)\ge0$ for all $(t,\omega)$; and $V_i(1)=i+Y(\alpha_{-i})=i-i=0$ a.s.}
+
+\passo{3 (admissible hedges of $F=0$)}{In the normalized market $X_0\equiv1$, $X_1=B$, take $\theta=(\theta_0,\theta_i)$ with $\theta_0(t)=V_i(t)-\theta_i(t)B(t)$;
+then $V^\theta=\theta_0+\theta_iB=V_i$ and $dV^\theta=\theta_idB=\theta\cdot dX$: self-financing, (12.1.5) reads $\int_0^1\theta_i^2<\infty$ (true), and
+$V^\theta\ge0$: admissible (Definition 12.1.2 with $K=0$). Both reach $F=0$ at $t=1$, from initial capitals $z=1$ and $z=2$. Replication, without
+the martingale condition, does not determine the price.}
+
+\passo{4 (the martingale condition fails)}{$V_i$ is a nonnegative continuous local martingale, hence a supermartingale (Fatou), with $EV_i(1)=0<i=V_i(0)$:
+it is not a martingale, so $\theta_i$ is not a replicating portfolio in the sense of Definition 12.2.4b). Consistently, $z=E_Q[F\xi(T)]=0$ for every
+genuine replicating portfolio.}
+
+\passo{5 (uniqueness in $\mathcal V(0,1)$, and $\theta_i\notin\mathcal V$)}{If $z+\int_0^1\theta dB=z'+\int_0^1\theta'dB$ with $\theta,\theta'\in\mathcal V(0,1)$, both integrals
+have mean 0, so $z=z'$, and the Itô isometry gives $E\int_0^1(\theta-\theta')^2dt=E(\int_0^1(\theta-\theta')dB)^2=0$: $\theta=\theta'$ a.e.\ (the uniqueness part
+of Theorem 4.3.3). This does not apply to $\theta_i$: $E\int_0^1\theta_i^2=E\tau_{-i}=\infty$, because $P(\tau_{-i}>u)=2\Phi(i/\sqrt u)-1\sim i\sqrt{2/(\pi u)}$ is not
+integrable.}
+
+\par\smallskip\noindent\textbf{Answer.} $\theta_i=(1-t)^{-1/2}\1_{\{t<\alpha_{-i}\}}$ ($\alpha_{-i}$: first time the doubling gains reach $-i$) gives $V_i\ge0$,
+$V_i(1)=0$ from $V_i(0)=i$; both are admissible, neither is in $\mathcal V(0,1)$, and neither has a martingale value process. These are suicide strategies:
+adding one to a hedge raises its cost without changing its payoff, which is why prices are defined through the \emph{minimal} capital or through
+martingale value processes.
+\refbib{rules/16 ``Continuous time''; deck ``Suicide strategies and non-unique replication''; Steele \S14.5 (``Problems remain even within
+$SF^+$''); KS Exercise 8.10.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Completeness and the second FTAP}{Øksendal \S12.2, Klebaner \S11.2--11.3, KS \S5.8 \,\textbullet\, Questions 7--9}
+
+% ---------------------------------------------------------------- Q7
+\questao{From bounded claims to square-integrable claims.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~12, Exercise 12.3, printed pp.~308--309
+[PDF pp.~337--338]; no answer in the book.}
+
+\textbf{12.3.} Suppose $\{X(t)\}$ is a normalized market and that (12.2.12) and (12.2.13) hold. Suppose $n=m$ and that $\sigma$ is invertible with a
+bounded inverse. Suppose every \emph{bounded} claim is attainable. Show that then any lower bounded claim $F$ such that $E_Q[F^2]<\infty$ is
+attainable.
+
+(Hint: Choose bounded $T$-claims $F_k$ such that $F_k\to F$ in $L^2(Q)$ and $E[F_k]=E[F]$. By assumption there exist admissible portfolios
+$\theta^{(k)}=(\theta_0^{(k)},\dots,\theta_n^{(k)})$ and constants $V_k(0)$ such that
+\[F_k(\omega)=V_k(0)+\int_0^T\theta^{(k)}(s)dX(s)=V_k(0)+\int_0^T\widehat\theta^{(k)}(s)\sigma(s)d\widetilde B(s)\]
+where $\widehat\theta^{(k)}=(\theta_1^{(k)},\dots,\theta_n^{(k)})$. It follows that $V_k(0)=E_Q[F_k]\to E_Q[F]$ as $k\to\infty$. By the Itô isometry the sequence
+$\{\widehat\theta^{(k)}\sigma\}_k$ is a Cauchy sequence in $L^2(\lambda\times Q)$ and hence converges in this space. Conclude that there exists an admissible $\theta$
+such that $F(\omega)=E_Q[F]+\int_0^T\theta(s)dX(s)$.)
+
+\begin{refmaterial}
+The shared Øksendal block (Definitions 12.1.1--12.1.2, Lemma 12.2.3 with (12.2.12)--(12.2.16), Definition 12.2.4). Normalized: $\rho=0$, $\xi\equiv1$.
+$\lambda$ is Lebesgue measure on $[0,T]$. The requirement ``$E[F_k]=E[F]$'' in the hint is not needed; the proof uses only $E_Q[F_k]\to E_Q[F]$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $F\ge-K$, $E_Q[F^2]<\infty$; $\|\cdot\|$: $L^2(\lambda\times Q)$ norm of $\mathbb R^{1\times m}$-valued progressive processes; $h_k:=\widehat\theta^{(k)}\sigma$.
+\end{notacao}
+
+\passo{1 (approximation)}{$F_k:=F\wedge k$ is $\mathcal F^{(m)}_T$-measurable with $-K\le F_k\le k$: a bounded $T$-claim. $|F_k-F|\le|F|$ and $F_k\to F$ pointwise, so
+$F_k\to F$ in $L^2(Q)$ by dominated convergence, and $E_Q[F_k]\to E_Q[F]$.}
+
+\passo{2 (the hedges of $F_k$ are $L^2$)}{By hypothesis $F_k$ is attainable: $F_k=z_k+\int_0^Th_kd\widetilde B$ and $\overline V_k(t)=z_k+\int_0^th_kd\widetilde B$ is a
+$Q$-martingale (12.2.16), so $z_k=E_Q[F_k]$ and $\overline V_k(t)=E_Q[F_k\mid\mathcal F_t]$, bounded by $\max(K,k)$. A continuous local martingale
+$N=\int h\,d\widetilde B$ that is bounded in $L^2$ has $E_Q\langle N\rangle_T=E_QN_T^2$ (localise, $E N_{t\wedge\tau_j}^2=E\langle N\rangle_{t\wedge\tau_j}$, monotone convergence on the right,
+Doob's $L^2$ inequality and dominated convergence on the left). Hence $\|h_k\|^2=E_Q(F_k-z_k)^2<\infty$.}
+
+\passo{3 (Cauchy, limit)}{Applying Step 2 to $h_k-h_l$ (the difference of two $L^2$-bounded martingales):
+$\|h_k-h_l\|^2=E_Q(F_k-z_k-F_l+z_l)^2\le2E_Q(F_k-F_l)^2+2(z_k-z_l)^2\to0$. $L^2(\lambda\times Q)$ restricted to progressive processes is complete, so
+$h_k\to h$ with $h$ progressive and $E_Q\int_0^T|h|^2dt<\infty$. By the Itô isometry and Doob's inequality, $\int_0^\cdot h_kd\widetilde B\to\int_0^\cdot hd\widetilde B$ in
+$L^2(Q)$ uniformly in $t$. Letting $k\to\infty$ in $F_k=z_k+\int_0^Th_kd\widetilde B$: $F=E_Q[F]+\int_0^Thd\widetilde B$ $Q$-a.s., hence $P$-a.s.}
+
+\passo{4 (the portfolio)}{Put $\widehat\theta:=h\sigma^{-1}$ (progressive; $\sigma^{-1}$ bounded) and $\theta_0(t):=V(t)-\widehat\theta(t)\cdot X(t)$ with
+$V(t):=E_Q[F]+\int_0^th\,d\widetilde B$. Under $Q$, $dX_i=\sigma_id\widetilde B$ (Lemma 12.2.3 with $\xi\equiv1$), and the stochastic integral of $\widehat\theta$
+against the semimartingale $X$ is the same under $P$ and $Q\sim P$, so $\int_0^t\widehat\theta\,dX=\int_0^th\,d\widetilde B$ and $V=V^\theta$ with
+$dV^\theta=\theta\cdot dX$: self-financing. Condition (12.1.5): $\int_0^T|\widehat\theta\sigma|^2=\int_0^T|h|^2<\infty$ a.s.; and $\widehat\theta\mu=\widehat\theta\sigma u=hu$, so
+$\int_0^T|\widehat\theta\mu|\le(\int_0^T|h|^2)^{1/2}(\int_0^T|u|^2)^{1/2}<\infty$ a.s.\ ($u\in\mathcal V^m(0,T)$).}
+
+\passo{5 (admissible, and the martingale condition)}{$V$ is a $Q$-$L^2$-martingale with $V(T)=F$, so $V(t)=E_Q[F\mid\mathcal F_t]\ge-K$ $Q$-a.s., hence $P$-a.s.,
+for every $t$, and by continuity for all $t$ simultaneously: (12.1.18) holds with the same $K$. $\overline V^\theta=V$ is a $Q$-martingale and
+$F=E_Q[F]+\int_0^T\theta\,dX$: $F$ is attainable with $z=E_Q[F]$, as in Definition 12.2.4b).}
+
+\par\smallskip\noindent\textbf{Answer.} Truncate, $F_k=F\wedge k$; the hedges' integrands $h_k=\widehat\theta^{(k)}\sigma$ are Cauchy in $L^2(\lambda\times Q)$ by the Itô
+isometry, their limit $h$ gives $\widehat\theta=h\sigma^{-1}$, and $V(t)=E_Q[F\mid\mathcal F_t]\ge-K$ makes the limit portfolio admissible with a martingale value:
+completeness for bounded claims extends to lower-bounded $L^2(Q)$ claims.
+\refbib{rules/16 ``Second FTAP and completeness''; deck ``Completeness $\iff$ martingale representation''; Øksendal Theorem 12.2.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{A jump-diffusion price: infinitely many equivalent martingale measures.}
+\fonte{F.\,C. Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed.\ (Imperial College Press, 2012), ch.~11,
+Exercise 11.6, printed p.~322 [PDF p.~337]; no answer for 11.6, but the referenced Exercise 10.13 is answered in ``Solutions to Selected
+Exercises'', printed p.~423 [PDF p.~438].}
+
+\textbf{Exercise 11.6:} (Non-completeness in mixed models) In this exercise the price of an asset is modelled as a sum of a diffusion and a jump
+process. Take for example $X(t)=W(t)+N(t)$, with Brownian motion $W$ and Poisson process $N$. Give at least two equivalent probability measures
+$Q_1$ and $Q_2$ such that $X$ is a $Q_i$-martingale, $i=1,2$ (see Exercise 10.13).
+
+\begin{refmaterial}
+Klebaner, ch.~10, printed p.~288. \textbf{Exercise 10.13:} 1. Let $B$ and $N$ be respectively a Brownian motion and a Poisson process on the
+same space $(\Omega,\mathcal F,\mathbb F,P)$, $0\le t\le T$, and $X(t)=B(t)+N(t)$. Give an equivalent probability measure $Q_1$ such that $B(t)+t$ and
+$N(t)-t$ are $Q_1$-martingales. Deduce that $X(t)$ is a $Q_1$-martingale. 2. Give an equivalent probability measure $Q_2$ such that $B(t)+2t$ and
+$N(t)-2t$ are $Q_2$-martingales. Deduce that $X(t)$ is a $Q_2$-martingale. 3. Deduce that there are infinitely many equivalent probability measures
+$Q$ such that $X(t)=B(t)+N(t)$ is a $Q$-martingale. (The Poisson process has rate 1, as in Klebaner's Exercises 10.8 and 10.12.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathbb F=(\mathcal F_t)$; $W$ an $\mathbb F$-BM, $N$ an $\mathbb F$-Poisson process of rate 1 ($N_t-N_s$ is independent of $\mathcal F_s$); $T$ fixed.
+\item For $a>0$: $\mathcal E_t=\exp(-aW_t-\frac{a^2}2t)$, $L_t=a^{N_t}e^{(1-a)t}$, $Z^a_t=\mathcal E_tL_t$, $dQ_a=Z^a_TdP$ on $\mathcal F_T$.
+\end{notacao}
+
+\passo{1 ($Z^a$ is a positive martingale with mean 1)}{$\mathcal E$ is an $\mathbb F$-martingale (Novikov, constant integrand); $L$ is one because
+$E[a^{N_t-N_s}\mid\mathcal F_s]=e^{(t-s)(a-1)}$. Itô's product rule, with $d\mathcal E=-a\mathcal E\,dW$, $dL_t=(a-1)L_{t-}(dN_t-dt)$ and $[\mathcal E,L]=0$ ($\mathcal E$
+continuous, $L$ of finite variation), gives $dZ^a=Z^a_{t-}(-a\,dW_t+(a-1)(dN_t-dt))$: a positive local martingale, hence a supermartingale. Since
+$W$ and $N$ are independent ($\mathbb F$-Lévy processes with no common jumps: the product $e^{iuW_t+u^2t/2}e^{ivN_t-t(e^{iv}-1)}$ of two bounded-on-$[0,T]$
+martingales with zero covariation is a martingale, so the joint characteristic function of increments factorises),
+$EZ^a_T=E\mathcal E_T\,EL_T=1=Z^a_0$; a supermartingale with constant mean is a martingale. So $Q_a\sim P$ (density $>0$) and
+$Z^a_t=E[Z^a_T\mid\mathcal F_t]$.}
+
+\passo{2 ($X$ is a $Q_a$-martingale)}{By Bayes' rule, $X$ is a $Q_a$-martingale iff $Z^aX$ is a $P$-martingale. With $[Z^a,W]_t=-a\int_0^tZ^a_sds$ and
+$[Z^a,N]_t=\sum_{s\le t}\Delta Z^a_s\Delta N_s=(a-1)\int_0^tZ^a_{s-}dN_s$,
+\[d(Z^aX)=Z^a_{t-}(dW_t+dN_t)+X_{t-}dZ^a_t-aZ^a_tdt+(a-1)Z^a_{t-}dN_t=Z^a_{t-}dW_t+aZ^a_{t-}(dN_t-dt)+X_{t-}dZ^a_t,\]
+a local martingale (integrals of locally bounded predictable processes against $W$, $N_t-t$, $Z^a$). It is a true martingale: $|Z^a_tX_t|\le
+\sup_{s\le T}Z^a_s\cdot(\sup_{s\le T}|W_s|+N_T)$, and both factors are in $L^2$ (Doob: $E\sup Z^2\le4E(Z^a_T)^2=4E\mathcal E_T^2EL_T^2<\infty$), so $\sup_t|Z^aX|\in L^1$ and the
+local martingale is of class (D). Hence $E_{Q_a}[X_t\mid\mathcal F_s]=E[Z^a_tX_t\mid\mathcal F_s]/Z^a_s=X_s$.}
+
+\passo{3 (two, and infinitely many, measures)}{$a=1$: $dQ_1=e^{-W_T-T/2}dP$ ($N$ keeps rate 1, $W_t+t$ is a $Q_1$-BM, Girsanov). $a=2$:
+$dQ_2=e^{-3T-2W_T+N_T\ln2}dP$ ($W_t+2t$ is a $Q_2$-BM and $N$ has rate 2). Every $a>0$ works:
+$dQ_a=e^{(1-a-a^2/2)T-aW_T+N_T\ln a}dP$, which is Klebaner's answer to 10.13.3. \emph{Misprint in the book's answer to 10.13.2:} it gives
+$\Lambda=e^{-2T-2B(T)+N(T)\ln2}$, whose $P$-mean is $e^{-2T}e^{2T}e^{T}=e^{T}\ne1$; the correct density is $e^{-3T-2B(T)+N(T)\ln2}$ (the case $a=2$ of its
+own part 3). Monte Carlo ($4\times10^5$ draws, seed 1611, $T=1$, $a=2$): $\widehat E[Z^2_T]=0.982$ and $\widehat E[Z^2_TX_T]=0.001$, within 4 standard
+errors of $1$ and $0$ (the density is heavy-tailed).}
+
+\passo{4 (consequence: incompleteness)}{Since $N_t=\sum_{s\le t}\Delta X_s$ is observable from $X$, the claim $N_T$ is $\mathcal F^X_T$-measurable and
+$E_{Q_a}N_T=E[a^{N_T}N_T]e^{(1-a)T}=aT$ depends on $a$. Different ELMMs price it differently, so it cannot be replicated by a strategy whose
+discounted value is a martingale under all of them; by the second FTAP the market $(1,X)$ is incomplete: one traded asset, two sources of risk.}
+
+\par\smallskip\noindent\textbf{Answer.} $Q_a$ with $\frac{dQ_a}{dP}=\exp((1-a-\frac{a^2}2)T-aW_T+N_T\ln a)$, $a>0$ (e.g.\ $a=1$: $e^{-W_T-T/2}$; $a=2$:
+$e^{-3T-2W_T+N_T\ln2}$), makes $W_t+at$ a BM and $N_t-at$ a martingale, hence $X$ a $Q_a$-martingale; $E_{Q_a}N_T=aT$ shows the market is incomplete.
+\refbib{rules/16 ``Second FTAP and completeness'' (more noise than assets); deck ``Pitfall 4''; Klebaner \S11.3, Theorem 11.9.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{The hedge at the fair price is unique.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~5, \S5.8.B, Exercise
+8.13, printed p.~378 [PDF p.~401]; no solution in the book.}
+
+\textbf{8.13 Exercise.} Show that the hedging strategy constructed in the proof of Theorem 8.12 is essentially (in the sense of meas $\times$
+$P$-a.e.\ equivalence) the only hedging strategy corresponding to initial wealth $x=\tilde EQ$. In particular, the process $X$ of (8.32) gives
+the unique wealth process corresponding to the fair price; it is called the \emph{valuation process} of the contingent claim.
+
+\begin{refmaterial}
+KS \S5.8, printed pp.~371--378. Bond $dP_0(t)=r(t)P_0(t)dt$ (8.1); stocks $dP_i(t)=b_i(t)P_i(t)dt+P_i(t)\sum_{j=1}^d\sigma_{ij}(t)dW^{(j)}_t$ (8.2), $W$ a
+$d$-dimensional BM, $\{\mathcal F_t\}$ the augmentation of its filtration; $r,b,\sigma$ measurable, adapted, bounded uniformly in $(t,\omega)$, and
+$\xi^Ta(t)\xi\ge\varepsilon\|\xi\|^2$, $a=\sigma\sigma^T$ (8.3). \textbf{8.1 Problem:} \emph{Under assumption (8.3), $\sigma^T(t)$ has an inverse and
+$\|(\sigma^T(t))^{-1}\xi\|\le\frac1{\sqrt\varepsilon}\|\xi\|$} (8.4). Wealth with $\pi_i(t)$ invested in stock $i$ and consumption $C$:
+$dX_t=(r(t)X_t-C_t)dt+\sum_{i=1}^d(b_i(t)-r(t))\pi_i(t)dt+\sum_{i=1}^d\sum_{j=1}^d\pi_i(t)\sigma_{ij}(t)dW^{(j)}_t$ (8.10). \textbf{8.2 Definition.} \emph{A
+portfolio process $\pi$ is a measurable, adapted process for which $\sum_{i=1}^d\int_0^T\pi_i^2(t)dt<\infty$, a.s. (8.11) A consumption process $C$ is a
+measurable, adapted process with values in $[0,\infty)$ and $\int_0^TC_tdt<\infty$, a.s. (8.12)} \textbf{8.5 Definition.} \emph{A pair $(\pi,C)$ [\dots] is
+said to be admissible for the initial endowment $x\ge0$ if the wealth process (8.13) satisfies $X_t\ge0$; $0\le t\le T$, a.s. (8.14)} With
+$\theta(t)\triangleq(\sigma(t))^{-1}(b(t)-r(t)\underline1)$ (8.16), $Z_t=\exp\{-\sum_j\int_0^t\theta_j(s)dW^{(j)}_s-\frac12\int_0^t\|\theta(s)\|^2ds\}$ (8.17),
+$\tilde P(A)\triangleq E[Z_T1_A]$ (8.18), $\tilde W_t\triangleq W_t+\int_0^t\theta(s)ds$ (8.19) is a $d$-dimensional BM under $\tilde P$, and (8.13) may be rewritten as
+\[X_te^{-\int_0^tr(s)ds}+\int_0^te^{-\int_0^sr(u)du}C_sds=x+\int_0^te^{-\int_0^sr(u)du}\pi^T(s)\sigma(s)d\tilde W_s;\quad0\le t\le T,\ \text{a.s.}\tag{8.20}\]
+``For an admissible pair $(\pi,C)$ the left-hand side of (8.20) is nonnegative and the right-hand side is a $\tilde P$-local martingale. It follows that
+the left-hand side [\dots] is a nonnegative supermartingale under $\tilde P$.'' \textbf{8.7 Definition.} \emph{A contingent claim is [\dots] (i) a payoff
+rate $g=\{g_t,\mathcal F_t;0\le t\le T\}$, and (ii) a terminal payoff $f_T$ at maturity. Here $g$ is a nonnegative, measurable, and adapted
+process, $f_T$ is a nonnegative, $\mathcal F_T$-measurable random variable, and for some $\mu>1$ we have $E[f_T+\int_0^Tg_tdt]^\mu<\infty$. (8.29)}
+\textbf{8.9 Definition.} \emph{Let $x\ge0$ be given, and let $(\pi,C)$ be a portfolio/consumption process pair which is admissible for the initial
+endowment $x$. The pair $(\pi,C)$ is called a hedging strategy against the contingent claim $(g,f_T)$, provided (i) $C_t=g_t$; $0\le t\le T$, and (ii)
+$X_T=f_T$ hold a.s., where $X$ is the wealth process associated with the pair $(\pi,C)$ and with the initial condition $X_0=x$.} ``The fair price
+for a contingent claim is the smallest number $x\ge0$ which allows the construction of a hedging strategy with initial wealth $x$.'' \textbf{8.11
+Lemma.} \emph{Let the contingent claim $(g,f_T)$ be given and define $Q\triangleq e^{-\int_0^Tr(u)du}f_T+\int_0^Te^{-\int_0^sr(u)du}g_sds$. (8.30) Then $\tilde EQ$
+is finite and is a lower bound on the fair price of $(g,f_T)$.} \textbf{8.12 Theorem.} \emph{Under condition (8.3) and the assumptions preceding it,
+the fair price of a contingent claim $(g,f_T)$ is $\tilde EQ$. Moreover, there exists a hedging strategy with initial wealth $x=\tilde EQ$.} In the
+proof, $\pi$ is defined through the representation of the $\tilde P$-martingale $\tilde E[Q\mid\mathcal F_t]$, $C\equiv g$, and
+\[X_t=\tilde E\Bigl[e^{-\int_t^Tr(u)du}f_T+\int_t^Te^{-\int_t^sr(u)du}g_sds\Bigm|\mathcal F_t\Bigr];\quad0\le t\le T.\tag{8.32}\]
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\gamma_t=e^{-\int_0^tr(u)du}$ (bounded above and below, $r$ bounded); for a pair $(\pi,C)$ with wealth $X$:
+$Y_t=\gamma_tX_t+\int_0^t\gamma_sC_sds$, the left side of (8.20).
+\end{notacao}
+
+\passo{1 (every hedge at $x=\tilde EQ$ has a martingale $Y$)}{Let $(\pi,C)$ be any hedging strategy with $X_0=x=\tilde EQ$. Admissibility and
+$C=g\ge0$ give $Y\ge0$, and by (8.20) $Y=x+\int_0^\cdot\gamma\pi^T\sigma d\tilde W$ is a continuous $\tilde P$-local martingale (the integral exists: (8.11) and
+$\sigma$ bounded give $\int_0^T\|\sigma^T\pi\|^2dt<\infty$ a.s.\ under $P$, hence under $\tilde P\sim P$). A nonnegative local martingale is a supermartingale
+(Fatou). By Definition 8.9, $Y_T=\gamma_Tf_T+\int_0^T\gamma_sg_sds=Q$, so $\tilde EY_T=\tilde EQ=x=Y_0$. For $t\in[0,T]$: $x=\tilde EY_T\le\tilde EY_t\le Y_0=x$, so
+$\tilde EY_t=x$, and $Y_t-\tilde E[Y_T\mid\mathcal F_t]\ge0$ has mean $0$: $Y_t=\tilde E[Q\mid\mathcal F_t]$ a.s.}
+
+\passo{2 (the wealth is (8.32))}{Hence $\gamma_tX_t=\tilde E[Q\mid\mathcal F_t]-\int_0^t\gamma_sg_sds=\tilde E[\int_t^T\gamma_sg_sds+\gamma_Tf_T\mid\mathcal F_t]$, and dividing by the
+$\mathcal F_t$-measurable $\gamma_t>0$ gives (8.32) for each $t$, a.s. Both sides have continuous versions ($X$ by (8.13); the right side because
+$\tilde E[Q\mid\mathcal F_t]$ is a martingale of the Brownian filtration, continuous by its representation as in (8.26)), so they are indistinguishable:
+the wealth process is unique.}
+
+\passo{3 (the portfolio is unique)}{Let $(\pi,g)$ and $(\pi',g)$ be two hedges with $X_0=\tilde EQ$. By Step 1 their $Y$'s coincide, so
+$N_t:=\int_0^t\gamma_s(\pi_s-\pi'_s)^T\sigma(s)d\tilde W_s=0$ for all $t$, a.s. A continuous local martingale that vanishes has zero quadratic variation:
+$\int_0^T\gamma_t^2\|\sigma^T(t)(\pi_t-\pi'_t)\|^2dt=0$ $\tilde P$-a.s., hence $P$-a.s. Since $\gamma>0$, $\sigma^T(\pi-\pi')=0$ for meas $\times P$-a.e.\
+$(t,\omega)$, and since $\sigma^T(t)$ is invertible (Problem 8.1, (8.4)), $\pi=\pi'$ meas $\times P$-a.e. The consumption is $C=g$ by Definition 8.9(i).
+The strategy of Theorem 8.12 is one such hedge, so it is the only one up to this equivalence.}
+
+\passo{4 (contrast)}{The uniqueness uses $x=\tilde EQ$ exactly: for $x>\tilde EQ$, Step 1 only gives $\tilde EY_T<Y_0$ and non-uniqueness is the rule (KS
+Exercise 8.10, Question 6: with $f_T=0$, $g=0$, every $x>0$ admits a hedge).}
+
+\par\smallskip\noindent\textbf{Answer.} At the fair price the discounted wealth-plus-consumption $Y$ of any hedge is a nonnegative $\tilde P$-supermartingale with
+$\tilde EY_T=Y_0$, hence the martingale $\tilde E[Q\mid\mathcal F_t]$; this pins down $X$ as (8.32), and the vanishing quadratic variation of the difference of
+two hedges plus invertibility of $\sigma$ pins down $\pi$ meas $\times P$-a.e.
+\refbib{rules/16 ``Second FTAP and completeness'' (the integrand is the hedge), ``Superreplication''; deck ``Proof of ($\Leftarrow$): hedge = representation
+integrand''; KS \S5.8.B.}
+\end{sol}
+
+% =============================================================================
+\bloco{4}{Bubbles, NFLVR and superreplication}{rules/16 ``Bubbles'', ``Superreplication'' \,\textbullet\, Question 10}
+
+% ---------------------------------------------------------------- Q10
+\questao{The inverse Bessel(3) bubble: unique ELMM, fundamental value, parity gap, superhedging.}
+\origem{original exercise on strict local martingales as bubbles, the second FTAP and superreplication duality, built on
+rules/16\_arbitrage-ftap.md (``Bubbles'', ``Second FTAP and completeness'', ``NFLVR and the first FTAP'', ``Superreplication''), deck section
+``Bubbles'' (``The canonical example: inverse Bessel(3)'', ``Deriving $\E_x[1/|B_t|]$'', ``Bubble consequences'', ``Superreplication and the
+optional decomposition''), Unit 06 (polarity of points for 3-dimensional BM).}
+
+Let $B$ be a 3-dimensional BM under $P$ started at $x$ with $|x|=1/s_0$, $s_0>0$. The discounted price of the only risky asset is
+$S_t=1/|B_t|$ (zero interest), the filtration $\mathbb F$ is the augmented natural filtration of $S$, and $T>0$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $S$ is a positive continuous local martingale with $dS_t=-S_t^2d\beta_t$ for a one-dimensional BM $\beta$, and that
+$E[S_T]=s_0\bigl(2\Phi(1/(s_0\sqrt T))-1\bigr)<s_0$. Hint: the density of $|B_T|$.
+\item Show that $\mathbb F=\mathbb F^\beta$ and that $P$ is the unique probability $Q\sim P$ on $\mathcal F_T$ under which $S$ is a local martingale.
+Conclude that the market is complete in the sense that every bounded claim is $c+\int_0^TH\,dS$ with a bounded value process.
+\item Show $E[S_T\mid\mathcal F_t]=u(t,S_t)$ with $u(t,s)=s\bigl(2\Phi(1/(s\sqrt{T-t}))-1\bigr)$, verify $u_t+\frac12s^4u_{ss}=0$, and write the replicating strategy
+of the payoff $S_T$. What is its cost, and how many shares does it hold?
+\item Puts and calls with strike $K$ are priced by $P$-expectation. Show that $C-P=E[S_T]-K$ and that put--call parity in the form $C-P=s_0-K$ fails by
+$2s_0(1-\Phi(1/(s_0\sqrt T)))$. Evaluate $E[S_T]$, the gap, $C$ and $P$ for $s_0=1$, $T=1$, $K=1$; the gap for $s_0=0.5$ and $s_0=2$ ($T=1$); and the limits
+of the gap as $T\to0$ and $T\to\infty$.
+\item ``Sell one share, buy the replicating strategy of $S_T$'' earns $s_0-E[S_T]>0$ at time 0 and is flat at $T$. Why is it not an arbitrage, and why
+does NFLVR hold? State the superreplication price of the claim $S_T$ and the optional decomposition in this market.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\rho=|x|=1/s_0$; $\varphi,\Phi$: standard normal density and c.d.f.; $\phi_T(z)=e^{-z^2/(2T)}/\sqrt{2\pi T}$; $c(t,s)=1/(s\sqrt{T-t})$.
+\end{notacao}
+
+\passo{1 (a: local martingale)}{A 3-dimensional BM started away from 0 never hits 0 (points are polar, Unit 06), so $\tau_n=\inf\{t:|B_t|\le1/n\}\uparrow\infty$
+a.s. On $\mathbb R^3\setminus\{0\}$, $f(y)=1/|y|$ is $C^2$ and harmonic, $\nabla f(y)=-y/|y|^3$, so by Itô's formula on $[0,\tau_n]$:
+$S_{t\wedge\tau_n}=s_0-\int_0^{t\wedge\tau_n}\frac{B_s}{|B_s|^3}\cdot dB_s$, a bounded-integrand $L^2$ martingale. With $\beta_t=\int_0^t\frac{B_s}{|B_s|}\cdot dB_s$
+($\langle\beta\rangle_t=t$, so $\beta$ is a BM by Lévy's characterisation): $dS=-S^2d\beta$. $S$ is a positive local martingale in the filtration of $B$; it is
+also one in the smaller $\mathbb F$, since the $\tau_n$ are $\mathbb F$-stopping times ($\tau_n=\inf\{t:S_t\ge n\}$) and a bounded $\mathbb F^B$-martingale adapted
+to $\mathbb F$ is an $\mathbb F$-martingale (tower property).}
+
+\passo{2 (a: the expectation)}{$B_T$ has density $(2\pi T)^{-3/2}e^{-|y-x|^2/(2T)}$. Integrating over the sphere $|y|=r$ in polar coordinates about the axis $x$
+($|y-x|^2=r^2+\rho^2-2r\rho\cos\vartheta$):
+\[2\pi r^2\int_0^\pi e^{-(r^2+\rho^2-2r\rho\cos\vartheta)/(2T)}\sin\vartheta\,d\vartheta=\frac{2\pi rT}\rho\bigl(e^{-(r-\rho)^2/(2T)}-e^{-(r+\rho)^2/(2T)}\bigr),\]
+so $R=|B_T|$ has density $f_R(r)=\frac r\rho\bigl(\phi_T(r-\rho)-\phi_T(r+\rho)\bigr)$, $r>0$. Then
+\begin{align*}E[S_T]&=\int_0^\infty\frac1rf_R(r)dr=\frac1\rho\int_0^\infty\bigl(\phi_T(r-\rho)-\phi_T(r+\rho)\bigr)dr\\
+&=\frac1\rho\Bigl(\Phi\bigl(\tfrac\rho{\sqrt T}\bigr)-\bigl(1-\Phi\bigl(\tfrac\rho{\sqrt T}\bigr)\bigr)\Bigr)
+=s_0\Bigl(2\Phi\Bigl(\frac1{s_0\sqrt T}\Bigr)-1\Bigr),\end{align*}
+which is $<s_0$ for every $T>0$. A positive local martingale is a supermartingale; this one has strictly decreasing mean, so it is a \emph{strict}
+local martingale. (Quadrature of $f_R$ and of $f_R/r$ in the script confirms both integrals; Monte Carlo with $4\times10^5$ draws, $s_0=T=1$, seed
+1616: $0.6839$ against $0.682689$.)}
+
+\passo{3 (b: filtrations)}{$\beta=-\int S^{-2}dS$ is a stochastic integral of the continuous $\mathbb F$-semimartingale $S$ (limit in probability of Riemann sums
+built from $S$), so $\mathbb F^\beta\subset\mathbb F$. Conversely $s\mapsto-s^2$ is locally Lipschitz, so $dS=-S^2d\beta$, $S_0=s_0$ has pathwise uniqueness up to
+explosion and a strong solution adapted to $\mathbb F^\beta$; $S=1/|B|$ is a non-exploding solution, hence equal to it: $\mathbb F\subset\mathbb F^\beta$.}
+
+\passo{4 (b: uniqueness of the ELMM)}{Let $Q\sim P$ on $\mathcal F_T$ make $S$ a local martingale. Its density process $Z_t=E[\frac{dQ}{dP}\mid\mathcal F_t]>0$ is a
+martingale of the Brownian filtration $\mathbb F^\beta$, hence continuous, $Z=1+\int\eta\,d\beta$ (martingale representation, Unit 09), and with
+$\theta=\eta/Z$, $Z=\mathcal E(\int\theta d\beta)$, $\int_0^T\theta^2<\infty$ a.s. Girsanov: $\tilde\beta=\beta-\int_0^\cdot\theta_sds$ is a $Q$-BM and
+$S_t=s_0-\int_0^tS^2d\tilde\beta-\int_0^tS_s^2\theta_sds$. If $S$ is a $Q$-local martingale, $\int_0^\cdot S^2\theta ds$ is a continuous $Q$-local martingale of
+finite variation null at 0, hence $\equiv0$; $S>0$ forces $\theta=0$ $dt\times dQ$-a.e., $Z\equiv1$, $Q=P$. Existence: $P$ itself (Step 1).}
+
+\passo{5 (b: completeness)}{A bounded $H\in L^\infty(\mathcal F_T)$ has $H=E[H]+\int_0^T\eta\,d\beta=E[H]+\int_0^T(-\eta_t/S_t^2)dS_t$, and the value
+$E[H\mid\mathcal F_t]$ is bounded by $\|H\|_\infty$: admissible from above and below. This is the second FTAP in action: unique ELMM, complete market.}
+
+\passo{6 (c: the fundamental value and the hedge)}{By the Markov property of $B$, $E[1/|B_T|\mid\mathcal F^B_t]=g(T-t,B_t)$, where by Step 2
+$g(\tau,y)=\frac1{|y|}(2\Phi(|y|/\sqrt\tau)-1)=u(t,1/|y|)$. This is $\mathbb F$-measurable and $\mathbb F\subset\mathbb F^B$, so $E[S_T\mid\mathcal F_t]=u(t,S_t)$ (tower
+property). With $c=c(t,s)$, $u=s(2\Phi(c)-1)$ is $C^{1,2}$ on $[0,T)\times(0,\infty)$; direct differentiation (checked symbolically in the script) gives
+$u_t+\frac12s^4u_{ss}=0$, the backward equation of $dS=-S^2d\beta$ ($d\langle S\rangle=S^4dt$), and
+\[\Delta(t,s):=u_s(t,s)=2\Phi(c)-1-2c\varphi(c)=P(\chi_3\le c)\in(0,1),\]
+the c.d.f.\ of a $\chi$ variable with 3 degrees of freedom. Itô: $du(t,S_t)=\Delta(t,S_t)dS_t$ on $[0,T)$, and $u(t,S_t)\to S_T$ as $t\uparrow T$ ($c\to\infty$), so
+\[S_T=u(0,s_0)+\int_0^T\Delta(t,S_t)\,dS_t,\qquad u(0,s_0)=E[S_T]<s_0 .\]
+The replicating strategy holds $\Delta_t\in(0,1)$ shares and $u(t,S_t)-\Delta_tS_t$ in cash; its value $u(t,S_t)\in(0,S_t)$ is a true martingale. Owning the
+payoff $S_T$ costs $E[S_T]$; owning the share costs $s_0$.}
+
+\passo{7 (d: parity)}{$C=E(S_T-K)^+$, $P=E(K-S_T)^+$ and $(S_T-K)^+-(K-S_T)^+=S_T-K$ give $C-P=E[S_T]-K$ (both expectations finite: $S_T\in L^1$). Parity
+$C-P=s_0-K$ fails by $s_0-E[S_T]=2s_0(1-\Phi(1/(s_0\sqrt T)))$. For $s_0=T=K=1$: $E[S_T]=2\Phi(1)-1=0.682689$, gap $0.317311$, and by quadrature
+$C=0.073141$, $P=0.390452$, so $C-P=-0.317311=E[S_T]-K$ while $s_0-K=0$. For $T=1$: $s_0=0.5$ gives $E[S_T]=0.477250$, gap $0.022750$; $s_0=2$ gives
+$E[S_T]=0.765850$, gap $1.234150$. Limits: as $T\to0$, $c\to\infty$ and the gap $\le2s_0\varphi(c)/c\to0$ (Mills' ratio); as $T\to\infty$,
+$E[S_T]=s_0(2\Phi(c)-1)\sim2s_0\varphi(0)c=\sqrt{2/(\pi T)}\to0$, so the gap $\to s_0$: the whole price is bubble.}
+
+\passo{8 (e: no free lunch)}{The value of ``$-1$ share $+$ replicating strategy'' is $-S_t+u(t,S_t)=-2S_t(1-\Phi(c(t,S_t)))$, which tends to $-\infty$ as
+$S_t\to\infty$ for fixed $t<T$; $S_t$ exceeds any level with positive probability ($|B_t|$ has positive density near 0), so the value is not bounded
+below: the strategy is not admissible and the profit $s_0-E[S_T]$ is not a free lunch. Admissible gains are $P$-local martingales bounded below,
+hence $P$-supermartingales with $E\le0$ (Question 4); this excludes arbitrage and also free lunches with vanishing risk (if $f_n=(H^n\cdot S)_T$ with
+$f_n^-\to0$ uniformly and $f_n\to f\ge0$ a.s., Fatou gives $Ef\le\liminf Ef_n\le0$, so $f=0$): NFLVR holds, consistent with the Delbaen--Schachermayer
+theorem (NFLVR $\iff$ an ELMM exists, here $P$). \emph{Superreplication.} By the duality theorem the minimal initial capital of an admissible
+superhedge of $S_T$ is $\pi(S_T)=\sup_{Q\in\mathcal M_e}E_QS_T=E[S_T]=u(0,s_0)$ (one ELMM), attained by the strategy of Step 6; holding the share is a
+superhedge costing $s_0>\pi(S_T)$. The optional decomposition $\operatorname{ess\,sup}_QE_Q[S_T\mid\mathcal F_t]=\pi(S_T)+\int_0^t\Delta\,dS-C_t$ holds with
+$C\equiv0$: in a complete market the superhedge is a hedge. The bubble $S_t-u(t,S_t)>0$ is itself a positive strict local martingale that vanishes at $T$.}
+
+\par\smallskip\noindent\textbf{Answer.} $dS=-S^2d\beta$, $E[S_T]=s_0(2\Phi(\frac1{s_0\sqrt T})-1)<s_0$; $P$ is the unique ELMM and the market is complete; the
+fundamental value is $u(t,S_t)$ with hedge ratio $\Delta=P(\chi_3\le c)\in(0,1)$; parity gap $2s_0(1-\Phi(\frac1{s_0\sqrt T}))$ ($=0.3173$ for $s_0=T=1$, with
+$C=0.0731$, $P=0.3905$; $0.0228$ for $s_0=0.5$; $1.2342$ for $s_0=2$), $\to0$ as $T\to0$ and $\to s_0$ as $T\to\infty$; shorting the bubble is not admissible,
+NFLVR holds, and $\pi(S_T)=E[S_T]$.
+\refbib{rules/16 ``Bubbles'', ``Superreplication'', ``NFLVR and the first FTAP'', ``Common pitfalls'' 5; deck ``Strict local martingales and bubbles'',
+``Bubble consequences'', ``Pitfall 5: shorting a bubble is not a free lunch''.}
+\end{sol}
+
+\end{document}

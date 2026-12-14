@@ -1,0 +1,127 @@
+Class 04, part 4 of 6: six worked examples.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part eight: worked examples.
+
+Each example opens with its source, then the problem, the method, the steps, and the answer with its interpretation. If you want to try one yourself, pause after the problem.
+
+Eight point one, worked example 1: the product sigma-field cannot see continuity.
+
+Source: Karatzas and Shreve, exercise 2.2.7, printed page 53, PDF page 76. The book gives no solution.
+
+The statement, as on the slide: "Show that the only measurable set, for the product sigma-field on R to the power zero to infinity, contained in C of zero to infinity is the empty set." The book's hint: a typical set in the product sigma-field has the form E equal to the set of omega such that the sequence omega of t one, omega of t two, and so on, lies in A, where A is a Borel set of the countable product of copies of R.
+
+The method: show that every measurable set depends on countably many coordinates; then perturb a path at one more time.
+
+Step one, countably many coordinates. Let script D be the class of sets of the hint's form. It contains every set of the form "omega of t lies in A one". It is closed under complements. And it is closed under countable unions: merge the countably many time sequences into one. So script D is a sigma-field containing the generators, and script D equals the product sigma-field.
+
+Step two, perturb. Let E be in the product sigma-field and contained in C of zero to infinity, and take omega in E, with its time sequence t i. Pick a time s not among the t i, and let omega prime be omega plus the indicator of the single point s. Then omega prime agrees with omega at every t i, so omega prime lies in E. But omega prime is not continuous. This is a contradiction, so E is empty.
+
+The picture shows a smooth path, dashed vertical lines at the times t i, and the perturbed value omega prime of s equal to omega of s plus one, sitting above the path at a time between the dashed lines.
+
+Interpretation. The inner measure of C of zero to infinity under the Kolmogorov extension is zero; "the probability that the path is continuous" has no meaning there. Hence the detour through a continuous modification.
+
+Eight point two, worked example 2: moments of increments give the Hölder exponent.
+
+Source: Karatzas and Shreve, problem 2.2.10, printed page 55, PDF page 78. The book gives no solution.
+
+The statement: if B t minus B s, for zero at most s less than t, is normally distributed with mean zero and variance t minus s, then for each positive integer n there is a positive constant C n with the expectation of the absolute value of B t minus B s, to the 2 n, equal to C n times the absolute value of t minus s, to the n.
+
+Solution, three steps.
+
+Step one. Integration by parts, using that z times phi of z equals minus phi prime of z, gives the expectation of Z to the 2 n equal to 2 n minus 1 times the expectation of Z to the 2 n minus 2. So the expectation of Z to the 2 n is the double factorial of 2 n minus 1: the product of the odd numbers up to 2 n minus 1.
+
+Step two. Scaling: B t minus B s has the law of the square root of t minus s times Z. So C n is the double factorial of 2 n minus 1, which equals 2 n factorial over 2 to the n times n factorial. C one is 1, C two is 3, and C three is 15.
+
+Step three. Kolmogorov-Čentsov with alpha equal to 2 n and beta equal to n minus 1 gives exponents gamma less than n minus 1 over 2 n. For n equal to 1, 2, 3 that is zero, one quarter, one third, and the sequence increases to one half.
+
+Computed, with the script d04, on 10 to the 6 normals: the estimated second, fourth and sixth moments are 0.998, 2.982 and 14.8, against 1, 3 and 15. The sixth moment has a large Monte Carlo variance: the variance of Z to the sixth is 10395 minus 225.
+
+Eight point three, worked example 3: the Kalman filter as projection.
+
+Source: Le Gall, exercise 1.16, printed page 15, PDF page 29. The book gives no answer.
+
+The statement, in words. Two independent sequences of independent Gaussian variables: epsilon n, each distributed N of zero comma sigma squared, and eta n, each distributed N of zero comma delta squared, with sigma and delta positive. Two further sequences are defined by X zero equal to zero; X n plus 1 equal to a n times X n plus epsilon n plus 1; and Y n equal to c times X n plus eta n, where c and the a n are positive constants. X is the hidden state and Y the observation. Set X hat n slash n, spoken "X hat n given n", equal to the conditional expectation of X n given Y zero up to Y n; and X hat n plus 1 given n equal to the conditional expectation of X n plus 1 given Y zero up to Y n.
+
+The four parts. Part 1: verify that X hat n plus 1 given n equals a n times X hat n given n. Part 2: show that, for every n at least 1, X hat n given n equals X hat n given n minus 1, plus the expectation of X n Z n over the expectation of Z n squared, times Z n, where Z n is Y n minus c times X hat n given n minus 1. Part 3: evaluate the expectation of X n Z n and of Z n squared in terms of P n, the expectation of X n minus X hat n given n minus 1, squared, and infer that X hat n plus 1 given n equals a n times the quantity X hat n given n minus 1 plus c P n over c squared P n plus delta squared, times Z n. Part 4: verify that P 1 equals sigma squared and that P n plus 1 equals sigma squared plus a n squared times delta squared P n over c squared P n plus delta squared.
+
+The method. Everything lives in the Gaussian space spanned by the epsilons and the etas. So, by corollary 1.10, the conditional expectation of any V in that space given Y zero up to Y n is the projection of V onto H n, the span of Y zero up to Y n.
+
+Part 1. epsilon n plus 1 is independent of Y zero up to Y n, so X hat n plus 1 given n equals a n times X hat n given n plus the expectation of epsilon n plus 1, which is a n times X hat n given n.
+
+Part 2, the innovation. The projection of Y n onto H n minus 1 is c times X hat n given n minus 1, because eta n is orthogonal to H n minus 1. So Z n, which is Y n minus its projection onto H n minus 1, is orthogonal to H n minus 1, and H n is the orthogonal sum of H n minus 1 and the line through Z n. Projections onto orthogonal sums add: X hat n given n equals X hat n given n minus 1 plus the inner product of X n and Z n, over the squared norm of Z n, times Z n.
+
+Part 3. Z n equals c times X n minus X hat n given n minus 1, plus eta n; and X hat n given n minus 1 is orthogonal to X n minus X hat n given n minus 1. So the expectation of X n Z n is c P n, and the expectation of Z n squared is c squared P n plus delta squared.
+
+Part 4. P 1 is the expectation of epsilon 1 squared, which is sigma squared, because X 1 equals epsilon 1, which is orthogonal to Y zero equal to eta zero. Next, X n plus 1 minus X hat n plus 1 given n equals a n times X n minus X hat n given n, plus epsilon n plus 1. By Pythagoras, the expectation of X n minus X hat n given n, squared, equals P n minus c squared P n squared over c squared P n plus delta squared, which is delta squared P n over c squared P n plus delta squared. Multiply by a n squared and add sigma squared to get P n plus 1.
+
+The numbers. Computed with the script d04, with the same values as the check script of list L04: sigma equal to 1, delta equal to 0.5, c equal to 1, and a n identically 0.9. P 1 is 1, P 2 is 1.162, P 3 is 1.166647, and P n converges to P infinity equal to 1.166767. That limit is the positive root of P squared minus 0.9525 P minus 0.25 equal to zero: the fixed point of the Riccati map, P mapped to 1 plus 0.2025 P over P plus 0.25.
+
+Interpretation, three points. First, the filter is linear in the data and its error variance P n is deterministic: both are Gaussian-space facts, corollary 1.10 part two, not properties of L two projection in general. Second, the gain, c P n over c squared P n plus delta squared, trades prior uncertainty P n against observation noise delta squared. Third, the continuous-time version, Kalman-Bucy, is a stochastic differential equation driven by the innovation process, which is itself a Brownian motion: a theme for class 09, on representation, and class 10.
+
+Eight point four, worked example 4: the Brownian bridge.
+
+Source: Le Gall, exercise 2.27, printed pages 38 to 39, PDF pages 51 to 52. The book gives no answer.
+
+The statement. Set W t equal to B t minus t B 1, for every t in zero to one. Part 1: show that W is a centred Gaussian process and give its covariance function. Part 2: for zero less than t one less than and so on up to t p less than one, show that the law of the vector W at t one up to W at t p has density g of x one up to x p equal to the square root of 2 pi, times p sub t one of x one, times p sub t two minus t one of x two minus x one, and so on, up to p sub t p minus t p minus one of x p minus x p minus one, times p sub 1 minus t p of minus x p, where p t of x is one over the square root of 2 pi t times the exponential of minus x squared over 2 t. Explain why this law can be read as the conditional law of B at t one up to B at t p given that B 1 equals zero. Part 3: verify that W t and W at 1 minus t, as processes on zero to one, have the same distribution.
+
+The method: the Gaussian recipe for parts 1 and 3; for part 2, independence of W and B 1, plus the joint density of B at t one up to B at t p together with B 1.
+
+The steps.
+
+Part 1. W is a linear image of B, hence centred Gaussian. The expectation of W s W t is s minimum t minus s t minus s t plus s t, which is s minimum t minus s t.
+
+Independence. The covariance of W t and B 1 is zero, and they are jointly Gaussian; so W is independent of B 1, and the vector of B values equals the vector of W values plus the vector of times multiplied by B 1.
+
+Part 2. The vector B at t one up to B at t p, together with B 1, has density q of x and y equal to the product over i of p sub t i minus t i minus one of x i minus x i minus one, times p sub 1 minus t p of y minus x p. For bounded f and psi, the expectation of f of the B vector times psi of B 1 equals the integral of psi of y times the expectation of f of the W vector plus the times multiplied by y, times p 1 of y, d y. It also equals the integral of psi of y times the integral of f of x times q of x and y, d x, d y. So the expectation of f of the W vector plus the times multiplied by y equals the integral of f of x times q of x and y over p 1 of y, d x, for almost every y, and for all y by continuity. At y equal to zero the density is q of x and zero over p 1 of zero, which is g, because one over p 1 of zero is the square root of 2 pi.
+
+Interpretation. The map from y to the law of the W vector plus the times multiplied by y is the continuous version of the conditional law of the B vector given B 1 equal to y; at y equal to zero, it is the law of the W vector.
+
+Part 3. 1 minus s minimum 1 minus t, minus 1 minus s times 1 minus t, equals s minimum t minus s t: the same covariance, continuous paths, so the same law on C of zero to one.
+
+Computed, with the script d04, on 2 times 10 to the 5 Lévy-Ciesielski paths at level 6: the estimated covariance of W at 0.25 and W at 0.75 is 0.0622, exact 0.0625; the estimated variance of W at 0.5 is 0.2494, exact 0.25; and the estimated covariance of W at 0.5 and B 1 is 0.0012, exact zero, with a standard error of about 0.0011.
+
+Eight point five, worked example 5: a moment criterion for tightness.
+
+Source: Karatzas and Shreve, problem 2.4.11, printed page 64, PDF page 87. The solution is in Karatzas and Shreve section 2.10.
+
+The statement. Let X m, for m from 1 to infinity, be a sequence of continuous stochastic processes on the same probability space, satisfying two conditions. Condition one: the supremum over m of the expectation of the absolute value of X m at zero, to the power nu, is a finite constant M. Condition two: the supremum over m of the expectation of the absolute value of X m t minus X m s, to the power alpha, is at most C T times the absolute value of t minus s to the 1 plus beta, for every positive T and all s and t in zero to T. Here alpha, beta and nu are positive universal constants, and C T depends on T. Show that the laws P m of the X m on C of zero to infinity form a tight sequence. The hint: follow the proof of the Kolmogorov-Čentsov theorem to verify conditions 4.6 and 4.7 of theorem 4.10.
+
+Conditions 4.6 and 4.7 are the tightness criterion stated in part six, and m T is the modulus of equation 4.3.
+
+The method: Markov's inequality for condition 4.6; for condition 4.7, the Kolmogorov-Čentsov chaining with every constant tracked, so that the probability of the bad event does not depend on m.
+
+The steps. Fix T, gamma between zero and beta over alpha, the dyadic grid D n of points k T times 2 to the minus n, and c gamma equal to 2 times 2 to the minus gamma over 1 minus 2 to the minus gamma.
+
+Step one, condition 4.6. By Markov, the supremum over m of the probability that the absolute value of X m at zero exceeds lambda is at most M times lambda to the minus nu, which tends to zero.
+
+Step two, deterministic chaining, in the shape of lemma 2.10. If all level-n adjacent increments of a function f in C of zero to T are at most 2 to the minus gamma n, for n at least N, then m T of f comma delta is at most c gamma times 2 to the minus gamma n whenever delta is less than T times 2 to the minus n, with n at least N.
+
+Step three, the bad event A m N: some level n at least N fails. Uniformly in m, by Chebyshev and condition two, its probability is at most the sum over n at least N of 2 to the n times 2 to the alpha gamma n times C T times T times 2 to the minus n, to the 1 plus beta. That equals C T times T to the 1 plus beta times the sum over n at least N of 2 to the minus n times beta minus alpha gamma. Call this eta N; it tends to zero.
+
+Step four, condition 4.7. Given epsilon and eta, pick N with c gamma times 2 to the minus gamma N less than epsilon and eta N less than eta. For delta less than T times 2 to the minus N, the event that m T of X m comma delta exceeds epsilon is contained in A m N. So the supremum over m of P m of m T exceeding epsilon is at most eta.
+
+The answer: the sequence is tight. Its use: a proof of Donsker for walks with a finite fourth moment, with alpha equal to 4 and beta equal to 1 at grid times, as an alternative to lemmas 2.4.18 and 2.4.19. The book's solution follows the same dyadic route.
+
+Eight point six, worked example 6: the maximum of a walk, and the rate.
+
+Origin: an original exercise, list L04, question 8, on Donsker's principle and the continuous mapping theorem, built on the unit rule file and Karatzas and Shreve section 2.4.
+
+The problem. The xi i are fair plus or minus one steps, and M n is the maximum over k up to n of S k. Part a: show that M n over the square root of n converges in law to the absolute value of a standard normal. Part b: prove that the probability that M n is at least m equals the probability that S n is at least m plus the probability that S n exceeds m, for integers m at least 1. Part c: compute D n, the supremum over x of the absolute value of the probability that M n over root n is at most x, minus the positive part of 2 Phi of x minus 1, where Phi is the standard normal distribution function.
+
+Method and steps.
+
+Part a. F of omega, the maximum over t up to 1 of omega of t, is 1-Lipschitz for the sup norm. Apply the continuous mapping theorem, Donsker, and reflection: the maximum over t up to 1 of B t has the law of the absolute value of B 1; that is class 05.
+
+Part b. Reflect the path after tau, the first k with S k equal to m. That is a bijection between the event "M n at least m and S n less than m" and the event "S n greater than m", and it preserves the uniform measure on the 2 to the n sign sequences.
+
+Part c. Part b gives the exact law of M n from the binomial law with parameters n and one half: no simulation is needed. Evaluate both one-sided limits at every jump.
+
+The answer, computed exactly with the script d04. The slide's table, read row by row. For n equal to 100, D n is 0.079589 and root n times D n is 0.7959. For n equal to 400, D n is 0.039869 and root n times D n is 0.7974. For n equal to 1600, D n is 0.019944 and root n times D n is 0.7978. The least-squares slope of log D n on log n, for n from 2 to the 4 up to 2 to the 14, is minus 0.4984.
+
+Two remarks. First, root n times D n converges to the square root of 2 over pi, which is 0.797885. The supremum sits at x equal to zero, where the probability that M n equals zero, which is the probability that S n is zero or minus one, behaves like the square root of 2 over pi n, by the local central limit theorem, while the limit law has no atom. This is a lattice effect. Second, a check at n equal to 1024: the probability that M n equals zero is 0.02493, equal to the square root of 2 over pi n to 5 decimals.
+
+The picture plots log base 2 of D n against log base 2 of n, for n from 2 to the 4 to 2 to the 14. The points fall on a dashed line of slope minus one half: D n is about the square root of 2 over pi n.
+
+Checklist for part eight. You should be able to show that every product-measurable set depends on countably many coordinates, and conclude that C is not measurable. You should be able to compute the even Gaussian moments and the Hölder exponents they give. You should be able to derive the Kalman recursion by projection and innovations, and compute P 2 for the slide's parameters. You should be able to derive the bridge covariance, its independence from B 1, and its time reversal. You should be able to prove the moment criterion for tightness. And you should be able to compute the exact law of the maximum of the simple random walk by reflection, and explain the rate square root of 2 over pi n.

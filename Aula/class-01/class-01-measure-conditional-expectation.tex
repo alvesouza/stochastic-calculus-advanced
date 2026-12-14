@@ -1,0 +1,1524 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 01 --- Measure, Integration and Conditional Expectation}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\Bc}{\mathcal{B}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Lp}[1]{L^{#1}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: conditioning on information, not on events
+    \item $\sigma$-algebras, the $\pi$--$\lambda$ theorem, monotone classes, extension
+    \item Integration: convergence theorems, $L^p$, Fubini
+    \item Uniform integrability and Vitali's theorem (with proof)
+    \item Radon--Nikod\'ym
+    \item Conditional expectation: two existence proofs, uniqueness, properties
+    \item Conditional limit theorems and Jensen (with proofs)
+    \item Conditional independence, regular conditional distributions, Kolmogorov extension
+    \item Worked examples, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous:} the applied course (\texttt{stochastic-calculus-quant}, Unit 02)
+      conditioned on partitions of a finite $\Omega$.
+    \item \textbf{This class:} conditioning on an arbitrary sub-$\sigma$-algebra $\G$; the
+      measure theory that makes every later limit legitimate.
+    \item \textbf{Next (Class 02):} discrete-time martingales: $M_n=\E[X\mid\F_n]$ is the
+      prototype, and its convergence is proved there.
+    \item \textbf{Model course:} Karatzas, Columbia G4153, Lecture 1 (``conditional expectations
+      and probabilities; least-squares prediction''); CMU 21-880 (Geng 2017) \S3.1.
+    \item \textbf{Primary text for this unit:} Schilling, \emph{Measures, Integrals and
+      Martingales} (2nd ed.), Ch.~3--6, 8--14, 20, 22, 27.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  By the end of the class you can:
+  \begin{enumerate}
+    \item Use the $\pi$--$\lambda$ / monotone class argument to extend an identity from a
+      generating class to a $\sigma$-algebra.
+    \item State and prove Vitali: UI $+$ convergence in probability $\Leftrightarrow$ $L^1$
+      convergence.
+    \item Construct $\E[X\mid\G]$ twice (as an $L^2$ projection and via Radon--Nikod\'ym) and prove
+      uniqueness.
+    \item Prove the conditional dominated convergence theorem and conditional Jensen.
+    \item Compute conditional expectations in the standard cases (Gaussian, symmetric,
+      Poisson, dyadic).
+    \item Verify the defining property of $\E[X\mid\G]$ by simulation and read the result.
+  \end{enumerate}
+\end{frame}
+
+% ---------------------------------------------------------------- Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: conditioning on a null event}
+  \small
+  Let $(X,Y)$ have a joint density. Elementary probability writes
+  \[
+    \E[X\mid Y=y]=\frac{\int x\,p(x,y)\,\dd x}{\int p(x,y)\,\dd x},
+  \]
+  but $\P(Y=y)=0$ for every $y$: the ratio $\P(A\cap\{Y=y\})/\P(Y=y)$ is $0/0$.
+  \begin{itemize}
+    \item The formula is fine \emph{as a function of $y$ up to a Lebesgue-null set}, and
+      only as such.
+    \item Change $p$ on a null set of $y$'s and ``$\E[X\mid Y=y]$'' changes at those $y$, with no
+      effect on any probability.
+    \item We need a definition that never mentions $\P(Y=y)$.
+  \end{itemize}
+  \keyidea{Condition on the \emph{information} $\sigma(Y)$, not on the event $\{Y=y\}$. The
+  object $\E[X\mid\sigma(Y)]$ is a random variable defined up to a.s.\ equality.}
+\end{frame}
+
+\begin{frame}{Motivation 2: best prediction under information}
+  \small
+  You observe $\G$ (a $\sigma$-algebra: what you know). Which $\G$-measurable $Z$ minimises
+  $\E[(X-Z)^2]$?
+  \begin{itemize}
+    \item The set $L^2(\G)=\{Z\in L^2:\ Z\ \G\text{-measurable}\}$ is a closed subspace of the
+      Hilbert space $L^2(\F)$.
+    \item The minimiser is the orthogonal projection: $X-Z\perp L^2(\G)$, i.e.
+      \[
+        \E[(X-Z)\,W]=0\quad\text{for all bounded }\G\text{-measurable }W .
+      \]
+    \item Taking $W=\1_G$ gives $\E[X\1_G]=\E[Z\1_G]$ for every $G\in\G$: the
+      \textbf{defining property} of conditional expectation.
+  \end{itemize}
+  \keyidea{``Least-squares prediction'' (Karatzas G4153, L1) and ``conditional expectation''
+  are the same object on $L^2$. The rest of the class extends it to $L^1$.}
+\end{frame}
+
+\begin{frame}{Motivation 3: why stochastic calculus needs all of this}
+  \small
+  \begin{itemize}
+    \item A martingale is $M_t=\E[M_T\mid\F_t]$: the whole subject is conditional expectation
+      indexed by time.
+    \item Stochastic integrals are $L^2$ limits (Class 07): we need completeness of $L^2$ and
+      the projection theorem.
+    \item Optional stopping needs uniform integrability (Class 02--03): Vitali's theorem is the
+      engine.
+    \item Girsanov's theorem (Unit 09) is a Radon--Nikod\'ym density process
+      $Z_t=\E[\dd\Q/\dd\P\mid\F_t]$.
+    \item Brownian motion is built as a measure on $\R^{[0,\infty)}$ or $C[0,\infty)$
+      (Class 04): Kolmogorov extension, $\pi$--$\lambda$ for uniqueness.
+  \end{itemize}
+  \keyidea{Every tool in this class is used, by name, in at least one later proof.}
+\end{frame}
+
+% ---------------------------------------------------------------- Setup
+\section{Measure-theoretic setup}
+
+\begin{frame}{$\sigma$-algebras and generated $\sigma$-algebras}
+  \small
+  \textbf{Definition.} $\F\subset 2^\Omega$ is a $\sigma$-algebra if $\Omega\in\F$, $A\in\F
+  \Rightarrow A^c\in\F$, and $A_1,A_2,\dots\in\F\Rightarrow\bigcup_nA_n\in\F$.
+  \begin{itemize}
+    \item For any $\mathcal{C}\subset 2^\Omega$, $\sigma(\mathcal{C})=\bigcap\{\F:\F\
+      \sigma\text{-algebra},\ \mathcal{C}\subset\F\}$.
+    \item For a map $Y:\Omega\to(E,\mathcal{E})$: $\sigma(Y)=\{Y^{-1}(B):B\in\mathcal{E}\}$.
+    \item \textbf{Doob--Dynkin lemma.} $Z$ is $\sigma(Y)$-measurable and real iff $Z=h(Y)$ for
+      some measurable $h:E\to\R$.
+    \item Borel $\sigma$-algebra $\Bc(\R)=\sigma(\text{open sets})=\sigma\{(-\infty,a]:a\in\R\}$.
+  \end{itemize}
+  \pitfall{$\sigma(\mathcal{C})$ is not obtained by ``adding countable unions and
+  complements once''; the transfinite description is useless in practice. Work with
+  $\pi$--$\lambda$ instead.}
+\end{frame}
+
+\begin{frame}{Information as a partition (finite case)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      If $\G=\sigma(G_1,\dots,G_m)$ for a partition $\{G_i\}$ of $\Omega$ with
+      $\P(G_i)>0$, then
+      \[
+        \E[X\mid\G]=\sum_{i=1}^m\frac{\E[X\1_{G_i}]}{\P(G_i)}\,\1_{G_i}.
+      \]
+      \begin{itemize}
+        \item constant on each atom; the constant is the average of $X$ over the atom;
+        \item a finer partition = more information = a less smooth estimate.
+      \end{itemize}
+      {\scriptsize (Schilling, MIM Problem 27.4; Resnick 10.17 Ex.~10 for atoms.)}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]
+        \draw[thick] (0,0) rectangle (4,3);
+        \draw (2,0) -- (2,3); \draw (0,1.5) -- (4,1.5);
+        \node at (1,2.25) {$G_1$}; \node at (3,2.25) {$G_2$};
+        \node at (1,0.75) {$G_3$}; \node at (3,0.75) {$G_4$};
+        \node[accent] at (2,-0.4) {\small $\G$: 4 atoms};
+        \begin{scope}[xshift=4.6cm]
+          \draw[thick] (0,0) rectangle (1.6,3);
+          \draw (0,1.5) -- (1.6,1.5);
+          \node at (0.8,2.25) {\small $H_1$}; \node at (0.8,0.75) {\small $H_2$};
+          \node[accent] at (0.8,-0.4) {\small $\Hc\subset\G$};
+        \end{scope}
+        \draw[-Latex,accent] (4.1,1.5) -- (4.55,1.5);
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize Coarsening: $H_1=G_1\cup G_2$, $H_2=G_3\cup G_4$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{$\pi$-systems and $\lambda$-systems}
+  \small
+  \textbf{Definitions.}
+  \begin{itemize}
+    \item $\mathcal{P}$ is a \textbf{$\pi$-system} if $A,B\in\mathcal{P}\Rightarrow A\cap
+      B\in\mathcal{P}$.
+    \item $\mathcal{L}$ is a \textbf{$\lambda$-system} (Dynkin system) if $\Omega\in\mathcal{L}$;
+      $A,B\in\mathcal{L}$, $A\subset B\Rightarrow B\setminus A\in\mathcal{L}$; $A_n\uparrow A$,
+      $A_n\in\mathcal{L}\Rightarrow A\in\mathcal{L}$.
+  \end{itemize}
+  Le Gall calls a $\lambda$-system a \emph{monotone class} (LG, Appendix A1, definition (i)--(iii)).
+  \begin{block}{Lemma}
+    A $\lambda$-system that is also a $\pi$-system is a $\sigma$-algebra.
+  \end{block}
+  \textbf{Proof.} Complements: $A^c=\Omega\setminus A$. Finite unions: $A\cup B=(A^c\cap
+  B^c)^c$. Countable unions: $\bigcup_{k\le n}A_k\uparrow\bigcup_kA_k$. \hfill$\square$
+\end{frame}
+
+\begin{frame}{The $\pi$--$\lambda$ theorem (monotone class lemma)}
+  \begin{block}{Theorem (Dynkin; LG Appendix A1)}
+    If $\mathcal{P}$ is a $\pi$-system and $\mathcal{L}\supset\mathcal{P}$ is a $\lambda$-system,
+    then $\sigma(\mathcal{P})\subset\mathcal{L}$. Equivalently, $\lambda(\mathcal{P})=
+    \sigma(\mathcal{P})$, where $\lambda(\mathcal{P})$ is the smallest $\lambda$-system
+    containing $\mathcal{P}$.
+  \end{block}
+  \small
+  \textbf{Plan of proof.} By the lemma it suffices to show $\lambda(\mathcal{P})$ is stable under
+  intersections. Done in two passes with the auxiliary class
+  \[
+    \mathcal{M}_A=\{B\in\lambda(\mathcal{P}):A\cap B\in\lambda(\mathcal{P})\}.
+  \]
+\end{frame}
+
+\begin{frame}{Proof of $\pi$--$\lambda$, pass 1}
+  \small
+  \textbf{Step 1.} For any $A\in\lambda(\mathcal{P})$, $\mathcal{M}_A$ is a $\lambda$-system:
+  \begin{itemize}
+    \item $\Omega\in\mathcal{M}_A$ since $A\cap\Omega=A$.
+    \item $B\subset B'$ both in $\mathcal{M}_A$: $A\cap(B'\setminus B)=(A\cap B')\setminus(A\cap
+      B)$, a proper difference of members of $\lambda(\mathcal{P})$.
+    \item $B_n\uparrow B$: $A\cap B_n\uparrow A\cap B$.
+  \end{itemize}
+  \textbf{Step 2.} Fix $A\in\mathcal{P}$. Since $\mathcal{P}$ is a $\pi$-system,
+  $\mathcal{P}\subset\mathcal{M}_A$. Hence $\lambda(\mathcal{P})\subset\mathcal{M}_A$, i.e.
+  \[
+    A\in\mathcal{P},\ B\in\lambda(\mathcal{P})\ \Longrightarrow\ A\cap B\in\lambda(\mathcal{P}).
+  \]
+  This is not yet closure under intersections: one of the two sets is still in $\mathcal{P}$.
+\end{frame}
+
+\begin{frame}{Proof of $\pi$--$\lambda$, pass 2}
+  \small
+  \textbf{Step 3.} Now fix $B\in\lambda(\mathcal{P})$. Step 2 says: every $A\in\mathcal{P}$
+  satisfies $A\cap B\in\lambda(\mathcal{P})$, i.e.\ $\mathcal{P}\subset\mathcal{M}_B$.
+  \textbf{Step 4.} $\mathcal{M}_B$ is a $\lambda$-system (Step 1), so
+  $\lambda(\mathcal{P})\subset\mathcal{M}_B$:
+  \[
+    A,B\in\lambda(\mathcal{P})\ \Longrightarrow\ A\cap B\in\lambda(\mathcal{P}).
+  \]
+  \textbf{Step 5.} By the lemma, $\lambda(\mathcal{P})$ is a $\sigma$-algebra containing
+  $\mathcal{P}$, so $\sigma(\mathcal{P})\subset\lambda(\mathcal{P})\subset\mathcal{L}$.
+  \hfill$\square$
+  \keyidea{The ``good sets'' technique: to prove a property for all of $\sigma(\mathcal{P})$,
+  show the good sets form a $\lambda$-system and contain a generating $\pi$-system.}
+\end{frame}
+
+\begin{frame}{Corollaries used constantly}
+  \small
+  \begin{block}{Uniqueness of measures}
+    If two probability measures agree on a $\pi$-system $\mathcal{P}$, they agree on
+    $\sigma(\mathcal{P})$.
+  \end{block}
+  Proof: $\{A:\mu(A)=\nu(A)\}$ is a $\lambda$-system (differences: $\mu(B\setminus A)=
+  \mu(B)-\mu(A)$; limits: continuity from below).
+  \begin{itemize}
+    \item A law on $\R$ is fixed by its distribution function ($\mathcal{P}=\{(-\infty,a]\}$).
+    \item A process's law on $\R^{[0,\infty)}$ is fixed by its finite-dimensional
+      distributions (cylinder sets form a $\pi$-system): used in Class 04.
+    \item \textbf{Independence} (LG App.~A1, consequence 2): $\sigma(X_i,i\in I)\perp\G$ as soon as
+      every finite vector $(X_{i_1},\dots,X_{i_p})$ is independent of $\G$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Functional monotone class theorem}
+  \small
+  \begin{block}{Theorem}
+    Let $\mathcal{H}$ be a vector space of bounded real functions on $\Omega$ with $1\in\mathcal{H}$,
+    closed under bounded increasing limits ($0\le f_n\uparrow f$, $f$ bounded $\Rightarrow
+    f\in\mathcal{H}$). If $\1_A\in\mathcal{H}$ for all $A$ in a $\pi$-system $\mathcal{P}$,
+    then $\mathcal{H}$ contains every bounded $\sigma(\mathcal{P})$-measurable function.
+  \end{block}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $\{A:\1_A\in\mathcal{H}\}$ is a $\lambda$-system $\supset\mathcal{P}$, so it contains
+      $\sigma(\mathcal{P})$ by $\pi$--$\lambda$.
+    \item Linearity: all simple $\sigma(\mathcal{P})$-measurable functions are in $\mathcal{H}$.
+    \item A bounded measurable $f\ge0$ is an increasing limit of simple functions
+      $f_n=\min(n,2^{-n}\lfloor2^nf\rfloor)$; general $f=f^+-f^-$. \hfill$\square$
+  \end{enumerate}
+  Typical use (LG App.~A1, consequence 3): to prove $\E[Z\mid X_i,i\in I]=\E[Z\mid X_{i_0}]$, check
+  it with finitely many $X_i$.
+\end{frame}
+
+\begin{frame}{Carath\'eodory extension}
+  \small
+  \begin{block}{Theorem (Carath\'eodory; Schilling MIM Ch.~6)}
+    Let $\mathcal{A}$ be a ring (or semiring) and $\mu:\mathcal{A}\to[0,\infty]$ a
+    pre-measure ($\sigma$-additive on $\mathcal{A}$). Then $\mu$ extends to a measure on
+    $\sigma(\mathcal{A})$. If $\mu$ is $\sigma$-finite on $\mathcal{A}$, the extension is unique.
+  \end{block}
+  \begin{itemize}
+    \item Construction: outer measure $\mu^*(E)=\inf\{\sum_n\mu(A_n):E\subset\bigcup A_n,\
+      A_n\in\mathcal{A}\}$; Carath\'eodory-measurable sets form a $\sigma$-algebra on which
+      $\mu^*$ is a measure.
+    \item Uniqueness is the $\pi$--$\lambda$ corollary (a semiring is a $\pi$-system).
+    \item Lebesgue measure: $\mu((a,b])=b-a$ on half-open intervals.
+  \end{itemize}
+  The hard part in applications is always \textbf{$\sigma$-additivity on $\mathcal{A}$}, usually
+  via a compactness argument (as in Kolmogorov's extension theorem below).
+\end{frame}
+
+\begin{frame}{The integral in three steps}
+  \small
+  \begin{enumerate}
+    \item \textbf{Simple:} $f=\sum_{i=1}^ma_i\1_{A_i}$, $a_i\ge0$:
+      $\int f\,\dd\mu=\sum_ia_i\mu(A_i)$ (independent of the representation).
+    \item \textbf{Positive:} $\int f\,\dd\mu=\sup\{\int s\,\dd\mu: 0\le s\le f,\ s\text{
+      simple}\}\in[0,\infty]$.
+    \item \textbf{Integrable:} $f=f^+-f^-$ with $\int|f|\,\dd\mu<\infty$:
+      $\int f=\int f^+-\int f^-$.
+  \end{enumerate}
+  \begin{itemize}
+    \item Expectation: $\E X=\int_\Omega X\,\dd\P$.
+    \item Transformation: $\E h(X)=\int_E h\,\dd\P_X$ with $\P_X=\P\circ X^{-1}$.
+  \end{itemize}
+  Schilling MIM Ch.~9--10 builds exactly this; Resnick Ch.~5 does it for probability spaces.
+\end{frame}
+
+\begin{frame}{Monotone convergence theorem}
+  \begin{block}{Theorem (MCT)}
+    If $0\le f_n\uparrow f$ pointwise, then $\int f_n\,\dd\mu\uparrow\int f\,\dd\mu$.
+  \end{block}
+  \small
+  \textbf{Proof.} Monotonicity gives $\lim\int f_n\le\int f$. For the converse fix a simple
+  $0\le s\le f$ and $c\in(0,1)$; let $E_n=\{f_n\ge cs\}$.
+  \begin{enumerate}
+    \item $E_n\uparrow\Omega$: if $s(\omega)>0$ then $cs(\omega)<f(\omega)$, so eventually
+      $f_n(\omega)\ge cs(\omega)$; if $s(\omega)=0$ then $\omega\in E_n$ for all $n$.
+    \item $\int f_n\ge\int f_n\1_{E_n}\ge c\int s\1_{E_n}=c\sum_ia_i\mu(A_i\cap E_n)$.
+    \item Continuity from below: $\mu(A_i\cap E_n)\uparrow\mu(A_i)$, so $\lim\int f_n\ge c\int s$.
+    \item Let $c\uparrow1$, then take the sup over $s$. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Fatou and dominated convergence}
+  \small
+  \begin{block}{Fatou's lemma}
+    For $f_n\ge0$: $\int\liminf_nf_n\,\dd\mu\le\liminf_n\int f_n\,\dd\mu$.
+  \end{block}
+  Proof: $g_k=\inf_{n\ge k}f_n\uparrow\liminf f_n$ and $\int g_k\le\inf_{n\ge k}\int f_n$; apply MCT.
+  \begin{block}{Dominated convergence (DCT)}
+    If $f_n\to f$ a.e.\ and $|f_n|\le g\in L^1$, then $\int|f_n-f|\,\dd\mu\to0$.
+  \end{block}
+  Proof: $2g-|f_n-f|\ge0$; Fatou gives $\int2g\le\int2g-\limsup\int|f_n-f|$.
+  \begin{itemize}
+    \item The proof structure ``Fatou applied to $g\pm f_n$'' is reused for the
+      \emph{conditional} versions later in this class.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{$L^p$ spaces}
+  \small
+  $L^p=L^p(\Omega,\F,\P)$: classes of a.s.-equal $X$ with $\|X\|_p=(\E|X|^p)^{1/p}<\infty$,
+  $1\le p<\infty$; $\|X\|_\infty=\operatorname{ess\,sup}|X|$.
+  \begin{itemize}
+    \item \textbf{H\"older:} $\E|XY|\le\|X\|_p\|Y\|_q$, $1/p+1/q=1$.
+    \item \textbf{Minkowski:} $\|X+Y\|_p\le\|X\|_p+\|Y\|_p$.
+    \item \textbf{Riesz--Fischer:} $L^p$ is complete; every $L^p$-convergent sequence has an
+      a.s.\ convergent subsequence.
+    \item On a probability space $L^q\subset L^p$ for $p\le q$ (Jensen / Lyapunov).
+    \item $L^2$ is a Hilbert space with $\langle X,Y\rangle=\E[XY]$.
+  \end{itemize}
+  \pitfall{$X\in L^p$ is an equivalence class. Statements such as ``$\E[X\mid\G]$ is
+  $\G$-measurable'' mean: the class has a $\G$-measurable representative.}
+\end{frame}
+
+\begin{frame}{Projection theorem in $L^2$}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      \begin{block}{Theorem}
+        Let $K$ be a closed subspace of a Hilbert space $H$. For each $x\in H$ there is a unique
+        $\pi_Kx\in K$ with $\|x-\pi_Kx\|=\inf_{k\in K}\|x-k\|$; it is characterised by
+        $x-\pi_Kx\perp K$.
+      \end{block}
+      \textbf{Proof idea.} Minimising sequence $k_n$; the parallelogram law
+      $\|k_n-k_m\|^2=2\|x-k_n\|^2+2\|x-k_m\|^2-4\|x-\tfrac{k_n+k_m}2\|^2$ makes it Cauchy;
+      completeness and closedness give the limit. Orthogonality: expand $\|x-\pi_Kx-tk\|^2\ge
+      \|x-\pi_Kx\|^2$ in $t$.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.1]
+        \fill[accent!10] (-0.3,-0.3) -- (3.2,-0.3) -- (3.8,0.7) -- (0.3,0.7) -- cycle;
+        \node[accent] at (3.2,0.0) {\small $L^2(\G)$};
+        \coordinate (O) at (0.6,0.2);
+        \coordinate (X) at (2.2,2.2);
+        \coordinate (P) at (2.2,0.2);
+        \draw[-Latex,thick] (O) -- (X) node[above] {$X$};
+        \draw[-Latex,thick,accent] (O) -- (P) node[below] {\small $\E[X\mid\G]$};
+        \draw[dashed,warn] (X) -- (P);
+        \draw (2.0,0.2) -- (2.0,0.4) -- (2.2,0.4);
+        \node[warn,right] at (2.2,1.2) {\small $X-\E[X\mid\G]$};
+      \end{tikzpicture}\\
+      {\scriptsize The residual is orthogonal to every $\G$-measurable $L^2$ variable.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Product measures and Fubini--Tonelli}
+  \small
+  \begin{block}{Theorem (Schilling MIM Ch.~14; Resnick 5.9)}
+    Let $\mu,\nu$ be $\sigma$-finite. There is a unique measure $\mu\otimes\nu$ on
+    $\mathcal{A}\otimes\mathcal{B}$ with $(\mu\otimes\nu)(A\times B)=\mu(A)\nu(B)$.
+    \begin{itemize}
+      \item \textbf{Tonelli:} for $f\ge0$ measurable, $x\mapsto\int f(x,y)\nu(\dd y)$ is measurable
+        and $\int f\,\dd(\mu\otimes\nu)=\int\!\!\int f\,\dd\nu\,\dd\mu=\int\!\!\int f\,\dd\mu\,\dd\nu$.
+      \item \textbf{Fubini:} the same for $f\in L^1(\mu\otimes\nu)$.
+    \end{itemize}
+  \end{block}
+  \begin{itemize}
+    \item Uniqueness: rectangles form a $\pi$-system ($\pi$--$\lambda$ again).
+    \item In stochastic calculus: $\E\int_0^TH_s^2\,\dd s=\int_0^T\E H_s^2\,\dd s$ needs $H$ jointly
+      measurable in $(s,\omega)$ --- the reason for \emph{progressive measurability} (Class 03).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- UI and Vitali
+\section{Uniform integrability}
+
+\begin{frame}{Uniform integrability}
+  \small
+  \textbf{Definition.} A family $\mathcal{X}\subset L^1(\P)$ is \textbf{uniformly integrable (UI)} if
+  \[
+    \lim_{c\to\infty}\ \sup_{X\in\mathcal{X}}\E\bigl[|X|\1_{\{|X|>c\}}\bigr]=0 .
+  \]
+  \textbf{Equivalent (on a probability space; Schilling MIM Thm.~22.9):}
+  \begin{enumerate}
+    \item $\sup_X\E|X|<\infty$ \emph{and} uniform absolute continuity:
+      $\forall\varepsilon\,\exists\delta:\ \P(A)<\delta\Rightarrow\sup_X\E[|X|\1_A]<\varepsilon$.
+    \item \textbf{de la Vall\'ee-Poussin:} there is $G:[0,\infty)\to[0,\infty)$ increasing,
+      $G(x)/x\to\infty$, with $\sup_X\E\,G(|X|)<\infty$.
+  \end{enumerate}
+  \begin{itemize}
+    \item Bounded in $L^p$ for some $p>1$ $\Rightarrow$ UI (take $G(x)=x^p$).
+    \item Dominated by one $Y\in L^1$ $\Rightarrow$ UI.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A sequence that is not UI}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      On $([0,1],\Bc,\text{Leb})$ let $X_n=n\,\1_{(0,1/n)}$.
+      \begin{itemize}
+        \item $X_n\to0$ a.s.\ (every $\omega>0$ leaves $(0,1/n)$).
+        \item $\E X_n=1$ for all $n$, so $X_n\not\to0$ in $L^1$.
+        \item $\E[X_n\1_{\{X_n>c\}}]=1$ for $n>c$: the sup over $n$ never drops.
+      \end{itemize}
+      Contrast: $Y_n=\sqrt n\,\1_{(0,1/n)}$ has $\E Y_n^2=1$: bounded in $L^2$, hence UI, and
+      $\E Y_n=n^{-1/2}\to0$.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=4cm,y=0.22cm]
+        \draw[-Latex] (0,0) -- (1.08,0) node[right] {\small $\omega$};
+        \draw[-Latex] (0,0) -- (0,11) node[above] {\small $X_n$};
+        \draw[thick,accent] (0,2) -- (0.5,2) -- (0.5,0);
+        \draw[thick,ok] (0,4) -- (0.25,4) -- (0.25,0);
+        \draw[thick,warn] (0,10) -- (0.1,10) -- (0.1,0);
+        \node[accent,font=\scriptsize,right] at (0.5,2) {$n=2$};
+        \node[ok,font=\scriptsize,right] at (0.25,4) {$n=4$};
+        \node[warn,font=\scriptsize,right] at (0.1,10) {$n=10$};
+        \node[font=\scriptsize] at (0.55,8) {area $=1$ each};
+        \node[font=\scriptsize,below] at (1,0) {$1$};
+      \end{tikzpicture}\\
+      {\scriptsize The mass escapes to a shrinking set: the signature of non-UI.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Vitali's convergence theorem}
+  \begin{block}{Theorem (Vitali; Schilling MIM Thm.~22.7, probability version)}
+    Let $X_n,X\in L^1(\P)$. The following are equivalent:
+    \begin{enumerate}
+      \item[(a)] $X_n\to X$ in $L^1$;
+      \item[(b)] $X_n\to X$ in probability and $\{X_n\}$ is UI.
+    \end{enumerate}
+  \end{block}
+  \small
+  \begin{itemize}
+    \item DCT is the special case ``dominated $\Rightarrow$ UI''.
+    \item This is \emph{the} criterion behind: $L^1$ martingale convergence (Class 02),
+      closure of martingales, optional stopping for UI martingales (Class 02--03), and
+      the class (D) condition of Doob--Meyer (Class 03).
+  \end{itemize}
+  Proof in three frames: (a)$\Rightarrow$(b), then (b)$\Rightarrow$(a) by truncation.
+\end{frame}
+
+\begin{frame}{Proof of Vitali: (a) $\Rightarrow$ (b)}
+  \small
+  \textbf{In probability.} Markov: $\P(|X_n-X|>\varepsilon)\le\E|X_n-X|/\varepsilon\to0$.
+
+  \textbf{UI via criterion 1.} $\sup_n\E|X_n|<\infty$ since $\E|X_n|\le\E|X|+\E|X_n-X|$.
+  For uniform absolute continuity, fix $\varepsilon>0$:
+  \begin{enumerate}
+    \item choose $N$ with $\E|X_n-X|<\varepsilon/2$ for $n>N$;
+    \item the finite family $\{X,X_1,\dots,X_N\}$ is UI (each $Y\in L^1$ satisfies
+      $\E[|Y|\1_A]\to0$ as $\P(A)\to0$, by DCT); take $\delta$ working for it with
+      $\varepsilon/2$;
+    \item for $n>N$ and $\P(A)<\delta$:
+      $\E[|X_n|\1_A]\le\E[|X|\1_A]+\E|X_n-X|<\varepsilon$.
+  \end{enumerate}
+  Hence $\{X_n\}$ is UI. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Proof of Vitali: (b) $\Rightarrow$ (a), truncation}
+  \small
+  Let $\phi_c(x)=(x\wedge c)\vee(-c)$ (clip at level $c$). Then $|x-\phi_c(x)|\le|x|\1_{\{|x|>c\}}$.
+  \begin{enumerate}
+    \item \textbf{Split:}
+      $\E|X_n-X|\le\E|X_n-\phi_c(X_n)|+\E|\phi_c(X_n)-\phi_c(X)|+\E|\phi_c(X)-X|$.
+    \item \textbf{First term:} $\le\sup_m\E[|X_m|\1_{\{|X_m|>c\}}]$, small for large $c$ by UI.
+    \item \textbf{Third term:} $\le\E[|X|\1_{\{|X|>c\}}]$, small for large $c$ (DCT).
+    \item \textbf{Middle term:} $\phi_c$ is 1-Lipschitz, so $\phi_c(X_n)\to\phi_c(X)$ in
+      probability, and $|\phi_c(X_n)-\phi_c(X)|\le2c$.
+  \end{enumerate}
+  Next frame: bounded $+$ in probability $\Rightarrow$ $L^1$.
+\end{frame}
+
+\begin{frame}{Proof of Vitali: (b) $\Rightarrow$ (a), conclusion}
+  \small
+  \textbf{Bounded convergence in probability.} If $|Y_n|\le 2c$ and $Y_n\to0$ in probability,
+  \[
+    \E|Y_n|\le\varepsilon+2c\,\P(|Y_n|>\varepsilon)\ \longrightarrow\ \varepsilon .
+  \]
+  So the middle term $\to0$ for every fixed $c$.
+
+  \textbf{Assemble.} Given $\eta>0$, choose $c$ so that terms 1 and 3 are each $<\eta/3$, then
+  $n$ large so that term 2 is $<\eta/3$: $\E|X_n-X|<\eta$. \hfill$\square$
+
+  \keyidea{UI is exactly what is needed to stop mass from escaping to infinity along sets of
+  vanishing probability. Convergence in probability controls the bulk; UI controls the tail.}
+\end{frame}
+
+% ---------------------------------------------------------------- RN
+\section{Radon--Nikod\'ym}
+
+\begin{frame}{Absolute continuity and the Radon--Nikod\'ym theorem}
+  \small
+  $\nu\ll\mu$ ($\nu$ absolutely continuous w.r.t.\ $\mu$) if $\mu(A)=0\Rightarrow\nu(A)=0$.
+  \begin{block}{Theorem (Radon--Nikod\'ym; Schilling MIM Thm.~20.2; Resnick 10.1)}
+    Let $\mu,\nu$ be $\sigma$-finite with $\nu\ll\mu$. There is a measurable $f\ge0$, unique
+    $\mu$-a.e., with
+    \[
+      \nu(A)=\int_Af\,\dd\mu\qquad\text{for all }A.
+    \]
+    We write $f=\dd\nu/\dd\mu$.
+  \end{block}
+  \begin{itemize}
+    \item \textbf{Chain rule} (Resnick 10.17 Ex.~1(b)): $\dfrac{\dd\nu}{\dd\lambda}=
+      \dfrac{\dd\nu}{\dd\mu}\dfrac{\dd\mu}{\dd\lambda}$ a.e.
+    \item Change of measure: $\E_\Q[X]=\E_\P[X\,\dd\Q/\dd\P]$ for $X\ge0$ (Resnick 10.17 Ex.~2(a)).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Radon--Nikod\'ym via $L^2$ (von Neumann), part 1}
+  \small
+  Take $\mu,\nu$ finite (the $\sigma$-finite case follows by gluing on a partition).
+  \begin{enumerate}
+    \item Let $\rho=\mu+\nu$. The functional $\ell(g)=\int g\,\dd\nu$ satisfies
+      $|\ell(g)|\le\int|g|\,\dd\rho\le\rho(\Omega)^{1/2}\|g\|_{L^2(\rho)}$.
+    \item Riesz representation in $L^2(\rho)$: there is $h\in L^2(\rho)$ with
+      \[
+        \int g\,\dd\nu=\int gh\,\dd\rho\qquad\forall g\in L^2(\rho).\tag{$*$}
+      \]
+    \item $g=\1_A$: $\nu(A)=\int_Ah\,\dd\rho\in[0,\rho(A)]$, so $0\le h\le1$ $\rho$-a.e.
+    \item Rewrite $(*)$: $\int g(1-h)\,\dd\nu=\int gh\,\dd\mu$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of Radon--Nikod\'ym, part 2}
+  \small
+  \begin{enumerate}
+    \setcounter{enumi}{4}
+    \item On $B=\{h=1\}$: $g=\1_B$ gives $\mu(B)=\int_Bh\,\dd\mu=\int_B(1-h)\,\dd\nu=0$. By
+      $\nu\ll\mu$, $\nu(B)=0$.
+    \item For $A$ measurable put $g=\1_A(1+h+\dots+h^n)$:
+      \[
+        \int_A(1-h^{n+1})\,\dd\nu=\int_Ah(1+h+\dots+h^n)\,\dd\mu .
+      \]
+    \item Let $n\to\infty$. Left: $h^{n+1}\to\1_B$ and $\nu(B)=0$, so DCT gives $\nu(A)$.
+      Right: MCT gives $\int_Af\,\dd\mu$ with $f=h/(1-h)$ on $B^c$, $f=0$ on $B$.
+    \item Uniqueness: if $\int_Af=\int_Af'$ for all $A$, take $A=\{f>f'\}$ (with truncation if
+      needed) to get $f\le f'$ a.e., and symmetrically. \hfill$\square$
+  \end{enumerate}
+  \keyidea{Hilbert-space geometry (Riesz) does the existence; MCT/DCT do the clean-up. The same
+  two ingredients build $\E[X\mid\G]$.}
+\end{frame}
+
+% ---------------------------------------------------------------- CE
+\section{Conditional expectation}
+
+\begin{frame}{Conditional expectation: definition}
+  \begin{block}{Definition}
+    Let $X\in L^1(\Omega,\F,\P)$ and $\G\subset\F$ a sub-$\sigma$-algebra. A
+    \textbf{conditional expectation} of $X$ given $\G$ is any $Z$ with
+    \begin{enumerate}
+      \item[(i)] $Z$ is $\G$-measurable and integrable;
+      \item[(ii)] $\E[Z\1_G]=\E[X\1_G]$ for every $G\in\G$.
+    \end{enumerate}
+    Notation $Z=\E[X\mid\G]$; $\E[X\mid Y]:=\E[X\mid\sigma(Y)]$; $\P(A\mid\G)=\E[\1_A\mid\G]$.
+  \end{block}
+  \small
+  \begin{itemize}
+    \item By a monotone class argument (ii) is equivalent to $\E[ZW]=\E[XW]$ for all bounded
+      $\G$-measurable $W$.
+    \item By Doob--Dynkin, $\E[X\mid Y]=h(Y)$; ``$\E[X\mid Y=y]$'' means $h(y)$, defined
+      $\P_Y$-a.e.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Uniqueness}
+  \begin{block}{Proposition}
+    If $Z,Z'$ both satisfy (i)--(ii), then $Z=Z'$ a.s.
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $G=\{Z>Z'\}\in\G$ because both are $\G$-measurable.
+    \item By (ii) for both: $\E[(Z-Z')\1_G]=\E[X\1_G]-\E[X\1_G]=0$.
+    \item The integrand $(Z-Z')\1_G\ge0$ with zero mean, so it is $0$ a.s.; on $G$ it is
+      strictly positive, hence $\P(G)=0$.
+    \item Symmetrically $\P(Z'>Z)=0$. \hfill$\square$
+  \end{enumerate}
+  \pitfall{Uniqueness is a.s.\ only. Every identity involving $\E[X\mid\G]$ is an a.s.\
+  identity between versions. Uncountably many such identities (one per $t$) cannot be
+  combined without a regularity argument --- the issue of \emph{modifications} in Class 03.}
+\end{frame}
+
+\begin{frame}{Existence, route 1: $L^2$ projection (Schilling MIM Thm.~27.4)}
+  \small
+  \textbf{Step 1 ($X\in L^2$).} $L^2(\G)$ is complete (a Cauchy sequence of $\G$-measurable
+  variables has an a.s.\ convergent subsequence whose limit is $\G$-measurable), so it is
+  closed in $L^2(\F)$. Let $Z=\pi_{L^2(\G)}X$. Then $X-Z\perp\1_G$ for $G\in\G$, which is (ii).
+
+  \textbf{Step 2 (positivity).} If $X\ge0$, then $Z\ge0$: with $G=\{Z<0\}$,
+  \[
+    0\le\E[X\1_G]=\E[Z\1_G]\le0\ \Rightarrow\ Z\1_G=0\ \text{a.s.}
+  \]
+  Hence $X\le X'\Rightarrow Z\le Z'$ (monotonicity), by linearity of the projection.
+
+  \textbf{Step 3 (the $L^1$ bound).} $\E|Z|=\E[Z\1_{\{Z>0\}}]-\E[Z\1_{\{Z\le0\}}]
+  =\E[X(\1_{\{Z>0\}}-\1_{\{Z\le0\}})]\le\E|X|$.
+\end{frame}
+
+\begin{frame}{Existence, route 1: extension to $L^1$}
+  \small
+  \textbf{Step 4 ($X\ge0$, $X\in L^1$).} $X_n=X\wedge n\in L^2$ increases to $X$. By Step 2,
+  $Z_n=\E[X_n\mid\G]$ increases; let $Z=\lim Z_n$ (a $\G$-measurable limit). For $G\in\G$,
+  MCT on both sides:
+  \[
+    \E[Z\1_G]=\lim_n\E[Z_n\1_G]=\lim_n\E[X_n\1_G]=\E[X\1_G].
+  \]
+  With $G=\Omega$: $\E Z=\E X<\infty$, so $Z\in L^1$.
+
+  \textbf{Step 5 (general $X\in L^1$).} $\E[X\mid\G]:=\E[X^+\mid\G]-\E[X^-\mid\G]$; (ii) holds by
+  linearity.
+
+  \textbf{Alternative to Step 4:} Step 3 shows $\E[\cdot\mid\G]$ is an $L^1$-contraction on the dense
+  set $L^2$, hence it extends uniquely by continuity (Schilling MIM Problem 27.5,
+  Thm.~27.5). \hfill$\square$
+\end{frame}
+
+\begin{frame}{Existence, route 2: Radon--Nikod\'ym}
+  \small
+  \textbf{Step 1.} Let $X\ge0$ integrable. Define on $(\Omega,\G)$ the finite measure
+  \[
+    \nu(G)=\E[X\1_G],\qquad G\in\G .
+  \]
+  \textbf{Step 2.} $\nu\ll\P|_\G$: if $\P(G)=0$ then $X\1_G=0$ a.s., so $\nu(G)=0$.
+
+  \textbf{Step 3.} Radon--Nikod\'ym \emph{on $\G$} gives a $\G$-measurable $Z=\dd\nu/\dd\P|_\G\ge0$
+  with $\E[Z\1_G]=\nu(G)=\E[X\1_G]$. That is (i)--(ii).
+
+  \textbf{Step 4.} General $X$: split $X=X^+-X^-$. \hfill$\square$
+
+  \keyidea{Route 2 explains the name: $\E[X\mid\G]$ is the density of the measure $X\,\dd\P$
+  \emph{restricted to $\G$}. Restricting to a coarser $\sigma$-algebra is what makes the density
+  $\G$-measurable. Resnick 10.2 takes this route.}
+\end{frame}
+
+\begin{frame}{Basic properties}
+  \small
+  For $X,Y\in L^1$, $a,b\in\R$, all identities a.s.:
+  \begin{enumerate}
+    \item \textbf{Linearity:} $\E[aX+bY\mid\G]=a\E[X\mid\G]+b\E[Y\mid\G]$.
+    \item \textbf{Monotonicity:} $X\le Y\Rightarrow\E[X\mid\G]\le\E[Y\mid\G]$.
+    \item \textbf{Mean:} $\E\bigl[\E[X\mid\G]\bigr]=\E X$.
+    \item \textbf{Measurable:} $X$ $\G$-measurable $\Rightarrow\E[X\mid\G]=X$.
+    \item \textbf{Tower:} $\Hc\subset\G\Rightarrow\E\bigl[\E[X\mid\G]\bigm|\Hc\bigr]=\E[X\mid\Hc]
+      =\E\bigl[\E[X\mid\Hc]\bigm|\G\bigr]$.
+    \item \textbf{Taking out what is known:} $Y$ $\G$-measurable, $XY\in L^1$ $\Rightarrow$
+      $\E[XY\mid\G]=Y\,\E[X\mid\G]$.
+    \item \textbf{Independence:} $\sigma(X)\perp\G\Rightarrow\E[X\mid\G]=\E X$; more generally
+      $\sigma(X,\G_1)\perp\G_2\Rightarrow\E[X\mid\sigma(\G_1,\G_2)]=\E[X\mid\G_1]$.
+  \end{enumerate}
+  Each is proved by checking (i)--(ii) for the candidate and invoking uniqueness.
+\end{frame}
+
+\begin{frame}{Proofs: tower and taking out what is known}
+  \small
+  \textbf{Tower.} Candidate $\E[X\mid\Hc]$ for $\E[\E[X\mid\G]\mid\Hc]$: it is $\Hc$-measurable, and
+  for $H\in\Hc\subset\G$,
+  \[
+    \E\bigl[\E[X\mid\G]\1_H\bigr]=\E[X\1_H]=\E\bigl[\E[X\mid\Hc]\1_H\bigr].
+  \]
+  The second identity is property 4 since $\E[X\mid\Hc]$ is $\G$-measurable.
+
+  \textbf{Taking out what is known.} Candidate $Y\E[X\mid\G]$.
+  \begin{enumerate}
+    \item $Y=\1_B$, $B\in\G$: $\E[\1_B\E[X\mid\G]\1_G]=\E[X\1_{B\cap G}]$ as $B\cap G\in\G$.
+    \item Simple $Y$: linearity.
+    \item $X,Y\ge0$: simple $Y_n\uparrow Y$ and conditional MCT (next frame).
+    \item General: split into positive parts; integrability of $Y\E[X\mid\G]$ follows from
+      $|Y\E[X\mid\G]|\le\E[|XY|\mid\G]$ (apply step 3 to $|X|,|Y|$). \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Independence property: proof by $\pi$--$\lambda$}
+  \small
+  \textbf{Claim.} $\sigma(X,\G_1)\perp\G_2\Rightarrow\E[X\mid\sigma(\G_1,\G_2)]=\E[X\mid\G_1]$.
+
+  \textbf{Proof.} $Z=\E[X\mid\G_1]$ is $\sigma(\G_1,\G_2)$-measurable. Need $\E[X\1_A]=\E[Z\1_A]$
+  for $A\in\sigma(\G_1,\G_2)$.
+  \begin{enumerate}
+    \item $\mathcal{P}=\{G_1\cap G_2:G_i\in\G_i\}$ is a $\pi$-system generating $\sigma(\G_1,\G_2)$.
+    \item On $\mathcal{P}$, using independence twice ($X\1_{G_1}$ and $Z\1_{G_1}$ are
+      $\sigma(X,\G_1)$-measurable):
+      \[
+        \E[X\1_{G_1}\1_{G_2}]=\E[X\1_{G_1}]\P(G_2)=\E[Z\1_{G_1}]\P(G_2)=\E[Z\1_{G_1}\1_{G_2}].
+      \]
+    \item $\{A:\E[X\1_A]=\E[Z\1_A]\}$ is a $\lambda$-system (DCT for increasing limits). Apply
+      $\pi$--$\lambda$. \hfill$\square$
+  \end{enumerate}
+  Resnick 10.17 Ex.~4 is this statement with $\G_1=\sigma(X_1)$, $\G_2=\sigma(X_2)$.
+\end{frame}
+
+\begin{frame}{Conditional MCT and conditional Fatou}
+  \small
+  \begin{block}{Conditional MCT}
+    $0\le X_n\uparrow X$, $X\in L^1$ $\Rightarrow$ $\E[X_n\mid\G]\uparrow\E[X\mid\G]$ a.s.
+  \end{block}
+  \textbf{Proof.} By monotonicity $Z_n=\E[X_n\mid\G]$ increases a.s.; $Z=\lim Z_n$ is
+  $\G$-measurable. For $G\in\G$, MCT twice: $\E[Z\1_G]=\lim\E[Z_n\1_G]=\lim\E[X_n\1_G]=\E[X\1_G]$.
+  So $Z=\E[X\mid\G]$. \hfill$\square$
+  \begin{block}{Conditional Fatou}
+    $X_n\ge0$, $\liminf X_n\in L^1$ $\Rightarrow$ $\E[\liminf_nX_n\mid\G]\le\liminf_n\E[X_n\mid\G]$.
+  \end{block}
+  \textbf{Proof.} $Y_k=\inf_{n\ge k}X_n\uparrow\liminf X_n$, and $\E[Y_k\mid\G]\le\E[X_n\mid\G]$
+  for every $n\ge k$, so $\E[Y_k\mid\G]\le\inf_{n\ge k}\E[X_n\mid\G]$. Let $k\to\infty$ with
+  conditional MCT. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Conditional dominated convergence}
+  \begin{block}{Theorem}
+    If $X_n\to X$ a.s.\ and $|X_n|\le Y\in L^1$, then $\E[X_n\mid\G]\to\E[X\mid\G]$ a.s.\ and
+    in $L^1$.
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $L^1$: $\E\bigl|\E[X_n\mid\G]-\E[X\mid\G]\bigr|\le\E|X_n-X|\to0$ by the $L^1$
+      contraction and DCT.
+    \item a.s.: let $W_n=\sup_{m\ge n}|X_m-X|$. Then $0\le W_n\le2Y$ and $W_n\downarrow0$ a.s.
+    \item $|\E[X_n\mid\G]-\E[X\mid\G]|\le\E[|X_n-X|\mid\G]\le\E[W_n\mid\G]$.
+    \item $\E[W_n\mid\G]$ decreases a.s.\ to some $W\ge0$. Then
+      $\E W\le\E\,\E[W_n\mid\G]=\E W_n\to0$ (DCT), so $W=0$ a.s. \hfill$\square$
+  \end{enumerate}
+  Equivalently: conditional Fatou applied to $2Y-|X_n-X|\ge0$.
+\end{frame}
+
+\begin{frame}{Conditional Jensen}
+  \begin{block}{Theorem}
+    $\varphi:\R\to\R$ convex, $X\in L^1$, $\varphi(X)\in L^1$ $\Rightarrow$
+    $\varphi\bigl(\E[X\mid\G]\bigr)\le\E[\varphi(X)\mid\G]$ a.s.
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item A convex function is the supremum of \emph{countably many} affine minorants:
+      $\varphi(x)=\sup_{q\in\mathbb{Q}}(a_qx+b_q)$ (supporting lines at rational points).
+    \item For each $q$: $a_qX+b_q\le\varphi(X)$, so by linearity and monotonicity
+      $a_q\E[X\mid\G]+b_q\le\E[\varphi(X)\mid\G]$ a.s.
+    \item Countably many null sets: off their union the inequality holds for all $q$
+      simultaneously; take the sup. \hfill$\square$
+  \end{enumerate}
+  \pitfall{Step 3 is why ``countably many'' matters: with uncountably many supporting lines the
+  exceptional null sets could cover $\Omega$.}
+\end{frame}
+
+\begin{frame}{Consequences of Jensen}
+  \small
+  \begin{itemize}
+    \item \textbf{$L^p$ contraction:} $|\E[X\mid\G]|^p\le\E[|X|^p\mid\G]$, so
+      $\|\E[X\mid\G]\|_p\le\|X\|_p$, $p\ge1$.
+    \item \textbf{Variance decomposition:} for $X\in L^2$,
+      $\operatorname{Var}X=\E[\operatorname{Var}(X\mid\G)]+\operatorname{Var}(\E[X\mid\G])$,
+      i.e.\ Pythagoras for the projection.
+    \item \textbf{Submartingales from martingales} (Class 02): $M$ martingale, $\varphi$ convex
+      $\Rightarrow\varphi(M)$ submartingale when integrable.
+  \end{itemize}
+  \begin{block}{Proposition (UI of conditional expectations)}
+    For $X\in L^1$, the family $\{\E[X\mid\G]:\G\subset\F\ \text{sub-}\sigma\text{-algebra}\}$ is UI.
+  \end{block}
+  This single fact makes every closed martingale $M_n=\E[X\mid\F_n]$ UI (Class 02).
+\end{frame}
+
+\begin{frame}{Proof: $\{\E[X\mid\G]\}_\G$ is UI}
+  \small
+  Write $Z_\G=\E[X\mid\G]$. Fix $\varepsilon>0$; choose $\delta$ with $\P(A)<\delta\Rightarrow
+  \E[|X|\1_A]<\varepsilon$ (single integrable variable).
+  \begin{enumerate}
+    \item $|Z_\G|\le\E[|X|\mid\G]$ (Jensen with $|\cdot|$).
+    \item $\{|Z_\G|>c\}\in\G$, so by the defining property
+      \[
+        \E\bigl[|Z_\G|\1_{\{|Z_\G|>c\}}\bigr]\le\E\bigl[\E[|X|\mid\G]\1_{\{|Z_\G|>c\}}\bigr]
+        =\E\bigl[|X|\1_{\{|Z_\G|>c\}}\bigr].
+      \]
+    \item Markov: $\P(|Z_\G|>c)\le\E|Z_\G|/c\le\E|X|/c<\delta$ once $c>\E|X|/\delta$,
+      uniformly in $\G$.
+    \item Hence $\sup_\G\E[|Z_\G|\1_{\{|Z_\G|>c\}}]<\varepsilon$ for such $c$. \hfill$\square$
+  \end{enumerate}
+  The trick in step 2 --- move the indicator inside because the \emph{event} is $\G$-measurable ---
+  reappears in Doob's maximal inequality.
+\end{frame}
+
+\begin{frame}{Conditional independence}
+  \small
+  \textbf{Definition.} $\F_1$ and $\F_2$ are conditionally independent given $\G$ if
+  \[
+    \P(A_1\cap A_2\mid\G)=\P(A_1\mid\G)\,\P(A_2\mid\G)\quad\text{a.s.},\ A_i\in\F_i .
+  \]
+  \textbf{Equivalent:} $\P(A_2\mid\sigma(\G,\F_1))=\P(A_2\mid\G)$ for all $A_2\in\F_2$
+  (``given $\G$, $\F_1$ carries no further information about $\F_2$'').
+  \begin{itemize}
+    \item The Markov property is conditional independence of past and future given the
+      present: $\F_s\perp\sigma(X_u,u\ge s)$ given $\sigma(X_s)$ (Class 05).
+    \item Proof of the equivalence: check the defining property on the $\pi$-system
+      $\{G\cap A_1\}$ and extend by $\pi$--$\lambda$ (as in the independence property).
+  \end{itemize}
+  \pitfall{Conditional independence given $\G$ neither implies nor is implied by
+  independence. Two coin flips $X_1,X_2$ are independent, but not conditionally independent given
+  $X_1+X_2$.}
+\end{frame}
+
+\begin{frame}{Regular conditional distributions}
+  \small
+  \textbf{Definition.} For $Y:\Omega\to(E,\mathcal{E})$, a \textbf{regular conditional
+  distribution} of $Y$ given $\G$ is a kernel $Q:\Omega\times\mathcal{E}\to[0,1]$ such that
+  \begin{itemize}
+    \item $Q(\omega,\cdot)$ is a probability measure for every $\omega$;
+    \item $Q(\cdot,B)$ is a version of $\P(Y\in B\mid\G)$ for every $B\in\mathcal{E}$.
+  \end{itemize}
+  \begin{block}{Theorem}
+    If $E$ is a Polish space with its Borel $\sigma$-algebra, a regular conditional
+    distribution exists, and is unique up to a $\P$-null set of $\omega$.
+  \end{block}
+  \begin{itemize}
+    \item Why it is not free: $B\mapsto\P(Y\in B\mid\G)(\omega)$ is $\sigma$-additive only
+      outside a null set \emph{that depends on the sequence of sets} --- uncountably many sequences.
+    \item Proof for $E=\R$: fix versions on rational half-lines $(-\infty,q]$ (countable), repair
+      monotonicity/right-continuity on a null set, extend by Carath\'eodory.
+    \item Then $\E[f(Y)\mid\G](\omega)=\int f(y)\,Q(\omega,\dd y)$ for bounded measurable $f$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The freezing lemma (Resnick 10.17 Ex.~11)}
+  \begin{block}{Lemma}
+    Let $X$ be $\G$-measurable, $Y$ independent of $\G$, and $\phi$ bounded or nonnegative
+    measurable. With $h(x)=\E[\phi(x,Y)]$,
+    \[
+      \E[\phi(X,Y)\mid\G]=h(X)\quad\text{a.s.}
+    \]
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $\phi(x,y)=\1_A(x)\1_B(y)$: $\E[\1_A(X)\1_B(Y)\mid\G]=\1_A(X)\P(Y\in B)=h(X)$ (take out
+      what is known; independence).
+    \item Such products form a $\pi$-system generating the product $\sigma$-algebra; the set of
+      $\phi$ for which the claim holds is a monotone vector space (conditional MCT).
+    \item Functional monotone class theorem. \hfill$\square$
+  \end{enumerate}
+  Used every time we compute $\E[f(W_t)\mid\F_s]$ with $W_t=W_s+(W_t-W_s)$ (Classes 04--05).
+\end{frame}
+
+\begin{frame}{Kolmogorov's extension theorem (statement)}
+  \small
+  \begin{block}{Theorem}
+    Let $T$ be any index set and, for each finite $J\subset T$, $\mu_J$ a probability on
+    $\R^J$. Assume \textbf{consistency}: for $J\subset K$ finite, $\mu_K\circ\pi_{KJ}^{-1}=\mu_J$,
+    where $\pi_{KJ}$ is the coordinate projection. Then there is a unique probability $\mu$ on
+    $(\R^T,\Bc(\R)^{\otimes T})$ whose finite-dimensional marginals are the $\mu_J$.
+  \end{block}
+  \begin{itemize}
+    \item Existence: $\mu$ is defined on cylinder sets (an algebra); $\sigma$-additivity there
+      uses inner regularity of Borel probabilities on $\R^n$ (compact approximation) ---
+      then Carath\'eodory.
+    \item Uniqueness: cylinders form a $\pi$-system.
+    \item Limitation: events such as $\{t\mapsto X_t\text{ continuous}\}$ are \emph{not} in
+      $\Bc(\R)^{\otimes[0,\infty)}$ (it only sees countably many coordinates). Class 04 fixes this
+      with Kolmogorov--\v{C}entsov.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (Resnick 10.17 Ex.~7(a)--(b)): problem}
+  \small
+  \textbf{Source:} Resnick, \emph{A Probability Path}, \S10.17, Exercise 7, printed p.~430 [PDF
+  p.~442]; no answer in the book (the separate Resnick solution manual is a scan, not checked).
+
+  \textbf{Statement.} ``Suppose $X_1,X_2$ are iid unit exponential random variables. What is
+  \begin{enumerate}
+    \item[(a)] $E(X_1\mid X_1+X_2)$?
+    \item[(b)] $P[X_1<3\mid X_1+X_2]$?
+    \item[(c)] $E(X_1\mid X_1\wedge t)$?
+    \item[(d)] $E(X_1\mid X_1\vee t)$?''
+  \end{enumerate}
+  Here we solve (a)--(b); (c) is in-class exercise 1.
+
+  \textbf{Method.} (a) symmetry $+$ uniqueness; (b) compute the joint density of $(X_1,S)$,
+  $S=X_1+X_2$, and read off the regular conditional distribution.
+\end{frame}
+
+\begin{frame}{Worked example 1: steps}
+  \small
+  \textbf{(a) Symmetry.} $(X_1,S)\overset{d}{=}(X_2,S)$, so for every bounded Borel $g$,
+  $\E[X_1g(S)]=\E[X_2g(S)]$; hence $\E[X_1\mid S]=\E[X_2\mid S]$ a.s. Adding,
+  \[
+    2\E[X_1\mid S]=\E[X_1+X_2\mid S]=S\quad\Longrightarrow\quad\E[X_1\mid S]=S/2 .
+  \]
+  \textbf{(b) Joint density.} The map $(x_1,x_2)\mapsto(x_1,s)$ has Jacobian $1$:
+  \[
+    p_{X_1,S}(x,s)=e^{-x}e^{-(s-x)}\1_{\{0<x<s\}}=e^{-s}\1_{\{0<x<s\}},\qquad p_S(s)=se^{-s}.
+  \]
+  So $Q(s,\dd x)=\frac1s\1_{(0,s)}(x)\,\dd x$: given $S$, $X_1\sim\mathrm{Unif}(0,S)$. Therefore
+  \[
+    P[X_1<3\mid S]=\min\bigl(3/S,\,1\bigr)\quad\text{a.s.}
+  \]
+  Check (a) again: the mean of $\mathrm{Unif}(0,S)$ is $S/2$.
+\end{frame}
+
+\begin{frame}{Worked example 1: answer, check and interpretation}
+  \small
+  \textbf{Monte Carlo check} ($10^6$ pairs, seed 2026; script \texttt{d01.py}): bin on $S$ and
+  compare.
+  \begin{center}
+    \begin{tabular}{lccc}
+      \toprule
+      $S$-bin & $n$ & $\widehat{\E}[X_1\mid S]$ vs $\bar S/2$ & $\widehat{P}[X_1<3\mid S]$ vs
+      $\overline{\min(3/S,1)}$\\
+      \midrule
+      $(1.9,2.1)$ & 54\,139 & 1.003 vs 0.999 & 1.000 vs 1.000\\
+      $(3.9,4.1)$ & 14\,601 & 2.006 vs 1.998 & 0.746 vs 0.751\\
+      $(5.9,6.1)$ & 2\,975 & 3.000 vs 2.998 & 0.496 vs 0.500\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \textbf{Interpretation.}
+  \begin{itemize}
+    \item Binning estimates $\E[X_1\mid S\in\text{bin}]$, a conditional expectation on a
+      \emph{coarser} $\sigma$-algebra; it converges to $h(s)$ only as the bins shrink.
+    \item The symmetry argument never used densities: it works for any exchangeable pair.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 2 (Resnick 10.17 Ex.~5): problem and method}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 5, printed p.~430 [PDF p.~442]; no answer given.
+
+  \textbf{Statement.} ``If $\{N(t),t\ge0\}$ is a homogeneous Poisson process with rate
+  $\lambda$, what is $E(N(s)\mid N(t))$ for $0\le s<t$.''
+
+  \textbf{Method.} $N(t)$ is discrete, so $\sigma(N(t))$ is generated by the countable partition
+  $\{N(t)=k\}$, $k\ge0$: the elementary partition formula applies. Compute the conditional law of
+  $N(s)$ given $N(t)=k$ using independent increments.
+\end{frame}
+
+\begin{frame}{Worked example 2: steps and answer}
+  \small
+  \textbf{Step 1.} $N(s)$ and $N(t)-N(s)$ are independent Poisson($\lambda s$),
+  Poisson($\lambda(t-s)$). For $0\le j\le k$:
+  \[
+    \P(N(s)=j\mid N(t)=k)=\frac{e^{-\lambda s}\frac{(\lambda s)^j}{j!}\,
+      e^{-\lambda(t-s)}\frac{(\lambda(t-s))^{k-j}}{(k-j)!}}{e^{-\lambda t}\frac{(\lambda t)^k}{k!}}
+    =\binom kj\Bigl(\frac st\Bigr)^j\Bigl(1-\frac st\Bigr)^{k-j}.
+  \]
+  \textbf{Step 2.} Binomial$(k,s/t)$ has mean $ks/t$. By the partition formula,
+  \[
+    E(N(s)\mid N(t))=\frac st\,N(t)\quad\text{a.s.}
+  \]
+  \textbf{Check} ($\lambda=2$, $s=1$, $t=3$, $10^6$ draws): conditional sample means $0.670$,
+  $1.997$, $3.334$ at $N(t)=2,6,10$ vs exact $0.667$, $2.000$, $3.333$.
+
+  \textbf{Interpretation.} $\lambda$ drops out: given the count, the arrival times are iid uniform.
+  This is the order-statistics property used to simulate Poisson processes (Class 03).
+\end{frame}
+
+\begin{frame}{Worked example 3 (Resnick 10.17 Ex.~18): dyadic conditioning}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 18(a), printed pp.~431--432 [PDF pp.~443--444]; no
+  answer given.
+
+  \textbf{Statement (a).} ``Suppose $(\Omega,\mathcal{B},P)=([0,1),\mathcal{B}([0,1)),\lambda)$
+  where $\lambda$ is Lebesgue measure. Let $\mathcal{B}_n=\sigma([k2^{-n},(k+1)2^{-n}),0\le
+  k<2^n)$. Suppose $f$ is a Lebesgue integrable function on $[0,1)$. (a) Verify that the
+  conditional expectation $E(f\mid\mathcal{B}_n)$ is a step function converging in $L_1$ to $f$.
+  Use this to show the Mean Approximation Lemma (see Exercise 37 of Chapter 5): If $\epsilon>0$,
+  there is a continuous function $g$ defined on $[0,1)$ such that $\int_{[0,1)}|f(x)-g(x)|dx<\epsilon$.''
+
+  \textbf{Method.} Partition formula $\Rightarrow$ step function; $L^1$ convergence for
+  continuous $f$ directly, then density $+$ contraction for general $f$ (the martingale proof
+  comes in Class 02).
+\end{frame}
+
+\begin{frame}{Worked example 3: steps}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \small
+      \textbf{Step 1.} With $I_k=[k2^{-n},(k+1)2^{-n})$,
+      \[
+        f_n:=E(f\mid\mathcal{B}_n)=\sum_k2^n\Bigl(\int_{I_k}f\Bigr)\1_{I_k}.
+      \]
+      \textbf{Step 2 ($f$ continuous).} Uniform continuity: $\|f_n-f\|_\infty\le
+      \omega_f(2^{-n})\to0$.
+
+      \textbf{Step 3 (general $f\in L^1$).} Assuming continuous functions are dense in $L^1$
+      (this is what the exercise then asks you to re-derive), pick continuous $g$ with
+      $\|f-g\|_1<\varepsilon$:
+      \[
+        \begin{aligned}\|f_n-f\|_1&\le\|(f-g)_n\|_1+\|g_n-g\|_1+\|g-f\|_1\\&\le2\varepsilon+\|g_n-g\|_1 .\end{aligned}
+      \]
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \begin{tikzpicture}[x=3.6cm,y=1.5cm]
+        \draw[-Latex] (0,0) -- (1.05,0) node[right] {\small $u$};
+        \draw[-Latex] (0,-0.1) -- (0,1.7);
+        \draw[thick,gray,domain=0:1,samples=80] plot (\x,{sin(360*\x)*0.5+\x*\x+0.6});
+        % n=2 cell means of sin(2 pi u)/2 + u^2 + 0.6
+        \draw[very thick,accent] (0,0.9391) -- (0.25,0.9391);
+        \draw[very thick,accent] (0.25,1.0641) -- (0.5,1.0641);
+        \draw[very thick,accent] (0.5,0.6775) -- (0.75,0.6775);
+        \draw[very thick,accent] (0.75,1.0525) -- (1,1.0525);
+        \foreach \x in {0.25,0.5,0.75,1} \draw[dotted] (\x,0) -- (\x,1.6);
+        \node[font=\scriptsize,gray] at (0.2,1.55) {$f$};
+        \node[font=\scriptsize,accent] at (0.88,1.25) {$E(f\mid\mathcal{B}_2)$};
+      \end{tikzpicture}\\
+      {\scriptsize $f(u)=\tfrac12\sin2\pi u+u^2+0.6$ and its level-2 conditional expectation
+      (cell averages computed in \texttt{d01.py}).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Worked example 3: rate for Lipschitz $f$, and interpretation}
+  \small
+  \textbf{Rate.} If $|f(x)-f(y)|\le K|x-y|$, on each cell $|f-f_n|\le K2^{-n}$, so
+  $\|f-f_n\|_2\le K2^{-n}$. For $f(u)=u$ exactly: on a cell of length $h$, $f-f_n$ is uniform on
+  $[-h/2,h/2]$, so $\|f-f_n\|_2=h/\sqrt{12}$ ($=0.01804$ at $n=4$).
+
+  \textbf{Computed} (\texttt{d01.py}, $f(u)=\sin2\pi u+u^2$, cell means by fine quadrature):
+  \begin{center}
+    \begin{tabular}{lccccc}
+      \toprule
+      $n$ & 2 & 4 & 6 & 8 & 10\\
+      $\|f-f_n\|_2$ & 0.3187 & 0.0826 & 0.0207 & 0.00518 & 0.00129\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Least-squares slope of $\log\|f-f_n\|_2$ on $\log2^{-n}$, $n=2,\dots,10$: $0.995$.
+
+  \textbf{Interpretation.} $(f_n)$ is the prototype martingale $E(f\mid\mathcal{B}_n)$; the rate is
+  a smoothness statement about $f$, not a probabilistic one. Lab 01 target (b) checks this slope.
+\end{frame}
+
+\begin{frame}{Worked example 4 (Le Gall Cor.~1.10): Gaussian conditioning}
+  \small
+  \textbf{Source:} Le Gall, Corollary 1.10 and Remark (c), book p.~9 [PDF p.~23].
+
+  \textbf{Problem.} $(X,Y)$ centred Gaussian vector in $\R^2$, $\operatorname{Var}X=\sigma_X^2$,
+  $\operatorname{Var}Y=\sigma_Y^2>0$, $\operatorname{Cov}(X,Y)=c$. Find $\E[X\mid Y]$ and the
+  conditional law of $X$ given $Y$.
+
+  \textbf{Method.} Guess the projection onto $\operatorname{span}(Y)$, then use that uncorrelated
+  jointly Gaussian variables are independent.
+  \begin{enumerate}
+    \item $a=c/\sigma_Y^2$ makes $\E[(X-aY)Y]=c-a\sigma_Y^2=0$.
+    \item $(X-aY,Y)$ is Gaussian with zero covariance $\Rightarrow$ $X-aY\perp\!\!\!\perp Y$.
+    \item $\E[X\mid Y]=\E[X-aY\mid Y]+aY=\E[X-aY]+aY=aY$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Worked example 4: conditional law and interpretation}
+  \small
+  \textbf{Conditional law.} Freezing lemma with $\phi(y,z)=\1_A(ay+z)$ and $Z=X-aY\perp\!\!\!\perp Y$:
+  \[
+    \P(X\in A\mid Y)=\P(aY+Z\in A\mid Y)=N\bigl(aY,\ \sigma^2\bigr)(A),\qquad
+    \sigma^2=\sigma_X^2-\frac{c^2}{\sigma_Y^2}.
+  \]
+  \begin{itemize}
+    \item The conditional variance is \emph{deterministic}: knowing $Y$ shrinks uncertainty by the
+      same amount whatever $Y$ turns out to be.
+    \item \textbf{Very particular to the Gaussian setting} (Le Gall's words): for general $X\in L^2$
+      the projection is onto all of $L^2(\sigma(Y))$, not onto $\operatorname{span}(Y)$.
+    \item Regression: for $(X_1,X_2,X_3)$ centred Gaussian, $\E[X_3\mid X_1,X_2]=
+      \lambda_1X_1+\lambda_2X_2$ with $\lambda$ from the normal equations (LG Cor.~1.10, Remark (c)).
+    \item Brownian motion is a Gaussian process: Brownian bridge formulas (Class 04) are this
+      example in disguise.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 5: a Radon--Nikod\'ym density}
+  \small
+  \textbf{Problem.} Under $\P$, $X\sim N(0,1)$. Let $\Q$ be the law under which $X\sim N(\theta,1)$.
+  Find $\dd\Q/\dd\P$ on $\sigma(X)$ and check $\E_\P[\dd\Q/\dd\P]=1$.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item Both laws have Lebesgue densities, so with respect to $\P$ on $\sigma(X)$:
+      \[
+        \frac{\dd\Q}{\dd\P}=\frac{\varphi(X-\theta)}{\varphi(X)}=\exp\Bigl(\theta X-\frac{\theta^2}2\Bigr).
+      \]
+    \item $\E_\P e^{\theta X}=e^{\theta^2/2}$ (Gaussian mgf), so the mean is $1$.
+    \item $\operatorname{Var}_\P(\dd\Q/\dd\P)=e^{\theta^2}-1$.
+  \end{enumerate}
+  \textbf{Computed} ($10^6$ draws): sample means $1.0000$, $0.9999$, $1.0050$ for $\theta=0.5,1,2$,
+  with standard errors $0.0005$, $0.0013$, $0.0070$ (exact variances $0.284$, $1.718$, $53.6$).
+
+  \textbf{Interpretation.} The SE grows like $\sqrt{e^{\theta^2}-1}$: importance weights for large
+  shifts are heavy-tailed. This density is Girsanov's $\mathcal{E}(\theta W)_1$ (Unit 09).
+\end{frame}
+
+% ---------------------------------------------------------------- Code
+\section{Computation}
+
+\begin{frame}[fragile]{Code: conditional expectation on the dyadic $\sigma$-algebra}
+  \small
+  Given samples $U_i\sim\mathrm{Unif}[0,1)$ and $X_i=f(U_i)$, the empirical
+  $\E[X\mid\mathcal{B}_n]$ is the cell average.
+\begin{lstlisting}[language=Python]
+import numpy as np
+def cond_dyadic(vals, U, n):
+    """Empirical E[vals | B_n]: average of vals over the dyadic cell of each U.
+    vals, U: arrays of equal length; n: level (2**n cells). Returns (CE, cell index)."""
+    k = np.floor(U * 2**n).astype(int)            # cell label = B_n-measurable
+    s = np.bincount(k, weights=vals, minlength=2**n)
+    c = np.bincount(k, minlength=2**n)
+    return (s / c)[k], k                           # piecewise-constant in U
+rng = np.random.default_rng(2026)
+U = rng.random(10**6); X = np.sin(2*np.pi*U) + U**2
+Y, k = cond_dyadic(X, U, 6)
+\end{lstlisting}
+  \begin{itemize}
+    \item \textbf{Verify:} $Y$ is a function of $k$ only (measurability), and
+      $\overline{Y\1_{\{k=j\}}}=\overline{X\1_{\{k=j\}}}$ for each $j$ (defining property on atoms).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: testing the defining property}
+  \small
+\begin{lstlisting}[language=Python]
+def orthogonality_t(R, k, Z_cells):
+    """t-statistics for E[R * Z] = 0, Z = Z_cells[k] a random B_n-measurable variable.
+    R: residual X - E[X|B_n] computed with EXACT cell means (not in-sample ones)."""
+    out = []
+    for z in Z_cells:
+        p = R * z[k]
+        out.append(p.mean() / (p.std(ddof=1) / np.sqrt(len(p))))
+    return np.array(out)
+m = 2**6; x = (np.arange(m*2000) + 0.5) / (m*2000)       # fine midpoint grid
+exact = (np.sin(2*np.pi*x) + x**2).reshape(m, 2000).mean(1)  # exact cell means
+t = orthogonality_t(X - exact[k], k, rng.standard_normal((20, m)))
+\end{lstlisting}
+  \begin{itemize}
+    \item Each $t$ is approximately $N(0,1)$ under the hypothesis; the lab's pass rule is
+      $|t|\le3$.
+    \item The residual must use the \emph{exact} conditional expectation: see the pitfall two
+      frames ahead.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: convergence rate and the RN check}
+  \small
+\begin{lstlisting}[language=Python]
+ns = np.arange(2, 11); errs = []
+for n in ns:                       # L2 error of E[f|B_n], by quadrature (no MC noise)
+    m = 2**n; x = (np.arange(m*400) + 0.5) / (m*400)
+    fx = f(x).reshape(m, 400)
+    errs.append(np.sqrt(((fx - fx.mean(1, keepdims=True))**2).mean()))
+slope = np.polyfit(np.log(2.0**-ns), np.log(errs), 1)[0]      # expect ~ 1
+for th in [0.5, 1.0, 2.0]:         # Gaussian shift density, E_P[dQ/dP] = 1
+    Z = rng.standard_normal(10**6); D = np.exp(th*Z - th**2/2)
+    print(th, D.mean(), D.std(ddof=1)/1e3)
+\end{lstlisting}
+  \begin{itemize}
+    \item The slope uses quadrature, so it is deterministic; a Monte Carlo version adds noise of
+      order $N^{-1/2}$ that swamps the error at large $n$.
+    \item The RN check is a 3-SE test; with $\theta=2$ the SE is 14 times larger than at $\theta=0.5$.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: what can be tested, and how}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.3\textwidth}p{0.3\textwidth}p{0.3\textwidth}}
+      \toprule
+      Theorem / property & Estimator & Test\\
+      \midrule
+      Defining property (ii) & $\overline{(X-Z)W}$, $W$ $\G$-meas. & $|t|\le3$ per $W$\\
+      $L^2$ convergence of $\E[f\mid\mathcal{B}_n]$ & $\|f-f_n\|_2$ by quadrature & LS slope in
+      $\log h$\\
+      $\E_\P[\dd\Q/\dd\P]=1$ & sample mean of weights & $|\bar D-1|\le3\,\mathrm{SE}$\\
+      Explicit $\E[X\mid Y]$ & binned means & agreement as bins shrink\\
+      Vitali / non-UI & $\overline{X_n\1_{\{X_n>c\}}}$ & tail mass vs $c$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item A conditional expectation is never observed; we test its \emph{characterising
+      identities}.
+    \item Every test has a null distribution; state it before running.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results}
+  \small
+  Orthogonality test (20 random $\mathcal{B}_6$-measurable $Z$, $10^6$ samples, exact cell means),
+  five seeds:
+  \begin{center}
+    \begin{tabular}{lccccc}
+      \toprule
+      seed & 0 & 1 & 2 & 3 & 4\\
+      $\max_{20}|t|$ & 1.77 & 2.53 & 2.21 & 1.49 & 2.01\\
+      \#$\{|t|>3\}$ & 0 & 0 & 0 & 0 & 0\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Under the null, $\P(|t|>3)\approx0.0027$ per test, so about $0.05$ exceedances per
+      batch of 20. A different seed (2026, continuing an earlier stream) gave one exceedance,
+      $|t|=3.58$: with 20 tests per run and several runs, an occasional exceedance is expected.
+    \item The correct reading is a \emph{rate} of exceedances, not a single verdict.
+  \end{itemize}
+  \textbf{Non-UI check:} $X_n=n\1_{(0,1/n)}$: sample $\E X_n=1.001,\,0.997,\,1.033$ at
+  $n=10,100,1000$, while $\widehat{\P}(X_n\ne0)=0.1001,\,0.0100,\,0.0010$: the mean is carried by
+  ever fewer samples (the $n=1000$ estimate rests on about $1000$ nonzero draws).
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{In-sample estimation.} Residuals from empirical cell means are orthogonal to
+      every cell indicator \emph{by construction}: our first run gave $\max|t|=0.00$. A test that
+      cannot fail is not a test.
+    \item \textbf{Multiple testing.} 20 tests at 3 SE: family-wise false alarm $\approx5\%$.
+    \item \textbf{Heavy tails.} Likelihood ratios with $\operatorname{Var}=e^{\theta^2}-1$: the
+      CLT-based SE is itself noisy, and for large $\theta$ the sample mean is usually \emph{below} 1
+      (most mass in rare draws).
+    \item \textbf{Binning bias.} $\E[X\mid S\in\text{bin}]\ne h(s)$; bias is of order bin width
+      for smooth $h$.
+    \item \textbf{Quadrature vs Monte Carlo.} Deterministic quantities (cell means) should be
+      computed deterministically; MC noise $N^{-1/2}$ hides a rate $2^{-n}$ once $2^{-n}<N^{-1/2}$.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: $\E[X\mid Y=y]$ is not well defined pointwise}
+  \small
+  \textbf{Borel--Kolmogorov paradox.} For a uniform point on the sphere, a great circle is a null
+  event. Seen as the equator $\{\text{latitude}=0\}$ (conditioning through $\sigma(\text{latitude})$)
+  the conditional law on it is uniform; seen as a meridian $\{\text{longitude}\in\{\lambda_0,
+  \lambda_0+\pi\}\}$ (through $\sigma(\text{longitude})$) it has density $\propto|\cos(\text{latitude})|$.
+  By symmetry the two circles are the same kind of object; the answers differ because the
+  $\sigma$-algebras differ.
+  \begin{itemize}
+    \item Conditioning is relative to a $\sigma$-algebra (an experiment), never to a single
+      null event.
+    \item $h(y)=\E[X\mid Y=y]$ is defined $\P_Y$-a.e.: evaluating it at one $y$ is meaningless
+      unless $h$ has a canonical continuous version.
+  \end{itemize}
+  \pitfall{Writing ``$\E[X\mid Y=y]$'' and then plugging in a specific $y$ silently picks a
+  version. Say which (usually: the continuous one, when it exists).}
+\end{frame}
+
+\begin{frame}{Pitfall 2: taking out what is known needs integrability}
+  \small
+  \begin{itemize}
+    \item $\E[XY\mid\G]=Y\E[X\mid\G]$ requires $XY\in L^1$ (or $X,Y\ge0$ with values in
+      $[0,\infty]$). If only $X\in L^1$ and $Y$ is $\G$-measurable but unbounded, $XY$ may fail to
+      be integrable and $\E[XY\mid\G]$ is undefined.
+    \item ``$\E[X\mid\G]$ for $X\notin L^1$'': for $X\ge0$ define it by monotone limits (values in
+      $[0,\infty]$); for signed $X$ only under \emph{generalised} conditions
+      ($\E[|X|\mid\G]<\infty$ a.s.).
+  \end{itemize}
+  \pitfall{Local martingales (Class 06) are exactly where integrability fails: $\E[M_t\mid\F_s]$ may
+  not be $M_s$ even though every ``local'' computation says so.}
+\end{frame}
+
+\begin{frame}{Pitfall 3: a.s.\ convergence does not give $L^1$ convergence}
+  \small
+  \begin{itemize}
+    \item $X_n=n\1_{(0,1/n)}\to0$ a.s., $\E X_n=1$: no UI, no $L^1$ limit.
+    \item Conversely, $L^1$ convergence does not give a.s.\ convergence (``typewriter''
+      sequence of indicators of dyadic intervals sweeping $[0,1]$).
+    \item Bounded in $L^1$ is \emph{not} UI; bounded in $L^p$, $p>1$, \emph{is}.
+  \end{itemize}
+  \pitfall{``$\sup_n\E|X_n|<\infty$, hence UI'' is the most common wrong step in martingale proofs.
+  Class 02: the double-or-nothing martingale is bounded in $L^1$, converges a.s.\ to 0, and is not
+  UI.}
+\end{frame}
+
+\begin{frame}{Pitfall 4: tower in the wrong order; independence vs conditioning}
+  \small
+  \begin{itemize}
+    \item $\E[\E[X\mid\G]\mid\Hc]=\E[X\mid\Hc]$ needs $\Hc\subset\G$ (the smaller one wins). For
+      non-nested $\G,\Hc$, $\E[\E[X\mid\G]\mid\Hc]$ and $\E[\E[X\mid\Hc]\mid\G]$ differ in general
+      (Schilling MIM Problems 27.1, 27.10 state the nested case).
+    \item $\E[X\mid\G]=\E X$ does \emph{not} imply $X\perp\!\!\!\perp\G$: take $X=\varepsilon Y$
+      with $\varepsilon=\pm1$ fair and independent of $Y$, $\G=\sigma(Y)$: $\E[X\mid Y]=0$ but $|X|=|Y|$.
+    \item Uncorrelated $\ne$ independent outside jointly Gaussian vectors (worked example 4 relied
+      on joint Gaussianity, not on Gaussian marginals).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 5: uncountably many a.s.\ statements}
+  \small
+  \begin{itemize}
+    \item Each $\P(Y\in B\mid\G)$ is a version; for each fixed sequence $B_n$, $\sigma$-additivity
+      holds a.s. There are uncountably many sequences, so ``$B\mapsto\P(Y\in B\mid\G)(\omega)$ is a
+      measure'' needs the regular-version theorem (Polish space).
+    \item Same issue for processes: $\E[M_T\mid\F_t]$ chosen separately for each $t$ need not give a
+      right-continuous path. Class 03 builds a \emph{c\`adl\`ag modification}.
+    \item Jensen's proof works because convex functions have countably many relevant supporting
+      lines.
+  \end{itemize}
+  \keyidea{Rule of thumb: an a.s.\ statement can be quantified over a countable set for free; over
+  an uncountable set only with a regularity argument.}
+\end{frame}
+
+% ---------------------------------------------------------------- Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1 (Resnick 10.17 Ex.~7(c))}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 7(c), printed p.~430 [PDF p.~442]; no answer in the
+  book.
+
+  \textbf{Statement.} ``Suppose $X_1,X_2$ are iid unit exponential random variables. What is \dots\
+  (c) $E(X_1\mid X_1\wedge t)$?''
+
+  \medskip
+  Hint: $\sigma(X_1\wedge t)$ sees $X_1$ exactly on $\{X_1<t\}$ and only the event $\{X_1\ge t\}$
+  otherwise. Use the partition-plus-atom structure and memorylessness.
+  \pause
+  \begin{block}{Answer}
+    $\{X_1\ge t\}$ is an atom of $\sigma(X_1\wedge t)$ of probability $e^{-t}$, and on it
+    $E(X_1\1_{\{X_1\ge t\}})/P(X_1\ge t)=t+1$ (memoryless: $X_1-t\mid X_1\ge t\sim\mathrm{Exp}(1)$).
+    Hence
+    \[
+      E(X_1\mid X_1\wedge t)=X_1\1_{\{X_1<t\}}+(t+1)\1_{\{X_1\ge t\}}.
+    \]
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2 (Resnick 10.17 Ex.~3)}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 3, printed p.~430 [PDF p.~442]; no answer in the book.
+
+  \textbf{Statement.} ``If $X\in L_1$, $Y\in L_\infty$, $\mathcal{G}\subset\mathcal{B}$, then
+  \[
+    E(YE(X\mid\mathcal{G}))=E(XE(Y\mid\mathcal{G})).\text{''}
+  \]
+  \pause
+  \begin{block}{Answer}
+    Both sides equal $\E\bigl[\E[X\mid\G]\,\E[Y\mid\G]\bigr]$. For the left side, condition on $\G$
+    and take out the $\G$-measurable factor $\E[X\mid\G]$:
+    $\E[Y\E[X\mid\G]]=\E[\E[Y\E[X\mid\G]\mid\G]]=\E[\E[Y\mid\G]\E[X\mid\G]]$ (integrable since $Y$
+    is bounded, so $|\E[Y\mid\G]|\le\|Y\|_\infty$). Symmetrically for the right side.
+    Interpretation: $\E[\cdot\mid\G]$ is self-adjoint.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3 (Resnick 10.17 Ex.~6)}
+  \small
+  \textbf{Source:} Resnick, \S10.17, Exercise 6, printed p.~430 [PDF p.~442]; no answer in the book.
+
+  \textbf{Statement.} ``If $U$ is $U(0,1)$ on $(\Omega,\mathcal{B},P)$ define $Y=U(1-U)$. For a
+  positive random variable $X$, what is $E(X\mid Y)$.''
+
+  \medskip
+  (Read $X=g(U)$ for a positive Borel $g$; for a general $X$ the question has no closed answer.)
+  \pause
+  \begin{block}{Answer}
+    $Y$ determines $U$ up to the reflection $U\mapsto1-U$, and $U\overset{d}{=}1-U$ with the same $Y$.
+    So $\sigma(Y)=\{U^{-1}(B):B\text{ symmetric about }1/2\}$ and
+    \[
+      E(g(U)\mid Y)=\tfrac12\bigl(g(U)+g(1-U)\bigr).
+    \]
+    Check (ii): for symmetric $B$, $\E[g(U)\1_B(U)]=\E[g(1-U)\1_B(U)]$. In particular $E(U\mid Y)=1/2$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4: UI or not?}
+  \small
+  On $([0,1],\Bc,\mathrm{Leb})$ decide whether each family is UI.
+  \begin{enumerate}
+    \item[(a)] $X_n=\sqrt n\,\1_{(0,1/n)}$;\quad (b) $X_n=\dfrac{n}{\log n}\1_{(0,1/n)}$, $n\ge2$;\quad
+      (c) $\{\E[V\mid\G]:\G\subset\Bc\}$ for $V(\omega)=\omega^{-1/2}$.
+  \end{enumerate}
+  \pause
+  \begin{block}{Answer}
+    (a) UI: $\E X_n^2=1$, bounded in $L^2$.\\
+    (b) UI: $\E[X_n\1_{\{X_n>c\}}]=1/\log n$ for $n/\log n>c$ (and $0$ otherwise), and
+    $\sup_{n:\,n/\log n>c}1/\log n\to0$ as $c\to\infty$. Yet $\E X_n^p=n^{p-1}/(\log n)^p\to\infty$ for every $p>1$: UI without an $L^p$ bound.\\
+    (c) UI: $V\in L^1$ ($\int_0^1\omega^{-1/2}\,\dd\omega=2$), and conditional expectations of one
+    integrable variable form a UI family (proved above).
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 5: the variance decomposition}
+  \small
+  Let $X\in L^2$ and $\G$ a sub-$\sigma$-algebra. Show
+  \[
+    \E[X^2]=\E\bigl[\E[X\mid\G]^2\bigr]+\E\bigl[(X-\E[X\mid\G])^2\bigr],
+  \]
+  and deduce $\operatorname{Var}X\ge\operatorname{Var}\E[X\mid\G]$.
+  \pause
+  \begin{block}{Answer}
+    Write $X=Z+R$, $Z=\E[X\mid\G]\in L^2(\G)$, $R=X-Z$. Then $\E[ZR]=0$ because $R\perp L^2(\G)$
+    (defining property with $W=Z$; justify by truncating $Z$ and using DCT). Expand $\E[(Z+R)^2]$.
+    Subtract $(\E X)^2=(\E Z)^2$ from both sides: $\operatorname{Var}X=\operatorname{Var}Z+\E R^2$.
+    This is Pythagoras in $L^2$; it is the reason martingale increments are orthogonal (Class 02).
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{Lab 01}
+  \labbox{\texttt{Labs/lab-01-measure-conditional-expectation/} --- $X=f(U)$ on $([0,1),\mathcal{B},\mathrm{Leb})$,
+  $\F_n$ dyadic; $f_1(u)=\sin2\pi u$, $f_2(u)=u^2$ (and $f_3(u)=\sqrt u$ for contrast).
+  \begin{enumerate}
+    \item[(a)] Orthogonality: $|\widehat\E[(X-\E[X\mid\F_n])Z]|\le3$ SE for at least 19 of 20 random $\F_6$-measurable
+      $Z$, $10^6$ draws (exact cell means; tower property checked to $10^{-12}$).
+    \item[(b)] $L^2$ rate by quadrature, $n\le14$: fitted slope of $\log e_n$ vs $\log2^{-n}$ is $1\pm0.1$ for $f_1,f_2$;
+      compare with $2^{-n}\|f'\|_2/\sqrt{12}$.
+    \item[(c)] RN density: $|\widehat\E_P[\dd\Q/\dd\P]-1|\le3$ SE for $\mu\in\{0.5,1,2\}$; report
+      $\operatorname{Var}_P=e^{\mu^2}-1$.
+  \end{enumerate}}
+  \small
+  The ``19 of 20'' rule is the multiple-testing point of the verification frames made explicit.
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Schilling, \emph{Measures, Integrals and Martingales} (2nd ed.), Ch.~3--6, 8--14}{primary}
+    \reading{Schilling MIM Ch.~20 (Radon--Nikod\'ym), 22 (UI, Vitali), 27 (cond.\ expectations)}{primary}
+    \reading{Resnick, \emph{A Probability Path}, Ch.~1--6}{supporting}
+    \reading{Resnick \S10.1--10.3 (RN, definition and properties of CE)}{PDF pp.~345--364}
+    \reading{\c{C}inlar, \emph{Probability and Stochastics}, I.1--I.6, II.1--II.5, IV.1--IV.4}{supporting}
+    \reading{Le Gall, Appendix A1 (monotone class lemma)}{PDF p.~272}
+    \reading{\O{}ksendal, \emph{SDEs} (6th ed.), Appendices B--C}{supporting}
+  \end{itemize}
+  \small
+  Exercises: Resnick \S10.17, Exercises 1--13 (conditional expectation); Schilling MIM Problems
+  27.1--27.10.
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Why does the $\pi$--$\lambda$ theorem need $\mathcal{P}$ to be closed under intersections?
+      Give two measures agreeing on a non-$\pi$ generating class but not everywhere.
+    \item In Vitali's proof, where exactly is UI used, and where convergence in probability?
+    \item Which step of route 1 fails if $\G$ is replaced by a non-closed subspace of $L^2$?
+    \item Why is $\E[\cdot\mid\G]$ an $L^1$ contraction? Which property is used?
+    \item State the conditional DCT and explain why the a.s.\ part needs $\sup_{m\ge n}$.
+    \item Give a $\G$ and an $X$ with $\E[X\mid\G]=\E X$ but $X$ not independent of $\G$.
+    \item Why does a regular conditional distribution need a Polish (or standard Borel) space?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item $\pi$--$\lambda$ / monotone class: prove on a generating $\pi$-system, extend to the
+      $\sigma$-algebra.
+    \item Integration: MCT $\Rightarrow$ Fatou $\Rightarrow$ DCT; $L^p$ complete; $L^2$ Hilbert.
+    \item UI $+$ in probability $\Leftrightarrow$ $L^1$ (Vitali). Bounded in $L^1$ is not enough.
+    \item Radon--Nikod\'ym via Riesz in $L^2(\mu+\nu)$.
+    \item $\E[X\mid\G]$: the $\G$-measurable $Z$ with $\E[Z\1_G]=\E[X\1_G]$; exists (projection or RN),
+      unique a.s.; tower, take-out, independence, conditional MCT/Fatou/DCT/Jensen.
+    \item $\{\E[X\mid\G]\}_\G$ is UI: closed martingales are UI.
+    \item Regular conditional distributions need a Polish space; Kolmogorov extension builds
+      laws on $\R^T$ but cannot see path continuity.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Class 02 --- Discrete-time martingales}
+  \begin{itemize}
+    \item filtrations, stopping times, the martingale transform (discrete stochastic integral);
+    \item Doob decomposition; optional stopping (bounded and UI);
+    \item upcrossings $\Rightarrow$ a.s.\ convergence; Doob maximal and $L^p$ inequalities;
+    \item UI martingales and closure, L\'evy upward/downward, backward martingales;
+    \item Azuma--Hoeffding.
+  \end{itemize}
+  \small
+  Today's tools that reappear: Vitali (closure), UI of $\{\E[X\mid\G]\}$, conditional Jensen
+  (submartingales), the ``event is $\G$-measurable'' trick (maximal inequality).
+\end{frame}
+
+\end{document}

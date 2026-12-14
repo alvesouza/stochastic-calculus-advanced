@@ -1,0 +1,800 @@
+% L09 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L09-representation-girsanov.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L09-representation-girsanov-gabarito "\def\buildkey{}\input{lista-L09-representation-girsanov.tex}"   (twice)
+% Numbers: python check/L09-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L09}
+\newcommand{\listatema}{L09 --- Martingale representation and Girsanov's theorem}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 09 (\texttt{rules/09\_representation-girsanov.md}, deck
+\texttt{Aula/class-09}). Eleven questions. Ten are book exercises (Karatzas--Shreve 2nd ed., Øksendal 6th ed., Le Gall),
+reproduced verbatim and opened by a source line; whatever a statement refers to (a theorem, a numbered equation, an
+earlier problem, the set-up of a section) follows it in a \emph{Referenced material} block. One is an original exercise
+(the second-moment ``trap'' of $\mathcal E(\int W\,dW)$), marked \emph{Origin}. Difficulty: Questions 1, 8, 9 basic;
+2, 3, 4, 5, 7, 10 medium; 6 and 11 hard. Every number in the solutions is reproduced by
+\texttt{Listas/check/L09-check.py}. Throughout, ``BM'' is Brownian motion and filtrations satisfy the usual conditions
+unless a statement says otherwise. Write complete proofs.\par}
+
+% =============================================================================
+\bloco{1}{Martingale representation}{KS \S3.4.D--E, Øksendal \S4.3 \,\textbullet\, Questions 1--3}
+
+% ---------------------------------------------------------------- Q1
+\questao{Explicit integrands in the Itô representation.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~4, Exercise 4.14*,
+printed p.~61 [PDF p.~92]; answer in the book's ``Solutions and Additional Hints to Some of the Exercises'', printed
+pp.~337--338 [PDF pp.~363--364].}
+
+\textbf{4.14.*} In each of the cases below find the process $f(t,\omega)\in\mathcal V[0,T]$ such that (4.3.6) holds, i.e.
+\[
+F(\omega)=E[F]+\int_0^Tf(t,\omega)\,dB_t(\omega).
+\]
+\begin{tabular}{@{}ll@{}}
+a) $F(\omega)=B_T(\omega)$ & b) $F(\omega)=\displaystyle\int_0^TB_t(\omega)\,dt$\\[4pt]
+c) $F(\omega)=B_T^2(\omega)$ & d) $F(\omega)=B_T^3(\omega)$\\[2pt]
+e) $F(\omega)=e^{B_T(\omega)}$ & f) $F(\omega)=\sin B_T(\omega)$
+\end{tabular}
+
+\begin{refmaterial}
+Theorem 4.3.3 (The Itô representation theorem) (printed p.~52): ``Let $F\in L^2(\mathcal F_T^{(n)},P)$. Then there exists a
+unique stochastic process $f(t,\omega)\in\mathcal V^n(0,T)$ such that
+\[F(\omega)=E[F]+\int_0^Tf(t,\omega)\,dB(t).\tag{4.3.6}\]''
+Definition 3.1.4 (printed p.~25): ``Let $\mathcal V=\mathcal V(S,T)$ be the class of functions $f(t,\omega):[0,\infty)\times\Omega\to\mathbf R$
+such that (i) $(t,\omega)\to f(t,\omega)$ is $\mathcal B\times\mathcal F$-measurable, where $\mathcal B$ denotes the Borel $\sigma$-algebra on
+$[0,\infty)$. (ii) $f(t,\omega)$ is $\mathcal F_t$-adapted. (iii) $E\bigl[\int_S^Tf(t,\omega)^2dt\bigr]<\infty$.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $B$: one-dimensional BM from 0; $\mathcal F_t$: its (completed) filtration; $T>0$ fixed.
+\item For $F=g(B_T)$: $u(t,x)=E[g(x+B_{T-t})]$, so that $M_t:=E[F\mid\mathcal F_t]=u(t,B_t)$ by the Markov property (independent increments).
+\end{notacao}
+
+\passo{1 (method)}{If $u\in C^{1,2}([0,T)\times\mathbf R)$ solves $u_t+\frac12u_{xx}=0$ with $u(T,\cdot)=g$, Itô's formula gives
+$du(t,B_t)=u_x(t,B_t)\,dB_t$ (the $dt$ terms cancel), so
+\begin{equation}
+g(B_T)=u(0,0)+\int_0^Tu_x(t,B_t)\,dB_t,\qquad E[F]=u(0,0),\quad f(t,\omega)=u_x(t,B_t(\omega)).
+\end{equation}
+In each case below, the integrand $u_x(t,B_t)$ is continuous and adapted, hence $\mathcal B\times\mathcal F$-measurable, and $E\int_0^Tu_x(t,B_t)^2dt<\infty$
+(it is a polynomial in $B_t$, or bounded by $e^{|B_t|+T/2}$, all of whose moments are finite), so $f\in\mathcal V[0,T]$. Uniqueness is part of
+Theorem 4.3.3: two integrands give $\int_0^T(f-\tilde f)dB=0$, hence $E\int_0^T(f-\tilde f)^2dt=0$ by the Itô isometry. (For $g$ smooth,
+$u_x(t,B_t)=E[g'(B_T)\mid\mathcal F_t]$: this is the Clark--Ocone formula $f=E[D_tF\mid\mathcal F_t]$ of the rules file.)}
+
+\passo{2 (a, c, d)}{(a) $u=x$, $f\equiv1$, $E[F]=0$. (c) $u=x^2+(T-t)$ since $E(x+B_s)^2=x^2+s$; $f=2B_t$, $E[F]=T$.
+(d) $u=E(x+B_{T-t})^3=x^3+3x(T-t)$; $u_t+\frac12u_{xx}=-3x+3x=0$; $f=3B_t^2+3(T-t)$, $E[F]=0$.}
+
+\passo{3 (b)}{$F=\int_0^TB_t\,dt$ is not of the form $g(B_T)$. Itô's product rule for $tB_t$ ($t$ has finite variation) gives
+$d(tB_t)=B_t\,dt+t\,dB_t$, i.e.\ $TB_T=\int_0^TB_tdt+\int_0^Tt\,dB_t$. With $TB_T=\int_0^TT\,dB_t$:
+\begin{equation}
+\int_0^TB_t\,dt=\int_0^T(T-t)\,dB_t,\qquad E[F]=0,\quad f(t)=T-t .
+\end{equation}}
+
+\passo{4 (e, f)}{(e) $u=E e^{x+B_{T-t}}=e^{x+(T-t)/2}$; $u_t=-\frac12u$, $u_{xx}=u$. So $f=e^{B_t+(T-t)/2}$ and $E[F]=e^{T/2}$.
+(f) $u=E\sin(x+B_{T-t})=\operatorname{Im}e^{ix-(T-t)/2}=e^{-(T-t)/2}\sin x$; $u_t=\frac12u$, $u_{xx}=-u$. So $f=e^{(t-T)/2}\cos B_t$,
+$E[F]=u(0,0)=0$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $f=1$; (b) $f=T-t$; (c) $f=2B_t$ ($E F=T$); (d) $f=3B_t^2+3(T-t)$; (e) $f=e^{B_t+\frac12(T-t)}$
+($EF=e^{T/2}$); (f) $f=e^{\frac12(t-T)}\cos B_t$ ($EF=0$). All six agree with the book's answers (printed pp.~337--338). The check script verifies
+$u_t+\frac12u_{xx}=0$, $u(T,\cdot)=g$ and $u_x=f$ symbolically, and (b) on a simulated path.
+\refbib{rules/09 ``Clark--Ocone (statement)''; Øksendal \S4.3; KS Proposition 3.4.18.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Local martingales of a Brownian filtration are stochastic integrals.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~3,
+Problem 4.16, printed p.~184 [PDF p.~207]; no solution in the book (not among the ``Solutions to Selected Problems'', \S3.8).}
+
+\textbf{4.16 Problem.} Let $W=\{W_t=(W_t^{(1)},\dots,W_t^{(d)}),\mathcal F_t;\ 0\le t<\infty\}$ be a $d$-dimensional Brownian motion as in
+Theorem 4.15. Let $M=\{M_t,\mathcal F_t;\ 0\le t<\infty\}$ be a local martingale with $M_0=0$ and RCLL paths, a.s. Then there exist
+progressively measurable processes $Y^{(j)}=\{Y_t^{(j)},\mathcal F_t;\ 0\le t<\infty\}$ such that
+\[
+\int_0^T(Y_t^{(j)})^2dt<\infty;\quad 1\le j\le d,\ 0\le T<\infty,
+\]
+and
+\[
+M_t=\sum_{j=1}^d\int_0^tY_s^{(j)}dW_s^{(j)};\quad 0\le t<\infty .
+\]
+In particular, $M$ is a.s.\ continuous.
+
+\begin{refmaterial}
+4.15 Theorem (Representation of Brownian, Square-Integrable Martingales as Stochastic Integrals) (printed p.~182).
+\emph{Let $W=\{W_t=(W_t^{(1)},\dots,W_t^{(d)}),\mathcal F_t^W;\ 0\le t<\infty\}$ be a $d$-dimensional Brownian motion on
+$(\Omega,\mathcal F,P)$, and let $\{\mathcal F_t\}$ be the augmentation under $P$ of the filtration $\{\mathcal F_t^W\}$ generated by $W$.
+Then, for any square-integrable martingale $M=\{M_t,\mathcal F_t;\ 0\le t<\infty\}$ with $M_0=0$ and RCLL paths, a.s., there exist
+progressively measurable processes $Y^{(j)}=\{Y_t^{(j)},\mathcal F_t;\ 0\le t<\infty\}$ such that}
+\[ E\int_0^T(Y_t^{(j)})^2dt<\infty;\quad 1\le j\le d \tag{4.38}\]
+\emph{for every $0<T<\infty$, and}
+\[ M_t=\sum_{j=1}^d\int_0^tY_s^{(j)}dW_s^{(j)};\quad 0\le t<\infty. \tag{4.39}\]
+\emph{In particular, $M$ is a.s.\ continuous. Furthermore, if $\tilde Y^{(j)}$; $1\le j\le d$, are any other progressively measurable
+processes satisfying (4.38), (4.39), then}
+\[\sum_{j=1}^d\int_0^\infty|Y_t^{(j)}-\tilde Y_t^{(j)}|^2dt=0,\quad\text{a.s.}\]
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\{\mathcal F_t\}$: augmented Brownian filtration (usual conditions); $\mathcal F_0$ is $P$-trivial because $W_0=0$.
+\item $\mathcal L^2_{\rm loc}$: progressive $Y$ with $\int_0^TY_t^2dt<\infty$ a.s.\ for all $T$; $X^\tau_t=X_{t\wedge\tau}$.
+\end{notacao}
+
+\passo{1 (uniformly integrable martingales are continuous)}{Let $N$ be an RCLL $\{\mathcal F_t\}$-martingale closed by $N_\infty\in L^1$,
+i.e.\ $N_t=E[N_\infty\mid\mathcal F_t]$. Put $\xi_k=(N_\infty\wedge k)\vee(-k)$, so $E|N_\infty-\xi_k|\to0$ (dominated convergence), and let $N^k$ be
+the RCLL modification of $E[\xi_k\mid\mathcal F_t]$ (it exists under the usual conditions). $N^k$ is bounded by $k$, hence a square-integrable
+martingale, and $N^k_0=E\xi_k$ is a.s.\ constant since $\mathcal F_0$ is trivial. Theorem 4.15 applied to $N^k-N^k_0$ shows that $N^k$ is a.s.\
+continuous. $N-N^k$ is an RCLL martingale with $|N_t-N^k_t|\le E[|N_\infty-\xi_k|\mid\mathcal F_t]$, so Doob's maximal inequality gives
+\begin{equation}
+P\Bigl(\sup_{t\ge0}|N_t-N^k_t|\ge\lambda\Bigr)\le\frac{E|N_\infty-\xi_k|}{\lambda}.
+\end{equation}
+Choose $k_m$ with $E|N_\infty-\xi_{k_m}|\le4^{-m}$ and $\lambda=2^{-m}$: the probabilities are summable, so by Borel--Cantelli
+$\sup_t|N_t-N^{k_m}_t|\to0$ a.s. A uniform limit of continuous functions is continuous: $N$ has a.s.\ continuous paths.}
+
+\passo{2 ($M$ is continuous)}{Let $T_n\uparrow\infty$ localise $M$: $M^{T_n}$ is an RCLL martingale. For the bounded stopping time
+$T_n\wedge n$, optional sampling gives $M_{t\wedge T_n\wedge n}=E[M_{T_n\wedge n}\mid\mathcal F_t]$, so $M^{T_n\wedge n}$ is closed by
+$M_{T_n\wedge n}\in L^1$. By Step 1 it is a.s.\ continuous. Since $T_n\wedge n\uparrow\infty$, every path of $M$ (outside a countable union of null
+sets) is continuous on each $[0,T_n\wedge n]$, hence on $[0,\infty)$.}
+
+\passo{3 (localise to bounded martingales)}{Now $M$ is a continuous local martingale with $M_0=0$. Let $S_n=\inf\{t\ge0:|M_t|\ge n\}$; by
+continuity $S_n\uparrow\infty$ a.s. The stopped process $M^{S_n}$ is a continuous local martingale bounded by $n$, hence a bounded (so
+square-integrable) martingale (dominated convergence along a localising sequence). Theorem 4.15 gives progressive $Y^{n}=(Y^{n,(1)},\dots,Y^{n,(d)})$
+with $E\int_0^T|Y^n_t|^2dt<\infty$ and $M_{t\wedge S_n}=\sum_j\int_0^tY^{n,(j)}_sdW^{(j)}_s$.}
+
+\passo{4 (consistency)}{For $m>n$, $M^{S_n}=(M^{S_m})^{S_n}=\sum_j\int_0^{\cdot}Y^{m,(j)}\mathbf 1_{[0,S_n]}dW^{(j)}$ (stopping a stochastic integral
+is integrating against the indicator of the stochastic interval). Both $Y^n$ and $Y^m\mathbf 1_{[0,S_n]}$ satisfy (4.38)--(4.39) for $M^{S_n}$, so the
+uniqueness clause of Theorem 4.15 gives
+\begin{equation}
+\int_0^\infty|Y^n_t-Y^m_t\mathbf 1_{\{t\le S_n\}}|^2dt=0\quad\text{a.s.}
+\end{equation}
+In particular $Y^n=Y^m$ $dt\otimes dP$-a.e.\ on $[\![0,S_n]\!]$ and $Y^n=0$ a.e.\ after $S_n$.}
+
+\passo{5 (pasting)}{Define $Y_t=\sum_{n\ge1}Y^n_t\mathbf 1_{\{S_{n-1}<t\le S_n\}}+Y^1_0\mathbf 1_{\{t=0\}}$ ($S_0=0$). Each summand is progressive
+($\mathbf 1_{(S_{n-1},S_n]}(t)$ is left-continuous and adapted), so $Y$ is progressive. By Step 4, $Y=Y^n$ a.e.\ on $[\![0,S_n]\!]$. On
+$\{S_n\ge T\}$, $\int_0^T|Y_t|^2dt=\int_0^T|Y^n_t|^2dt<\infty$, and $\bigcup_n\{S_n\ge T\}$ has probability one: $\int_0^T|Y_t|^2dt<\infty$ a.s.\ for every
+$T$. Thus $\int Y\,dW$ is defined as a continuous local martingale, and
+\begin{equation}
+\sum_j\int_0^{t\wedge S_n}Y^{(j)}_sdW^{(j)}_s=\sum_j\int_0^{t}Y^{(j)}_s\mathbf 1_{\{s\le S_n\}}dW^{(j)}_s
+=\sum_j\int_0^{t}Y^{n,(j)}_s\mathbf 1_{\{s\le S_n\}}dW^{(j)}_s=M_{t\wedge S_n}.
+\end{equation}
+Letting $n\to\infty$ ($S_n\uparrow\infty$): $M_t=\sum_j\int_0^tY^{(j)}_sdW^{(j)}_s$ for all $t$, a.s.}
+
+\par\smallskip\noindent\textbf{Answer.} Every RCLL local martingale of the augmented Brownian filtration is first shown continuous (Steps 1--2:
+approximation of closed martingales by bounded ones, Theorem 4.15 and Doob's inequality), then written as $\sum_j\int Y^{(j)}dW^{(j)}$ with
+$Y\in\mathcal L^2_{\rm loc}$ by localising at $S_n=\inf\{|M|\ge n\}$ and pasting with the uniqueness of Theorem 4.15. Only
+$\int_0^TY^2<\infty$ a.s.\ (not in expectation) can be claimed. The statement fails in a filtration larger than that of $W$ (e.g.\ with an
+independent Poisson process $N$, the martingale $N_t-t$ jumps).
+\refbib{rules/09 ``Martingale representation'' (corollaries); KS \S3.4.D, Theorem 3.4.15; Le Gall Theorem 5.18 and its corollary.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Every equivalent change of measure on a Brownian filtration is a Girsanov density.}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~3, Exercise 5.19, printed p.~201 [PDF p.~224]; no solution in the book.}
+
+\textbf{5.19 Exercise.} Let $W=\{W_t,\mathcal F_t;\ 0\le t<\infty\}$ be a Brownian motion on $(\Omega,\mathcal F,P)$ with $P[W_0=0]=1$, and assume
+that $\{\mathcal F_t\}$ is the augmentation under $P$ of the Brownian filtration $\{\mathcal F_t^W\}$. Suppose that, for each $0\le T<\infty$, there is a
+probability measure $\tilde P_T$ on $\mathcal F_T$ which is mutually absolutely continuous with respect to $P$, and that the family of probability
+measures $\{\tilde P_T;\ 0\le T<\infty\}$ satisfies the consistency condition (5.5). Show that there exists a measurable, adapted process
+$X=\{X_t,\mathcal F_t;\ 0\le t<\infty\}$ satisfying (5.1), such that $Z(X)$ defined by (5.2) is a martingale and (5.4) holds for $0\le T<\infty$.
+(\emph{Hint:} Apply Problem 4.16 to the Radon--Nikodým derivative process $d\tilde P_t/dP$.)
+
+\begin{refmaterial}
+KS \S3.5.A (printed p.~191), for a $d$-dimensional BM and $X$ measurable and adapted:
+\[P\Bigl[\int_0^T(X_t^{(i)})^2dt<\infty\Bigr]=1;\quad1\le i\le d,\ 0\le T<\infty.\tag{5.1}\]
+\[Z_t(X)\triangleq\exp\Bigl[\sum_{i=1}^d\int_0^tX_s^{(i)}dW_s^{(i)}-\frac12\int_0^t\|X_s\|^2ds\Bigr].\tag{5.2}\]
+\[\tilde P_T(A)\triangleq E[1_AZ_T(X)];\quad A\in\mathcal F_T.\tag{5.4}\]
+\[\tilde P_T(A)=\tilde P_t(A);\quad A\in\mathcal F_t,\ 0\le t\le T.\tag{5.5}\]
+Problem 4.16 (printed p.~184) is the statement of Question~2 above.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $D_t:=d\tilde P_t/dP$ on $\mathcal F_t$ (Radon--Nikodým derivative), $d=1$ as in the statement.
+\end{notacao}
+
+\passo{1 ($D$ is a martingale)}{For $s\le t$ and $A\in\mathcal F_s\subseteq\mathcal F_t$, by (5.5), $E[1_AD_t]=\tilde P_t(A)=\tilde P_s(A)=E[1_AD_s]$;
+$D_s$ is $\mathcal F_s$-measurable, so $D_s=E[D_t\mid\mathcal F_s]$. Thus $D\ge0$ is a martingale with $ED_t=1$; take its RCLL modification
+(usual conditions). $\mathcal F_0$ is trivial, so $D_0=E D_0=1$ a.s.}
+
+\passo{2 (continuity and representation)}{By Problem 4.16 (Question 2) applied to $D-1$: $D$ is continuous and
+$D_t=1+\int_0^tY_s\,dW_s$ with $Y$ progressive and $\int_0^TY_s^2ds<\infty$ a.s.}
+
+\passo{3 ($D$ never vanishes)}{Mutual absolute continuity gives $P(D_T=0)=0$: indeed $\tilde P_T(D_T=0)=E[D_T1_{\{D_T=0\}}]=0$ and $P\ll\tilde P_T$
+on $\mathcal F_T$. Let $\tau=\inf\{t:D_t=0\}$. For $t\ge0$, optional sampling at the bounded times $\tau\wedge t\le t$ gives
+$E[D_t1_{\{\tau\le t\}}]=E[D_{\tau\wedge t}1_{\{\tau\le t\}}]=0$ ($\{\tau\le t\}\in\mathcal F_{\tau\wedge t}$ and $D_\tau=0$ by continuity), so $D_t=0$ a.s.\
+on $\{\tau\le t\}$. With $t=T$: $P(\tau\le T)\le P(D_T=0)=0$. Hence a.s.\ the continuous path $D$ is strictly positive on $[0,T]$, and
+$\delta_T:=\min_{[0,T]}D>0$.}
+
+\passo{4 (the drift process)}{Set $X_t=Y_t/D_t$. It is progressive (quotient of progressive processes, $D>0$), hence measurable and adapted, and
+$\int_0^TX_t^2dt\le\delta_T^{-2}\int_0^TY_t^2dt<\infty$ a.s.: (5.1) holds. Itô's formula for $\log$ on $(0,\infty)$ (localise at
+$\inf\{t:D_t\le1/n\}$, which tends to $\infty$ by Step 3):
+\begin{equation}
+d\log D_t=\frac{dD_t}{D_t}-\frac{d\langle D\rangle_t}{2D_t^2}=X_t\,dW_t-\tfrac12X_t^2\,dt,\qquad \log D_0=0 .
+\end{equation}
+Therefore $D_t=\exp\bigl(\int_0^tX\,dW-\frac12\int_0^tX^2ds\bigr)=Z_t(X)$.}
+
+\passo{5 (conclusion)}{$Z(X)=D$ is a martingale (Step 1) and $\tilde P_T(A)=E[1_AD_T]=E[1_AZ_T(X)]$ for $A\in\mathcal F_T$: this is (5.4).}
+
+\par\smallskip\noindent\textbf{Answer.} $X=\dfrac{1}{D}\,\dfrac{d\langle D,W\rangle}{dt}=Y/D$, where $D_t=d\tilde P_t/dP|_{\mathcal F_t}=1+\int_0^tY\,dW$;
+then $D=Z(X)$. Consequence: on a Brownian filtration every locally equivalent measure change is a Girsanov change, and the only effect on $W$
+is the drift $\int X\,ds$ (Theorem 5.1). The two inputs are the representation theorem (continuity of $D$) and strict positivity of $D$
+(mutual absolute continuity, not just $\tilde P_T\ll P$).
+\refbib{rules/09 ``Girsanov'' (density process $D=\mathcal E(L)$, $L=\int D^{-1}dD$); KS \S3.5.A.}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Girsanov's theorem and its limits}{KS \S3.5.A--D, Øksendal \S8.6 \,\textbullet\, Questions 4--7}
+
+% ---------------------------------------------------------------- Q4
+\questao{Girsanov's theorem for a general continuous local martingale density.}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~3, Exercise 5.20, printed p.~201 [PDF p.~224]; no solution in the book.}
+
+\textbf{5.20 Exercise.} Suppose that $\{L_t,\mathcal F_t;\ 0\le t<\infty\}\in\mathcal M^{c,\mathrm{loc}}$ is such that
+$Z_t\triangleq\exp[L_t-\frac12\langle L\rangle_t]$ is a martingale under $P$, and define the new probability measure
+$\tilde P_T(A)\triangleq E(1_AZ_T)$; $A\in\mathcal F_T$. Establish the following generalization of Proposition 5.4 and of the Girsanov theorem: if
+$M\in\mathcal M^{c,\mathrm{loc}}$, then
+\[
+\tilde M_t\triangleq M_t-\langle L,M\rangle_t=M_t-\int_0^t\frac1{Z_s}\,d\langle Z,M\rangle_s,\quad\mathcal F_t;\ 0\le t\le T
+\]
+is in $\tilde{\mathcal M}_T^{c,\mathrm{loc}}$. (\emph{Hint:} Imitate the proof of Proposition 5.4.)
+
+\begin{refmaterial}
+KS printed pp.~191--194. \emph{Notation:} ``We denote by $\mathcal M_T^{c,\mathrm{loc}}$ the class of continuous local martingales
+$M=\{M_t,\mathcal F_t;\ 0\le t\le T\}$ on $(\Omega,\mathcal F_T,P)$ satisfying $P[M_0=0]=1$, and define $\tilde{\mathcal M}_T^{c,\mathrm{loc}}$ similarly,
+with $P$ replaced by $\tilde P_T$.'' \textbf{5.1 Theorem} (Girsanov (1960), Cameron and Martin (1944)). \emph{Assume that $Z(X)$ defined by (5.2)
+is a martingale. Define a process $\tilde W=\{\tilde W_t=(\tilde W_t^{(1)},\dots,\tilde W_t^{(d)}),\mathcal F_t;\ 0\le t<\infty\}$ by}
+\[\tilde W_t^{(i)}\triangleq W_t^{(i)}-\int_0^tX_s^{(i)}ds;\quad1\le i\le d,\ 0\le t<\infty.\tag{5.6}\]
+\emph{For each fixed $T\in[0,\infty)$, the process $\{\tilde W_t,\mathcal F_t;\ 0\le t\le T\}$ is a $d$-dimensional Brownian motion on
+$(\Omega,\mathcal F_T,\tilde P_T)$.} \textbf{5.3 Lemma.} \emph{Fix $0\le T<\infty$ and assume that $Z(X)$ is a martingale. If $0\le s\le t\le T$ and $Y$ is
+an $\mathcal F_t$-measurable random variable satisfying $\tilde E_T|Y|<\infty$, then we have the Bayes' rule:
+$\tilde E_T[Y\mid\mathcal F_s]=\frac1{Z_s(X)}E[YZ_t(X)\mid\mathcal F_s]$, a.s.\ $P$ and $\tilde P_T$.} \textbf{5.4 Proposition.} \emph{Fix $0\le T<\infty$ and
+assume that $Z(X)$ is a martingale. If $M\in\mathcal M_T^{c,\mathrm{loc}}$, then the process}
+\[\tilde M_t\triangleq M_t-\sum_{i=1}^d\int_0^tX_s^{(i)}d\langle M,W^{(i)}\rangle_s,\quad\mathcal F_t;\ 0\le t\le T\tag{5.8}\]
+\emph{is in $\tilde{\mathcal M}_T^{c,\mathrm{loc}}$. If $N\in\mathcal M_T^{c,\mathrm{loc}}$ and $\tilde N_t\triangleq N_t-\sum_{i=1}^d\int_0^tX_s^{(i)}d\langle N,W^{(i)}\rangle_s$,
+$0\le t\le T$, then $\langle\tilde M,\tilde N\rangle_t=\langle M,N\rangle_t$; $0\le t\le T$, a.s.\ $P$ and $\tilde P_T$, where the cross-variations are computed
+under the appropriate measures.} ($Z(X)$, (5.2): see Question~3.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathcal M^{c,\mathrm{loc}}$: continuous $P$-local martingales null at 0; $\tilde E_T$: expectation under $\tilde P_T$; $Z_t=\exp(L_t-\frac12\langle L\rangle_t)$.
+\end{notacao}
+
+\passo{1 (the two expressions agree)}{Itô's formula for $e^{x}$ at $x=L-\frac12\langle L\rangle$ gives $dZ=Z\,dL$, so $Z=1+\int Z\,dL$ and
+$\langle Z,M\rangle=\int Z\,d\langle L,M\rangle$ (Kunita--Watanabe). As $Z>0$ is continuous, $\int_0^tZ_s^{-1}d\langle Z,M\rangle_s=\langle L,M\rangle_t$.
+$\tilde M$ is continuous, adapted, $\tilde M_0=0$.}
+
+\passo{2 ($Z\tilde M$ is a $P$-local martingale)}{$\langle L,M\rangle$ has finite variation, so $\langle Z,\tilde M\rangle=\langle Z,M\rangle=\int Z\,d\langle L,M\rangle$, and by the
+product rule
+\begin{equation}
+d(Z\tilde M)=Z\,dM-Z\,d\langle L,M\rangle+\tilde M\,dZ+Z\,d\langle L,M\rangle=Z\,dM+\tilde M\,dZ .
+\end{equation}
+The $d\langle L,M\rangle$ terms cancel; what remains are stochastic integrals of continuous adapted integrands against $P$-local martingales.}
+
+\passo{3 (a localising sequence that works under $\tilde P_T$)}{Let $R_n=\inf\{t\in[0,T]:|\tilde M_t|\ge n\}$ ($\inf\emptyset=T$). $\tilde M$ is continuous on the
+compact $[0,T]$, so $R_n=T$ for all large $n$, $P$-a.s., hence $\tilde P_T$-a.s.\ ($\tilde P_T\ll P$). The process $N^n:=Z\tilde M^{R_n}$ satisfies, as in
+Step 2, $dN^n=Z\mathbf 1_{\{t\le R_n\}}dM+\tilde M^{R_n}dZ$, so it is a $P$-local martingale, and $|N^n_\sigma|\le nZ_\sigma=nE[Z_T\mid\mathcal F_\sigma]$ for every
+stopping time $\sigma\le T$ (optional sampling for the continuous martingale $Z$). Conditional expectations of the single integrable $Z_T$ form a
+uniformly integrable family, so $N^n$ is of class D on $[0,T]$. A continuous local martingale of class D is a martingale (along its localising
+sequence $N^n_{t\wedge\rho_k}\to N^n_t$ a.s.\ and in $L^1$ by uniform integrability, and the martingale identity passes to the limit).}
+
+\passo{4 (Bayes)}{For $0\le s\le t\le T$ and $A\in\mathcal F_s$, $1_A\tilde M_{t\wedge R_n}$ is bounded and $\mathcal F_t$-measurable, so (using
+$E[Z_T\mid\mathcal F_t]=Z_t$)
+\begin{equation}
+\tilde E_T[1_A\tilde M_{t\wedge R_n}]=E[1_A\tilde M_{t\wedge R_n}Z_T]=E[1_AN^n_t]=E[1_AN^n_s]=\tilde E_T[1_A\tilde M_{s\wedge R_n}] .
+\end{equation}
+Thus $\tilde M^{R_n}$ is a $\tilde P_T$-martingale for every $n$ (this is Lemma 5.3 in integrated form).}
+
+\passo{5 (conclusion)}{$\tilde M$ is continuous, $\tilde M_0=0$, and $R_n\uparrow T$ (indeed $=T$ eventually) $\tilde P_T$-a.s., so
+$\tilde M\in\tilde{\mathcal M}_T^{c,\mathrm{loc}}$. With $L=\sum_i\int X^{(i)}dW^{(i)}$ one has $\langle L,M\rangle=\sum_i\int X^{(i)}d\langle M,W^{(i)}\rangle$, which is
+(5.8): Proposition 5.4 is the special case. Taking $M=W^{(i)}$ gives $\tilde W^{(i)}=W^{(i)}-\int X^{(i)}ds$, and the brackets are unchanged
+($\langle\tilde M\rangle=\langle M\rangle$: quadratic variation is a limit in probability of sums of squared increments, and convergence in
+$P$-probability implies convergence in $\tilde P_T$-probability since $\tilde P_T\ll P$); Lévy's characterisation then gives Theorem 5.1.}
+
+\par\smallskip\noindent\textbf{Answer.} $\tilde M=M-\langle L,M\rangle=M-\int Z^{-1}d\langle Z,M\rangle$ is a continuous $\tilde P_T$-local martingale on
+$[0,T]$, with localising times $R_n=\inf\{|\tilde M|\ge n\}\wedge T$; the proof is ``$Z\tilde M$ is a $P$-local martingale'' plus Bayes, and the
+class-D bound $|Z\tilde M^{R_n}|\le nZ$ turns the local martingale into a martingale.
+\refbib{rules/09 ``Girsanov'' (proof: $D\tilde M$ is a $P$-local martingale; Bayes); KS \S3.5.B; Le Gall Theorem 5.22.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{Equivalent on every $\mathcal F_T$, singular on $\mathcal F_\infty$.}
+\fonte{Øksendal, 6th ed., ch.~8, Exercise 8.11*, printed p.~174 [PDF p.~204]; answer (sketch) in ``Solutions and Additional Hints'', printed
+pp.~344--345 [PDF pp.~370--371].}
+
+\textbf{8.11.*} a) Let $Y(t)=t+B(t)$; $t\ge0$. For each $T>0$ find a probability measure $Q_T$ on $\mathcal F_T$ such that $Q_T\sim P$ and
+$\{Y(t)\}_{t\le T}$ is Brownian motion w.r.t.\ $Q_T$. Use (8.6.9) to prove that there exists a probability measure $Q$ on $\mathcal F_\infty$ such that
+\[Q|\mathcal F_T=Q_T\quad\text{for all }T>0 .\]
+b) Show that
+\[P\Bigl(\lim_{t\to\infty}Y(t)=\infty\Bigr)=1\]
+while
+\[Q\Bigl(\lim_{t\to\infty}Y(t)=\infty\Bigr)=0 .\]
+Why does not this contradict the Girsanov theorem?
+
+\begin{refmaterial}
+Theorem 8.6.4 and Remark (3) (printed p.~165): \emph{Let $Y(t)\in\mathbf R^n$ be an Itô process of the form $dY(t)=a(t,\omega)dt+dB(t)$; $t\le T$,
+$Y_0=0$, where $T\le\infty$ is a given constant and $B(t)$ is $n$-dimensional Brownian motion. Put
+$M_t=\exp\bigl(-\int_0^ta(s,\omega)dB_s-\frac12\int_0^ta^2(s,\omega)ds\bigr)$; $0\le t\le T$. Assume that $M_t$ is a martingale with respect to
+$\mathcal F_t^{(n)}$ and $P$. Define the measure $Q$ on $\mathcal F_T^{(n)}$ by $dQ(\omega)=M_T(\omega)dP(\omega)$. Then $Q$ is a probability measure on
+$\mathcal F_T^{(n)}$ and $Y(t)$ is an $n$-dimensional Brownian motion w.r.t.\ $Q$, for $0\le t\le T$.} ``(3) Note that since $M_t$ is a martingale we
+actually have that
+\[M_TdP=M_tdP\quad\text{on }\mathcal F_t^{(n)};\ t\le T.\text{''}\tag{8.6.9}\]
+Definition 3.1.2 (printed p.~25): $\mathcal F_t$ is the $\sigma$-algebra generated by $B_s$, $s\le t$; ``(We assume that all sets of measure zero
+are included in $\mathcal F_t$).''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathcal F^0_t=\sigma(B_s:s\le t)$ (raw, not completed), $\mathcal F^0_\infty=\sigma(B_s:s\ge0)$; $M_t=\exp(-B_t-t/2)$.
+\end{notacao}
+
+\passo{1 ($Q_T$)}{Here $a\equiv1$, $n=1$. $M_t=\exp(-B_t-\frac t2)$ is a martingale ($E[M_t\mid\mathcal F_s]=M_sE e^{-(B_t-B_s)-(t-s)/2}=M_s$;
+Novikov holds trivially). Set $dQ_T=M_TdP$ on $\mathcal F_T$. By Theorem 8.6.4, $Y(t)=t+B(t)$, $t\le T$, is a $Q_T$-BM. $Q_T\sim P$ because
+$0<M_T<\infty$ ($P\ll Q_T$ with $dP=M_T^{-1}dQ_T$).}
+
+\passo{2 (consistency and $Q$)}{For $S\le T$ and $A\in\mathcal F_S$, (8.6.9) gives $Q_T(A)=E[1_AM_T]=E[1_AM_S]=Q_S(A)$. To build $Q$ take
+$\Omega=C([0,\infty))$, $B$ the coordinate process, and \emph{the raw filtration} $\mathcal F^0_t$. Let $Q$ be the law on $(\Omega,\mathcal F^0_\infty)$ of a
+BM with drift $-1$, i.e.\ of $(\beta_t-t)_{t\ge0}$ with $\beta$ a BM. For $A=\{(B_s)_{s\le T}\in\Gamma\}\in\mathcal F^0_T$: under $Q_T$, $B=Y-t$ on $[0,T]$ with $Y$ a
+$Q_T$-BM, so $Q_T(A)=P\bigl((\beta_s-s)_{s\le T}\in\Gamma\bigr)=Q(A)$. Hence $Q|_{\mathcal F^0_T}=Q_T$ for every $T$. (Equivalently: $A\mapsto Q_T(A)$ on the algebra
+$\bigcup_T\mathcal F^0_T$ is well defined by consistency; on path space it is countably additive by Kolmogorov--Daniell, and Carathéodory extends it.)}
+
+\passo{3 ($P$-limit)}{By the strong law of large numbers for BM, $B_t/t\to0$ $P$-a.s.: $B_n/n\to0$ (i.i.d.\ $N(0,1)$ increments) and
+$\max_{n\le t\le n+1}|B_t-B_n|/n\to0$ by Borel--Cantelli, since $P(\max_{[0,1]}|B|>\epsilon n)\le4e^{-\epsilon^2n^2/2}$ is summable. So
+$Y(t)=t(1+B_t/t)\to\infty$, $P$-a.s.}
+
+\passo{4 ($Q$-limit)}{Under $Q$, $Y$ restricted to every $[0,T]$ is a BM, and the finite-dimensional laws of $(Y_t)_{t\ge0}$ are determined on the
+$\mathcal F^0_T$'s: $Y$ is a $Q$-BM on $[0,\infty)$. A BM satisfies $\limsup_tY_t=+\infty$ and $\liminf_tY_t=-\infty$ a.s.\ (e.g.\ by the law of the iterated
+logarithm, or because the passage time of every level is finite). Hence $Q(\lim Y=\infty)=0$.}
+
+\passo{5 (why no contradiction)}{Girsanov only asserts $Q_T\sim P$ on each $\mathcal F_T$ with $T<\infty$. The event $G=\{\lim_tY_t=\infty\}$ belongs to
+$\mathcal F^0_\infty$ but to no $\mathcal F^0_T$, and $P(G)=1$, $Q(G)=0$: $P\perp Q$ on $\mathcal F^0_\infty$. In density terms, $M_t\to M_\infty=0$ $P$-a.s.\ (since
+$-B_t-t/2\to-\infty$), so the martingale $M$ is not uniformly integrable and does not define a density on $\mathcal F_\infty$.}
+
+\passo{6 (a caveat on the book's filtration)}{With the \emph{completed} $\mathcal F_t$ of Definition 3.1.2 the extension in a) is impossible: $G^c$ is a
+$P$-null set, so it lies in every $\mathcal F_T$; then $Q(G^c)=Q_T(G^c)=E[M_T1_{G^c}]=0$, contradicting Step 4 ($Q(G^c)=1$). This is why
+Karatzas--Shreve (\S3.5, Discussion, printed p.~192) build $\tilde P$ only on $\mathcal F^W_\infty$, the uncompleted $\sigma$-field generated by $W$.
+The book's answer (``there exists a measure $Q$ on $\mathcal F_\infty$'') is correct only for the raw filtration.}
+
+\par\smallskip\noindent\textbf{Answer.} a) $dQ_T=\exp(-B_T-\frac T2)\,dP$; $Q$ = law of BM with drift $-1$ on the raw path $\sigma$-field
+$\mathcal F^0_\infty$. b) $P(Y\to\infty)=1$, $Q(Y\to\infty)=0$; no contradiction since Girsanov is a statement on finite horizons: $P$ and $Q$ are
+equivalent on each $\mathcal F^0_T$ and mutually singular on $\mathcal F^0_\infty$ ($M_\infty=0$). The book's $Q_T$ agrees with ours.
+\refbib{rules/09 ``Common pitfalls'' (Girsanov on $[0,\infty)$); KS \S3.5 Discussion, printed pp.~192--193.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{An exponential local martingale that is not a martingale (Liptser--Shiryaev).}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~3, Exercise 5.18, printed p.~201 [PDF p.~224]; no solution in the book.}
+
+\textbf{5.18 Exercise.} With $W=\{W_t,\mathcal F_t;\ 0\le t\le1\}$ a Brownian motion, we define
+\[
+T=\inf\{0\le t\le1;\ t+W_t^2=1\},\qquad
+X_t=\begin{cases}-\dfrac{2}{(1-t)^2}\,W_t1_{\{t\le T\}};&0\le t<1,\\[4pt] 0;&t=1.\end{cases}
+\]
+\begin{enumerate}[label=(\roman*)]
+\item Prove that $P[T<1]=1$, and therefore $\int_0^1X_t^2dt<\infty$ a.s.
+\item Apply Itô's rule to the process $\{(W_t/(1-t))^2;\ 0\le t<1\}$ to conclude that
+\[
+\int_0^1X_tdW_t-\frac12\int_0^1X_t^2dt=-1-2\int_0^T\Bigl[\frac1{(1-t)^4}-\frac1{(1-t)^3}\Bigr]W_t^2dt\le-1 .
+\]
+\item The exponential supermartingale $\{Z_t(X),\mathcal F_t;\ 0\le t\le1\}$ is not a martingale; however, for each $n\ge1$ and
+$\sigma_n=1-(1/\sqrt n)$, $\{Z_{t\wedge\sigma_n}(X),\mathcal F_t;\ 0\le t\le1\}$ is a martingale.
+\end{enumerate}
+
+\begin{refmaterial}
+$Z_t(X)\triangleq\exp\bigl[\int_0^tX_sdW_s-\frac12\int_0^tX_s^2ds\bigr]$, (5.2) with $d=1$ (printed p.~191). KS printed p.~198: $Z(X)$ ``is always
+a supermartingale and is a martingale if and only if $EZ_t(X)=1$; $0\le t<\infty$'' (5.17). 5.13 Corollary (Novikov (1972)) (printed p.~199):
+\emph{if $E\bigl[\exp\bigl(\frac12\int_0^T\|X_s\|^2ds\bigr)\bigr]<\infty$; $0\le T<\infty$, then $Z(X)$ defined by (5.2) is a martingale.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $g(t)=t+W_t^2-1$; $\phi(t,x)=x^2/(1-t)^2$ on $[0,1)\times\mathbf R$.
+\end{notacao}
+
+\passo{1 (i)}{$g$ is continuous, $g(0)=-1<0$ and $g(1)=W_1^2>0$ a.s.\ ($P(W_1=0)=0$). By the intermediate value theorem $g$ vanishes in $(0,1)$:
+$T<1$ a.s. Moreover $T$ is a stopping time (hitting time of a closed set by a continuous adapted process), so $X$ is progressive. On $[0,T]$,
+$g\le0$, i.e.\ $W_t^2\le1-t$; hence
+\begin{equation}
+|X_t|\le\frac{2\sqrt{1-t}}{(1-t)^2}=\frac{2}{(1-t)^{3/2}}\ \ (t\le T),\qquad X_t=0\ \ (t>T),
+\end{equation}
+and $\int_0^1X_t^2dt\le4\int_0^T(1-t)^{-3}dt<\infty$ on $\{T<1\}$.}
+
+\passo{2 (Itô on $\phi$)}{$\phi_t=2x^2(1-t)^{-3}$, $\phi_x=2x(1-t)^{-2}$, $\phi_{xx}=2(1-t)^{-2}$. Itô's formula on $[0,T\wedge s]$, $s<1$ (where $\phi$ is
+$C^{1,2}$), then $s\uparrow1$ (a.s.\ $T<s$ eventually):
+\begin{equation}
+\frac{W_T^2}{(1-T)^2}=\int_0^T\frac{2W_t}{(1-t)^2}dW_t+\int_0^T\Bigl[\frac{2W_t^2}{(1-t)^3}+\frac{1}{(1-t)^2}\Bigr]dt .
+\end{equation}
+Since $X=-2W(1-t)^{-2}$ on $[0,T]$ and $0$ after, $\int_0^1X\,dW=-\int_0^T2W(1-t)^{-2}dW$. At $T$: $W_T^2=1-T$, so the left side is $1/(1-T)$,
+and $\int_0^T(1-t)^{-2}dt=\frac1{1-T}-1$. Therefore
+\begin{equation}
+\int_0^1X_tdW_t=-\frac1{1-T}+\frac1{1-T}-1+2\int_0^T\frac{W_t^2}{(1-t)^3}dt=-1+2\int_0^T\frac{W_t^2}{(1-t)^3}dt,
+\end{equation}
+and $\frac12\int_0^1X_t^2dt=2\int_0^T\frac{W_t^2}{(1-t)^4}dt$. Subtracting gives the displayed identity. For $t\in[0,1)$,
+$(1-t)^{-4}\ge(1-t)^{-3}$, so the integral is $\ge0$ and the right side is $\le-1$.}
+
+\passo{3 (iii, not a martingale)}{By (ii), $Z_1(X)\le e^{-1}$ a.s., so $EZ_1(X)\le e^{-1}<1=Z_0(X)$. A martingale has constant expectation, so by
+(5.17) $Z(X)$ is a strict supermartingale. (It is a positive local martingale by $dZ=ZX\,dW$, hence a supermartingale by Fatou.)}
+
+\passo{4 (iii, stopped at $\sigma_n$)}{$Z_{t\wedge\sigma_n}(X)=Z_t(X^{(n)})$ with $X^{(n)}=X1_{[0,\sigma_n]}$. By Step 1, $|X^{(n)}_t|\le2(1-\sigma_n)^{-3/2}=2n^{3/4}$,
+so $E\exp(\frac12\int_0^1(X^{(n)})^2dt)\le\exp(2n^{3/2})<\infty$: Novikov (Corollary 5.13) applies and $Z(X^{(n)})$ is a martingale.}
+
+\par\smallskip\noindent\textbf{Answer.} $T<1$ a.s.\ by the intermediate value theorem; $\int X\,dW-\frac12\int X^2=-1-2\int_0^T[(1-t)^{-4}-(1-t)^{-3}]W^2dt\le-1$,
+so $EZ_1(X)\le e^{-1}$ and $Z(X)$ is not a martingale; each stopped $Z_{\cdot\wedge\sigma_n}(X)$ is a martingale because $|X|\le2n^{3/4}$ before
+$\sigma_n$. The mass $1-EZ_1\ge1-e^{-1}$ is lost in the blow-up of $X$ as $t\uparrow1$: $Z_{\sigma_n}\to Z_1$ a.s.\ but not in $L^1$. The check script
+evaluates both sides of (ii) on five simulated paths ($2^{20}$ steps) and confirms agreement within $5\%$ and the bound $\le-1$.
+\refbib{rules/09 ``When is $\mathcal E(L)$ a martingale?''; KS \S3.5.D, Remark 5.17.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{The second-moment trap of $\mathcal E(\int W\,dW)$.}
+\origem{original exercise on the moment trap and Girsanov computation of Gaussian quadratic functionals, built on
+rules/09\_representation-girsanov.md (``A moment trap''), deck Aula/class-09, KS \S3.5.D (Corollaries 5.13--5.16, printed pp.~199--200).}
+
+Let $W$ be a standard BM, $T>0$, and $\mathcal E_t=\exp\bigl(\int_0^tW_s\,dW_s-\frac12\int_0^tW_s^2ds\bigr)$, $t\le T$.
+\begin{enumerate}[label=(\alph*)]
+\item Prove that $(\mathcal E_t)_{t\le T}$ is a martingale. (Novikov does not apply on $[0,T]$ when $T$ is large; use it on short intervals.)
+\item Let $\alpha\in\mathbb R$, $\beta>0$. Using Girsanov's theorem with the density $\mathcal E(-\beta\int W\,dW)$, prove
+\[
+E\exp\Bigl(\alpha W_T^2-\frac{\beta^2}{2}\int_0^TW_s^2ds\Bigr)=\Bigl(\cosh\beta T-\frac{2\alpha}{\beta}\sinh\beta T\Bigr)^{-1/2}
+\]
+when the bracket is positive, and that the expectation is $+\infty$ otherwise.
+\item Recover $E\mathcal E_T=1$ from (b). Compute $E[\mathcal E_T^2]$, find the critical horizon $T^*$ beyond which it is infinite, and evaluate
+$E[\mathcal E_{0.3}^2]$.
+\item What does (c) imply for a Monte Carlo check of $E\mathcal E_T=1$ at $T=1$?
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\Lambda^{\beta}_t=\mathcal E(-\beta\int W\,dW)_t$; $Q_\beta=\Lambda^\beta_T\cdot P$ on $\mathcal F_T$; $W^*_T=\max_{t\le T}|W_t|$.
+\end{notacao}
+
+\passo{1 (a: a Gaussian tail bound)}{By the reflection principle, $P(W^*_T>x)\le2P(\max_{t\le T}W_t>x)=4P(W_T>x)\le4e^{-x^2/2T}$. Hence for
+$c<1/(2T)$,
+\begin{equation}
+E e^{c(W^*_T)^2}=1+\int_0^\infty2cx\,e^{cx^2}P(W^*_T>x)\,dx\le1+8c\int_0^\infty x\,e^{-(1/(2T)-c)x^2}dx<\infty .
+\end{equation}}
+
+\passo{2 (a: Novikov piece by piece)}{Take a partition $0=t_0<\dots<t_m=T$ with mesh $\delta<1/T$, and $X^{(k)}=W\mathbf 1_{(t_{k-1},t_k]}$. Then
+$E\exp(\frac12\int(X^{(k)})^2ds)\le E\exp(\frac\delta2(W^*_T)^2)<\infty$ by Step 1 ($\delta/2<1/(2T)$), so $\mathcal E(\int X^{(k)}dW)$ is a martingale by
+Novikov, i.e.\ $E[\mathcal E_{t_k}/\mathcal E_{t_{k-1}}\mid\mathcal F_{t_{k-1}}]=1$. Induction gives $E\mathcal E_{t_k}=E[\mathcal E_{t_{k-1}}]=\dots=1$. $\mathcal E$ is a positive local
+martingale, hence a supermartingale (Fatou); a supermartingale on $[0,T]$ with $E\mathcal E_T=E\mathcal E_0$ is a martingale. The same argument
+applies to $\Lambda^\beta$ (replace $W$ by $-\beta W$, mesh $<1/(\beta^2T)$). This is the mechanism of KS Corollaries 5.14 and 5.16 (Beneš).}
+
+\passo{3 (b: change of measure)}{By (a) and Girsanov, under $Q_\beta$ the process $\tilde W_t=W_t+\beta\int_0^tW_sds$ is a BM on $[0,T]$, i.e.\ $W$ solves the
+Ornstein--Uhlenbeck equation $dW=-\beta W\,dt+d\tilde W$, $W_0=0$, so under $Q_\beta$, $W_T=\int_0^Te^{-\beta(T-s)}d\tilde W_s\sim N(0,v)$ with
+$v=\frac{1-e^{-2\beta T}}{2\beta}$. Since $\int_0^TW\,dW=\frac12(W_T^2-T)$,
+\begin{equation}
+-\frac{\beta^2}{2}\int_0^TW^2ds=\log\Lambda^\beta_T+\beta\int_0^TW\,dW=\log\Lambda^\beta_T+\frac\beta2(W_T^2-T).
+\end{equation}
+With $\gamma=\alpha+\beta/2$, all quantities being nonnegative (so the identity holds in $[0,\infty]$):
+\begin{equation}
+E_P\Bigl[e^{\alpha W_T^2-\frac{\beta^2}2\int_0^TW^2}\Bigr]=E_P\bigl[\Lambda^\beta_Te^{\gamma W_T^2}\bigr]e^{-\beta T/2}=e^{-\beta T/2}E_{Q_\beta}\bigl[e^{\gamma W_T^2}\bigr].
+\end{equation}}
+
+\passo{4 (b: the Gaussian integral)}{For $Y\sim N(0,v)$: $Ee^{\gamma Y^2}=(1-2\gamma v)^{-1/2}$ if $2\gamma v<1$ and $+\infty$ otherwise. Now
+\begin{equation}
+e^{\beta T}(1-2\gamma v)=e^{\beta T}-\frac{(2\alpha+\beta)(e^{\beta T}-e^{-\beta T})}{2\beta}=e^{\beta T}-\sinh\beta T-\frac{2\alpha}\beta\sinh\beta T
+=\cosh\beta T-\frac{2\alpha}{\beta}\sinh\beta T,
+\end{equation}
+so $e^{-\beta T/2}(1-2\gamma v)^{-1/2}=(\cosh\beta T-\frac{2\alpha}\beta\sinh\beta T)^{-1/2}$, and $2\gamma v<1$ iff the bracket is positive.}
+
+\passo{5 (c)}{$\alpha=\frac12$, $\beta=1$: $E\exp(\frac12W_T^2-\frac12\int W^2)=(\cosh T-\sinh T)^{-1/2}=e^{T/2}$; the left side is
+$e^{T/2}E\mathcal E_T$, so $E\mathcal E_T=1$. Next $\mathcal E_T^2=e^{-T}\exp(W_T^2-\int_0^TW^2)$, i.e.\ $\alpha=1$, $\beta=\sqrt2$:
+\begin{equation}
+E[\mathcal E_T^2]=e^{-T}\bigl(\cosh\sqrt2T-\sqrt2\sinh\sqrt2T\bigr)^{-1/2},\qquad\text{finite iff }\tanh(\sqrt2T)<\tfrac1{\sqrt2},
+\end{equation}
+so $T^*=\operatorname{atanh}(1/\sqrt2)/\sqrt2=0.62323$. At $T=0.3$: $E[\mathcal E_{0.3}^2]=1.07694$, so $\mathrm{Var}(\mathcal E_{0.3})=0.07694$.}
+
+\passo{6 (d)}{At $T=1>T^*$, $\mathcal E_1\in L^1$ with mean 1 but $\mathrm{Var}(\mathcal E_1)=\infty$: the sample mean still converges (strong law), but the CLT
+fails, the reported standard error is meaningless and convergence is slower than $n^{-1/2}$ with occasional huge outliers. The check script
+confirms (b) and (c) at $T=0.3$ by Monte Carlo (200\,000 paths, 400 steps): $E\mathcal E_T$, $E\mathcal E_T^2$ and the case $\alpha=0.2$, $\beta=1.5$
+lie within four standard errors of the closed forms.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) martingale by Novikov on intervals of length $<1/T$; (b) the formula, via the OU law of $W$ under
+$Q_\beta$; (c) $E\mathcal E_T=1$, $E\mathcal E_T^2=e^{-T}(\cosh\sqrt2T-\sqrt2\sinh\sqrt2T)^{-1/2}$, $T^*=0.62323$, $E\mathcal E_{0.3}^2=1.07694$;
+(d) infinite-variance estimator for $T\ge T^*$.
+\refbib{rules/09 ``A moment trap'' and ``Common pitfalls'' (check $ED^2<\infty$); KS \S3.5.D.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Brownian motion with drift, Wald identities, Cameron--Martin}{KS \S3.5.C, Le Gall \S5.6 \,\textbullet\, Questions 8--11}
+
+\noindent{\small\textbf{Set-up shared by Questions 8--10} (KS \S3.5.C, printed pp.~196--197, verbatim): ``We consider a Brownian motion
+$W=\{W_t,\mathcal F_t;\ 0\le t<\infty\}$ and recall from Remark 2.8.3 that the passage time $T_b$ to the level $b\ne0$ has density and moment
+generating function, respectively:
+\begin{align*}
+P[T_b\in dt]&=\frac{|b|}{\sqrt{2\pi t^3}}\exp\Bigl[-\frac{b^2}{2t}\Bigr]dt;\ t>0,\tag{5.9}\\
+Ee^{-\alpha T_b}&=e^{-|b|\sqrt{2\alpha}};\ \alpha>0.\tag{5.10}
+\end{align*}
+For any real number $\mu\ne0$, the process $\tilde W=\{\tilde W_t\triangleq W_t-\mu t,\mathcal F_t^W;\ 0\le t<\infty\}$ is a Brownian motion under the
+unique measure $P^{(\mu)}$ which satisfies $P^{(\mu)}(A)=E[1_AZ_t]$, $A\in\mathcal F_t^W$, where $Z_t\triangleq\exp(\mu W_t-\frac12\mu^2t)$
+(Corollary 5.2). We say that, under $P^{(\mu)}$, $W_t=\mu t+\tilde W_t$ is a Brownian motion with drift $\mu$. [\dots]
+\begin{multline*}P^{(\mu)}[T_b\le t]=E[1_{\{T_b\le t\}}Z_t]=\dots=E[1_{\{T_b\le t\}}Z_{T_b}]\\=E[1_{\{T_b\le t\}}e^{\mu b-(1/2)\mu^2T_b}]
+=\int_0^t\exp\Bigl(\mu b-\frac12\mu^2s\Bigr)P[T_b\in ds].\tag{5.11}\end{multline*}
+\begin{align*}
+P^{(\mu)}[T_b\in dt]&=\frac{|b|}{\sqrt{2\pi t^3}}\exp\Bigl[-\frac{(b-\mu t)^2}{2t}\Bigr]dt,\ t>0,\tag{5.12}\\
+P^{(\mu)}[T_b<\infty]&=\exp[\mu b-|\mu b|].\text{''}\tag{5.13}
+\end{align*}
+$P^{(\mu)}$ is defined on $\mathcal F^W_\infty$ (the $\sigma$-field generated by $W$, not augmented) by the Discussion on printed p.~192, which is what
+gives meaning to events such as $\{T_b<\infty\}$.\par}
+
+% ---------------------------------------------------------------- Q8
+\questao{Laplace transform of a passage time with drift.}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~3, Exercise 5.10, printed p.~197 [PDF p.~220]; no solution in the book.}
+
+\textbf{5.10 Exercise.} Show that
+\[E^{(\mu)}e^{-\alpha T_b}=\exp\bigl(\mu b-|b|\sqrt{\mu^2+2\alpha}\bigr),\quad\alpha>0.\]
+
+\begin{refmaterial}
+The set-up above (5.9)--(5.13), with the convention $e^{-\alpha T_b}=0$ on $\{T_b=\infty\}$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\nu(ds)=P[T_b\in ds]$ (law of $T_b$ under $P$, a probability on $(0,\infty)$); $\nu^{(\mu)}(ds)=P^{(\mu)}[T_b\in ds,\,T_b<\infty]$.
+\end{notacao}
+
+\passo{1 (the measures)}{(5.11) says $\nu^{(\mu)}([0,t])=\int_{[0,t]}e^{\mu b-\mu^2s/2}\nu(ds)$ for every $t$. Two finite measures on $[0,\infty)$ that agree on the
+$\pi$-system $\{[0,t]\}$ (and have equal total mass, by letting $t\to\infty$) coincide: $\nu^{(\mu)}(ds)=e^{\mu b-\mu^2s/2}\nu(ds)$. (Behind (5.11):
+$\{T_b\le t\}\in\mathcal F^W_{t\wedge T_b}$, optional sampling for the martingale $Z$ at $t\wedge T_b$, and $W_{T_b}=b$.)}
+
+\passo{2 (integrate)}{For $\alpha>0$, $e^{-\alpha T_b}=0$ on $\{T_b=\infty\}$, so
+\begin{equation}
+E^{(\mu)}e^{-\alpha T_b}=\int_0^\infty e^{-\alpha s}\nu^{(\mu)}(ds)=e^{\mu b}\int_0^\infty e^{-(\alpha+\mu^2/2)s}\nu(ds)=e^{\mu b}E\bigl[e^{-(\alpha+\mu^2/2)T_b}\bigr].
+\end{equation}
+By (5.10) with $\alpha+\mu^2/2>0$ in place of $\alpha$: $E e^{-(\alpha+\mu^2/2)T_b}=e^{-|b|\sqrt{2\alpha+\mu^2}}$.}
+
+\passo{3 (checks)}{Letting $\alpha\downarrow0$ (monotone convergence) gives $P^{(\mu)}[T_b<\infty]=e^{\mu b-|b||\mu|}=e^{\mu b-|\mu b|}$, which is (5.13).
+Differentiating at $\alpha=0$ when $\mu b>0$: $E^{(\mu)}T_b=|b|/|\mu|=b/\mu$. The check script integrates $e^{-\alpha s}$ against the density (5.12) for four
+$(\mu,b,\alpha)$ and matches the closed form to $10^{-8}$.}
+
+\par\smallskip\noindent\textbf{Answer.} $E^{(\mu)}e^{-\alpha T_b}=e^{\mu b}E e^{-(\alpha+\mu^2/2)T_b}=\exp(\mu b-|b|\sqrt{\mu^2+2\alpha})$.
+\refbib{rules/09 ``BM with drift''; KS \S3.5.C.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{When does Wald's identity hold?}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~3, Problem 5.7, printed p.~197 [PDF p.~220]; no solution in the book.}
+
+\textbf{5.7 Problem.} Let $T$ be a stopping time of the filtration $\{\mathcal F_t^W\}$ with $P[T<\infty]=1$. A necessary and sufficient condition for the
+validity of the \emph{Wald identity}
+\[E[\exp(\mu W_T-\tfrac12\mu^2T)]=1,\tag{5.14}\]
+where $\mu$ is a given real number, is that
+\[P^{(\mu)}[T<\infty]=1.\tag{5.15}\]
+In particular, if $b\in\mathbb R$ and $\mu b<0$, then this condition holds for the stopping time
+\[S_b\triangleq\inf\{t\ge0;\ W_t-\mu t=b\}.\tag{5.16}\]
+
+\begin{refmaterial}
+The set-up above Question~8.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $Z_t=\exp(\mu W_t-\frac12\mu^2t)$, a continuous $P$-martingale with $EZ_t=1$.
+\end{notacao}
+
+\passo{1 (key identity)}{For $t\ge0$, $\{T\le t\}\in\mathcal F^W_{T\wedge t}$ and $Z_{T}=Z_{T\wedge t}$ on it. By the definition of $P^{(\mu)}$ and optional sampling
+for the bounded stopping times $T\wedge t\le t$:
+\begin{equation}
+P^{(\mu)}[T\le t]=E[1_{\{T\le t\}}Z_t]=E\bigl[1_{\{T\le t\}}E(Z_t\mid\mathcal F^W_{T\wedge t})\bigr]=E[1_{\{T\le t\}}Z_{T\wedge t}]=E[1_{\{T\le t\}}Z_T].
+\end{equation}
+Letting $t\to\infty$ (monotone convergence on both sides) and using $P[T<\infty]=1$:
+\begin{equation}
+P^{(\mu)}[T<\infty]=E[1_{\{T<\infty\}}Z_T]=E\bigl[\exp(\mu W_T-\tfrac12\mu^2T)\bigr].
+\end{equation}
+So (5.14) holds iff (5.15) holds.}
+
+\passo{2 ($S_b$ is finite under $P$)}{The hypothesis $P[S_b<\infty]=1$ must be checked first. Under $P$, $W_t-\mu t$ is a BM with drift $-\mu$, so $S_b$ is
+distributed as $T_b$ under $P^{(-\mu)}$; by (5.13), $P[S_b<\infty]=\exp(-\mu b-|\mu b|)=1$ because $\mu b<0$ (in particular $b\ne0$).}
+
+\passo{3 ($S_b$ is finite under $P^{(\mu)}$)}{Under $P^{(\mu)}$, $\tilde W_t=W_t-\mu t$ is a BM, and $S_b$ is the passage time of $\tilde W$ to $b\ne0$, finite
+a.s.\ (recurrence; (5.13) with $\mu=0$). Hence (5.15) holds and the Wald identity follows. Since $W_{S_b}=b+\mu S_b$, it reads
+$E\exp(\mu b+\frac12\mu^2S_b)=1$, i.e.
+\begin{equation}
+E\bigl[e^{\mu^2S_b/2}\bigr]=e^{-\mu b}\qquad(\mu b<0),
+\end{equation}
+which is exactly what the proof of Novikov's criterion (KS Proposition 5.12, with $\mu=1$, $b<0$) uses. The check script reproduces it by
+integrating $e^{\mu^2s/2}$ against the density (5.12) with drift $-\mu$ for three pairs $(\mu,b)$.}
+
+\passo{4 (failure when $\mu b>0$)}{If $\mu b>0$ then $P[S_b<\infty]=e^{-2\mu b}<1$ and the problem's hypothesis fails; for the passage time $T_b$ of $W$
+itself with $\mu b<0$, $P^{(\mu)}[T_b<\infty]=e^{2\mu b}<1$ and $E[Z_{T_b}]=e^{2\mu b}$: Wald's identity fails although $P[T_b<\infty]=1$.}
+
+\par\smallskip\noindent\textbf{Answer.} $E[Z_T]=P^{(\mu)}[T<\infty]$ for every a.s.\ finite $\{\mathcal F^W_t\}$-stopping time, so (5.14)$\iff$(5.15); for $S_b$
+with $\mu b<0$, $S_b$ is the passage time of a $P^{(\mu)}$-BM, so the identity holds and gives $Ee^{\mu^2S_b/2}=e^{-\mu b}$.
+\refbib{rules/09 ``BM with drift''; KS \S3.5.C--D.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Robbins--Siegmund: a level crossing by an exponential martingale.}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~3, Exercise 5.11 (Robbins \& Siegmund (1973)), printed pp.~197--198 [PDF pp.~220--221]; no solution in
+the book.}
+
+\textbf{5.11 Exercise} (Robbins \& Siegmund (1973)). Consider, for $v>0$ and $c>1$, the stopping time of $\{\mathcal F_t^W\}$:
+\[R_c=\inf\{t\ge0;\ \exp(vW_t-\tfrac12v^2t)=c\}.\]
+Show that
+\[P[R_c<\infty]=\frac1c,\qquad E^{(v)}R_c=\frac{2\log c}{v^2}.\]
+
+\begin{refmaterial}
+The set-up above Question~8 ($E^{(v)}$ is expectation under $P^{(v)}$).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $Y_t=\exp(vW_t-\frac12v^2t)$, $a=\log c/v>0$, $m=v/2$.
+\end{notacao}
+
+\passo{1 ($P[R_c<\infty]$)}{$Y$ is a positive continuous martingale, $Y_0=1<c$, and $0<Y_{t\wedge R_c}\le c$. By the strong law for BM,
+$vW_t-\frac12v^2t=t(vW_t/t-v^2/2)\to-\infty$, so $Y_t\to0$ a.s.\ on $\{R_c=\infty\}$. Optional sampling: $EY_{t\wedge R_c}=1$. Letting $t\to\infty$ with
+bounded convergence, $Y_{t\wedge R_c}\to c1_{\{R_c<\infty\}}$, so $1=c\,P[R_c<\infty]$.}
+
+\passo{2 (the passage-time form)}{$Y_t=c\iff W_t-\frac v2t=a$. Under $P$ this is the passage of a BM with drift $-m$ to $a>0$: (5.13) gives
+$P[R_c<\infty]=e^{-ma-ma}=e^{-va}=1/c$, in agreement with Step 1 (equivalently $\sup_t(W_t-mt)\sim\mathrm{Exp}(2m)$, KS Exercise 5.9).}
+
+\passo{3 ($E^{(v)}R_c$)}{Under $P^{(v)}$, $W_t=vt+\tilde W_t$ with $\tilde W$ a BM, so $W_t-\frac v2t=\tilde W_t+mt$: $R_c$ is the passage time to $a$ of a BM with
+drift $+m$. Put $X_t=\tilde W_t+mt$, $R=R_c$. Optional sampling for $\tilde W$ at $R\wedge t$: $mE^{(v)}[R\wedge t]=E^{(v)}X_{R\wedge t}\le a$, so
+$E^{(v)}R\le a/m<\infty$ (monotone convergence). Then $E^{(v)}\tilde W_{R\wedge t}^2=E^{(v)}[R\wedge t]\le a/m$: the martingale $\tilde W^{R}$ is bounded in
+$L^2$, hence uniformly integrable, and $E^{(v)}\tilde W_R=0$. Since $X_R=a$,
+\begin{equation}
+mE^{(v)}R=E^{(v)}X_R-E^{(v)}\tilde W_R=a,\qquad E^{(v)}R_c=\frac am=\frac{2\log c}{v^2}.
+\end{equation}
+Cross-check with Question 8: $E^{(m)}T_a=-\frac{d}{d\alpha}e^{ma-a\sqrt{m^2+2\alpha}}\big|_{\alpha=0}=a/m$.}
+
+\par\smallskip\noindent\textbf{Answer.} $P[R_c<\infty]=1/c$ and $E^{(v)}R_c=2\log c/v^2$ (e.g.\ $v=1$, $c=3$: $1/3$ and $2.19722$; the check script
+reproduces both by integrating the densities (5.12)).
+\refbib{rules/09 ``BM with drift''; KS \S3.5.C.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q11
+\questao{Small-ball probabilities and the Cameron--Martin formula.}
+\fonte{J.-F. Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus} (Springer, GTM 274, 2016), ch.~5, Exercise 5.34,
+printed p.~149 [PDF p.~161]; no answer given in the book.}
+
+\textbf{Exercise 5.34} (\emph{Application of the Cameron--Martin formula}) Let $B$ be an $(\mathcal F_t)$-Brownian motion started from 0. We set
+$B^*_t=\sup\{|B_s|:s\le t\}$ for every $t\ge0$.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Set $U_1=\inf\{t\ge0:|B_t|=1\}$ and $V_1=\inf\{t\ge U_1:B_t=0\}$. Justify the equality $P(B^*_{V_1}<2)=1/2$, and then show that one can
+find two constants $\alpha>0$ and $\gamma>0$ such that
+\[P(V_1\ge\alpha,\ B^*_{V_1}<2)=\gamma>0 .\]
+\item Show that, for every integer $n\ge1$, $P(B^*_{n\alpha}<2)\ge\gamma^n$. \emph{Hint}: Construct a suitable sequence $V_1,V_2,\dots$ of
+stopping times such that, for every $n\ge2$,
+\[P(V_n\ge n\alpha,\ B^*_{V_n}<2)\ge\gamma\,P(V_{n-1}\ge(n-1)\alpha,\ B^*_{V_{n-1}}<2).\]
+Conclude that, for every $\varepsilon>0$ and $t\ge0$, $P(B^*_t\le\varepsilon)>0$.
+\item Let $h$ be a twice continuously differentiable function on $\mathbb R_+$ such that $h(0)=0$, and let $K>0$. Via a suitable application of
+Itô's formula, show that there exists a constant $A$ such that, for every $\varepsilon>0$,
+\[\Bigl|\int_0^Kh'(s)\,dB_s\Bigr|\le A\,\varepsilon\quad\text{a.s. on the event }\{B^*_K\le\varepsilon\}.\]
+\item We set $X_t=B_t-h(t)$ and $X^*_t=\sup\{|X_s|:s\le t\}$. Infer from question \textbf{3.} that
+\[\lim_{\varepsilon\downarrow0}\frac{P(X^*_K\le\varepsilon)}{P(B^*_K\le\varepsilon)}=\exp\Bigl(-\frac12\int_0^Kh'(s)^2ds\Bigr).\]
+\end{enumerate}
+
+\begin{refmaterial}
+Le Gall, printed p.~139: ``The set $\mathcal H$ of all functions $h$ that can be written in this form [$h(t)=\int_0^tg(s)\,ds$,
+$g\in L^2(\mathbb R_+,\mathcal B(\mathbb R_+),dt)$] is called the Cameron--Martin space. If $h\in\mathcal H$, we sometimes write $\dot h=g$\dots''
+\textbf{Proposition 5.24 (Cameron--Martin formula)} \emph{Let $W(\mathrm dw)$ be the Wiener measure on $C(\mathbb R_+,\mathbb R)$, and let $h$ be a
+function in the Cameron--Martin space $\mathcal H$. Then, for every nonnegative measurable function $\Phi$ on $C(\mathbb R_+,\mathbb R)$,}
+\[\int W(\mathrm dw)\,\Phi(\mathrm w+h)=\int W(\mathrm dw)\,\exp\Bigl(\int_0^\infty\dot h(s)\,\mathrm dw(s)-\frac12\int_0^\infty\dot h(s)^2ds\Bigr)\Phi(\mathrm w).\]
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\theta_\tau B=(B_{\tau+s}-B_\tau)_{s\ge0}$ for a stopping time $\tau$: a BM independent of $\mathcal F_\tau$ (strong Markov property).
+\end{notacao}
+
+\passo{1 (question 1)}{$U_1<\infty$ and $|B|<1$ on $[0,U_1)$. Say $B_{U_1}=1$ (the case $-1$ is symmetric). After $U_1$, $|B|$ reaches 2 before $V_1$ iff
+$B_{U_1+\cdot}$, started at 1, hits 2 before 0 (to reach $-2$ it must first hit 0). By the strong Markov property at $U_1$ and the gambler's-ruin
+formula for BM, $P(\text{hit }0\text{ before }2\mid\text{start }1)=\frac{2-1}{2}=\frac12$; also $V_1<\infty$ a.s. So $P(B^*_{V_1}<2)=\frac12$. Since
+$V_1\ge U_1>0$ a.s., $P(V_1\ge\alpha,B^*_{V_1}<2)\uparrow P(B^*_{V_1}<2)=\frac12$ as $\alpha\downarrow0$; fix $\alpha>0$ with this probability $\ge\frac14$ and call
+it $\gamma>0$.}
+
+\passo{2 (question 2)}{Define recursively $U_n=\inf\{t\ge V_{n-1}:|B_t|=1\}$, $V_n=\inf\{t\ge U_n:B_t=0\}$. Since $B_{V_{n-1}}=0$, $\beta=\theta_{V_{n-1}}B$ is a
+BM independent of $\mathcal F_{V_{n-1}}$, and $V_n-V_{n-1}=V_1(\beta)$, $\sup_{V_{n-1}\le s\le V_n}|B_s|=B^*_{V_1}(\beta)$. Hence, with
+$E_{n-1}=\{V_{n-1}\ge(n-1)\alpha,\,B^*_{V_{n-1}}<2\}\in\mathcal F_{V_{n-1}}$,
+\begin{equation}
+P(V_n\ge n\alpha,B^*_{V_n}<2)\ge P\bigl(E_{n-1}\cap\{V_1(\beta)\ge\alpha,B^*_{V_1}(\beta)<2\}\bigr)=\gamma\,P(E_{n-1}).
+\end{equation}
+By induction $P(V_n\ge n\alpha,B^*_{V_n}<2)\ge\gamma^n$, and on that event $B^*_{n\alpha}\le B^*_{V_n}<2$. For $\varepsilon>0$, $t\ge0$: Brownian scaling
+($(\frac\varepsilon2B_{4s/\varepsilon^2})_s$ is a BM) gives $P(B^*_t<\varepsilon)=P(B^*_{4t/\varepsilon^2}<2)\ge P(B^*_{n\alpha}<2)\ge\gamma^n>0$ for $n\alpha\ge4t/\varepsilon^2$.}
+
+\passo{3 (question 3)}{$h'$ is $C^1$ and deterministic, so Itô's product rule gives $h'(K)B_K=\int_0^Kh'(s)dB_s+\int_0^KB_sh''(s)ds$ a.s. On $\{B^*_K\le\varepsilon\}$:
+\begin{equation}
+\Bigl|\int_0^Kh'\,dB\Bigr|\le|h'(K)|\,|B_K|+\int_0^K|h''(s)||B_s|ds\le\varepsilon\Bigl(|h'(K)|+\int_0^K|h''(s)|ds\Bigr)=:A\varepsilon .
+\end{equation}}
+
+\passo{4 (question 4)}{Let $H(t)=h(t\wedge K)$: $H\in\mathcal H$ with $\dot H=h'\mathbf 1_{[0,K]}\in L^2$ ($h(0)=0$), and so is $-H$. Apply Proposition 5.24 to
+$-H$ and $\Phi(\mathrm w)=\mathbf 1\{\sup_{s\le K}|\mathrm w(s)|\le\varepsilon\}$; since $B-H=X$ on $[0,K]$,
+\begin{equation}
+P(X^*_K\le\varepsilon)=E\Bigl[\exp\Bigl(-\int_0^Kh'\,dB-\frac12\int_0^Kh'^2ds\Bigr)\mathbf 1\{B^*_K\le\varepsilon\}\Bigr].
+\end{equation}
+By question 3 the exponential lies in $[e^{-A\varepsilon},e^{A\varepsilon}]\cdot e^{-\frac12\int h'^2}$ on the event. Dividing by $P(B^*_K\le\varepsilon)>0$ (question 2):
+\begin{equation}
+e^{-A\varepsilon}e^{-\frac12\int_0^Kh'^2}\le\frac{P(X^*_K\le\varepsilon)}{P(B^*_K\le\varepsilon)}\le e^{A\varepsilon}e^{-\frac12\int_0^Kh'^2}\ \xrightarrow[\varepsilon\downarrow0]{}\ e^{-\frac12\int_0^Kh'(s)^2ds}.
+\end{equation}}
+
+\par\smallskip\noindent\textbf{Answer.} $P(B^*_{V_1}<2)=\frac12$; $P(B^*_{n\alpha}<2)\ge\gamma^n$, so all small balls around $0$ have positive Wiener measure;
+$|\int_0^Kh'dB|\le A\varepsilon$ with $A=|h'(K)|+\int_0^K|h''|$; and the small-ball ratio tends to $\exp(-\frac12\int_0^Kh'^2)$ --- the Cameron--Martin
+norm is the ``cost'' of shifting the tube. Check (script): for $h(t)=t$, $K=1$, computing $P(B^*_1\le\varepsilon)$ and
+$E[e^{-B_1};B^*_1\le\varepsilon]$ from the eigen-expansion of BM killed outside $(-\varepsilon,\varepsilon)$, the ratio at $\varepsilon=0.05$ is within
+$2\times10^{-3}$ of $e^{-1/2}=0.60653$ and obeys the two-sided bound at $\varepsilon=0.4,0.2,0.1,0.05$.
+\refbib{rules/09 ``Cameron--Martin''; Le Gall \S5.6, Proposition 5.24.}
+\end{sol}
+
+\end{document}

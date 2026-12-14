@@ -1,0 +1,839 @@
+% L12 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L12-pde-feynman-kac-kolmogorov.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L12-pde-feynman-kac-kolmogorov-gabarito "\def\buildkey{}\input{lista-L12-pde-feynman-kac-kolmogorov.tex}"   (twice)
+% Numbers: python check/L12-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L12}
+\newcommand{\listatema}{L12 --- Brownian motion and PDEs: Dirichlet problem, Kolmogorov equations, Feynman--Kac}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 12 (\texttt{rules/12\_pde-feynman-kac-kolmogorov.md}, deck
+\texttt{Aula/class-12}). Ten questions. Nine are book exercises (Karatzas--Shreve 2nd ed., Le Gall, Øksendal, Steele), reproduced verbatim
+and opened by a source line; what a statement refers to (a definition, a theorem, a numbered equation, a standing notation) follows it in a
+\emph{Referenced material} block. One is an original exercise (the closed form of $E_x\exp(-\frac12\int_0^tW_s^2ds)$ through Feynman--Kac, with a
+Monte Carlo check), marked \emph{Origin}. Difficulty: Questions 1, 2, 7 basic; 3, 4, 5, 8, 9 medium; 6 and 10 hard. Every number in the solutions
+is reproduced by \texttt{Listas/check/L12-check.py}. Write complete proofs: check growth conditions, localise before taking expectations, and say
+which boundary points are regular.\par}
+
+% =============================================================================
+\bloco{1}{Harmonic functions and the Dirichlet problem}{KS \S4.2, Le Gall \S7.2--7.4, Øksendal \S9.2 \,\textbullet\, Questions 1--5}
+
+% ---------------------------------------------------------------- Q1
+\questao{The Poisson equation and the expected exit time from a ball.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed. (Springer, GTM 113), ch.~4, \S4.2.E, Problem 2.25,
+printed p.~253 [PDF p.~276]; solved in the book's \S4.5 ``Solutions to Selected Problems'', printed pp.~276--277 [PDF pp.~299--300].}
+
+\textbf{2.25 Problem.} Consider as given an open, bounded subset $D$ of $\mathbb R^d$ and the bounded, continuous functions $g:D\to\mathbb R$ and
+$f:\partial D\to\mathbb R$. Assume that $u:\bar D\to\mathbb R$ is continuous, of class $C^2(D)$, and solves the \emph{Poisson equation}
+\[\tfrac12\Delta u=-g;\quad\text{in }D\]
+subject to the boundary condition
+\[u=f;\quad\text{on }\partial D.\]
+Then establish the representation
+\[u(x)=E^x\Bigl[f(W_{\tau_D})+\int_0^{\tau_D}g(W_t)\,dt\Bigr];\quad x\in\bar D.\tag{2.27}\]
+In particular, the \emph{expected exit time from a ball} is given by
+\[E^x\tau_{B_r}=\frac{r^2-\|x\|^2}{d};\quad x\in B_r.\tag{2.28}\]
+(\emph{Hint:} Show that the process $\{M_t\triangleq u(W_{t\wedge\tau_D})+\int_0^{t\wedge\tau_D}g(W_s)\,ds,\mathscr F_t;\ 0\le t<\infty\}$ is a uniformly
+integrable martingale.)
+
+\begin{refmaterial}
+KS \S4.2, printed p.~240: ``Throughout this section, $\{W_t,\mathscr F_t;\ 0\le t<\infty\}$, $(\Omega,\mathscr F)$, $\{P^x\}_{x\in\mathbb R^d}$ is a
+$d$-dimensional Brownian family and $\{\mathscr F_t\}$ satisfies the usual conditions. We denote by $D$ an open set in $\mathbb R^d$ and introduce the
+stopping time
+\[\tau_D\triangleq\inf\{t\ge0;\ W_t\in D^c\},\tag{2.1}\]
+the time of first exit from $D$. [\dots] Let $B_r\triangleq\{x\in\mathbb R^d;\ \|x\|<r\}$ be the open ball of radius $r$ centered at the origin.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $D_n=\{x\in D:\operatorname{dist}(x,\partial D)>1/n\}$, $\tau_n=\tau_{D_n}$; $\|g\|=\sup_D|g|$, $\|u\|=\max_{\bar D}|u|$ (finite: $\bar D$ is compact).
+\end{notacao}
+
+\passo{1 ($E^x\tau_D<\infty$)}{Choose $r$ with $\bar D\subset B_r$ and set $v(x)=(r^2-\|x\|^2)/d$, a $C^\infty$ function on $\mathbb R^d$ with $\frac12\Delta v=-1$ and
+$v\ge0$ on $\bar B_r$. Itô's rule on $[0,t\wedge\tau_D]$ gives $v(W_{t\wedge\tau_D})=v(x)+\int_0^{t\wedge\tau_D}\nabla v(W_s)\cdot dW_s-t\wedge\tau_D$. The
+integrand is bounded by $2r/d$ on $[0,\tau_D]$, so the stochastic integral is a martingale with zero mean and
+$E^x[t\wedge\tau_D]=v(x)-E^xv(W_{t\wedge\tau_D})\le v(x)$. Monotone convergence: $E^x\tau_D\le v(x)\le r^2/d<\infty$; in particular $\tau_D<\infty$ a.s.}
+
+\passo{2 (localised Itô)}{Fix $x\in D$ and $n$ with $x\in D_n$. $\bar D_n$ is a compact subset of $D$, so $u$ is $C^2$ on a neighbourhood of $\bar D_n$ and
+$\nabla u$ is bounded there. By Itô's rule and $\frac12\Delta u=-g$,
+\begin{equation}
+u(W_{t\wedge\tau_n})+\int_0^{t\wedge\tau_n}g(W_s)\,ds=u(x)+\int_0^{t\wedge\tau_n}\nabla u(W_s)\cdot dW_s ,
+\end{equation}
+and the right side is a martingale (bounded integrand). Taking $E^x$: $u(x)=E^x\bigl[u(W_{t\wedge\tau_n})+\int_0^{t\wedge\tau_n}g(W_s)ds\bigr]$.}
+
+\passo{3 ($\tau_n\uparrow\tau_D$)}{$\tau_n$ increases to some $\tau'\le\tau_D<\infty$. Since $\operatorname{dist}(W_{\tau_n},\partial D)=1/n$, continuity of paths gives
+$W_{\tau'}\in\bar D$ with $\operatorname{dist}(W_{\tau'},\partial D)=0$, i.e.\ $W_{\tau'}\in\partial D\subset D^c$; hence $\tau'\ge\tau_D$ and $\tau'=\tau_D$.}
+
+\passo{4 (limit)}{Let $t\to\infty$, then $n\to\infty$. The integrands are dominated by $\|u\|+\|g\|\tau_D\in L^1(P^x)$ (Step 1); $u$ is continuous on $\bar D$, so
+$u(W_{t\wedge\tau_n})\to u(W_{\tau_D})=f(W_{\tau_D})$ and $\int_0^{t\wedge\tau_n}g\to\int_0^{\tau_D}g$. Dominated convergence gives (2.27) for $x\in D$. For $x\in\partial D$,
+$\tau_D=0$ $P^x$-a.s.\ (the infimum in (2.1) is over $t\ge0$ and $W_0=x\notin D$), and (2.27) reads $u(x)=f(x)$. (Equivalently, Steps 2--4 show that $M$ in
+the hint is a martingale with $|M_t|\le\|u\|+\|g\|\tau_D$, hence uniformly integrable; this is the book's solution, which agrees with ours.)}
+
+\passo{5 (2.28)}{Apply (2.27) with $D=B_r$, $g\equiv1$, $f\equiv0$, $u=v$ of Step 1: $v$ is continuous on $\bar B_r$, $C^2$, $\frac12\Delta v=-1$ and $v=0$ on $\partial B_r$. Hence
+$E^x\tau_{B_r}=v(x)=(r^2-\|x\|^2)/d$. Numerically ($d=2$, $r=1$, $\|x\|=\frac12$): $0.375$; a Monte Carlo run with step $10^{-4}$ and $2\cdot10^4$
+paths gives $0.3826\pm0.0025$, the excess being the $O(\sqrt{\Delta t})$ bias of discrete monitoring ($d=3$, $x=0$: $0.3381\pm0.0015$ vs
+$\frac13$).}
+
+\par\smallskip\noindent\textbf{Answer.} $u(x)=E^x[f(W_{\tau_D})+\int_0^{\tau_D}g(W_t)dt]$ on $\bar D$; with $g=1$, $f=0$ on a ball,
+$\boxed{E^x\tau_{B_r}=(r^2-\|x\|^2)/d}$.
+\refbib{rules/12 ``Dirichlet problem'' (uniqueness by optional stopping); KS \S4.2.B, Proposition 2.7; deck Aula/class-12 ``The Dirichlet problem''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{The punctured ball: a Dirichlet problem with no solution.}
+\fonte{J.-F. Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus} (Springer, GTM 274, 2016), ch.~7, Exercise 7.24, printed
+p.~205 [PDF p.~217]; no answer given in the book.}
+
+\emph{In all exercises, $(B_t)_{t\ge0}$ is a $d$-dimensional Brownian motion starting from $x$ under the probability measure $P_x$. Except in Exercise
+7.28, we always assume that $d\ge2$.}
+
+\textbf{Exercise 7.24} Let $\mathscr B_1$ be the open unit ball of $\mathbb R^d$ ($d\ge2$), and $\mathscr B_1^*=\mathscr B_1\backslash\{0\}$. Let $g$ be the continuous
+function defined on $\partial\mathscr B_1^*$ by $g(x)=0$ if $|x|=1$ and $g(0)=1$. Prove that the Dirichlet problem in $\mathscr B_1^*$ with boundary
+condition $g$ has no solution.
+
+\begin{refmaterial}
+Le Gall, printed p.~189: \textbf{Definition 7.6 (Classical Dirichlet problem)} \emph{Let $g$ be a continuous function on $\partial D$. A function
+$u:D\longrightarrow\mathbb R$ solves the Dirichlet problem in $D$ with boundary condition $g$, if $u$ is harmonic on $D$ and has boundary condition $g$, in
+the sense that, for every $y\in\partial D$, $u(x)\longrightarrow g(y)$ as $x\to y$, $x\in D$.} (Here $D$ is a bounded domain, i.e.\ a bounded connected
+open set.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $T=\inf\{t\ge0:B_t\notin\mathscr B_1^*\}$; $U_a=\inf\{t\ge0:|B_t|=a\}$ (Le Gall \S7.4).
+\end{notacao}
+
+\passo{1 (setting)}{$\partial\mathscr B_1^*=\partial\mathscr B_1\cup\{0\}$ and $0$ is an isolated point of it, so $g$ is continuous. For $d\ge2$, $\mathscr B_1^*$ is a bounded
+domain (connected), so Le Gall's Proposition 7.7(i) applies: \emph{if $u$ solves the Dirichlet problem in a bounded domain $D$ with continuous boundary
+condition $g$, then $u(x)=E_x[g(B_T)]$ for every $x\in D$}, $T$ the exit time of $D$.}
+
+\passo{2 (Brownian motion does not see the origin)}{Let $x\in\mathscr B_1^*$. By Le Gall's Proposition 7.16, $P_x(U_0<\infty)=0$ for $x\ne0$, $d\ge2$. Since
+$B_T\in\partial\mathscr B_1^*$, either $B_T=0$ (then $U_0\le T<\infty$) or $|B_T|=1$. Hence $|B_T|=1$ $P_x$-a.s.\ and $E_x[g(B_T)]=0$.}
+
+\passo{3 (contradiction)}{Suppose $u$ solves the problem. By Steps 1--2, $u\equiv0$ on $\mathscr B_1^*$, so $\lim_{x\to0}u(x)=0\ne1=g(0)$: the boundary condition
+fails at $0$. No solution exists. \qedsymbol}
+
+\passo{4 (what goes wrong)}{The function $x\mapsto E_x[g(B_T)]\equiv0$ is harmonic (Proposition 7.7(ii)) and matches $g$ on the sphere; it misses $g$ only at
+$0$, which is an \emph{irregular} boundary point: $P_0(\sigma=0)=0$ for $\sigma=\inf\{t>0:B_t\notin\mathscr B_1^*\}$, since a path from $0$ leaves $0$ at once
+and never returns. Exterior cone conditions fail at an isolated boundary point.}
+
+\par\smallskip\noindent\textbf{Answer.} Any solution would equal $E_x[g(B_T)]=0$ on $\mathscr B_1^*$, contradicting $u(x)\to g(0)=1$; there is no solution, because
+$0$ is a polar set for $d\ge2$ and so an irregular boundary point.
+\refbib{rules/12 ``Dirichlet problem'' (punctured disk), ``Common pitfalls''; Le Gall \S7.2, \S7.4; KS Remark 4.2.11.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Points are polar in the plane; a slit disk is regular, a slit ball is not.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed. (Springer, 2013), ch.~9, Exercise 9.7, printed pp.~205--206
+[PDF pp.~235--236]; no answer given in the book.}
+
+\textbf{9.7.} a) Let $B_t$ be Brownian motion in $\mathbf R^2$. Prove that
+\[P^x[\exists t>0;\ B_t=y]=0\qquad\text{for all }x,y\in\mathbf R^2 .\]
+(Hint: First assume $x\ne y$. We may choose $y=0$. One possible approach would be to apply Dynkin's formula with $f(u)=\ln|u|$ and
+$\tau=\inf\{t>0;\ |B_t|\le\rho\text{ or }|B_t|\ge R\}$, where $0<\rho<R$. Let $\rho\to0$ and then $R\to\infty$. If $x=y$ consider $P^x[\exists t>\epsilon;\
+B_t=x]$ and use the Markov property.)
+\begin{enumerate}[label=\alph*),start=2]
+\item Let $B_t=(B_t^{(1)},B_t^{(2)})$ be Brownian motion in $\mathbf R^2$. Prove that $\widetilde B_t=(-B_t^{(1)},B_t^{(2)})$ is also a Brownian motion.
+\item Prove that $0\in\mathbf R^2$ is a \emph{regular} boundary point (for Brownian motion) of the plane region
+\[D=\{(x_1,x_2)\in\mathbf R^2;\ x_1^2+x_2^2<1\}\setminus\{(x_1,0);\ x_1\ge0\}.\]
+\item Prove that $0\in\mathbf R^3$ is an \emph{irregular} boundary point (for Brownian motion) of the 3-dimensional region
+\[U=\{(x_1,x_2,x_3)\in\mathbf R^3,\ x_1^2+x_2^2+x_3^2<1\}\setminus\{(x_1,0,0);\ x_1\ge0\}.\]
+\end{enumerate}
+(The book adds a figure: a disk slit along a radius, with a Brownian path near the centre.)
+
+\begin{refmaterial}
+Øksendal, printed p.~127: \textbf{Theorem 7.4.1 (Dynkin's formula)} \emph{Let $f\in C_0^2(\mathbf R^n)$. Suppose $\tau$ is a stopping time,
+$E^x[\tau]<\infty$. Then $E^x[f(X_\tau)]=f(x)+E^x\bigl[\int_0^\tau Af(X_s)ds\bigr]$.} Remark (i): ``if $\tau$ is the first exit time of a bounded set,
+$E^x[\tau]<\infty$, then (7.4.1) holds for any function $f\in C^2$.'' For Brownian motion $A=\frac12\Delta$. Printed pp.~189--190:
+\textbf{Corollary 9.2.7} \emph{Let $y\in\mathbf R^n$. Then either $Q^y[\tau_D=0]=0$ or $Q^y[\tau_D=0]=1$.} \textbf{Definition 9.2.8} \emph{A point
+$y\in\partial D$ is called} regular \emph{for $D$ (w.r.t.\ $X_t$) if $Q^y[\tau_D=0]=1$. Otherwise the point $y$ is called} irregular. Here
+$\tau_D=\inf\{t>0;\ X_t\notin D\}$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\tau_\rho=\inf\{t>0:|B_t|\le\rho\}$, $\tau_R=\inf\{t>0:|B_t|\ge R\}$; $L_+=\{(x_1,0):x_1>0\}$, $L_-=\{(x_1,0):x_1<0\}$; $\sigma_L=\inf\{t>0:B_t\in L\}$.
+\end{notacao}
+
+\passo{1 (a, $x\ne y=0$)}{Let $0<\rho<|x|<R$ and $\tau=\tau_\rho\wedge\tau_R$, the exit time of the bounded annulus $A=\{\rho<|u|<R\}$; $E^x\tau<\infty$ (Question 1,
+Step 1). $f(u)=\ln|u|$ is $C^2$ and harmonic on a neighbourhood of $\bar A$; modify it outside $\{\rho/2<|u|<2R\}$ to a $C_0^2$ function. Dynkin's
+formula ($\Delta f=0$ on $A$) gives $\ln|x|=E^x\ln|B_\tau|=p\ln\rho+(1-p)\ln R$ with $p=P^x(\tau_\rho<\tau_R)$, so
+\begin{equation}
+P^x(\tau_\rho<\tau_R)=\frac{\ln R-\ln|x|}{\ln R-\ln\rho}\xrightarrow[\rho\to0]{}0 .
+\end{equation}
+(For $|x|=1$, $R=10$: $\rho=0.1$ gives $\frac12$, $\rho=10^{-6}$ gives $\frac17$: the decay is only logarithmic.) Let $H_R=\{\exists t<\tau_R:B_t=0\}$;
+$H_R\subset\{\tau_\rho<\tau_R\}$ for every $\rho$, so $P^x(H_R)=0$. Paths are bounded on compacts, so $\tau_R\uparrow\infty$ as $R\to\infty$ and
+$\{\exists t>0:B_t=0\}=\bigcup_RH_R$ is null. By translation, $P^x[\exists t>0:B_t=y]=0$ for all $x\ne y$.}
+
+\passo{2 (a, $x=y$)}{For $\epsilon>0$, the Markov property at time $\epsilon$ gives $P^x[\exists t>\epsilon:B_t=x]=E^x\bigl[\varphi(B_\epsilon)\bigr]$ with
+$\varphi(z)=P^z[\exists t>0:B_t=x]$; $\varphi(z)=0$ for $z\ne x$ by Step 1 and $P^x(B_\epsilon=x)=0$, so the probability is $0$. Take the union over
+$\epsilon=1/n$.}
+
+\passo{3 (b)}{$\widetilde B=OB$ with $O=\mathrm{diag}(-1,1)$ orthogonal. $\widetilde B$ is continuous, $\widetilde B_0=OB_0$, and for $s<t$ the increment
+$O(B_t-B_s)$ is independent of $\mathcal F_s$ and $N(0,(t-s)OO^{\mathsf T})=N(0,(t-s)I)$. So $\widetilde B$ is a Brownian motion (from $Ox$).}
+
+\passo{4 (c)}{Start at $0$. Let $0<\epsilon$. (i) $B^{(2)}$ is a one-dimensional Brownian motion from $0$, so a.s.\ it takes both signs in $(0,\epsilon)$ and,
+by continuity, vanishes at some $t\in(0,\epsilon)$. (ii) By (a) with $x=y=0$, $B_t\ne0$ for all $t>0$ a.s. Hence a.s.\ some $t\in(0,\epsilon)$ has
+$B_t\in L_+\cup L_-$, and $P^0(\sigma_{L_+}<\epsilon)+P^0(\sigma_{L_-}<\epsilon)\ge1$. (iii) By (b), $\widetilde B$ is a Brownian motion from $0$ and
+$\{\sigma_{L_-}(B)<\epsilon\}=\{\sigma_{L_+}(\widetilde B)<\epsilon\}$, so both probabilities are equal and $P^0(\sigma_{L_+}<\epsilon)\ge\frac12$. Letting
+$\epsilon\downarrow0$ (decreasing events), $P^0(\sigma_{L_+}=0)\ge\frac12$. On $\{\sigma_{L_+}=0\}$ there are $t_n\downarrow0$ with $B_{t_n}\in L_+$ and
+$|B_{t_n}|\to0<1$, so $B_{t_n}\notin D$ and $\tau_D=0$. Thus $P^0(\tau_D=0)\ge\frac12>0$, and Corollary 9.2.7 gives $P^0(\tau_D=0)=1$: $0$ is regular.}
+
+\passo{5 (d)}{Start at $0\in\mathbf R^3$; $0\in\partial U$. $(B^{(2)},B^{(3)})$ is a planar Brownian motion from $0$, so by (a) it does not return to $0$ at positive
+times: a.s.\ $B_t\notin\{x_2=x_3=0\}$ for all $t>0$. In particular $B$ never meets the slit after time $0$, so $\tau_U=\inf\{t>0:|B_t|\ge1\}>0$ a.s.\
+(continuity of paths and $|B_0|=0$). Hence $P^0(\tau_U=0)=0$: $0$ is irregular.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $P^x(\tau_\rho<\tau_R)=\frac{\ln R-\ln|x|}{\ln R-\ln\rho}\to0$: points are polar for planar BM. (b) Reflections preserve BM.
+(c) The slit is hit immediately with probability $\ge\frac12$, hence $1$ (0--1 law): $0$ is regular for the slit disk. (d) A segment is polar for
+BM$^3$, so $0$ is irregular for the slit ball --- in $d=3$ an arc of boundary is not enough, in $d=2$ it is (compare KS Problem 4.2.16).
+\refbib{rules/12 ``Recurrence/transience'', ``Dirichlet problem'' (regular points, Blumenthal 0--1 law); Øksendal \S9.2; Le Gall Proposition 7.16.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{The Poisson kernel of the disk and the harmonic measure of the half plane.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed. (Springer, 2013), ch.~9, Exercise 9.11, printed pp.~207--208
+[PDF pp.~237--238]; no answer given in the book.}
+
+\textbf{9.11.} a) The \emph{Poisson kernel} is defined by
+\[P_r(\theta)=\frac{1-r^2}{1-2r\cos\theta+r^2}=\frac{1-|z|^2}{|1-z|^2}\]
+where $r\ge0$, $\theta\in[0,2\pi]$, $z=re^{i\theta}\in\mathbf C$ $(i=\sqrt{-1}\,)$. The \emph{Poisson formula} states that if $D$ denotes the open unit disk
+in the plane $\mathbf R^2=\mathbf C$ and $h\in C(\bar D)$ satisfies $\Delta h=0$ in $D$ then
+\[h(re^{i\theta})=\frac1{2\pi}\int_0^{2\pi}P_r(t-\theta)h(e^{it})\,dt .\]
+Prove that the probability that Brownian motion, starting from $z\in D$, first exits from $D$ at a set $F\subset\partial D$ is given by
+\[\frac1{2\pi}\int_FP_r(t-\theta)\,dt,\qquad\text{where }z=re^{i\theta}.\]
+b) The function
+\[w=\phi(z)=i\,\frac{1+z}{1-z}\]
+maps the disc $D=\{|z|<1\}$ conformally onto the half plane $H=\{w=u+iv;\ v>0\}$, $\phi(\partial D)=\mathbf R$ and $\phi(0)=i$. Use Example 8.5.9 to
+prove that if $\mu$ denotes the harmonic measure for Brownian motion at the point $i=(0,1)$ for the half plane $H$ then
+\[\int_{\mathbf R}f(\xi)\,d\mu(\xi)=\frac1{2\pi}\int_0^{2\pi}f(\phi(e^{it}))\,dt=\frac1{2\pi i}\int_{\partial D}\frac{f(\phi(z))}{z}\,dz .\]
+(A figure shows $\phi:D\to H$, its inverse $\psi$, and the point $i$.)
+
+c) Substitute $w=\phi(z)$ (i.e.\ $z=\psi(w):=\phi^{-1}(w)=\frac{w-i}{w+i}$) in the integral above to show that
+\[\int_{\mathbf R}f(\xi)\,d\mu(\xi)=\frac1\pi\int_{\partial H}f(w)\frac{dw}{|w-i|^2}=\frac1\pi\int_{-\infty}^\infty f(x)\frac{dx}{x^2+1} .\]
+d) Show that the harmonic measure $\mu_H^w$ for Brownian motion in $H$ at the point $w=u+iv\in H$ is given by
+\[d\mu_H^w(x)=\frac1\pi\cdot\frac{v}{(x-u)^2+v^2}\,dx .\]
+
+\begin{refmaterial}
+Øksendal, printed p.~123: ``Define \textbf{the harmonic measure of $X$ on $\partial G$}, $\mu_G^x$, by $\mu_G^x(F)=Q^x[X_{\tau_G}\in F]$ for
+$F\subset\partial G$, $x\in G$.'' Printed pp.~161--162: \textbf{Example 8.5.9 (Harmonic and analytic functions)} Let $B=(B_1,B_2)$ be 2-dimensional
+Brownian motion. Let us investigate what happens if we apply a $C^2$ function $\phi(x_1,x_2)=(u(x_1,x_2),v(x_1,x_2))$ to $B$: Put
+$Y=(Y_1,Y_2)=\phi(B_1,B_2)$ and apply Itô's formula:
+$dY_1=u_1'(B_1,B_2)dB_1+u_2'(B_1,B_2)dB_2+\frac12[u_{11}''(B_1,B_2)+u_{22}''(B_1,B_2)]dt$ and
+$dY_2=v_1'(B_1,B_2)dB_1+v_2'(B_1,B_2)dB_2+\frac12[v_{11}''(B_1,B_2)+v_{22}''(B_1,B_2)]dt$, where $u_1'=\frac{\partial u}{\partial x_1}$ etc. So
+$dY=b(B_1,B_2)dt+\sigma(B_1,B_2)dB$, with $b=\frac12\binom{\Delta u}{\Delta v}$, $\sigma=\begin{pmatrix}u_1'&u_2'\\v_1'&v_2'\end{pmatrix}=D_\phi$ (the
+derivative of $\phi$). So $Y=\phi(B_1,B_2)$ is a martingale if (and, in fact, only if) $\phi$ is harmonic, i.e.\ $\Delta\phi=0$. If $\phi$ is harmonic,
+we get by Corollary 8.5.3 that $\phi(B_1,B_2)=(\widetilde B^{(1)}_{\beta_1},\widetilde B^{(2)}_{\beta_2})$ where $\widetilde B^{(1)}$ and $\widetilde B^{(2)}$
+are two (not necessarily independent) versions of 1-dimensional Brownian motion, and $\beta_1(t,\omega)=\int_0^t|\nabla u|^2(B_1,B_2)ds$,
+$\beta_2(t,\omega)=\int_0^t|\nabla v|^2(B_1,B_2)ds$. Since $\sigma\sigma^T=\begin{pmatrix}|\nabla u|^2&\nabla u\cdot\nabla v\\\nabla u\cdot\nabla v&|\nabla
+v|^2\end{pmatrix}$ we see that if (in addition to $\Delta u=\Delta v=0$)
+\[|\nabla u|^2=|\nabla v|^2\quad\text{and}\quad\nabla u\cdot\nabla v=0\tag{8.5.19}\]
+then $Y_t=Y_0+\int_0^t\sigma dB$ with $\sigma\sigma^T=|\nabla u|^2(B_1,B_2)I_2$, $Y_0=\phi(B_1(0),B_2(0))$. Therefore, if we let
+$\beta_t=\beta(t,\omega)=\int_0^t|\nabla u|^2(B_1,B_2)ds$, $\alpha_t=\beta_t^{-1}$ we obtain by Theorem 8.5.2 that $Y_{\alpha_t}$ is a \emph{2-dimensional
+Brownian motion}. Conditions (8.5.19) --- in addition to $\Delta u=\Delta v=0$ --- are easily seen to be equivalent to requiring that the function
+$\phi(x+iy)=\phi(x,y)$ regarded as a complex function is either \emph{analytic} or \emph{conjugate analytic}. Thus we have proved a theorem of P. Lévy that
+$\phi(B_1,B_2)$ is --- after a change of time scale --- again Brownian motion in the plane if and only if $\phi$ is either analytic or conjugate analytic.
+(Theorem 8.5.2: if $dY_t=v(t,\omega)dB_t$, $Y_0=0$, with $vv^T(t,\omega)=c(t,\omega)I_n$, and $\alpha_t,\beta_t$ are as in (8.5.1), (8.5.2), then $Y_{\alpha_t}$ is an
+$n$-dimensional Brownian motion.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\tau=\inf\{t>0:B_t\notin D\}$; $\nu_z(F)=\frac1{2\pi}\int_FP_r(t-\theta)dt$ for Borel $F\subset\partial D$ (identified with a set of angles $t\in[0,2\pi)$).
+\item $\tau_H$: exit time of $H$; $\mu_H^w(F)=P^w[B_{\tau_H}\in F]$, $\mu=\mu_H^i$.
+\end{notacao}
+
+\passo{1 (a)}{Let $\varphi\in C(\partial D)$ and $h(z)=E^z[\varphi(B_\tau)]$. The disk is convex, so every boundary point satisfies the exterior cone condition and is
+regular; hence $h$ is harmonic in $D$, continuous on $\bar D$ and $h=\varphi$ on $\partial D$ (Le Gall Theorem 7.8). The Poisson
+formula applied to $h$ gives
+\begin{equation}
+E^z[\varphi(B_\tau)]=\int\varphi\,d\nu_z\qquad\text{for all }\varphi\in C(\partial D).
+\end{equation}
+The law of $B_\tau$ under $P^z$ and $\nu_z$ are finite Borel measures on the compact metric space $\partial D$ that integrate every continuous function
+alike; by uniqueness in the Riesz representation they coincide: $P^z[B_\tau\in F]=\frac1{2\pi}\int_FP_r(t-\theta)dt$. (Taking $\varphi\equiv1$:
+$\frac1{2\pi}\int_0^{2\pi}P_r=1$.) Example: $z=\frac12$, $F$ the right half circle $\{|t|<\pi/2\}$: $\frac2\pi\arctan\bigl(\frac{1+r}{1-r}\tan\frac\pi4\bigr)=
+\frac2\pi\arctan3=0.795167$.}
+
+\passo{2 (b, conformal invariance up to the exit time)}{$\phi$ is analytic on $\mathbf C\setminus\{1\}$ with $\phi'(z)=2i/(1-z)^2\ne0$. By (a) with $z=0$
+($P_0\equiv1$), $B_\tau$ is uniform on $\partial D$ under $P^0$; in particular $B_\tau\ne1$ a.s. On $[0,\tau)$ set $Y_t=\phi(B_t)$ and
+$\beta_t=\int_0^t|\phi'(B_s)|^2ds$. Localising at $\tau_k=\inf\{t:|B_t|\ge1-1/k\}\uparrow\tau$ (on $\{|z|\le1-1/k\}$ $\phi$ coincides with a $C^2$ function on $\mathbf R^2$),
+Example 8.5.9 shows that $\operatorname{Re}Y$, $\operatorname{Im}Y$ are continuous local martingales on $[0,\tau)$ with $d\langle\operatorname{Re}Y\rangle=d\langle\operatorname{Im}Y\rangle=
+|\phi'(B_t)|^2dt$ and $d\langle\operatorname{Re}Y,\operatorname{Im}Y\rangle=0$ (Cauchy--Riemann $=$ (8.5.19)). The time-change theorem (Theorem 8.5.2, in
+the form ``up to the exit time of a domain'', Le Gall's remark after Theorem 7.18, Durrett) yields a planar Brownian motion $\widehat B$ from $\phi(0)=i$,
+on a possibly enlarged space, with $\widehat B_{\beta_t}=\phi(B_t)$ for $t<\tau$.}
+
+\passo{3 (b, identification of the exit point)}{For $t<\tau$, $\widehat B_{\beta_t}\in H$, and as $t\uparrow\tau$, $\widehat B_{\beta_t}\to\phi(B_\tau)\in\mathbf R$ ($\phi$ is
+continuous on $\bar D\setminus\{1\}$ and maps $\partial D\setminus\{1\}$ onto $\mathbf R$; the book's ``$\phi(\partial D)=\mathbf R$'' should read
+$\phi(\partial D\setminus\{1\})=\mathbf R$). If $\beta_\tau=\infty$, then $\operatorname{Im}\widehat B_s>0$ for all $s$, an event of probability $0$ (a
+one-dimensional Brownian motion from $1$ hits $0$). So $\beta_\tau<\infty$, $\widehat B_s\in H$ for $s<\beta_\tau$ and $\widehat B_{\beta_\tau}=\phi(B_\tau)\in\partial H$:
+$\tau_H(\widehat B)=\beta_\tau$ and $\widehat B_{\tau_H}=\phi(B_\tau)$. Therefore $\mu$ is the image of the uniform law of $B_\tau$ under $\phi$:
+\begin{equation}
+\int_{\mathbf R}f\,d\mu=E^0[f(\phi(B_\tau))]=\frac1{2\pi}\int_0^{2\pi}f(\phi(e^{it}))\,dt=\frac1{2\pi i}\oint_{\partial D}\frac{f(\phi(z))}{z}\,dz ,
+\end{equation}
+the last step by $z=e^{it}$, $dz=iz\,dt$ (for bounded measurable $f$).}
+
+\passo{4 (c)}{On $\partial D$, $\phi(e^{it})=i\frac{e^{-it/2}+e^{it/2}}{e^{-it/2}-e^{it/2}}=-\cot\frac t2$, which increases from $-\infty$ to $+\infty$ as $t$ runs over
+$(0,2\pi)$: the circle is mapped onto $\mathbf R$ with positive orientation. With $z=\psi(w)=\frac{w-i}{w+i}$, $\frac{dz}z=\Bigl(\frac1{w-i}-\frac1{w+i}\Bigr)dw=
+\frac{2i\,dw}{w^2+1}$, and for $w=x\in\mathbf R$, $w^2+1=|w-i|^2=x^2+1$. Hence
+\begin{equation}
+\int f\,d\mu=\frac1{2\pi i}\int_{-\infty}^\infty f(x)\frac{2i\,dx}{x^2+1}=\frac1\pi\int_{\partial H}f(w)\frac{dw}{|w-i|^2}=\frac1\pi\int_{-\infty}^\infty\frac{f(x)\,dx}{x^2+1}:
+\end{equation}
+$\mu$ is the standard Cauchy law. (Check: $f(x)=1/(1+(x-1)^2)$ gives $0.4$ both as a $t$-integral and as an $x$-integral.)}
+
+\passo{5 (d)}{For $w=u+iv\in H$ put $X_s=(B_{v^2s}-u)/v$ under $P^w$: a planar Brownian motion from $i$ (Brownian scaling and translation), and $B_t\in H$
+iff $X_{t/v^2}\in H$, so $\tau_H(B)=v^2\tau_H(X)$ and $B_{\tau_H}=u+vX_{\tau_H}$. By (c), $X_{\tau_H}$ is standard Cauchy, so $B_{\tau_H}$ has density
+\begin{equation}
+\frac1v\cdot\frac1\pi\cdot\frac1{1+((x-u)/v)^2}=\frac1\pi\cdot\frac v{(x-u)^2+v^2} .
+\end{equation}
+Cross-check through the disk: $w=1+2i$, $z_0=\psi(w)=0.4-0.2i$, and the arc $\psi([0,3])=\{e^{it}:\pi\le t\le\pi+2\arctan3\}$ has Poisson mass
+$0.397583=\frac1\pi(\arctan1+\arctan\frac12)$, the Cauchy$(1,2)$ probability of $[0,3]$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $P^z[B_\tau\in F]=\frac1{2\pi}\int_FP_r(t-\theta)dt$. (b)--(c) $\mu_H^i$ is the image of the uniform law on the circle under
+$t\mapsto-\cot(t/2)$, i.e.\ $\boxed{d\mu_H^i=\frac{dx}{\pi(1+x^2)}}$. (d) $\boxed{d\mu_H^{u+iv}=\frac1\pi\frac{v\,dx}{(x-u)^2+v^2}}$ (Cauchy with location $u$, scale $v$).
+\refbib{rules/12 ``Poisson kernel''; Le Gall \S7.3 (Theorem 7.14, Corollary 7.15), \S7.5 (Theorem 7.18); KS \S4.2.D.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The exterior Dirichlet problem in $d\ge3$: a one-parameter family of bounded solutions.}
+\fonte{J.-F. Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus} (Springer, GTM 274, 2016), ch.~7, Exercise 7.26, printed
+p.~206 [PDF p.~218]; no answer given in the book.}
+
+\emph{(Standing assumption, as in Question 2: $(B_t)_{t\ge0}$ is a $d$-dimensional Brownian motion starting from $x$ under $P_x$.)}
+
+\textbf{Exercise 7.26} In this exercise, $d\ge3$. Let $K$ be a compact subset of the open unit ball of $\mathbb R^d$, and $T_K:=\inf\{t\ge0:B_t\in K\}$. We
+assume that $D:=\mathbb R^d\backslash K$ is connected. We also consider a function $g$ defined and continuous on $K$. The goal of the exercise is to
+determine all functions $u:\bar D\to\mathbb R$ that satisfy:
+\begin{enumerate}
+\item[(P)] $u$ is bounded and continuous on $\bar D$, harmonic on $D$, and $u(y)=g(y)$ if $y\in\partial D$.
+\end{enumerate}
+(This is the Dirichlet problem in $D$, but in contrast with Sect.~7.3 above, $D$ is unbounded here.) We fix an increasing sequence $(R_n)_{n\ge1}$ of
+reals, with $R_1\ge1$ and $R_n\uparrow\infty$ as $n\to\infty$. For every $n\ge1$, we set $T_{(n)}:=\inf\{t\ge0:|B_t|\ge R_n\}$.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Suppose that $u$ satisfies (P). Prove that, for every $n\ge1$ and every $x\in D$ such that $|x|<R_n$,
+\[u(x)=E_x[g(B_{T_K})\,\mathbf 1_{\{T_K\le T_{(n)}\}}]+E_x[u(B_{T_{(n)}})\,\mathbf 1_{\{T_{(n)}\le T_K\}}].\]
+\item Show that, by replacing the sequence $(R_n)_{n\ge1}$ with a subsequence if necessary, we may assume that there exists a constant
+$\alpha\in\mathbb R$ such that, for every $x\in D$,
+\[\lim_{n\to\infty}E_x[u(B_{T_{(n)}})]=\alpha,\]
+and that we then have
+\[\lim_{|x|\to\infty}u(x)=\alpha .\]
+\item Show that, for every $x\in D$,
+\[u(x)=E_x[g(B_{T_K})\,\mathbf 1_{\{T_K<\infty\}}]+\alpha\,P_x(T_K=\infty).\]
+\item Assume that $D$ satisfies the exterior cone condition at every $y\in\partial D$ (this is defined in the same way as when $D$ is bounded). Show that,
+for any choice of $\alpha\in\mathbb R$, the formula of question \textbf{3.} gives a solution of the problem (P).
+\end{enumerate}
+
+\begin{refmaterial}
+Le Gall \S7.2--7.3, printed pp.~189--193. Definition 7.6 is quoted in Question 2. ``If $y\in\partial D$, we say that $D$ satisfies the \emph{exterior
+cone condition} at $y$ if there exist a (nonempty) open cone $\mathscr C$ with apex $y$ and a real $r>0$ such that the intersection of $\mathscr C$ with the open
+ball of radius $r$ centered at $y$ is contained in $D^c$.'' \textbf{Theorem 7.8 (Solution of the Dirichlet problem)} \emph{Let $D$ be a bounded domain in
+$\mathbb R^d$. Assume that $D$ satisfies the exterior cone condition at every $y\in\partial D$. Then, for every continuous function $g$ on $\partial D$, the
+formula $u(x)=E_x[g(B_T)]$, where $T=\inf\{t\ge0:B_t\notin D\}$, gives the unique solution of the Dirichlet problem with boundary condition $g$.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\sigma_1$: uniform probability on $\partial\mathscr B_1$; $K(w,y)=\frac{1-|w|^2}{|y-w|^d}$ the Poisson kernel of the unit ball (Le Gall Definition 7.10);
+$\varphi_n(z)=E_z[u(B_{T_{(n)}})]$ for $|z|<R_n$; $\|u\|=\sup_{\bar D}|u|$, $M=\max(\sup_K|g|,|\alpha|)$.
+\end{notacao}
+
+\passo{1 (question 1)}{Since $K\subset\mathscr B_1$ and $R_n\ge1$, the sphere $\{|y|=R_n\}$ lies in $D$. Fix $x\in D$, $|x|<R_n$, and let $D_n^x$ be the connected
+component of $D_n=\{y\in D:|y|<R_n\}$ containing $x$: a bounded domain with $\partial D_n^x\subset\partial K\cup\{|y|=R_n\}\subset\bar D$, on which $u$ is
+continuous, and $u$ is harmonic in $D_n^x$. So $u|_{D_n^x}$ solves the Dirichlet problem in $D_n^x$ with boundary condition $u|_{\partial D_n^x}$, and Le Gall's
+Proposition 7.7(i) gives $u(x)=E_x[u(B_T)]$, $T$ the exit time of $D_n^x$, which (paths are continuous) is the exit time of $D_n$, $T=T_K\wedge T_{(n)}$. $T_K=T_{(n)}$
+is impossible ($K$ does not meet the sphere); on $\{T_K<T_{(n)}\}$, $B_{T_K}\in\partial K=\partial D$ (a path from $x\notin K$ first enters the closed set $K$ at a
+boundary point), so $u(B_T)=g(B_{T_K})$; on $\{T_{(n)}<T_K\}$, $u(B_T)=u(B_{T_{(n)}})$. This is the formula of question 1.}
+
+\passo{2 (question 2, the constant $\alpha$)}{By scaling and Le Gall's Corollary 7.15, $B_{T_{(n)}}$ under $P_z$ has the law $K(z/R_n,y/R_n)\,\sigma_1(dy/R_n)$ on
+$\{|y|=R_n\}$, so, with Lemma 7.13 ($\int K(w,y)\sigma_1(dy)=1$),
+\begin{equation}
+|\varphi_n(z)-\varphi_n(0)|=\Bigl|\int u(R_ny)\bigl(K(z/R_n,y)-1\bigr)\sigma_1(dy)\Bigr|\le\|u\|\,\epsilon\bigl(|z|/R_n\bigr),
+\end{equation}
+where $\epsilon(\rho):=\sup_{|w|\le\rho,|y|=1}|K(w,y)-1|$.
+Since $\frac{1-\rho^2}{(1+\rho)^d}\le K(w,y)\le\frac{1-\rho^2}{(1-\rho)^d}$ for $|w|=\rho$, $\epsilon(\rho)\to0$ as $\rho\to0$. The bounded sequence $\varphi_n(0)$ has a
+convergent subsequence; relabel so that $\varphi_n(0)\to\alpha$. Then $\varphi_n\to\alpha$ uniformly on every ball $\{|z|\le\rho\}$, in particular
+$E_x[u(B_{T_{(n)}})]=\varphi_n(x)\to\alpha$ for every $x\in D$. The limit at infinity is proved in Step 4, after question 3 (which uses only this first part).}
+
+\passo{3 (question 3)}{Fix $x\in D$. In question 1, $E_x[g(B_{T_K})\mathbf 1_{\{T_K\le T_{(n)}\}}]\to E_x[g(B_{T_K})\mathbf 1_{\{T_K<\infty\}}]$ by dominated convergence,
+because $T_{(n)}\uparrow\infty$. Write the second term as $\varphi_n(x)-E_x[u(B_{T_{(n)}})\mathbf 1_{\{T_K<T_{(n)}\}}]$. On $\{T_K<T_{(n)}\}$, $T_{(n)}=T_K+T_{(n)}\circ\theta_{T_K}$,
+and the strong Markov property at $T_K$ gives
+\begin{equation}
+E_x[u(B_{T_{(n)}})\mathbf 1_{\{T_K<T_{(n)}\}}]=E_x[\mathbf 1_{\{T_K<T_{(n)}\}}\varphi_n(B_{T_K})]\longrightarrow\alpha\,P_x(T_K<\infty),
+\end{equation}
+since $|B_{T_K}|\le1$ and $\varphi_n\to\alpha$ uniformly on $\{|z|\le1\}$ (Step 2), and $\mathbf 1_{\{T_K<T_{(n)}\}}\uparrow\mathbf 1_{\{T_K<\infty\}}$. With
+$\varphi_n(x)\to\alpha$: $u(x)=E_x[g(B_{T_K})\mathbf 1_{\{T_K<\infty\}}]+\alpha-\alpha P_x(T_K<\infty)$, which is the claim.}
+
+\passo{4 (question 2, $\lim_{|x|\to\infty}u=\alpha$)}{From question 3, $|u(x)-\alpha|=|E_x[(g(B_{T_K})-\alpha)\mathbf 1_{\{T_K<\infty\}}]|\le2M\,P_x(T_K<\infty)$. For
+$|x|>1$, reaching $K\subset\mathscr B_1$ requires reaching $\{|y|=1\}$ first, so by Le Gall's Proposition 7.16 ($d\ge3$)
+\begin{equation}
+|u(x)-\alpha|\le2M\,P_x(U_1<\infty)=2M\,|x|^{2-d}\xrightarrow[|x|\to\infty]{}0 .
+\end{equation}
+So $\alpha=\lim_{|x|\to\infty}u(x)$ is determined by $u$, and the subsequence in question 2 was only needed to show the limit exists.}
+
+\passo{5 (question 4)}{Let $v(x)=E_x[F]$, $F=g(B_{T_K})\mathbf 1_{\{T_K<\infty\}}+\alpha\mathbf 1_{\{T_K=\infty\}}$, $x\in\bar D$ ($v=g$ on $\partial D$, where $T_K=0$);
+$|v|\le M$ and $v$ is Borel. \emph{Harmonic:} if $\bar B(x,r)\subset D$ and $T_{x,r}$ is the exit time of $B(x,r)$, then $T_{x,r}<T_K$, $F=F\circ\theta_{T_{x,r}}$, and the
+strong Markov property gives $v(x)=E_x[v(B_{T_{x,r}})]=\int\sigma_{x,r}(dy)v(y)$; by Lemma 7.5 (locally bounded, measurable, mean value property) $v$
+is harmonic on $D$. \emph{Boundary values:} fix $y\in\partial D$; for $x\in D$ and $T=T_K$ (the exit time of $D$),
+$|v(x)-g(y)|\le E_x[|g(B_T)-g(y)|\mathbf 1_{\{T\le\eta\}}]+2M\,P_x(T>\eta)$. The first term is handled exactly as $A_1,A_2$ in the proof of Theorem 7.8, and
+$\lim_{x\to y}P_x(T>\eta)=0$ by Lemma 7.9, whose proof uses only the cone $y+(\mathscr C\cap\mathscr B_r)\subset D^c$ and never the boundedness of $D$. So
+$v(x)\to g(y)$ as $x\to y$, $x\in D$; since $g$ is continuous on $\partial D$, $v$ is continuous on $\bar D$. Hence $v$ satisfies (P) for every $\alpha$, and
+for $|x|>1$, $P_x(T_K=\infty)\ge1-|x|^{2-d}>0$, so different $\alpha$ give different solutions.}
+
+\par\smallskip\noindent\textbf{Answer.} The bounded solutions of (P) are exactly
+\[\boxed{u_\alpha(x)=E_x[g(B_{T_K})\mathbf 1_{\{T_K<\infty\}}]+\alpha P_x(T_K=\infty),\quad\alpha\in\mathbb R,}\]
+with $\alpha=\lim_{|x|\to\infty}u_\alpha(x)$: transience
+($P_x(T_K=\infty)>0$) leaves the value at infinity free. Example: $K=\bar B(0,\rho)$, $g\equiv c$: $u_\alpha(x)=\alpha+(c-\alpha)(\rho/|x|)^{d-2}$.
+\refbib{rules/12 ``Recurrence/transience'', ``Dirichlet problem''; Le Gall \S7.2--7.4; KS Exercise 4.2.26 (the bounded-domain analogue with $P^x[\tau_D=\infty]$).}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{The heat equation and Kolmogorov's equations}{KS \S4.3, \S5.1, \S5.7, Øksendal ch.~8 \,\textbullet\, Questions 6--8}
+
+% ---------------------------------------------------------------- Q6
+\questao{Widder's uniqueness theorem for nonnegative solutions of the heat equation.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed. (Springer, GTM 113), ch.~4, \S4.3.B, Exercise 3.8,
+printed p.~261 [PDF p.~284]; not among the book's solved problems.}
+
+\textbf{3.8 Exercise} (Widder's Uniqueness Theorem).
+\begin{enumerate}[label=(\roman*)]
+\item Let $u(t,x)$ be a nonnegative function of class $C^{1,2}$ defined on the strip $(0,T)\times\mathbb R$, where $0<T\le\infty$, and assume that $u$
+satisfies (3.1) on this strip and
+\[\lim_{\substack{t\downarrow0\\y\to x}}u(t,y)=0;\quad x\in\mathbb R .\]
+Show that $u\equiv0$ on $(0,T)\times\mathbb R$. (\emph{Hint:} Establish the uniform integrability of the martingale $u(t-s,W_s)$; $0\le s<t$.)
+\item Let $u$ be as in (i), except now assume that $\lim_{t\downarrow0,\,y\to x}u(t,y)=f(x)$; $x\in\mathbb R$. Show that
+\[u(t,x)=\int_{-\infty}^\infty p(t;x,y)f(y)\,dy;\quad 0<t<T,\ x\in\mathbb R .\]
+\end{enumerate}
+
+\begin{refmaterial}
+KS \S4.3, printed p.~254: the heat equation
+\[\frac{\partial u}{\partial t}=\frac12\frac{\partial^2u}{\partial x^2},\tag{3.1}\]
+and the transition density $p(t;x,y)\triangleq P^x[W_t\in dy]/dy=\frac1{\sqrt{2\pi t}}e^{-(x-y)^2/2t}$; $t>0$, $x,y\in\mathbb R$, of the one-dimensional Brownian
+family. Printed p.~260: \textbf{3.7 Corollary.} \emph{Let $u(t,x)$ be a nonnegative function defined on a strip $(0,T)\times\mathbb R$, where $0<T\le\infty$. The
+following four conditions are equivalent:}
+\begin{enumerate}
+\item[(i)$'$] \emph{for some nondecreasing function $F:\mathbb R\to\mathbb R$,
+\[u(t,x)=\int_{-\infty}^\infty p(t;x,y)\,dF(y);\quad 0<t<T,\ x\in\mathbb R;\tag{3.22}\]}
+\item[(ii)$'$] \emph{$u$ is of class $C^{1,2}$ on $(0,T)\times\mathbb R$ and satisfies the heat equation (3.1) there;}
+\item[(iii)$'$] \emph{for a Brownian family $\{W_s,\mathscr F_s;\ 0\le s<\infty\}$, $(\Omega,\mathscr F)$, $\{P^x\}_{x\in\mathbb R}$ and each fixed $t\in(0,T)$, $x\in\mathbb R$, the
+process $\{u(t-s,W_s),\mathscr F_s;\ 0\le s<t\}$ is a martingale on $(\Omega,\mathscr F,P^x)$;}
+\item[(iv)$'$] \emph{for a Brownian family $\{W_s,\mathscr F_s;\ 0\le s<\infty\}$, $(\Omega,\mathscr F)$, $\{P^x\}_{x\in\mathbb R}$ we have
+\[u(t,x)=E^xu(t-s,W_s);\quad 0\le s<t<T,\ x\in\mathbb R .\tag{3.23}\]}
+\end{enumerate}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $P_t\varphi(y)=\int p(t;x,y)\varphi(x)\,dx=E^y\varphi(W_t)$; $dF$: the Lebesgue--Stieltjes (Radon) measure of $F$; $C_c^+$: nonnegative continuous functions of
+compact support.
+\end{notacao}
+
+\passo{1 (Widder's representation)}{By Corollary 3.7, (ii)$'\Rightarrow$(i)$'$, $u(t,x)=\int p(t;x,y)dF(y)$ for some nondecreasing $F$, the integral being finite for
+every $t\in(0,T)$, $x\in\mathbb R$. In particular, for any fixed $t_0\in(0,T)$,
+\begin{equation}
+\int e^{-y^2/2t_0}dF(y)=\sqrt{2\pi t_0}\,u(t_0,0)<\infty .
+\end{equation}}
+
+\passo{2 (locally uniform convergence as $t\downarrow0$)}{(i): given $\epsilon>0$ and $x_0$, there is $\delta_{x_0}>0$ with $u(t,y)<\epsilon$ for $0<t<\delta_{x_0}$,
+$|y-x_0|<\delta_{x_0}$. Finitely many intervals $(x_j-\delta_{x_j},x_j+\delta_{x_j})$ cover $[-M,M]$; with $\delta=\min_j\delta_{x_j}$,
+$\sup_{|y|\le M}u(t,y)\le\epsilon$ for $t<\delta$. (ii): first, $f$ is continuous: if $x_n\to x$, pick $(t_n,y_n)$ with $t_n<1/n$, $|y_n-x_n|<1/n$ and
+$|u(t_n,y_n)-f(x_n)|<1/n$; then $(t_n,y_n)\to(0,x)$, so $f(x_n)\to f(x)$; also $f\ge0$. The same covering argument, using also $|f(y)-f(x_0)|<\epsilon$
+near $x_0$, gives $\sup_{|y|\le M}|u(t,y)-f(y)|\to0$ as $t\downarrow0$.}
+
+\passo{3 (testing against $\varphi$)}{Let $\varphi\in C_c^+$ with support in $[-M,M]$. By Tonelli and the symmetry of $p$,
+\begin{equation}
+\int u(t,x)\varphi(x)\,dx=\int P_t\varphi(y)\,dF(y).
+\end{equation}
+As $t\downarrow0$ the left side tends to $0$ in case (i) and to $\int f\varphi\,dx$ in case (ii), by Step 2. On the right, $P_t\varphi(y)\to\varphi(y)$ for every
+$y$ ($\varphi$ bounded and continuous). Domination: for $0<t\le t_0/8$, $|y|\ge2M$ and $|x|\le M$ we have $|x-y|\ge|y|/2$ and $y^2/16t\ge M^2/4t$, so
+\begin{equation}
+P_t\varphi(y)\le2M\|\varphi\|\,\frac{e^{-y^2/8t}}{\sqrt{2\pi t}}\le2M\|\varphi\|\,\Bigl(\sup_{s>0}\frac{e^{-M^2/4s}}{\sqrt{2\pi s}}\Bigr)e^{-y^2/2t_0},
+\end{equation}
+using $e^{-y^2/16t}\le e^{-y^2/2t_0}$ ($16t\le2t_0$); and $P_t\varphi\le\|\varphi\|$ on $\{|y|<2M\}$, which has finite $dF$-mass. By Step 1 the bound is
+$dF$-integrable, and dominated convergence gives $\int P_t\varphi\,dF\to\int\varphi\,dF$.}
+
+\passo{4 (conclusion)}{(i): $\int\varphi\,dF=0$ for all $\varphi\in C_c^+$, so the Radon measure $dF$ is $0$ and $u=\int p\,dF\equiv0$. (ii): $\int\varphi\,dF=\int\varphi f\,dx$
+for all $\varphi\in C_c^+$ (hence all $\varphi\in C_c$), so $dF=f(y)dy$ by uniqueness in the Riesz representation, and
+$u(t,x)=\int p(t;x,y)f(y)dy$ on $(0,T)\times\mathbb R$. \qedsymbol}
+
+\passo{5 (the hint's route, and why sign matters)}{By (iii)$'$, $s\mapsto u(t-s,W_s)$ is a nonnegative martingale on $[0,t)$; Step 3 is the analytic form of its
+uniform integrability (no mass of $dF$ escapes as $s\uparrow t$), after which $u(t,x)=\lim_{s\uparrow t}E^xu(t-s,W_s)=0$. Nonnegativity replaces Tychonoff's growth
+condition (3.8): the function $h(t,x)=-\frac{\partial}{\partial x}p(t;x,0)=\frac xtp(t;x,0)$ of KS (3.10) solves (3.1) on $(0,\infty)\times\mathbb R$ (checked
+symbolically in the script) and $h(t,y)\to0$ as $t\downarrow0$, $y\to x\ne0$, but it changes sign and has no limit at $(0,0)$; nonzero solutions with zero initial
+data exist only outside both classes (Tychonoff's classical example changes sign and violates every bound $Ke^{ax^2}$).}
+
+\par\smallskip\noindent\textbf{Answer.} (i) $u\equiv0$. (ii) $u(t,x)=\int p(t;x,y)f(y)\,dy$: a nonnegative classical solution is determined by its initial
+trace, with no growth condition; the proof is Widder's representation (Corollary 3.7) plus weak convergence of $u(t,x)dx$ to $dF$ as $t\downarrow0$.
+\refbib{rules/12 ``Heat equation'' (Tychonoff; nonnegative solutions unique, Widder); KS \S4.3.A--B; deck Aula/class-12 ``The heat equation''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{Kolmogorov's equations for Brownian motion with drift.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed. (Springer, GTM 113), ch.~5, \S5.7.C, Exercise 7.12,
+printed p.~370 [PDF p.~393]; not among the book's solved problems.}
+
+\textbf{7.12 Exercise.} Write down the Kolmogorov forward and backward equations with $k\equiv0$ for one-dimensional Brownian motion with constant
+drift $\mu$, and verify that the transition probability density of this process satisfies these equations in the appropriate variables.
+
+\begin{refmaterial}
+KS \S5.7, printed pp.~364, 368--369. The diffusion is $X_s^{(t,x)}=x+\int_t^sb(\theta,X_\theta^{(t,x)})d\theta+\int_t^s\sigma(\theta,X_\theta^{(t,x)})dW_\theta$;
+$t\le s<\infty$ (7.1), with operator $\mathscr A_t$; ``When $b$ and $\sigma$ do not depend on $t$, we write $\mathscr A$ (as in (1.2)) instead of $\mathscr A_t$'', where
+$(\mathscr Af)(x)=\frac12\sum_{i=1}^d\sum_{k=1}^da_{ik}(x)\frac{\partial^2f(x)}{\partial x_i\partial x_k}+\sum_{i=1}^db_i(x)\frac{\partial f(x)}{\partial x_i}$ (1.2),
+$a=\sigma\sigma^T$. \textbf{7.9 Definition.} \emph{A fundamental solution of the second-order partial differential equation
+\[-\frac{\partial u}{\partial t}+ku=\mathscr A_tu\tag{7.21}\]
+is a nonnegative function $G(t,x;\tau,\xi)$ defined for $0\le t<\tau\le T$, $x\in\mathbb R^d$, $\xi\in\mathbb R^d$, with the property that for every $f\in C_0(\mathbb R^d)$,
+$\tau\in(0,T]$, the function
+\[u(t,x)\triangleq\int_{\mathbb R^d}G(t,x;\tau,\xi)f(\xi)\,d\xi;\quad0\le t<\tau,\ x\in\mathbb R^d\tag{7.22}\]
+is bounded, of class $C^{1,2}$, satisfies (7.21), and $\lim_{t\uparrow\tau}u(t,x)=f(x)$; $x\in\mathbb R^d$ (7.23).} ``For fixed $(\tau,\xi)\in(0,T]\times\mathbb R^d$,
+the function $\varphi(t,x)\triangleq G(t,x;\tau,\xi)$ is of class $C^{1,2}([0,\tau)\times\mathbb R^d)$ and satisfies the \emph{backward Kolmogorov equation} (7.21)
+in the \emph{backward variables} $(t,x)$. If, in addition, [the coefficients are smooth], then for fixed $(t,x)\in[0,T)\times\mathbb R^d$ the function
+$\psi(\tau,\xi)\triangleq G(t,x;\tau,\xi)$ is of class $C^{1,2}((t,T]\times\mathbb R^d)$ and satisfies the \emph{forward Kolmogorov equation}
+\[\frac{\partial}{\partial\tau}\psi(\tau,\xi)=\frac12\sum_{i=1}^d\sum_{k=1}^d\frac{\partial^2}{\partial\xi_i\partial\xi_k}[a_{ik}(\tau,\xi)\psi(\tau,\xi)]
+-\sum_{i=1}^d\frac{\partial}{\partial\xi_i}[b_i(\tau,\xi)\psi(\tau,\xi)]-k(\tau,\xi)\psi(\tau,\xi)\tag{7.24}\]
+in the \emph{forward variables} $(\tau,\xi)$.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $X_s^{(t,x)}=x+\mu(s-t)+W_s-W_t$; $G(t,x;\tau,\xi)=\Gamma(\tau-t;x,\xi)$ with $\Gamma(s;x,\xi)=\frac1{\sqrt{2\pi s}}\exp\bigl(-\frac{(\xi-x-\mu s)^2}{2s}\bigr)$.
+\end{notacao}
+
+\passo{1 (the equations)}{Here $d=1$, $b\equiv\mu$, $\sigma\equiv1$, $a\equiv1$, $k\equiv0$, so $\mathscr Af=\frac12f''+\mu f'$ and $\mathscr A^*g=\frac12g''-\mu g'$.
+Backward equation (7.21) in $(t,x)$, and forward equation (7.24) in $(\tau,\xi)$:
+\begin{equation}
+-\frac{\partial G}{\partial t}=\frac12\frac{\partial^2G}{\partial x^2}+\mu\frac{\partial G}{\partial x},\qquad
+\frac{\partial G}{\partial\tau}=\frac12\frac{\partial^2G}{\partial\xi^2}-\mu\frac{\partial G}{\partial\xi}.
+\end{equation}
+In the time-homogeneous form (KS (1.6)--(1.7)), with $s=\tau-t$: $\partial_s\Gamma=\frac12\Gamma_{xx}+\mu\Gamma_x$ and $\partial_s\Gamma=\frac12\Gamma_{\xi\xi}-\mu\Gamma_\xi$.}
+
+\passo{2 (the transition density)}{$X_\tau^{(t,x)}\sim N(x+\mu(\tau-t),\tau-t)$, so its density is $G(t,x;\tau,\xi)$. It is a fundamental solution in the sense of
+Definition 7.9: for $f\in C_0(\mathbb R)$, $u(t,x)=\int Gf\,d\xi=E f(x+\mu(\tau-t)+\sqrt{\tau-t}Z)$ is bounded by $\|f\|$; it is $C^{1,2}$ on $[0,\tau)\times\mathbb R$
+because every derivative of $G$ in $(t,x)$ is a polynomial in $(\xi-x-\mu s)/s$ and $s^{-1/2}$ times $G$, dominated locally uniformly by an integrable Gaussian, so
+one may differentiate under the integral; it satisfies (7.21) by Step 3; and $u(t,x)\to f(x)$ as $t\uparrow\tau$ by bounded convergence.}
+
+\passo{3 (verification)}{Put $s=\tau-t$, $z=\xi-x-\mu s$. Then $\Gamma_\xi=-\frac zs\Gamma$, $\Gamma_x=\frac zs\Gamma$, $\Gamma_{\xi\xi}=\Gamma_{xx}=\bigl(\frac{z^2}{s^2}-\frac1s\bigr)\Gamma$,
+and since $\partial_sz=-\mu$,
+\begin{equation}
+\partial_s\Gamma=\Bigl(-\frac1{2s}+\frac{z^2}{2s^2}+\frac{\mu z}{s}\Bigr)\Gamma .
+\end{equation}
+Backward: $\frac12\Gamma_{xx}+\mu\Gamma_x=\bigl(\frac{z^2}{2s^2}-\frac1{2s}+\frac{\mu z}s\bigr)\Gamma=\partial_s\Gamma$, and $-\partial_tG=\partial_s\Gamma$. Forward:
+$\frac12\Gamma_{\xi\xi}-\mu\Gamma_\xi=\bigl(\frac{z^2}{2s^2}-\frac1{2s}+\frac{\mu z}s\bigr)\Gamma=\partial_s\Gamma=\partial_\tau G$. Both identities are also checked
+symbolically in the script.}
+
+\par\smallskip\noindent\textbf{Answer.} Backward: $-G_t=\frac12G_{xx}+\mu G_x$ in $(t,x)$; forward: $G_\tau=\frac12G_{\xi\xi}-\mu G_\xi$ in $(\tau,\xi)$; both hold for
+$G(t,x;\tau,\xi)=(2\pi(\tau-t))^{-1/2}\exp\{-(\xi-x-\mu(\tau-t))^2/2(\tau-t)\}$. The drift enters with opposite signs: $\mathscr A$ transports test functions,
+$\mathscr A^*$ transports mass.
+\refbib{rules/12 ``Kolmogorov equations''; KS \S5.1 (1.6)--(1.8), \S5.7.B; deck Aula/class-12 ``Kolmogorov equations''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Kolmogorov's forward equation from Dynkin's formula.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed. (Springer, 2013), ch.~8, Exercise 8.3, printed p.~172 [PDF p.~202]; no
+answer given in the book.}
+
+\textbf{8.3.} (\textbf{Kolmogorov's forward equation}) Let $X_t$ be an Itô diffusion in $\mathbf R^n$ with generator
+\[Af(y)=\sum_{i,j}a_{ij}(y)\frac{\partial^2f}{\partial y_i\partial y_j}+\sum_ib_i(y)\frac{\partial f}{\partial y_i};\qquad f\in C_0^2\]
+where $a_{ij}\in C^2(\mathbf R^n)$ and $b_i\in C^1(\mathbf R^n)$ for all $i,j$ and assume that the transition measure of $X_t$ has a \emph{density} $p_t(x,y)$, i.e.\
+that
+\[E^x[f(X_t)]=\int_{\mathbf R^n}f(y)p_t(x,y)\,dy;\qquad f\in C_0^2 .\tag{8.6.34}\]
+Assume that $y\to p_t(x,y)$ is smooth for each $t,x$. Prove that $p_t(x,y)$ satisfies the \emph{Kolmogorov forward equation}
+\[\frac d{dt}p_t(x,y)=A_y^*p_t(x,y)\qquad\text{for all }x,y,\tag{8.6.35}\]
+where $A_y^*$ operates on the variable $y$ and is given by
+\[A_y^*\phi(y)=\sum_{i,j}\frac{\partial^2}{\partial y_i\partial y_j}(a_{ij}\phi)-\sum_i\frac{\partial}{\partial y_i}(b_i\phi);\qquad\phi\in C^2\tag{8.6.36}\]
+(i.e.\ $A_y^*$ is the \emph{adjoint} of $A_y$.) (Hint: By (8.6.34) and Dynkin's formula we have
+\[\int_{\mathbf R^n}f(y)p_t(x,y)\,dy=f(x)+\int_0^t\int_{\mathbf R^n}A_yf(y)p_s(x,y)\,dy\,ds;\qquad f\in C_0^2 .\]
+Now differentiate w.r.t.\ $t$ and use that $\langle A\phi,\psi\rangle=\langle\phi,A^*\psi\rangle$ for $\phi\in C_0^2$, $\psi\in C^2$, where $\langle\cdot,\cdot\rangle$ denotes inner
+product in $L^2(dy)$.)
+
+\begin{refmaterial}
+Øksendal, printed p.~127: \textbf{Theorem 7.4.1 (Dynkin's formula)} \emph{Let $f\in C_0^2(\mathbf R^n)$. Suppose $\tau$ is a stopping time, $E^x[\tau]<\infty$.
+Then $E^x[f(X_\tau)]=f(x)+E^x\bigl[\int_0^\tau Af(X_s)ds\bigr]$} (7.4.1).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item Fix $x$; $p_t=p_t(x,\cdot)$. Reading of ``smooth'': $p_t\in C^2(\mathbf R^n)$ for each $t>0$ and $(t,y)\mapsto A_y^*p_t(x,y)$ is continuous on $(0,\infty)\times\mathbf R^n$
+(the minimal regularity under which (8.6.35) is a pointwise statement; it holds e.g.\ for uniformly elliptic diffusions with smooth bounded coefficients).
+\end{notacao}
+
+\passo{1 (the hint's identity)}{Dynkin's formula with the bounded stopping time $\tau=t$ gives $E^xf(X_t)=f(x)+E^x\int_0^tAf(X_s)ds$ for $f\in C_0^2$. ``The
+transition measure has density $p_t$'' means $P^x(X_t\in dy)=p_t(x,y)dy$, so (8.6.34) holds for every bounded Borel function, in particular for the
+continuous, compactly supported $Af$. Fubini ($Af$ bounded) gives
+\begin{equation}
+\int f(y)p_t(x,y)\,dy=f(x)+\int_0^t\int Af(y)p_s(x,y)\,dy\,ds .
+\end{equation}}
+
+\passo{2 (integration by parts)}{For $f\in C_0^2$ and $\psi\in C^2$, integrating by parts twice in the second-order terms and once in the first-order terms, all boundary
+terms vanish because $f$ has compact support, and $a_{ij}\in C^2$, $b_i\in C^1$ make $a_{ij}\psi\in C^2$, $b_i\psi\in C^1$:
+$\int(Af)\psi\,dy=\int f\,(A^*\psi)\,dy$. With $\psi=p_s$ and Step 1, for $0<s<t$:
+\begin{equation}
+\int f(y)\bigl(p_t(x,y)-p_s(x,y)\bigr)dy=\int_s^t\int f(y)\,A_y^*p_r(x,y)\,dy\,dr=\int f(y)\Bigl(\int_s^tA_y^*p_r(x,y)\,dr\Bigr)dy,
+\end{equation}
+Fubini being legitimate because $A^*p_r$ is continuous, hence bounded on $[s,t]\times\operatorname{supp}f$.}
+
+\passo{3 (from weak to pointwise)}{Both $y\mapsto p_t(x,y)-p_s(x,y)$ and $y\mapsto\int_s^tA_y^*p_r(x,y)dr$ are continuous, and they integrate every $f\in C_0^2$ (a class dense
+enough to separate continuous functions) to the same value; hence they are equal for every $y$:
+\begin{equation}
+p_t(x,y)=p_s(x,y)+\int_s^tA_y^*p_r(x,y)\,dr,\qquad0<s<t .
+\end{equation}
+The integrand is continuous in $r$, so by the fundamental theorem of calculus $t\mapsto p_t(x,y)$ is $C^1$ on $(0,\infty)$ with $\frac d{dt}p_t(x,y)=A_y^*p_t(x,y)$. \qedsymbol}
+
+\passo{4 (example)}{For the Ornstein--Uhlenbeck process $dX=-\kappa X\,dt+\sigma\,dB$ (so $a=\frac{\sigma^2}2$, $b=-\kappa y$), (8.6.35) reads
+$\partial_tp=\frac{\sigma^2}2p_{yy}+\kappa(yp)_y$, and the script checks symbolically that the $N(xe^{-\kappa t},\frac{\sigma^2}{2\kappa}(1-e^{-2\kappa t}))$ density solves it;
+it also checks $\langle A\phi,\psi\rangle=\langle\phi,A^*\psi\rangle$ numerically for a Gaussian pair ($0.89579728$ on both sides, $\sigma=0.7$, $\kappa=1.3$).}
+
+\par\smallskip\noindent\textbf{Answer.} Dynkin's formula $+$ duality give $\int f(p_t-p_s)\,dy=\int_s^t\int f\,A^*p_r\,dy\,dr$ for all $f\in C_0^2$; continuity turns this
+into $\boxed{\partial_tp_t(x,y)=A_y^*p_t(x,y)}$. (Øksendal's $A$ has no factor $\frac12$: his $a_{ij}$ is $\frac12(\sigma\sigma^T)_{ij}$.)
+\refbib{rules/12 ``Kolmogorov equations'' (forward = Fokker--Planck); Øksendal \S8.1; KS \S5.1 (1.6), (1.8); deck Aula/class-12, in-class Exercise 4.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Feynman--Kac: potentials, killing, occupation times}{KS \S4.4, Steele ch.~15 \,\textbullet\, Questions 9--10}
+
+% ---------------------------------------------------------------- Q9
+\questao{A closed form for $E_x\exp(-\frac12\int_0^tW_s^2ds)$, checked against Feynman--Kac and Monte Carlo.}
+\origem{original exercise on the Feynman--Kac formula with a quadratic potential (killing at rate $x^2/2$), built on
+rules/12\_pde-feynman-kac-kolmogorov.md (``Feynman--Kac'', ``A closed form to test against''), deck Aula/class-12 ``Feynman--Kac'', KS \S4.4.A
+(Corollary 4.5, printed p.~270, and the Notes, (6.1)--(6.3), printed pp.~279--280).}
+
+Let $W$ be a one-dimensional Brownian motion with $W_0=x$ under $P_x$, and $u(t,x)=E_x\bigl[\exp\bigl(-\frac12\int_0^tW_s^2\,ds\bigr)\bigr]$, $t\ge0$, $x\in\mathbb R$.
+\begin{enumerate}[label=(\alph*)]
+\item Look for a solution of $v_t=\frac12v_{xx}-\frac12x^2v$, $v(0,x)=1$, of the form $v=A(t)\exp(-\frac12B(t)x^2)$. Derive ODEs for $A$ and $B$, solve them,
+and obtain $v(t,x)=(\cosh t)^{-1/2}\exp(-\frac12x^2\tanh t)$.
+\item Prove that $u=v$ on $[0,\infty)\times\mathbb R$. State the version of the Feynman--Kac theorem you use and verify each of its hypotheses.
+\item Deduce $E_0\exp(-\lambda\int_0^1W_s^2ds)=(\cosh\sqrt{2\lambda})^{-1/2}$ for $\lambda>0$, and read off the mean and variance of $\int_0^1W_s^2ds$.
+\item Show $\lim_{t\to\infty}-\frac1t\log u(t,x)=\frac12$ for every $x$, find the limit of $e^{t/2}u(t,x)$, and interpret both via killing and the operator
+$\mathcal H=-\frac12\frac{d^2}{dx^2}+\frac12x^2$.
+\item Estimate $u(1,1)$ by Monte Carlo (exact Gaussian increments, trapezoidal rule for the time integral) and compare with (a).
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $k(x)=\frac12x^2$ (potential / killing rate); $Z_t=\exp(-\int_0^tk(W_s)ds)$.
+\end{notacao}
+
+\passo{1 (a)}{With $v=Ae^{-Bx^2/2}$: $v_t=(\frac{A'}A-\frac12B'x^2)v$, $v_x=-Bxv$, $v_{xx}=(B^2x^2-B)v$. Substituting and matching powers of $x$:
+\begin{equation}
+x^2:\ -\tfrac12B'=\tfrac12B^2-\tfrac12\ \Rightarrow\ B'=1-B^2;\qquad x^0:\ \frac{A'}A=-\frac B2 .
+\end{equation}
+$v(0,\cdot)=1$ forces $A(0)=1$, $B(0)=0$; the Riccati equation gives $B=\tanh t$, then $\log A=-\frac12\log\cosh t$: $v(t,x)=(\cosh t)^{-1/2}e^{-x^2\tanh t/2}$.}
+
+\passo{2 (b, the theorem)}{KS Corollary 4.5: \emph{if $f$, $k\ge0$, $g$ are continuous and $u\in C([0,\infty)\times\mathbb R^d)\cap C^{1,2}((0,\infty)\times\mathbb R^d)$ satisfies
+$\frac{\partial u}{\partial t}+ku=\frac12\Delta u+g$, $u(0,\cdot)=f$, and for each $T$ there are $K>0$, $0<a<1/(2Td)$ with $\max_{0\le t\le T}|u(t,x)|+\max_{0\le t\le T}|g(t,x)|\le
+Ke^{a\|x\|^2}$, then $u(t,x)=E_x[f(W_t)e^{-\int_0^tk(W_s)ds}+\int_0^tg(t-\theta,W_\theta)e^{-\int_0^\theta k(W_s)ds}d\theta]$.} Hypotheses for $v$: $d=1$,
+$f\equiv1$, $g\equiv0$, $k(x)=\frac12x^2\ge0$ continuous; $v$ is $C^\infty$ on $\mathbb R^2$, hence continuous on $[0,\infty)\times\mathbb R$ and $C^{1,2}$; it solves
+$v_t+kv=\frac12v_{xx}$ (Step 1) with $v(0,\cdot)=1$; and $0<v\le1$, so the growth bound holds with $K=1$ and any $a$. Therefore
+$v(t,x)=E_x[Z_t]=u(t,x)$.}
+
+\passo{3 (b, direct proof, for completeness)}{Fix $t$ and set $M_s=v(t-s,W_s)Z_s$, $0\le s\le t$. Itô's rule and the PDE give
+$dM_s=Z_s\,v_x(t-s,W_s)\,dW_s$, so $M$ is a local martingale; $|M_s|\le1$, so it is a true martingale, and $v(t,x)=E_xM_0=E_xM_t=E_x[Z_t]$. Only boundedness
+of $v$ was used: the growth condition is trivial here because $k\ge0$ and the data are bounded.}
+
+\passo{4 (c)}{Brownian scaling: $\widetilde W_r=cW_{r/c^2}$ is a Brownian motion from $0$ and $\int_0^1W_s^2ds=c^{-4}\int_0^{c^2}\widetilde W_r^2dr$. Choose $c^2=t$ with
+$\lambda c^{-4}=\frac12$, i.e.\ $t=\sqrt{2\lambda}$; then $E_0e^{-\lambda\int_0^1W^2}=u(\sqrt{2\lambda},0)=(\cosh\sqrt{2\lambda})^{-1/2}$ (Cameron--Martin). Expanding,
+$\cosh\sqrt{2\lambda}=1+\lambda+\frac{\lambda^2}6+O(\lambda^3)$ and $(\cosh\sqrt{2\lambda})^{-1/2}=1-\frac\lambda2+\frac7{24}\lambda^2+O(\lambda^3)$. The Laplace
+transform is analytic near $0$ (finite for $\lambda>-\pi^2/8$), so $E\int_0^1W^2=\frac12$, $E(\int_0^1W^2)^2=\frac7{12}$, $\operatorname{Var}=\frac7{12}-\frac14=\frac13$,
+matching $\int_0^1s\,ds=\frac12$ and $2\int_0^1\!\int_0^1(s\wedge r)^2ds\,dr=\frac13$.}
+
+\passo{5 (d)}{$-\frac1t\log u(t,x)=\frac{\log\cosh t}{2t}+\frac{x^2\tanh t}{2t}\to\frac12$; and $(\cosh t)^{-1/2}\sim\sqrt2e^{-t/2}$, so $e^{t/2}u(t,x)\to\sqrt2e^{-x^2/2}$.
+Killing interpretation: if the particle is killed at rate $k(W_t)$, $u(t,x)=P_x(\zeta>t)$ is its survival probability, which decays like $e^{-\lambda_1t}$ with
+$\lambda_1$ the principal eigenvalue of $\mathcal H$ (KS Notes (6.1)). Here $\psi_1(x)=\pi^{-1/4}e^{-x^2/2}$ satisfies $\mathcal H\psi_1=\frac12\psi_1$, so $\lambda_1=\frac12$, and
+the leading term of $u=\sum_jc_je^{-\lambda_jt}\psi_j$, $c_j=\int\psi_j$, is $c_1\psi_1(x)e^{-t/2}=\sqrt2\,e^{-x^2/2}e^{-t/2}$ ($c_1=\pi^{-1/4}\sqrt{2\pi}$), in
+agreement with the limit.}
+
+\passo{6 (e)}{$u(1,1)=(\cosh1)^{-1/2}e^{-\tanh(1)/2}=0.550082$. With $2\cdot10^5$ paths, $400$ steps, the script obtains $0.55056\pm0.00054$: within one
+standard error; the trapezoidal bias is $O(\Delta t)$, far below the Monte Carlo error.}
+
+\par\smallskip\noindent\textbf{Answer.} $\boxed{E_x e^{-\frac12\int_0^tW_s^2ds}=(\cosh t)^{-1/2}\exp(-\tfrac12x^2\tanh t)}$, by Feynman--Kac (KS Corollary 4.5: bounded
+$C^{1,2}$ solution, $k\ge0$); $E_0e^{-\lambda\int_0^1W^2}=(\cosh\sqrt{2\lambda})^{-1/2}$, mean $\frac12$, variance $\frac13$; decay rate $\frac12=\lambda_1(\mathcal H)$,
+$e^{t/2}u\to\sqrt2e^{-x^2/2}$; $u(1,1)=0.550082$ (Monte Carlo $0.5506\pm0.0005$).
+\refbib{rules/12 ``A closed form to test against'', ``Feynman--Kac'' (killing interpretation), ``Common pitfalls'' (sign conventions); KS \S4.4.A, \S4.6 Notes; deck Aula/class-12 ``Worked examples''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Occupation time of an interval, and Lévy's arcsine law as a limit.}
+\fonte{J.\,M. Steele, \textit{Stochastic Calculus and Financial Applications} (Springer, 2001), ch.~15, \S15.6, Exercise 15.3, printed pp.~274--275
+[PDF pp.~286--287]; no answer given in the book.}
+
+\textbf{Exercise 15.3} (Occupation of an Interval). Extend the calculations that were done in Kac's proof of the Lévy Arcsin Law to discover the Laplace
+transform of the amount of time that Brownian motion spends in an interval.
+\begin{enumerate}[label=(\alph*)]
+\item Suppose that $0\le a\le b$ and let $\widetilde T_t$ be the amount of time that Brownian motion spends in $[a,b]$ during the time period $[0,t]$. Use the
+Feynman--Kac formula to find an initial-value problem for a function $u(t,x)$ with the property that $u(t,0)$ is the Laplace transform of $\widetilde T_t$.
+\item Convert your PDE to an ODE by taking Laplace transforms and then solve the resulting ODE.
+\item Check your solution of the ODE by setting $a=0$ and letting $b\to\infty$. Show that the limit recaptures the result we found for $T_t$ in Section 15.3.
+\item Use the result of part (b) to find a formula for the Laplace transform of the expected value $\mu(t)=E[\widetilde T_t]$. If you know a bit about Laplace
+transforms, you should then be able to determine the asymptotic behavior of $\mu(t)$ as $t\to\infty$.
+\end{enumerate}
+
+\begin{refmaterial}
+Steele, printed pp.~266--269. \textbf{Theorem 15.1} (Feynman--Kac Representation Theorem for Brownian Motion). \emph{Suppose that the function
+$q:\mathbb R\to\mathbb R$ is bounded, and consider the initial-value problem
+\[u_t(t,x)=\tfrac12u_{xx}(t,x)+q(x)u(t,x)\qquad u(0,x)=f(x),\tag{15.8}\]
+where $f:\mathbb R\to\mathbb R$ is also bounded. If $u(t,x)$ is the unique bounded solution of initial-value problem (15.8), then $u(t,x)$ has the representation
+\[u(t,x)=E\Bigl[f(x+B_t)\exp\Bigl(\int_0^tq(x+B_s)\,ds\Bigr)\Bigr].\tag{15.9}\]}
+\S15.3: $T_t$ is ``the amount of time $T_t$ that Brownian motion spends in the positive half-line $[0,\infty)$ during the time period $[0,t]$.''
+\textbf{Theorem 15.2} (Lévy's Arcsin Law). \emph{For any $0\le p\le1$ and any $t\ge0$, we have
+$P(T_t\le pt)=\frac2\pi\arcsin\sqrt p=\frac1\pi\int_0^p\frac{du}{\sqrt{u(1-u)}}$} (15.13). Kac's proof: with $q(x)=-\lambda1(x>0)$ and $f(x)=1$,
+$E[\exp(\int_0^tq(x+B_s)ds)]=u(t,x)$ (15.14), ``provided that $u(t,x)$ is the unique solution of the initial-value problem
+$u_t=\frac12u_{xx}-\lambda1(x>0)u$ and $u(0,x)=1$ for all $x\in\mathbb R$'' (15.15). The Laplace transform $\hat u(\alpha,x)=\int_0^\infty e^{-\alpha t}u(t,x)dt$
+solves $1+\alpha\hat u=\frac12\hat u_{xx}-\lambda\hat u$ for $x>0$, $1+\alpha\hat u=\frac12\hat u_{xx}$ for $x\le0$ (15.16), whose only bounded solutions are
+$\hat u=\frac1{\alpha+\lambda}+c_0\exp(-x\sqrt{2(\alpha+\lambda)})$, $x>0$, and $\hat u=\frac1\alpha+c_1\exp(x\sqrt{2\alpha})$, $x\le0$ (15.17); matching $\hat u$
+and $\hat u_x$ at $0$ (15.18) gives
+\[\hat u(\alpha,0^+)=\int_0^\infty e^{-\alpha t}u(t,0)\,dt=\frac1{\sqrt{\alpha(\alpha+\lambda)}} .\tag{15.19}\]
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $k=\mathbf 1_{[a,b]}$, $\lambda\ge0$, $\alpha>0$; $\gamma=\sqrt{2\alpha}$, $\delta=\sqrt{2(\alpha+\lambda)}$, $L=b-a$, $c=\frac1\alpha-\frac1{\alpha+\lambda}=\frac{\lambda}{\alpha(\alpha+\lambda)}$,
+$\mathrm{ch}=\cosh\delta L$, $\mathrm{sh}=\sinh\delta L$.
+\item $u(t,x)=E[\exp(-\lambda\int_0^tk(x+B_s)ds)]$, $z(x)=\int_0^\infty e^{-\alpha t}u(t,x)\,dt$.
+\end{notacao}
+
+\passo{1 (a)}{The occupation time from $x$ is $\int_0^tk(x+B_s)ds$, and $\widetilde T_t$ is the case $x=0$. With $q=-\lambda k$ (bounded) and $f=1$, Theorem 15.1
+points to
+\begin{equation}
+u_t=\tfrac12u_{xx}-\lambda\mathbf 1_{[a,b]}(x)\,u,\qquad u(0,x)=1,
+\end{equation}
+and $u(t,0)=E[e^{-\lambda\widetilde T_t}]$, $\lambda\ge0$, is the Laplace transform of $\widetilde T_t$. Caveat: $q$ jumps at $a$ and $b$, so no $C^{1,2}$ solution exists
+($u_{xx}$ jumps there); Theorem 15.1 cannot be applied literally. The rigorous statement is made after the Laplace transform in $t$, where Kac's theorem
+(KS Theorem 4.4.9) allows piecewise continuous potentials.}
+
+\passo{2 (b, the ODE)}{By Fubini, $z(x)=E_x\int_0^\infty\exp(-\alpha t-\lambda\int_0^tk(W_s)ds)\,dt$. KS Theorem 4.4.9 (with $f\equiv1$, $k\to\lambda\mathbf 1_{[a,b]}$, both
+piecewise continuous, condition (4.16) trivially true) says that $z$ is piecewise $C^2$, $C^1$ on $\mathbb R$, and
+\begin{equation}
+(\alpha+\lambda\mathbf 1_{[a,b]}(x))\,z(x)=\tfrac12z''(x)+1,\qquad x\notin\{a,b\};
+\end{equation}
+also $0<z\le1/\alpha$. (Steele's (15.16) writes the transformed left side as $1+\alpha\hat u$; integration by parts gives
+$\int_0^\infty e^{-\alpha t}u_t\,dt=\alpha\hat u-1$, which is the equation his (15.17) actually solves and the one used here.) This ODE has at most one bounded $C^1$ piecewise-$C^2$ solution: the difference $w$ of two such solutions satisfies
+$w''=2(\alpha+\lambda k)w$ and is bounded, so on $(-\infty,a)$ and $(b,\infty)$ it is a multiple of $e^{\gamma x}$, resp.\ $e^{-\gamma x}$, and tends to $0$ at $\pm\infty$; if
+$\sup w>0$, it is attained at some $x_0$, where $w''>0$ on both sides near $x_0$ and $w'(x_0)=0$, so $x_0$ is a strict local minimum --- a contradiction; likewise
+$\inf w<0$ is impossible, so $w\equiv0$.}
+
+\passo{3 (b, solving)}{Bounded solutions on the three pieces: $z=\frac1\alpha+Pe^{\gamma(x-a)}$ ($x\le a$); $z=\frac1{\alpha+\lambda}+(c+P)\cosh\delta(x-a)+\frac{\gamma P}{\delta}
+\sinh\delta(x-a)$ ($a\le x\le b$), which already matches $z$ and $z'$ at $a$; $z=\frac1\alpha+Qe^{-\gamma(x-b)}$ ($x\ge b$). Matching at $b$ means
+$w(b)-c=Q$ and $w'(b)=-\gamma Q$ for $w=z-\frac1{\alpha+\lambda}$, i.e.\ $w'(b)=-\gamma(w(b)-c)$:
+\begin{equation}
+\delta\bigl((c+P)\mathrm{sh}+\tfrac{\gamma P}\delta\mathrm{ch}\bigr)=-\gamma\bigl((c+P)\mathrm{ch}+\tfrac{\gamma P}\delta\mathrm{sh}-c\bigr)
+\ \Longrightarrow\ P=-\,c\,\delta\,\frac{\gamma(\mathrm{ch}-1)+\delta\,\mathrm{sh}}{2\gamma\delta\,\mathrm{ch}+(\gamma^2+\delta^2)\mathrm{sh}} .
+\end{equation}
+Since $0\le a$, the point $0$ lies in the first piece, and
+\begin{equation}
+\int_0^\infty e^{-\alpha t}E[e^{-\lambda\widetilde T_t}]\,dt=z(0)=\frac1\alpha-\frac{\lambda\,e^{-a\sqrt{2\alpha}}}{\alpha(\alpha+\lambda)}\cdot
+\frac{\delta\,[\gamma(\cosh\delta L-1)+\delta\sinh\delta L]}{2\gamma\delta\cosh\delta L+(\gamma^2+\delta^2)\sinh\delta L} .
+\end{equation}
+This double Laplace transform determines the law of $\widetilde T_t$ for every $t$ ($t\mapsto Ee^{-\lambda\widetilde T_t}$ is continuous). Numbers: $a=0.5$, $b=1.5$,
+$\alpha=1$, $\lambda=2$: $z(0)=0.805088$, equal to the solution of the $4\times4$ matching system, and to a Monte Carlo estimate
+$\alpha^{-1}E[e^{-\lambda\widetilde T_e}]$, $e\sim\mathrm{Exp}(\alpha)$ independent: $0.8032$ ($2\cdot10^4$ paths, standard error $\approx0.002$). For $a=b$, $L=0$ gives
+$P=0$ and $z(0)=1/\alpha$, as it must.}
+
+\passo{4 (c)}{Let $a=0$, so $z(0)=\frac1\alpha+P$, and let $L=b\to\infty$: $\mathrm{ch},\mathrm{sh}\sim\frac12e^{\delta L}$ and
+$P\to-c\delta\frac{\gamma+\delta}{(\gamma+\delta)^2}=-\frac{c\delta}{\gamma+\delta}$. With $s=\sqrt\alpha$, $r=\sqrt{\alpha+\lambda}$, $\frac\delta{\gamma+\delta}=\frac r{s+r}$ and
+$c=\frac{r^2-s^2}{s^2r^2}$:
+\begin{equation}
+\lim_{b\to\infty}z(0)=\frac1{s^2}-\frac{(r-s)(r+s)}{s^2r^2}\cdot\frac r{r+s}=\frac{1}{sr}=\frac1{\sqrt{\alpha(\alpha+\lambda)}},
+\end{equation}
+which is (15.19); by Steele's inversion (15.20)--(15.22) this is the arcsine law $P(T_t\le pt)=\frac2\pi\arcsin\sqrt p$. (Monotone convergence justifies the limit on
+the probabilistic side too: $\int_0^t\mathbf 1_{[0,b]}(B_s)ds\uparrow T_t$.)}
+
+\passo{5 (d)}{$\lambda\mapsto e^{-\lambda\widetilde T_t}$ has derivative $-\widetilde T_te^{-\lambda\widetilde T_t}$, bounded by $t$, and $\int_0^\infty te^{-\alpha t}dt<\infty$, so
+$\int_0^\infty e^{-\alpha t}\mu(t)dt=-\partial_\lambda z(0)|_{\lambda=0}$. At $\lambda=0$, $c=0$, $\delta=\gamma$ and $\partial_\lambda c=\alpha^{-2}$, so only the derivative of $c$
+survives:
+\begin{equation}
+\int_0^\infty e^{-\alpha t}\mu(t)\,dt=-\frac{e^{-\gamma a}}{\alpha^2}\cdot\frac{\gamma^2(1-e^{\gamma L})}{2\gamma^2e^{\gamma L}}=\frac{e^{-a\sqrt{2\alpha}}-e^{-b\sqrt{2\alpha}}}{2\alpha^2}
+\end{equation}
+(directly: $\mu(t)=\int_0^tP(B_s\in[a,b])ds$, and $\int_0^\infty e^{-\alpha s}\frac{e^{-y^2/2s}}{\sqrt{2\pi s}}ds=\frac{e^{-y\sqrt{2\alpha}}}{\sqrt{2\alpha}}$ gives the same). As
+$\alpha\downarrow0$ the transform is $\sim\frac{(b-a)\sqrt{2\alpha}}{2\alpha^2}=\frac{b-a}{\sqrt2}\alpha^{-3/2}$; $\mu$ is nondecreasing, so Karamata's Tauberian theorem
+gives $\mu(t)\sim\frac{b-a}{\sqrt2}\frac{t^{1/2}}{\Gamma(3/2)}=(b-a)\sqrt{2t/\pi}$. Directly: $\mu(t)=\int_a^b\int_0^t\frac{e^{-y^2/2s}}{\sqrt{2\pi s}}ds\,dy$ and
+$0\le\int_0^\infty\frac{1-e^{-y^2/2s}}{\sqrt{2\pi s}}ds<\infty$, so $\mu(t)=(b-a)\sqrt{2t/\pi}+O(1)$. Numbers ($a=0.5$, $b=1.5$): transform at $\alpha=1$ $0.186598$
+(also by quadrature of $\int e^{-t}\mu(t)dt$ and by a finite difference in $\lambda$); $\mu(1)=0.186792$; $\mu(10^6)/((b-a)\sqrt{2\cdot10^6/\pi})=0.99984$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $u_t=\frac12u_{xx}-\lambda\mathbf 1_{[a,b]}u$, $u(0,\cdot)=1$, $u(t,0)=Ee^{-\lambda\widetilde T_t}$. (b) $\int_0^\infty e^{-\alpha t}Ee^{-\lambda\widetilde T_t}dt=z(0)$ as
+displayed above. (c) $a=0$, $b\to\infty$: $1/\sqrt{\alpha(\alpha+\lambda)}$, the arcsine law. (d)
+\[\boxed{\int_0^\infty e^{-\alpha t}\mu(t)\,dt=\frac{e^{-a\sqrt{2\alpha}}-e^{-b\sqrt{2\alpha}}}{2\alpha^2}}\]
+and $\mu(t)\sim(b-a)\sqrt{2t/\pi}$: Brownian motion is null recurrent,
+so the time in a bounded interval grows like $\sqrt t$, not like $t$.
+\refbib{rules/12 ``One-dimensional form and the arcsine law''; KS \S4.4.B (Theorem 4.9, Propositions 4.11--4.12); Steele \S15.3; deck Aula/class-12 ``Feynman--Kac''.}
+\end{sol}
+
+\end{document}

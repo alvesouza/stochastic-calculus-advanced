@@ -1,0 +1,737 @@
+% L15 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L15-frontiers-malliavin-rough-fbm-g.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L15-frontiers-malliavin-rough-fbm-g-gabarito "\def\buildkey{}\input{lista-L15-frontiers-malliavin-rough-fbm-g.tex}"   (twice)
+% Numbers: python check/L15-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L15}
+\newcommand{\listatema}{L15 --- Frontiers: Malliavin calculus, rough paths, fractional BM, $G$-expectation}
+\newcommand{\hE}{\hat{\mathbb E}}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 15 (\texttt{rules/15\_frontiers-malliavin-rough-fbm-g.md}, deck
+\texttt{Aula/class-15}). Eleven questions in four blocks, one per half-unit: (a) Malliavin calculus, (b) rough paths, (c) fractional
+Brownian motion, (d) $G$-expectation. Eight are book exercises (Friz--Hairer, Friz--Victoir, Arguin, Peng), reproduced verbatim and
+opened by a source line; whatever a statement refers to (a definition, a theorem, a numbered equation) follows it in a
+\emph{Referenced material} block. Three are original exercises, marked \emph{Origin}: the books on disk have no exercises on
+classical Malliavin calculus (Biagini--Hu--Øksendal--Zhang, App.~A, has none) and none on exact fBm simulation. Difficulty: Questions
+1, 4, 7 basic; 2, 3, 8, 9, 10, 11 medium; 5 and 6 hard. Every number in the solutions is reproduced by
+\texttt{Listas/check/L15-check.py}. Throughout, $W$ or $B$ is a standard Brownian motion (BM), $\mathcal H=L^2([0,T])$,
+$W(h)=\int_0^Th\,dW$, and $D$, $\mathbb D^{1,2}$, $\delta$ are the Malliavin derivative, its domain and the Skorokhod integral of the
+deck. Write complete proofs.\par}
+
+% =============================================================================
+\bloco{1}{Malliavin calculus}{BHOZ App.~A, deck part (a) \,\textbullet\, Questions 1--3}
+
+% ---------------------------------------------------------------- Q1
+\questao{Chaos, derivative, Clark--Ocone and a Skorokhod integral for polynomial functionals.}
+\origem{original exercise on Wiener chaos, the Malliavin derivative, the Skorokhod integral and Clark--Ocone, built on
+rules/15\_frontiers-malliavin-rough-fbm-g.md, ``(a) Malliavin calculus''; deck slides ``Wiener chaos'', ``$D$ and $\delta$ in chaos
+coordinates'', ``The Skorokhod integral $\delta=D^*$'', ``Clark--Ocone theorem''; Biagini--Hu--Øksendal--Zhang (2008), App.~A.3
+(printed pp.~281--284).}
+
+Let $W$ be a BM on $[0,T]$, $\mathcal F_t$ its completed filtration, $F=W_T^4$.
+\begin{enumerate}[label=(\alph*)]
+\item Find the chaos expansion $F=\sum_nI_n(f_n)$ and check $E[F^2]=\sum_nn!\,\|f_n\|^2_{L^2([0,T]^n)}$.
+\item Compute $D_tF$ twice, by the chain rule and by $D_tI_n(f_n)=nI_{n-1}(f_n(\cdot,t))$; show $F\in\mathbb D^{1,2}$ and check
+$E\int_0^T(D_tF)^2dt=\sum_nn\,n!\,\|f_n\|^2$.
+\item Write the Clark--Ocone representation of $F$.
+\item Let $u_t=W_T^2$, $t\in[0,T]$ (not adapted). Show $u\in\operatorname{Dom}\delta$, compute $\delta(u)$ and its chaos expansion, and verify
+$E\delta(u)=0$ and the Itô--Skorohod isometry
+$E[\delta(u)^2]=E\int_0^Tu_t^2dt+E\int_0^T\!\!\int_0^TD_tu_s\,D_su_t\,ds\,dt$.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $h_n$: probabilists' Hermite polynomials, $h_2=x^2-1$, $h_3=x^3-3x$, $h_4=x^4-6x^2+3$; $\xi=W_T/\sqrt T\sim N(0,1)$; $\mathbf 1=\mathbf 1_{[0,T]}$.
+\item For $\|e\|=1$, $I_n(e^{\otimes n})=h_n(W(e))$ (deck, ``Wiener chaos''); with $e=\mathbf 1/\sqrt T$: $I_n(\mathbf 1^{\otimes n})=T^{n/2}h_n(\xi)$, and
+$\|\mathbf 1^{\otimes n}\|^2=T^n$.
+\end{notacao}
+
+\passo{1 (a)}{From $x^4=h_4(x)+6x^2-3=h_4(x)+6h_2(x)+3$,
+\[W_T^4=T^2\xi^4=T^2h_4(\xi)+6T\cdot Th_2(\xi)+3T^2=I_4(\mathbf 1^{\otimes4})+6T\,I_2(\mathbf 1^{\otimes2})+3T^2,\]
+so $f_4=\mathbf 1_{[0,T]^4}$, $f_2=6T\,\mathbf 1_{[0,T]^2}$, $f_0=3T^2$, all other $f_n=0$. Check:
+$\sum n!\|f_n\|^2=24T^4+2\cdot36T^2\cdot T^2+9T^4=105T^4=E[W_T^8]$.}
+
+\passo{2 (b)}{$F=\varphi(W(\mathbf 1))$ with $\varphi(x)=x^4\in C^\infty_p$ is a smooth cylindrical variable, so $F\in\mathcal S\subset\mathbb D^{1,2}$ and
+$D_tF=\varphi'(W_T)\mathbf 1(t)=4W_T^3$, $t\in[0,T]$. By chaos: $D_tF=4I_3(\mathbf 1^{\otimes3})+2\cdot6T\,I_1(\mathbf 1)=4(W_T^3-3TW_T)+12TW_T=4W_T^3$, the
+same. Norms: $E\int_0^T16W_T^6dt=16\cdot15T^3\cdot T=240T^4$ and $\sum nn!\|f_n\|^2=4\cdot24T^4+2\cdot2\cdot36T^4=240T^4$.}
+
+\passo{3 (c)}{Clark--Ocone (deck theorem; $F\in\mathbb D^{1,2}$): $E[D_tF\mid\mathcal F_t]=4E[(W_t+(W_T-W_t))^3\mid\mathcal F_t]=4(W_t^3+3(T-t)W_t)$, since
+$W_T-W_t$ is independent of $\mathcal F_t$ with moments $0,\,T-t,\,0$. Hence
+\begin{equation}
+W_T^4=3T^2+\int_0^T4\bigl(W_t^3+3(T-t)W_t\bigr)\,dW_t .
+\end{equation}
+(Consistent with Itô's formula for $u(t,W_t)$, $u(t,x)=E(x+W_{T-t})^4=x^4+6(T-t)x^2+3(T-t)^2$, $u_x=4x^3+12(T-t)x$.)}
+
+\passo{4 (d)}{Let $G\in\mathcal S$. Then $W_T^2G\in\mathcal S$, and the product rule with the basic lemma $E\langle DH,\mathbf 1\rangle=E[HW(\mathbf 1)]$
+($H\in\mathcal S$) gives
+\[E\langle DG,u\rangle=E\bigl[\langle D(W_T^2G),\mathbf 1\rangle-G\langle DW_T^2,\mathbf 1\rangle\bigr]=E\bigl[G\,(W_T^3-2TW_T)\bigr],\]
+because $\langle DW_T^2,\mathbf 1\rangle=\int_0^T2W_Tdt=2TW_T$. So $|E\langle DG,u\rangle|\le\|W_T^3-2TW_T\|_2\|G\|_2$: $u\in\operatorname{Dom}\delta$ and
+\begin{equation}
+\delta(u)=W_T^3-2TW_T=(W_T^3-3TW_T)+TW_T=I_3(\mathbf 1^{\otimes3})+T\,I_1(\mathbf 1).
+\end{equation}
+$E\delta(u)=0$ (duality with $G=1$). $E[\delta(u)^2]=3!\,T^3+T^2\cdot T=7T^3$. Right side of the isometry: $E\int_0^TW_T^4dt=3T^3$, and
+$D_tu_s=2W_T$ for all $s,t$, so $E\iint D_tu_sD_su_t=4T^2E[W_T^2]=4T^3$; total $7T^3$. The second term is non-zero because $u$
+anticipates; the naive ``$W_T^2\int_0^TdW$'' $=W_T^3$ is wrong by $2TW_T$.}
+
+\par\smallskip\noindent\textbf{Answer.} $W_T^4=I_4(\mathbf 1^{\otimes4})+6TI_2(\mathbf 1^{\otimes2})+3T^2$; $D_tW_T^4=4W_T^3$ (norm $240T^4$);
+$W_T^4=3T^2+\int_0^T4(W_t^3+3(T-t)W_t)dW_t$; $\boxed{\delta(W_T^2\mathbf 1)=W_T^3-2TW_T}$, $E\delta^2=7T^3=3T^3+4T^3$.
+\refbib{rules/15 ``(a) Malliavin calculus''; deck slides on chaos, $\delta$, Clark--Ocone; BHOZ Thm.~A.3.9, Cor.~A.3.10, Thm.~A.3.11.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Skorokhod integral versus rough integral of $B_T$.}
+\fonte{P.\,K. Friz and M. Hairer, \textit{A Course on Rough Paths}, 1st ed.\ (Springer Universitext, 2014), ch.~5, Exercise 5.16,
+printed pp.~79--80 [PDF pp.~92--93]; no solution in the book.}
+
+\textbf{Exercise 5.16 (Skorokhod anticipating integration versus rough integration).} We have seen that Itô integration coincides
+with rough integration against $\mathbf B^{\mathrm{Itô}}(\omega)$, subject to natural conditions (in particular: adaptedness of $(Y,Y')$
+which guarantee that both are well-defined). A well-known extension of the Itô-integral to non-adapted integrands is given by the
+Skorokhod integral; details of which are found in most textbooks on Malliavin calculus, see for example [Nua06].
+\begin{enumerate}[label=\alph*)]
+\item Let $B$ denote one-dimensional Brownian motion on $[0,T]$. Show that the Skorokhod integral of $B_T$ against $B$ over $[0,T]$, in
+symbols $\int_0^TB_T\,\delta B_t$, is given by $B_T^2-T$.
+\item Set $Y_t(\omega):=B_T(\omega)$, with (zero) increments (trivially) controlled by $B$ with $Y':=0$. (In view of true roughness of
+Brownian motion, cf.\ Section 6, there is no other choice for $Y'$.) Show that the rough integral of $Y$ against Brownian motion over
+$[0,T]$ equals $B_T^2$. Conclude that Skorokhod and rough integrals (against Itô enhanced Brownian motion) do \emph{not} coincide beyond
+adapted integrals.
+\end{enumerate}
+
+\begin{refmaterial}
+FH (3.4), printed p.~31: $\mathbb B_{s,t}\overset{\text{def}}{=}\int_s^tB_{s,r}\otimes dB_r$, ``where the stochastic integration is understood in the sense of
+Itô''; Proposition 3.4: \emph{for any $\alpha\in(1/3,1/2)$ and $T>0$ with probability one, $\mathbf B=(B,\mathbb B^{\mathrm{Itô}})\in\mathscr C^\alpha([0,T],\mathbb R^d)$.}
+\textbf{Definition 4.6} (printed p.~56). \emph{Given a path $X\in\mathcal C^\alpha([0,T],V)$, we say that $Y\in\mathcal C^\alpha([0,T],\bar W)$ is controlled by
+$X$ if there exists $Y'\in\mathcal C^\alpha([0,T],\mathcal L(V,\bar W))$ so that the remainder term $R^Y$ given implicitly through the relation
+$Y_{s,t}=Y'_sX_{s,t}+R^Y_{s,t}$ (4.16) satisfies $\|R^Y\|_{2\alpha}<\infty$.} \textbf{(4.19) and Theorem 4.10 (Gubinelli)} (printed p.~57):
+$\int_0^1Y\,d\mathbf X\overset{\text{def}}{=}\lim_{|\mathcal P|\to0}\sum_{[s,t]\in\mathcal P}(Y_sX_{s,t}+Y'_s\mathbb X_{s,t})$; \emph{let $\mathbf X=(X,\mathbb X)\in\mathscr C^\alpha([0,T],V)$ for some
+$\alpha>\frac13$, and let $(Y,Y')\in\mathscr D^{2\alpha}_X([0,T],\mathcal L(V,W))$. [\dots] a) The integral defined in (4.19) exists} [and satisfies the bound
+(4.20)]. \textbf{Skorokhod integral} (Biagini--Hu--Øksendal--Zhang, App.~A, printed pp.~283--284). \emph{Theorem A.3.9 (Integration by parts).
+Let $F\in L^2(\mathbb P)$ and assume that $Y:\mathbb R\times\Omega\to\mathbb R$ is Skorohod integrable with $\int_{\mathbb R}Y(t)\delta B(t)\in L^2(\mathbb P)$. Then
+$F\int_{\mathbb R}Y(t)\delta B(t)=\int_{\mathbb R}FY(t)\delta B(t)+\int_{\mathbb R}Y(t)D_tF\,dt$ provided that the integral on the extreme right converges in
+$L^2(\mathbb P)$. Corollary A.3.10. Let $F$ and $Y(t)$ be as in Theorem A.3.9. Then $E[F\int_{\mathbb R}Y(t)\delta B(t)]=E[\int_{\mathbb R}Y(t)D_tF\,dt]$.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathbf 1=\mathbf 1_{[0,T]}$; $\delta$ = adjoint of $D$ (deck): $u\in\operatorname{Dom}\delta$ iff $|E\langle DG,u\rangle|\le c\|G\|_2$ on $\mathcal S$, and then
+$E[G\delta(u)]=E\langle DG,u\rangle$.
+\end{notacao}
+
+\passo{1 (a), membership}{For $G\in\mathcal S$, $B_TG\in\mathcal S$ and $D(B_TG)=G\mathbf 1+B_TDG$. The basic lemma $E\langle DH,\mathbf 1\rangle=E[HB_T]$ with
+$H=B_TG$ gives $E\langle DG,B_T\mathbf 1\rangle=E\langle D(B_TG),\mathbf 1\rangle-E[G\langle\mathbf 1,\mathbf 1\rangle]=E[G(B_T^2-T)]$. Hence
+$|E\langle DG,B_T\mathbf 1\rangle|\le\|B_T^2-T\|_2\|G\|_2$, so $B_T\mathbf 1\in\operatorname{Dom}\delta$ and, $\mathcal S$ being dense in $L^2$,
+\begin{equation}
+\int_0^TB_T\,\delta B_t=\delta(B_T\mathbf 1)=B_T^2-T.
+\end{equation}
+Same result from Theorem A.3.9 with $F=B_T$, $Y=\mathbf 1$ (where $\int Y\delta B=B_T$, $D_tF=1$ on $[0,T]$): $\int B_T\delta B=B_T\cdot B_T-\int_0^T1\,dt$.
+It has mean $0$, as every Skorokhod integral (Cor.~A.3.10 with $F=1$); $B_T^2-T=I_2(\mathbf 1^{\otimes2})$ is a pure second chaos.}
+
+\passo{2 (b), controlledness}{Fix $\alpha\in(\frac13,\frac12)$ and $\omega$ in the full-measure set of Proposition 3.4. $t\mapsto Y_t=B_T(\omega)$ is constant,
+so $Y\in\mathcal C^\alpha$ with $\|Y\|_\alpha=0$; with $Y'=0$ the remainder in (4.16) is $R^Y_{s,t}=Y_{s,t}-0=0$, so $\|R^Y\|_{2\alpha}=0$ and
+$(Y,Y')\in\mathscr D^{2\alpha}_B$. (Adaptedness fails, so Prop.~5.1 does not apply; the rough integral is still defined pathwise by
+Theorem 4.10.)}
+
+\passo{3 (b), the rough integral}{For every partition $\mathcal P$ of $[0,T]$ the compensated sum in (4.19) is
+$\sum_{[s,t]\in\mathcal P}(B_T\,B_{s,t}+0\cdot\mathbb B^{\mathrm{Itô}}_{s,t})=B_T\sum_{[s,t]}B_{s,t}=B_T(B_T-B_0)=B_T^2$, a telescoping sum independent of
+$\mathcal P$. So $\int_0^TY\,d\mathbf B^{\mathrm{Itô}}=B_T^2$ (and the same against $\mathbf B^{\mathrm{Strat}}$: with $Y'=0$ the second level never enters).}
+
+\passo{4 (conclusion)}{Rough integral $-$ Skorokhod integral $=B_T^2-(B_T^2-T)=T\neq0$. The gap is the trace term
+$\int_0^TY_t\,D_tF\,dt$ of Theorem A.3.9: the Skorokhod integral removes the correlation between the anticipating integrand and the increments, the
+rough (pathwise, left-point) integral keeps it. For adapted $(Y,Y')$ the two agree (both equal the Itô integral, FH Prop.~5.1 and the deck
+slide ``$\delta$ extends the Itô integral''); here they differ, so they do not coincide beyond adapted integrands.}
+
+\par\smallskip\noindent\textbf{Answer.} a) $\boxed{\int_0^TB_T\,\delta B_t=B_T^2-T}$; b) $\int_0^TB_T\,d\mathbf B^{\mathrm{Itô}}=B_T^2$ for every partition; they differ by
+the deterministic trace term $T$.
+\refbib{rules/15 ``Common pitfalls'' (Skorokhod integrals anticipate); deck in-class Exercise 1 and ``Gubinelli's rough integral''; FH \S4.3, \S5.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{Malliavin weights for the delta and the vega of a digital option.}
+\origem{original exercise on integration by parts for sensitivities, built on rules/15\_frontiers-malliavin-rough-fbm-g.md
+(``Integration by parts for sensitivities'', self-check question 2); deck slides ``Sensitivity by integration by parts'' and Example 1;
+BHOZ App.~A.3 (Thm.~A.3.9, printed p.~283).}
+
+Let $X^{x,\sigma}_T=x\exp(-\frac12\sigma^2T+\sigma W_T)$, $x,\sigma,T>0$, and $f$ bounded and Borel.
+\begin{enumerate}[label=(\alph*)]
+\item Prove $\partial_xE f(X^{x,\sigma}_T)=E\bigl[f(X^{x,\sigma}_T)\,\frac{W_T}{x\sigma T}\bigr]$: first for $f\in C^1_b$ by Malliavin integration by parts, then for
+bounded Borel $f$.
+\item Prove the vega weight $\partial_\sigma Ef(X^{x,\sigma}_T)=E\bigl[f(X^{x,\sigma}_T)\bigl(\frac{W_T^2}{\sigma T}-W_T-\frac1\sigma\bigr)\bigr]$, using the Skorokhod
+integral of an anticipating process.
+\item For the digital $f=\mathbf 1_{(K,\infty)}$, $x=K=100$, $\sigma=0.2$, $T=1$: give the exact delta and vega, and estimate both by the weights
+with $10^6$ draws (seed 15). Compare with a central finite difference ($h=1$) for the delta.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $X=X^{x,\sigma}_T$; $\mathbf 1=\mathbf 1_{[0,T]}$; $\varphi,\Phi$: standard normal density and c.d.f.; $d_2=\frac{\log(x/K)-\sigma^2T/2}{\sigma\sqrt T}$.
+\end{notacao}
+
+\passo{1 (a), smooth $f$}{For $f\in C^1_b$, $\partial_xf(X)=f'(X)X/x$ is bounded by $\|f'\|_\infty X/x\in L^1$ locally uniformly in $x$, so
+$\partial_xEf(X)=E[f'(X)X/x]$ (dominated differentiation). $X=\psi(W(\mathbf 1))$ with $\psi$ smooth; $f\circ\psi\in C^1$ with
+$|(f\circ\psi)'|\le\|f'\|_\infty\psi'$ of exponential growth, and the chain rule (BHOZ Thm.~A.3.3 / closability) gives $f(X)\in\mathbb D^{1,2}$,
+$D_tf(X)=f'(X)\sigma X\mathbf 1(t)$. Thus $f'(X)X/x=\frac1{x\sigma T}\langle Df(X),\mathbf 1\rangle$, and the basic lemma (Cor.~A.3.8 with $g=\mathbf 1$)
+gives $E\langle Df(X),\mathbf 1\rangle=E[f(X)W_T]$, i.e.\ $\partial_xEf(X)=E[f(X)W_T/(x\sigma T)]$.}
+
+\passo{2 (a), bounded Borel $f$}{Let $u(x)=Ef(X^{x})$, $g(x)=E[f(X^x)W_T/(x\sigma T)]$. Writing $W_T=\sqrt T z$ and substituting $v=xe^{-\sigma^2T/2+\sigma\sqrt Tz}$,
+$g(x)=\int_0^\infty f(v)k(x,v)\,dv$ with $k$ continuous in $x$ and $|k(x,v)|$ dominated by an integrable function of $v$ for $x$ in a compact of
+$(0,\infty)$; hence $g$ is continuous. Choose $f_k\in C^1_b$ with $|f_k|\le\|f\|_\infty$ and $f_k\to f$ Lebesgue-a.e.\ (mollify; Lebesgue's differentiation
+theorem). Since $X^x$ has a density, $f_k(X^x)\to f(X^x)$ a.s.\ for each $x$. By Step 1, $u_k(x)-u_k(x_0)=\int_{x_0}^xg_k(y)dy$; dominated convergence
+($|g_k(y)|\le\|f\|_\infty E|W_T|/(y\sigma T)$) gives $u(x)-u(x_0)=\int_{x_0}^xg(y)dy$, so $u\in C^1$ with $u'=g$.}
+
+\passo{3 (b)}{For $f\in C^1_b$: $\partial_\sigma X=X(W_T-\sigma T)$, so $\partial_\sigma Ef(X)=E[f'(X)X(W_T-\sigma T)]$ (dominated, as above). With
+$f'(X)X=\frac1{\sigma T}\langle Df(X),\mathbf 1\rangle$ this is $E\langle Df(X),u\rangle$ for the anticipating process $u_t=\frac{W_T-\sigma T}{\sigma T}$,
+$t\in[0,T]$. By the product formula (Thm.~A.3.9, or the duality argument of Question~1(d) with $F=\frac{W_T-\sigma T}{\sigma T}$, $h=\mathbf 1$),
+\begin{equation}
+\delta(u)=F\,W_T-\langle DF,\mathbf 1\rangle=\frac{(W_T-\sigma T)W_T}{\sigma T}-\frac{T}{\sigma T}=\frac{W_T^2}{\sigma T}-W_T-\frac1\sigma ,
+\end{equation}
+and duality gives $\partial_\sigma Ef(X)=E[f(X)\delta(u)]$. The extension to bounded Borel $f$ is Step 2 verbatim in the variable $\sigma$ (the
+weight is in $L^1$, locally uniformly in $\sigma$). Check: with $f\equiv1$ both weights have mean $0$ ($EW_T^2/(\sigma T)=1/\sigma$).}
+
+\passo{4 (c), exact values}{$P(X>K)=\Phi(d_2)$. $\partial_x\Phi(d_2)=\varphi(d_2)/(x\sigma\sqrt T)$ and $\partial_\sigma d_2=-\frac{\log(x/K)}{\sigma^2\sqrt T}-\frac{\sqrt T}2$. At $x=K$,
+$d_2=-0.1$, $\varphi(d_2)=0.396953$: delta $=0.0198476$, vega $=-\frac12\varphi(-0.1)=-0.198476$ (raising $\sigma$ lowers the median of $X$, so the
+at-the-money digital loses value).}
+
+\passo{5 (c), Monte Carlo}{Same draws $W_T=\sqrt T Z$ for all estimators: delta weight $0.019880$ (s.e.\ $0.000029$, $z=1.12$); vega weight
+$-0.200592$ (s.e.\ $0.004527$, $z=-0.47$); finite difference $h=1$ with common random numbers $0.019711$ (s.e.\ $0.000097$, more than three times
+larger, plus an $O(h^2)$ bias). The weights need no bump and no smoothing of the discontinuous payoff; the vega weight, quadratic in $W_T$,
+is much noisier than the delta weight.}
+
+\par\smallskip\noindent\textbf{Answer.} $\boxed{\partial_xEf(X_T)=E\bigl[f(X_T)\tfrac{W_T}{x\sigma T}\bigr],\quad
+\partial_\sigma Ef(X_T)=E\bigl[f(X_T)\bigl(\tfrac{W_T^2}{\sigma T}-W_T-\tfrac1\sigma\bigr)\bigr]}$ for bounded Borel $f$; digital: delta $0.0198476$,
+vega $-0.198476$, weight estimates $0.019880\pm0.000029$ and $-0.2006\pm0.0045$.
+\refbib{rules/15 ``Integration by parts for sensitivities''; deck Example 1 and Code 1; BHOZ Thm.~A.3.9.}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Rough paths}{FH Ch.~2--5, 8; FV Ch.~7, 13 \,\textbullet\, Questions 4--6}
+
+% ---------------------------------------------------------------- Q4
+\questao{The Stratonovich lift is geometric, the Itô lift is not.}
+\fonte{P.\,K. Friz and N.\,B. Victoir, \textit{Multidimensional Stochastic Processes as Rough Paths} (Cambridge University Press, 2010),
+ch.~13, Exercise 13.10, printed p.~334 [PDF p.~350]; no solution in the book.}
+
+\textbf{Exercise 13.10} (i) Check that, almost surely,
+\[\mathbf B_t=\Bigl(1,B_t,\int_0^tB\otimes\circ dB\Bigr)\in G^2(\mathbb R^d),\]
+where $\circ dB$ denotes Stratonovich integration.\\
+(ii) Show that
+\[\hat{\mathbf B}_t=\Bigl(1,B_t,\int_0^tB\otimes dB\Bigr)\in T_1^2(\mathbb R^d),\]
+where $dB$ denotes Itô integration, does \underline{not} yield a geometric rough path. \emph{Hint: Consider $i=j$ and compute the expectation.}
+
+\begin{refmaterial}
+FV ch.~7: $T^N(\mathbb R^d)=\bigoplus_{k=0}^N(\mathbb R^d)^{\otimes k}$, $t^N(\mathbb R^d)$ its elements with zero scalar component, and $1+t^N(\mathbb R^d)$ (written
+$T_1^N(\mathbb R^d)$ in the exercise) is a Lie group under $\otimes$ (Prop.~7.17). \textbf{Definition 7.20} \emph{The exponential map is defined by
+$\exp:t^N(\mathbb R^d)\to1+t^N(\mathbb R^d)$, $a\mapsto1+\sum_{k=1}^N\frac{a^{\otimes k}}{k!}$.} \textbf{Definition 7.25} \emph{Define
+$\mathfrak g^N(\mathbb R^d)\subset t^N(\mathbb R^d)$ as the smallest sub-Lie algebra of $t^N(\mathbb R^d)$ which contains $\pi_1(t^N(\mathbb R^d))=\mathbb R^d$. That is,
+$\mathfrak g^N(\mathbb R^d)=\mathbb R^d\oplus[\mathbb R^d,\mathbb R^d]\oplus\dots\oplus[\mathbb R^d,[\dots,[\mathbb R^d,\mathbb R^d]]]$.} \textbf{Theorem 7.30} \emph{We have
+$G^N(\mathbb R^d)=\exp(\mathfrak g^N(\mathbb R^d))=\dots$ and $G^N(\mathbb R^d)$ is a (closed) sub-Lie group of $(1+t^N(\mathbb R^d),\otimes)$, called the free nilpotent group of step
+$N$ over $\mathbb R^d$.} For $N=2$, $[\mathbb R^d,\mathbb R^d]=so(d)$, and FV \S13.2 writes enhanced BM as $\mathbf B_t=\exp[B_t+A_t]$ with Lévy's area
+(Definition 13.2) $A^{i,j}_t=\frac12\int_0^t(B^i_sdB^j_s-B^j_sdB^i_s)$. A geometric rough path takes its values in $G^{[p]}(\mathbb R^d)$ (FV ch.~9).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathbb B^{\mathrm{Strat}}_t=\int_0^tB\otimes\circ dB$, $\mathbb B^{\mathrm{Itô}}_t=\int_0^tB\otimes dB$, $d\times d$ matrices; $\operatorname{Sym}M=\frac12(M+M^T)$,
+$\operatorname{Anti}M=\frac12(M-M^T)$.
+\end{notacao}
+
+\passo{1 ($G^2$ in coordinates)}{For $x\in\mathbb R^d$, $a\in so(d)$ (level 2): $(x+a)^{\otimes2}$ has level-2 component $x\otimes x$ and all other terms are of
+level $\ge3$, hence truncated. So $\exp(x+a)=(1,\,x,\,a+\frac12x\otimes x)$, and $(1,x,M)\in G^2(\mathbb R^d)$ iff $M=a+\frac12x\otimes x$ with
+$a$ antisymmetric, i.e.\
+\begin{equation}
+(1,x,M)\in G^2(\mathbb R^d)\iff\operatorname{Sym}M=\tfrac12x\otimes x,\qquad\text{and then }(1,x,M)=\exp(x+\operatorname{Anti}M).
+\end{equation}}
+
+\passo{2 (i)}{Stratonovich integrals obey the ordinary product rule: for continuous semimartingales,
+$\int_0^tB^i\circ dB^j=\int_0^tB^idB^j+\frac12\langle B^i,B^j\rangle_t$, and Itô's product formula $B^i_tB^j_t=\int B^idB^j+\int B^jdB^i+\langle B^i,B^j\rangle_t$
+give $\int_0^tB^i\circ dB^j+\int_0^tB^j\circ dB^i=B^i_tB^j_t$ a.s.\ for each $t$, hence (continuity in $t$) for all $t$ simultaneously, a.s. This is
+$\operatorname{Sym}\mathbb B^{\mathrm{Strat}}_t=\frac12B_t\otimes B_t$ (including $i=j$: $\int B^i\circ dB^i=\frac12(B^i_t)^2$), so $\mathbf B_t\in G^2(\mathbb R^d)$ for all $t$, a.s.;
+explicitly $\mathbf B_t=\exp(B_t+A_t)$ because $\operatorname{Anti}\mathbb B^{\mathrm{Strat}}_t=\operatorname{Anti}\mathbb B^{\mathrm{Itô}}_t=A_t$ (the correction below is symmetric).}
+
+\passo{3 (ii)}{Since $\langle B^i,B^j\rangle_t=\delta_{ij}t$, $\mathbb B^{\mathrm{Itô}}_t=\mathbb B^{\mathrm{Strat}}_t-\frac t2I$, the same identity for increments giving
+$\mathbb B^{\mathrm{Strat}}_{s,t}-\mathbb B^{\mathrm{Itô}}_{s,t}=\frac12(t-s)I$. Hence $\operatorname{Sym}\mathbb B^{\mathrm{Itô}}_t=\frac12B_t\otimes B_t-\frac t2I\ne\frac12B_t\otimes B_t$ for every
+$t>0$: by Step 1, $\hat{\mathbf B}_t\in T^2_1(\mathbb R^d)\setminus G^2(\mathbb R^d)$, surely on the a.s.\ set where the identities hold. The hint: for $i=j$,
+$E\int_0^tB^idB^i=0$ (an $L^2$ martingale) while $E[\frac12(B^i_t)^2]=\frac t2$, so $\int_0^tB^idB^i=\frac12(B^i_t)^2$ cannot hold a.s. Since geometric rough
+paths are $G^2$-valued (and, in FH's language, satisfy $\operatorname{Sym}\mathbb X_{s,t}=\frac12X_{s,t}^{\otimes2}$), $\hat{\mathbf B}$ is not geometric; it is a
+genuine non-geometric rough path, and with it first-order calculus fails (Itô's formula keeps its $\frac12f''$ term).}
+
+\par\smallskip\noindent\textbf{Answer.} $\operatorname{Sym}\int_0^tB\otimes\circ dB=\frac12B_t\otimes B_t$, so $\mathbf B_t=\exp(B_t+A_t)\in G^2$;
+$\boxed{\mathbb B^{\mathrm{Strat}}_{s,t}-\mathbb B^{\mathrm{Itô}}_{s,t}=\tfrac12(t-s)I}$, so $\operatorname{Sym}\mathbb B^{\mathrm{Itô}}_t=\frac12B_t\otimes B_t-\frac t2I$ and
+$\hat{\mathbf B}_t\notin G^2$ (in mean: $0$ versus $t/2$ on the diagonal).
+\refbib{rules/15 ``Brownian lifts (FH Ch.~3)''; deck ``Brownian motion as a rough path'' and in-class Exercise 3; FH (3.4)--(3.5).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The characteristic function of Lévy's area.}
+\fonte{P.\,K. Friz and N.\,B. Victoir, \textit{Multidimensional Stochastic Processes as Rough Paths} (Cambridge University Press, 2010),
+ch.~13, Exercise 13.8, printed p.~333 [PDF p.~349]; no solution in the book.}
+
+\textbf{Exercise 13.8} Derive the characteristic function of $\displaystyle\frac12\int_0^t\beta_s\,d\tilde\beta_s-\tilde\beta_s\,d\beta_s$.
+
+\begin{refmaterial}
+FV \S13.1.2, printed p.~328: ``Given two independent Brownian motions, say $\beta$ and $\tilde\beta$, we define their Lévy's area as the stochastic
+Itô integral $t\in[0,\infty)\mapsto\frac12\int_0^t\beta_sd\tilde\beta_s-\tilde\beta_sd\beta_s$.'' (13.2) \textbf{Proposition 13.7} (printed p.~332, the result
+immediately preceding the exercise) \emph{Let $B$ be a $d$-dimensional Brownian motion and fix two distinct components $\beta=B^i$, $\tilde\beta=B^j$
+where $i,j\in\{1,\dots,d\}$ and $i\ne j$. Set $A(t):=\frac12\bigl(\int_0^t\beta_sd\tilde\beta_s-\tilde\beta_sd\beta_s\bigr)$ and
+$a(t):=\frac14\int_0^t(\beta_s^2+\tilde\beta_s^2)\,ds$. Then $(A(a^{-1}(t)):t\ge0)$ is a (1-dimensional) Brownian motion, independent of the process
+$(\beta_s^2+\tilde\beta_s^2:s\ge0)$, and hence independent of the radial process $\{|B_s|:s\ge0\}$ where $|\cdot|$ denotes Euclidean norm on $\mathbb R^d$.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $A_t$: the area; $r_s^2=\beta_s^2+\tilde\beta_s^2$; $\tilde\gamma_u=A(a^{-1}(u))$, so $A_t=\tilde\gamma(a(t))$.
+\end{notacao}
+
+\passo{1 (reduction to the radial process)}{$a$ is continuous, strictly increasing ($r_s>0$ for a.e.\ $s$, a.s.) and $a(\infty)=\infty$ a.s., so
+$A_t=\tilde\gamma(a(t))$, with $\tilde\gamma$ a BM independent of $(r_s^2)_s$ and $a(t)$ a functional of $(r_s^2)$ (Prop.~13.7). By independence
+(Fubini on the product of the two laws) and $Ee^{i\lambda\tilde\gamma(u)}=e^{-\lambda^2u/2}$ for fixed $u$,
+\[Ee^{i\lambda A_t}=E\bigl[e^{-\lambda^2a(t)/2}\bigr]=E\exp\Bigl(-\frac{\lambda^2}8\int_0^t\beta_s^2ds\Bigr)\,E\exp\Bigl(-\frac{\lambda^2}8\int_0^t\tilde\beta_s^2ds\Bigr),\]
+the last step by independence of $\beta$ and $\tilde\beta$.}
+
+\passo{2 (Cameron--Martin formula)}{Claim: for $c\ge0$, $E\exp(-\frac{c^2}2\int_0^t\beta_s^2ds)=(\cosh ct)^{-1/2}$. Put $g(s)=c\tanh(c(t-s))$,
+$k(s)=\frac12\int_0^sg=\frac12\log\frac{\cosh ct}{\cosh c(t-s)}$, and $Y_s=\exp(-\frac12g(s)\beta_s^2+k(s)-\frac{c^2}2\int_0^s\beta_u^2du)$, $s\in[0,t]$.
+Itô's formula: $dY_s/Y_s=\bigl[-\frac12g'\beta_s^2+k'-\frac{c^2}2\beta_s^2+\frac12g^2\beta_s^2-\frac12g\bigr]ds-g\beta_sd\beta_s$. Since
+$g'=-c^2\operatorname{sech}^2(c(t-s))=g^2-c^2$ and $k'=\frac12g$, the bracket vanishes: $Y$ is a continuous local martingale. As $g\ge0$,
+$0<Y_s\le e^{k(s)}\le(\cosh ct)^{1/2}$: $Y$ is bounded, hence a true martingale, and $EY_t=Y_0=1$. With $g(t)=0$,
+$Y_t=(\cosh ct)^{1/2}\exp(-\frac{c^2}2\int_0^t\beta^2)$, which is the claim.}
+
+\passo{3 (conclusion)}{Take $c^2/2=\lambda^2/8$, i.e.\ $c=|\lambda|/2$; the product of two equal factors $(\cosh(\lambda t/2))^{-1/2}$ gives
+\begin{equation}
+E\exp\Bigl(i\lambda\,\frac12\int_0^t(\beta_sd\tilde\beta_s-\tilde\beta_sd\beta_s)\Bigr)=\frac1{\cosh(\lambda t/2)},\qquad\lambda\in\mathbb R .
+\end{equation}
+Checks: $1/\cosh(\lambda t/2)=1-\lambda^2t^2/8+\dots$ gives $\operatorname{Var}A_t=t^2/4$, which matches the Itô isometry
+($\frac14E\int_0^tr_s^2ds=\frac14\cdot2\cdot\frac{t^2}2$); scaling $A_t\overset d=tA_1$ (FV p.~329) is visible; since $\int e^{i\lambda x}\operatorname{sech}(\pi x)dx=\operatorname{sech}(\lambda/2)$,
+$A_1$ has density $1/\cosh(\pi x)$ (logistic-type tails $e^{-\pi|x|}$, the exponential integrability of Prop.~13.4). Monte Carlo ($2^9$ steps,
+$2\times10^4$ paths, seed 13): $\operatorname{Var}A_1=0.2506$; $E\cos(\lambda A_1)=0.8866,\,0.6473,\,0.2694$ against $0.8868,\,0.6481,\,0.2658$ for
+$\lambda=1,2,4$.}
+
+\par\smallskip\noindent\textbf{Answer.} $\boxed{Ee^{i\lambda A_t}=\operatorname{sech}(\lambda t/2)}$; equivalently $A_t/t$ has density $\operatorname{sech}(\pi x)$, and
+$\operatorname{Var}A_t=t^2/4$.
+\refbib{rules/15 ``Brownian lifts'' (Lévy area); deck ``Brownian motion as a rough path''; FV \S13.1.2--13.1.3; Lévy's stochastic area formula.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{When is the ODE solution map continuous in the uniform topology?}
+\fonte{P.\,K. Friz and M. Hairer, \textit{A Course on Rough Paths}, 1st ed.\ (Springer Universitext, 2014), ch.~8, Exercise 8.11,
+printed p.~121 [PDF p.~133]; no solution in the book.}
+
+\textbf{Exercise 8.11.} a) Consider the case of a smooth, one-dimensional driving signal $X:[0,T]\to\mathbb R$. Show that the solution map to the
+(ordinary) differential equation $dY=f(Y)dX$, for sufficiently nice $f$ (say bounded with bounded derivatives) and started at some fixed
+point $Y_0=\xi$, is locally Lipschitz continuous with respect to the driving signal in the supremum norm on $[0,T]$. Conclude that it admits
+a unique continuous extension to every continuous driving signal $X$.\\
+b) Show by an example that, in general, no such statement holds for multi-dimensional driving signals.\\
+c) Formulate a condition on $f$ under which the statement does still hold for multidimensional driving signals.
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $f=(f_1,\dots,f_d)$, $f_i:\mathbb R^e\to\mathbb R^e$ vector fields, $dY=\sum_if_i(Y)dX^i$; $e^{zf_i}(y)$: flow of $f_i$ at time $z\in\mathbb R$ from $y$ (global:
+$f_i$ is bounded and Lipschitz); $[f_i,f_j]=Df_j\,f_i-Df_i\,f_j$; $\|\cdot\|_\infty$: sup norm on $[0,T]$.
+\end{notacao}
+
+\passo{1 (a) Doss--Sussmann}{Let $\phi(z)=e^{zf}(\xi)$, $z\in\mathbb R$, i.e.\ $\phi'=f(\phi)$, $\phi(0)=\xi$; $\phi\in C^1$ and $|\phi(z)-\phi(z')|\le\|f\|_\infty|z-z'|$. For
+smooth $X$, $Y_t:=\phi(X_t-X_0)$ satisfies $\dot Y_t=\phi'(X_t-X_0)\dot X_t=f(Y_t)\dot X_t$, $Y_0=\xi$; the ODE has a unique solution ($f$ Lipschitz), so this
+is it. Hence for smooth $X,\tilde X$:
+\begin{equation}
+\|Y-\tilde Y\|_\infty\le\|f\|_\infty\,\|(X-X_0)-(\tilde X-\tilde X_0)\|_\infty\le2\|f\|_\infty\|X-\tilde X\|_\infty ,
+\end{equation}
+global (a fortiori local) Lipschitz continuity. Smooth paths are dense in $(C([0,T]),\|\cdot\|_\infty)$ (Weierstrass), and a uniformly continuous map
+on a dense set has a unique continuous extension; it is $X\mapsto\phi(X-X_0)$, defined for every continuous $X$.}
+
+\passo{2 (b) a counterexample}{$d=2$, $e=3$, $\xi=0$: $f_1(y)=e_1$, $f_2(y)=e_2+\chi(y^1)e_3$ with $\chi\in C^\infty_b(\mathbb R)$, $\chi(u)=u$ on $[-2,2]$ (both fields are
+bounded with bounded derivatives; $[f_1,f_2]=\chi'(y^1)e_3\ne0$). Drive with the pure-area paths of FH Exercise 2.17,
+$X^n_t=n^{-1}(\cos2\pi n^2t,\sin2\pi n^2t)$. Then $Y^1=X^{n,1}-X^{n,1}_0\in[-2/n,2/n]$, so $\chi(Y^1)=Y^1$, and with $\theta=2\pi n^2r$,
+\[Y^3_t=\int_0^t(X^{n,1}_r-X^{n,1}_0)\,dX^{n,2}_r=\frac1{n^2}\int_0^{\Theta}(\cos\theta-1)\cos\theta\,d\theta=\pi t+\frac{\frac14\sin2\Theta-\sin\Theta}{n^2},\quad\Theta=2\pi n^2t .\]
+So $|Y^3_t-\pi t|\le\frac5{4n^2}$, while $\|X^n-0\|_\infty=1/n\to0$ and the solution driven by $X\equiv0$ is $Y\equiv0$. The solution map is not
+continuous at $X=0$ in the sup norm, even restricted to smooth drivers, so no continuous extension exists. (Numbers at $t=0.37$:
+$Y^3=0.18391,\,1.11551,\,1.12239,\,1.16239$ for $n=1,2,5,10$, limit $0.37\pi=1.16239$.) The limit is the Lévy-area direction: the iterated
+integrals $\mathbb X^n\to\pi(t-s)\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, invisible in the uniform topology.}
+
+\passo{3 (c) commuting vector fields}{Condition: $f_i\in C^2_b$ and $[f_i,f_j]=0$ for all $i,j$. \emph{Lemma: the flows commute.} Fix $z$, let
+$y_s=e^{sf_i}(z)$ and $w(s)=De^{sf_i}(z)f_j(z)-f_j(y_s)$. By the variational equation $\partial_sDe^{sf_i}(z)=Df_i(y_s)De^{sf_i}(z)$,
+\[w'(s)=Df_i(y_s)\bigl[w(s)+f_j(y_s)\bigr]-Df_j(y_s)f_i(y_s)=Df_i(y_s)w(s)-[f_i,f_j](y_s)=Df_i(y_s)w(s),\]
+with $w(0)=0$; so $w\equiv0$. Then $c(t)=e^{sf_i}(e^{tf_j}y)$ solves $c'=De^{sf_i}(\cdot)f_j(\cdot)=f_j(c)$, $c(0)=e^{sf_i}y$, hence $c(t)=e^{tf_j}(e^{sf_i}y)$.
+\emph{Solution formula.} Put $\Phi(z)=e^{z^1f_1}\circ\dots\circ e^{z^df_d}(\xi)$, $z\in\mathbb R^d$. By the lemma the $i$-th flow can be put outermost, so
+$\partial_{z^i}\Phi=f_i(\Phi)$, $\Phi\in C^1$, $|\Phi(z)-\Phi(z')|\le\sum_i\|f_i\|_\infty|z^i-z'^i|$. For smooth $X$,
+$\frac d{dt}\Phi(X_t-X_0)=\sum_if_i(\Phi(X_t-X_0))\dot X^i_t$, so by uniqueness $Y_t=\Phi(X_t-X_0)$, and
+$\|Y-\tilde Y\|_\infty\le2\sum_i\|f_i\|_\infty\|X^i-\tilde X^i\|_\infty$: the conclusions of (a) hold verbatim. Without commutation the area enters
+through $[f_i,f_j]$ (Step 2), which is why rough paths carry $\mathbb X$.}
+
+\par\smallskip\noindent\textbf{Answer.} a) $Y=\phi(X-X_0)$, $\phi$ the flow of $f$; Lipschitz constant $2\|f\|_\infty$; unique extension $X\mapsto\phi(X-X_0)$.
+b) $f_1=e_1$, $f_2=e_2+\chi(y^1)e_3$, $X^n=n^{-1}e^{2\pi\mathrm in^2t}$: $X^n\to0$ uniformly but $Y^{n,3}_t\to\pi t\ne0$. c) $\boxed{[f_i,f_j]=0\ \forall i,j}$ (with
+$f\in C^2_b$): then $Y=\Phi(X-X_0)$ and the map is Lipschitz in the sup norm.
+\refbib{rules/15 ``Controlled paths and RDEs''; deck Motivation 2 and Example 2 (pure-area rough path); FH \S1.1, Exercises 2.17, 8.11.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{Fractional Brownian motion}{BHOZ Ch.~1, FH 5.5, 10.3 \,\textbullet\, Questions 7--9}
+
+% ---------------------------------------------------------------- Q7
+\questao{First properties of fractional Brownian motion.}
+\fonte{L.-P. Arguin, \textit{A First Course in Stochastic Calculus} (American Mathematical Society, 2021), ch.~3, Exercise 3.9,
+printed p.~65 [PDF p.~82]; no answer in the book.}
+
+\textbf{3.9. Fractional Brownian motion.} Recall the definition of fractional Brownian motion $(B^{(H)}_t,t\ge0)$ with Hurst index $0<H<1$ in
+Example 2.28.
+\begin{enumerate}[label=(\alph*)]
+\item Verify that standard Brownian corresponds to $H=1/2$.
+\item Show that fractional Brownian motion has the following scaling property: $(B^{(H)}_{at},t\ge0)$ has the same distribution as
+$a^H(B^{(H)}_t,t\ge0)$ for $a>0$.
+\item Show that the increment $B^{(H)}_t-B^{(H)}_s$ has a Gaussian distribution and is stationary (i.e., its distribution depends only on the
+difference $t-s$).
+\item Show that the increments are independent only if $H=1/2$. Show that they are negatively correlated if $H<1/2$ and positively correlated
+if $H>1/2$.
+\end{enumerate}
+
+\begin{refmaterial}
+\textbf{Example 2.28 (Fractional Brownian motion)} (printed p.~38). The fractional Brownian motion $(B^{(H)}_t,t\ge0)$ with index $H$, $0<H<1$
+(called the \emph{Hurst index}), is the Gaussian process with mean 0 and covariance
+$\operatorname{Cov}(Y_s,Y_t)=\mathbf E[B^{(H)}_tB^{(H)}_s]=\frac12(t^{2H}+s^{2H}-|t-s|^{2H})$. [The left-hand side is printed $\operatorname{Cov}(Y_s,Y_t)$; read
+$\operatorname{Cov}(B^{(H)}_s,B^{(H)}_t)$.] \textbf{Definition 2.22.} A Gaussian process $X=(X_t,t\in\mathcal T)$ is a stochastic process whose
+finite-dimensional distributions are jointly Gaussian. [\dots] In particular, its distribution is determined by the mean function $m(t)=\mathbf E[X_t]$
+and the covariance function $C(s,t)=\operatorname{Cov}(X_s,X_t)$. \textbf{Definition 2.25.} A process $(B_t,t\ge0)$ has the distribution of a standard
+Brownian motion if and only if the following hold: (1) It is a Gaussian process. (2) It has mean 0 and covariance $\mathbf E[B_tB_s]=s\wedge t$.
+(3) Its paths $t\mapsto B_t(\omega)$ are continuous for $\omega$ in a set of probability one.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $R_H(s,t)=\frac12(t^{2H}+s^{2H}-|t-s|^{2H})$; $g(x)=x^{2H}$ on $[0,\infty)$; $\rho_H(1)$: correlation of adjacent unit increments.
+\end{notacao}
+
+\passo{1 (a)}{For $H=\frac12$: $R_{1/2}(s,t)=\frac12(t+s-|t-s|)=s\wedge t$. So $B^{(1/2)}$ is Gaussian, centred, with the covariance of Definition 2.25(2).
+Path continuity (3) is not part of Example 2.28 (which fixes the finite-dimensional laws); it holds for a version: $E|B^{(H)}_t-B^{(H)}_s|^{2m}=
+(2m-1)!!\,|t-s|^{2mH}$ (Step 3), and Kolmogorov--Čentsov with $2mH>1$ gives a continuous (indeed $\gamma$-Hölder, $\gamma<H$) version. With it,
+$H=\frac12$ is standard BM.}
+
+\passo{2 (b)}{Fix $a>0$. Both $(B^{(H)}_{at})_t$ and $(a^HB^{(H)}_t)_t$ are centred Gaussian processes (linear images of a Gaussian process), with covariances
+$R_H(as,at)=\frac12a^{2H}(t^{2H}+s^{2H}-|t-s|^{2H})=a^{2H}R_H(s,t)$ and $a^{2H}R_H(s,t)$: equal. By Definition 2.22 the finite-dimensional
+distributions coincide, hence the laws (on the product $\sigma$-field, and on $C[0,\infty)$ for the continuous versions).}
+
+\passo{3 (c)}{$B^{(H)}_t-B^{(H)}_s$ is a linear combination of the Gaussian vector $(B^{(H)}_s,B^{(H)}_t)$, hence Gaussian, with mean $0$ and variance
+$t^{2H}+s^{2H}-2R_H(s,t)=|t-s|^{2H}$: $B^{(H)}_t-B^{(H)}_s\sim N(0,|t-s|^{2H})$, which depends on $t-s$ only. (More: the covariance of two
+increments depends on differences of times only, so the increment process is stationary.)}
+
+\passo{4 (d)}{For $s<t\le u<v$, put $p=t-s>0$, $q=u-t\ge0$, $r=v-u>0$. Expanding $R_H$,
+\begin{equation}
+\operatorname{Cov}(B^{(H)}_t-B^{(H)}_s,\,B^{(H)}_v-B^{(H)}_u)=\tfrac12\bigl[g(p+q+r)-g(q+r)\bigr]-\tfrac12\bigl[g(p+q)-g(q)\bigr].
+\end{equation}
+Both brackets are increments of $g$ over intervals of the same length $p$, the first starting further right (at $q+r>q$). If $H>\frac12$, $g$ is
+strictly convex, increments over intervals of fixed length are strictly increasing in the position, and the covariance is $>0$; if $H<\frac12$, $g$
+is strictly concave and it is $<0$; if $H=\frac12$, $g$ is linear and it is $0$. The pair of increments is jointly Gaussian, so independence $\iff$
+zero covariance $\iff H=\frac12$. Example: unit adjacent increments ($p=r=1$, $q=0$) have correlation $\rho_H(1)=2^{2H-1}-1$, equal to $-0.2421$ for
+$H=0.3$ and $0.3195$ for $H=0.7$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $R_{1/2}=s\wedge t$; (b) both sides have covariance $a^{2H}R_H$; (c) $B^{(H)}_t-B^{(H)}_s\sim N(0,|t-s|^{2H})$;
+(d) increments over disjoint intervals have covariance of the sign of $H-\frac12$ (convexity of $x^{2H}$); independent iff $H=\frac12$.
+\refbib{rules/15 ``(c) Fractional Brownian motion''; deck slides ``Definition and first properties'', ``Correlated increments and long memory'';
+BHOZ \S1.1--1.5.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{No Itô--Föllmer integral against fBm with $H<\frac12$.}
+\fonte{P.\,K. Friz and M. Hairer, \textit{A Course on Rough Paths}, 1st ed.\ (Springer Universitext, 2014), ch.~5, Exercise 5.18,
+printed pp.~80--81 [PDF pp.~93--94]; solution in the book (Solution 5.19, printed p.~81 [PDF p.~94]).}
+
+\textbf{Exercise 5.18.} Consider the Itô--Föllmer integral given by
+\[\lim_{n\to\infty}\sum_{[u,v]\in\mathcal P_n}\langle DF(X_u),X_{u,v}\rangle=:\int_0^tDF(X)\,dX\]
+whenever this limit exists along some a sequence of dissections $(\mathcal P_n)\subset[0,t]$ with mesh $|\mathcal P_n|\to0$. Show that this limit does
+\emph{not} exist, in general, when $X=B^H$, a $d$-dimensional fractional Brownian motion with Hurst parameter $H<1/2$. \textbf{Hint:} Consider
+the simplest possible non-trivial case, namely $d=1$ and $F(x)=x^2$.
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathcal P_n$: the uniform partition of $[0,t]$ into $n$ intervals; $\Delta_i=X_{(i-1)t/n,\,it/n}$; $Q_n=\sum_i\Delta_i^2$.
+\item $r(k)=\frac12(|k+1|^{2H}+|k-1|^{2H}-2|k|^{2H})$, $k\in\mathbb Z$: autocovariance of unit-step fractional Gaussian noise; $\operatorname{Cov}(\Delta_i,\Delta_j)=(t/n)^{2H}r(i-j)$
+(self-similarity and stationarity of increments, Question 7).
+\end{notacao}
+
+\passo{1 (reduction to quadratic variation)}{It suffices to treat $d=1$ (in $d$ dimensions take $F(x)=(x^1)^2$, which only sees the first
+component, a one-dimensional fBm). With $F(x)=x^2$, $DF(x)=2x$ and the exact identity $X_v^2-X_u^2=2X_uX_{u,v}+X_{u,v}^2$ gives
+\begin{equation}
+\sum_{[u,v]\in\mathcal P_n}2X_uX_{u,v}=X_t^2-X_0^2-Q_n .
+\end{equation}
+So the left-point sums converge (in probability) iff $Q_n$ does.}
+
+\passo{2 (mean and variance)}{$EQ_n=n(t/n)^{2H}=t^{2H}n^{1-2H}\to\infty$ for $H<\frac12$. By Isserlis' formula for centred Gaussians,
+$\operatorname{Cov}(\Delta_i^2,\Delta_j^2)=2\operatorname{Cov}(\Delta_i,\Delta_j)^2$, so
+\[\operatorname{Var}Q_n=2\Bigl(\frac tn\Bigr)^{4H}\sum_{i,j=1}^nr(i-j)^2\le2\Bigl(\frac tn\Bigr)^{4H}n\,R_H,\qquad R_H:=\sum_{k\in\mathbb Z}r(k)^2<\infty,\]
+since $r(k)\sim H(2H-1)|k|^{2H-2}$ and $4H-4<-1$ ($H<\frac34$). Hence $\operatorname{Var}Q_n/(EQ_n)^2\le2R_H/n\to0$. ($R_{0.3}=1.12520$; for $n=2^{10}$
+the ratio is $2.20\times10^{-3}$.)}
+
+\passo{3 (no limit)}{Chebyshev: $P(Q_n<\frac12EQ_n)\le4\operatorname{Var}Q_n/(EQ_n)^2\to0$, so $P(Q_n>M)\to1$ for every $M$. A sequence converging in
+probability to a finite random variable is tight, which this is not. So neither $Q_n$ nor the left-point sums converge in probability along
+$(\mathcal P_n)$: the Itô--Föllmer integral $\int_0^t2X\,dX$ does not exist for $X=B^H$, $H<\frac12$. (For any partition with mesh $\delta$,
+$EQ=\sum|v-u|^{2H}\ge t\,\delta^{2H-1}\to\infty$ as well.)}
+
+\passo{4 (comparison)}{FH's Solution 5.19 uses dyadic partitions ($EQ_n=2^{n(1-2H)}$ on $[0,1]$) and the equivalence of $L^1$ convergence and
+convergence in probability on a finite Wiener chaos; the variance bound above makes that step explicit. Same conclusion. For $H>\frac12$,
+$Q_n\to0$ and the integral exists and equals $X_t^2-X_0^2$ (a Young integral, first-order calculus); $H=\frac12$ is the Itô case $X_t^2-t$.}
+
+\par\smallskip\noindent\textbf{Answer.} $\sum2X_uX_{u,v}=X_t^2-X_0^2-Q_n$ with $\boxed{EQ_n=t^{2H}n^{1-2H}\to\infty,\ \operatorname{Var}Q_n/(EQ_n)^2\le2R_H/n}$, so $Q_n\to\infty$
+in probability and $\int_0^tDF(B^H)\,dB^H$ does not exist for $F(x)=x^2$, $H<\frac12$.
+\refbib{rules/15 ``Not a semimartingale'' ($n^{1-2H}$ scaling); deck ``$p$-variation index of fBm''; FH Solution 5.19, BHOZ \S1.8.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Exact fBm by circulant embedding; variations and a Hurst estimator.}
+\origem{original exercise on exact simulation of fBm (Davies--Harte), its $p$-variations and Hurst estimation, built on
+rules/15\_frontiers-malliavin-rough-fbm-g.md (``(c) Fractional Brownian motion'', ``Code patterns''); deck ``$p$-variation index of fBm'',
+Code 2 and ``Numerical verification (c)''; BHOZ \S1.8 and App.~C.}
+
+Let $r(k)$ be as in Question 8, $M=2n$, $c=(r(0),r(1),\dots,r(n),r(n-1),\dots,r(1))\in\mathbb R^M$, $\lambda=\mathrm{FFT}(c)$, i.e.\ $\lambda_k=\sum_jc_j\omega^{jk}$ with
+$\omega=e^{-2\pi\mathrm i/M}$, and $Y=\mathrm{FFT}\bigl(\sqrt{\lambda/M}\circ(Z^1+\mathrm iZ^2)\bigr)$, $Z^1,Z^2$ independent $N(0,I_M)$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $\lambda$ is real with $\lambda_{M-k}=\lambda_k$, and that, if $\lambda\ge0$, $(\operatorname{Re}Y_0,\dots,\operatorname{Re}Y_{n-1})$ is exactly centred Gaussian with
+covariance $r(|j-k|)$; so $n^{-H}$ times its partial sums is $B^H$ on the grid $\{i/n\}$.
+\item Check numerically that $\min\lambda\ge0$ for $n=2^{14}$, $H\in\{0.1,0.3,0.5,0.7,0.9\}$.
+\item For $H=0.3,0.7$ and $n=2^8,2^{10},2^{12},2^{14}$ (100 paths each, seed 9), compare $V_{n,2}=\sum_i|B^H_{i/n}-B^H_{(i-1)/n}|^2$ with $n^{1-2H}$, and
+$V_{n,1/H}$ with $E|N|^{1/H}$. Explain both limits and why they exclude a semimartingale.
+\item Show $EV^{(2)}/EV^{(1)}=2^{2H}(n-1)/n$ for $V^{(1)}=V_{n,2}$ and $V^{(2)}=\sum_{i=0}^{n-2}(B^H_{(i+2)/n}-B^H_{i/n})^2$; define
+$\hat H=\frac12\log_2(\frac{V^{(2)}}{V^{(1)}}\frac n{n-1})$, argue consistency, and report its mean and s.d.\ over 200 paths with $n=2^{12}$ (seed 12)
+for $H=0.3,0.5,0.7$.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $F_{jk}=\omega^{jk}$ ($j,k=0,\dots,M-1$), $F^{-1}=F^*/M$; $C_{jk}=c_{(k-j)\bmod M}$: the symmetric circulant with first row $c$; $\Lambda=\operatorname{diag}(\lambda)$.
+\end{notacao}
+
+\passo{1 (a) spectrum}{$c_j=c_{M-j}$ by construction. Then $\bar\lambda_k=\sum_jc_j\omega^{-jk}=\sum_jc_{M-j}\omega^{(M-j)k}=\lambda_k$ and
+$\lambda_{M-k}=\sum_jc_j\omega^{-jk}=\lambda_k$. Circulants are diagonalised by $F$: $C=F^{-1}\Lambda F=F^*\Lambda F/M$; reindexing $k\mapsto M-k$ and
+using $\lambda_{M-k}=\lambda_k$, $(F^*\Lambda F)_{jl}=\sum_k\lambda_k\omega^{k(l-j)}=(F\Lambda F^*)_{jl}$, so also $C=F\Lambda F^*/M$.}
+
+\passo{2 (a) covariance}{Let $D=\operatorname{diag}(\sqrt{\lambda/M})$ (real, as $\lambda\ge0$), $Z=Z^1+\mathrm iZ^2$, $Y=FDZ$. $E[ZZ^T]=I-I=0$ and $E[ZZ^*]=2I$, so
+$E[YY^T]=FD\,E[ZZ^T]DF^T=0$ and $E[YY^*]=2F\Lambda F^*/M=2C$. With $\operatorname{Re}Y=\frac12(Y+\bar Y)$,
+$E[\operatorname{Re}Y\operatorname{Re}Y^T]=\frac14(0+0+2C+2\bar C)=C$. $\operatorname{Re}Y$ is a real linear image of $(Z^1,Z^2)$, hence centred Gaussian with covariance $C$.
+For $0\le j,k\le n-1$, $|k-j|\le n-1$ and $C_{jk}=c_{|k-j|}=r(|k-j|)$ (if $k<j$, $c_{M-(j-k)}=r(j-k)$): the top-left block is the fGn covariance.
+By self-similarity (Question 7) the increments of $B^H$ on step $1/n$ have covariance $n^{-2H}r(|i-j|)$, so $n^{-H}\sum_{i<m}\operatorname{Re}Y_i$ has the law of
+$(B^H_{m/n})_{m\le n}$, exactly. Cost: two FFTs, $O(n\log n)$.}
+
+\passo{3 (b)}{Observed $\min_k\lambda_k\ge-10^{-9}$ (round-off level) for all five $H$ (\texttt{L15-check.py}); nonnegativity of this embedding for fGn
+is a known theorem (Craigmile 2003), so the method is exact for every $H$.}
+
+\passo{4 (c) numbers}{Mean $V_{n,2}$ (theory $n^{1-2H}$): $H=0.3$: $9.206\,(9.190)$, $16.03\,(16.00)$, $27.87\,(27.86)$, $48.46\,(48.50)$;
+$H=0.7$: $0.1102\,(0.1088)$, $0.06278\,(0.0625)$, $0.03586\,(0.0359)$, $0.02056\,(0.02062)$. Mean $V_{n,1/H}$: $H=0.3$: $1.9472,1.9409,1.9391,1.9348$
+against $E|N|^{10/3}=1.9387$; $H=0.7$: $0.8541,0.8496,0.8455,0.8446$ against $E|N|^{10/7}=0.8465$ ($E|N|^p=2^{p/2}\Gamma(\frac{p+1}2)/\sqrt\pi$).}
+
+\passo{5 (c) explanation}{$EV_{n,p}=n\cdot n^{-pH}E|N|^p$ exactly; for $p=2$ this is $n^{1-2H}$, and Question 8, Step 2, gives $V_{n,2}/n^{1-2H}\to1$ in $L^2$
+($H<\frac34$). For $p=1/H$, $V_{n,1/H}\overset d=\frac1n\sum_{i=1}^n|G_i|^{1/H}$ with $(G_i)$ unit fGn (self-similarity), a stationary Gaussian sequence
+with $r(k)\to0$, hence mixing and ergodic, so the average tends to $E|N|^{1/H}$ (deck theorem, BHOZ \S1.8). Consequently the $p$-variation index is
+$1/H$. A continuous semimartingale $M+A$ has index $\le1$ ($M=0$) or exactly $2$ with finite non-zero quadratic variation ($M\ne0$); for $H<\frac12$
+the quadratic variation is infinite, for $H>\frac12$ it is $0$, forcing $M=0$ and finite variation, contradicting index $1/H>1$.}
+
+\passo{6 (d)}{$EV^{(1)}=n\cdot n^{-2H}$ and $EV^{(2)}=(n-1)(2/n)^{2H}$, ratio $2^{2H}(n-1)/n$. By Step 5 (applied to both sums, which are quadratic
+variations at steps $1/n$ and $2/n$), $V^{(1)}/EV^{(1)}\to1$ and $V^{(2)}/EV^{(2)}\to1$ in probability, so $\hat H\to\frac12\log_22^{2H}=H$ (continuous mapping).
+Observed: $H=0.3$: mean $0.2983$, s.d.\ $0.0131$; $H=0.5$: $0.4990$, $0.0120$; $H=0.7$: $0.6988$, $0.0101$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $\lambda$ real and symmetric, $\operatorname{Cov}(\operatorname{Re}Y)=F\Lambda F^*/M=C$, exact; (b) $\min\lambda\ge0$; (c) $V_{n,2}\approx n^{1-2H}$
+($\to\infty$ for $H=0.3$, $\to0$ for $H=0.7$), $V_{n,1/H}\to E|N|^{1/H}$ ($1.9387$, $0.8465$); (d) $\boxed{\hat H=\tfrac12\log_2\bigl(\tfrac{V^{(2)}}{V^{(1)}}\tfrac n{n-1}\bigr)}$,
+mean within $0.002$ of $H$, s.d.\ $\approx0.01$.
+\refbib{rules/15 ``Code patterns'' (Davies--Harte, Hurst by discrete variations); deck Code 2 and ``Numerical verification (c)''; BHOZ \S1.8, App.~C.}
+\end{sol}
+
+% =============================================================================
+\bloco{4}{$G$-expectation}{Peng Ch.~2, 3, 6 \,\textbullet\, Questions 10--11}
+
+% ---------------------------------------------------------------- Q10
+\questao{Volatility uncertainty in the $G$-Itô isometry.}
+\fonte{S. Peng, \textit{Nonlinear Expectations and Stochastic Calculus under Uncertainty} (Springer, Probability Theory and Stochastic
+Modelling 95, 2019), ch.~3, Exercise 3.10.7, printed p.~88 [PDF p.~98]; no solution in the book.}
+
+\textbf{Exercise 3.10.7} Prove that, for a fixed $\eta\in M^2_G(0,T)$,
+\[\underline\sigma^2\hE\Bigl[\int_0^T\eta_t^2dt\Bigr]\le\hE\Bigl[\Bigl(\int_0^T\eta_tdB_t\Bigr)^2\Bigr]\le\overline\sigma^2\hE\Bigl[\int_0^T\eta_t^2dt\Bigr],\]
+where $\overline\sigma^2=\hE[B_1^2]$ and $\underline\sigma^2=-\hE[-B_1^2]$.
+
+\begin{refmaterial}
+(Peng, ch.~3; $B$ is a 1-dimensional $G$-Brownian motion with $G(\alpha)=\frac12(\overline\sigma^2\alpha^+-\underline\sigma^2\alpha^-)$.) $M^{p,0}_G(0,T)$
+(printed p.~57): processes $\eta_t(\omega)=\sum_{k=0}^{N-1}\xi_k(\omega)\mathbf 1_{[t_k,t_{k+1})}(t)$ with $\xi_k\in L^p_G(\Omega_{t_k})$. \textbf{Definition 3.3.2} For each
+$p\ge1$, we denote by $M^p_G(0,T)$ the completion of $M^{p,0}_G(0,T)$ under the norm $\|\eta\|_{M^p_G(0,T)}:=\{\hE[\int_0^T|\eta_t|^pdt]\}^{1/p}$.
+\textbf{Lemma 3.3.4} \emph{The mapping $I:M^{2,0}_G(0,T)\mapsto L^2_G(\Omega_T)$ is a continuous linear mapping [\dots] In particular, we have
+$\hE[\int_0^T\eta_tdB_t]=0$ (3.3.1), $\hE[(\int_0^T\eta_tdB_t)^2]\le\overline\sigma^2\hE[\int_0^T\eta_t^2dt]$ (3.3.2).} (3.4.1):
+$\langle B\rangle_t:=\lim_{\mu(\pi^N_t)\to0}\sum_j(B_{t^N_{j+1}}-B_{t^N_j})^2=B_t^2-2\int_0^tB_sdB_s$. \textbf{Lemma 3.4.1} \emph{For each $0\le s\le t<\infty$, we have
+$\hE[\langle B\rangle_t-\langle B\rangle_s\mid\Omega_s]=\overline\sigma^2(t-s)$ (3.4.2), $\hE[-(\langle B\rangle_t-\langle B\rangle_s)\mid\Omega_s]=-\underline\sigma^2(t-s)$ (3.4.3).}
+\textbf{Proposition 3.4.5} \emph{Let $\eta\in M^2_G(0,T)$. Then $\hE[(\int_0^T\eta_tdB_t)^2]=\hE[\int_0^T\eta_t^2d\langle B\rangle_t]$ (3.4.6).} (For simple
+$\eta$, $\int_0^T\eta_t^2d\langle B\rangle_t=\sum_j\xi_j^2(\langle B\rangle_{t_{j+1}}-\langle B\rangle_{t_j})$, p.~62.) \textbf{Proposition 3.2.3} (properties of
+$\hE[\cdot\mid\Omega_t]$): (i) if $X\ge Y$ then $\hE[X|\Omega_t]\ge\hE[Y|\Omega_t]$; (ii) $\hE[\eta|\Omega_t]=\eta$ for $\eta\in Lip(\Omega_t)$; (iii)
+$\hE[X|\Omega_t]-\hE[Y|\Omega_t]\le\hE[X-Y|\Omega_t]$; (iv) $\hE[\eta X|\Omega_t]=\eta^+\hE[X|\Omega_t]+\eta^-\hE[-X|\Omega_t]$ for each $\eta\in Lip(\Omega_t)$;
+(v) $\hE[\hE[X|\Omega_t]|\Omega_s]=\hE[X|\Omega_{t\wedge s}]$, in particular $\hE[\hE[X|\Omega_t]]=\hE[X]$. \textbf{Remark 3.2.4} Properties (ii) and (iii) imply $\hE[X+\eta|\Omega_t]=\hE[X|\Omega_t]+\eta$ for $\eta\in Lip(\Omega_t)$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\Delta_j\langle B\rangle=\langle B\rangle_{t_{j+1}}-\langle B\rangle_{t_j}$, $\Delta_j=t_{j+1}-t_j$; Prop.~3.2.3 is used on $L^1_G$, to which it extends by
+continuity (Peng uses it this way in the proofs of Lemmas 3.4.1 and 3.4.3).
+\end{notacao}
+
+\passo{1 (reduction)}{By Prop.~3.4.5 the middle term equals $\hE[\int_0^T\eta_t^2d\langle B\rangle_t]$; we bound this. First let $\eta\in M^{2,0}_G$ with
+bounded $\xi_j\in Lip(\Omega_{t_j})$ (dense in $M^2_G$), so $\int\eta^2d\langle B\rangle=\sum_j\xi_j^2\Delta_j\langle B\rangle$ and $\int\eta^2dt=\sum_j\xi_j^2\Delta_j$.}
+
+\passo{2 (upper bound)}{By sub-additivity, $\hE[\sum_j\xi_j^2\Delta_j\langle B\rangle]\le\hE[\sum_j\xi_j^2(\Delta_j\langle B\rangle-\overline\sigma^2\Delta_j)]+\overline\sigma^2\hE[\sum_j\xi_j^2\Delta_j]$
+and $\hE[\sum_jX_j]\le\sum_j\hE[X_j]$. For each $j$, by (v), (iv) with $\xi_j^2\ge0$, and (3.4.2) with Remark 3.2.4,
+$\hE[\xi_j^2(\Delta_j\langle B\rangle-\overline\sigma^2\Delta_j)]=\hE\bigl[\xi_j^2\,\hE[\Delta_j\langle B\rangle-\overline\sigma^2\Delta_j\mid\Omega_{t_j}]\bigr]=\hE[\xi_j^2\cdot0]=0$.
+Hence $\hE[\int\eta^2d\langle B\rangle]\le\overline\sigma^2\hE[\int\eta^2dt]$.}
+
+\passo{3 (lower bound)}{For any $X,Y$: $\hE[Y]=\hE[(X+Y)-X]\le\hE[X+Y]+\hE[-X]$, so $\hE[X+Y]\ge\hE[Y]-\hE[-X]$. Take
+$Y=\underline\sigma^2\sum_j\xi_j^2\Delta_j$ and $X=\sum_j\xi_j^2(\Delta_j\langle B\rangle-\underline\sigma^2\Delta_j)$. Then
+$\hE[-X]\le\sum_j\hE\bigl[\xi_j^2\,\hE[-\Delta_j\langle B\rangle+\underline\sigma^2\Delta_j\mid\Omega_{t_j}]\bigr]=\sum_j\hE[\xi_j^2(-\underline\sigma^2\Delta_j+\underline\sigma^2\Delta_j)]=0$ by
+(3.4.3). Hence $\hE[\int\eta^2d\langle B\rangle]\ge\underline\sigma^2\hE[\int\eta^2dt]$ (positive homogeneity, $\underline\sigma^2\ge0$).}
+
+\passo{4 (general $\eta$)}{Let $\eta^k$ be simple as in Step 1 with $\|\eta^k-\eta\|_{M^2_G}\to0$. The outer terms converge: $|\hE[\int(\eta^k)^2dt]-\hE[\int\eta^2dt]|\le
+\hE\int|(\eta^k)^2-\eta^2|dt\le\|\eta^k-\eta\|_{M^2_G}\|\eta^k+\eta\|_{M^2_G}$ (Hölder for $\hE$, Peng Prop.~1.4.2). The middle term: with $X_k=\int\eta^kdB$,
+$X=\int\eta dB$, $|\hE[X_k^2]-\hE[X^2]|\le\hE|X_k-X||X_k+X|\le(\hE|X_k-X|^2)^{1/2}(\hE|X_k+X|^2)^{1/2}\to0$ by (3.3.2). Pass to the limit in the two
+inequalities.}
+
+\par\smallskip\noindent\textbf{Answer.} $\boxed{\underline\sigma^2\hE\int_0^T\eta^2dt\le\hE[(\int_0^T\eta\,dB)^2]=\hE\int_0^T\eta^2d\langle B\rangle\le\overline\sigma^2\hE\int_0^T\eta^2dt}$: the
+quadratic variation is only known to lie between $\underline\sigma^2dt$ and $\overline\sigma^2dt$, and the isometry inherits that uncertainty. Both
+bounds are attained for $\eta\equiv1$ in the sense $\hE[B_T^2]=\overline\sigma^2T$, $-\hE[-B_T^2]=\underline\sigma^2T$.
+\refbib{rules/15 ``G-BM and G-Itô (PE Ch.~3)'' (uncertain $\langle B\rangle$); deck ``Robust CLT and $G$-Brownian motion''; Peng \S3.3--3.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q11
+\questao{$G$-normal moments that no single normal law reproduces.}
+\fonte{S. Peng, \textit{Nonlinear Expectations and Stochastic Calculus under Uncertainty} (Springer, 2019), ch.~2, Exercise 2.5.5, printed p.~43
+[PDF p.~55]; no solution in the book. The second claim needs a normalisation; see Step 4.}
+
+\textbf{Exercise 2.5.5} Prove that $\mathbb E[X^3]>0$ and $\mathbb E[X^4-3X^2]>0$ for $X\overset d=N(\{0\}\times[\underline\sigma^2,\overline\sigma^2])$ with
+$\underline\sigma^2<\overline\sigma^2$.
+
+\begin{refmaterial}
+\textbf{Definition 2.2.4 ($G$-normal distribution)} \emph{We say that a $d$-dimensional random vector $X=(X_1,\dots,X_d)$ on a sublinear expectation
+space $(\Omega,\mathcal H,\mathbb E)$ is called (centered) $G$-normally distributed if $aX+b\bar X\overset d=\sqrt{a^2+b^2}X$ for $a,b\ge0$, where $\bar X$ is an
+independent copy of $X$.} (printed p.~31) ``When $d=1$, we have $X\overset d=N(\{0\}\times[\underline\sigma^2,\overline\sigma^2])$ [\dots], where
+$\overline\sigma^2=\mathbb E[X^2]$ and $\underline\sigma^2=-\mathbb E[-X^2]$. The corresponding $G$-heat equation (2.2.12) becomes
+$\partial_tu-\frac12(\overline\sigma^2(\partial^2_{xx}u)^+-\underline\sigma^2(\partial^2_{xx}u)^-)=0$, $u|_{t=0}=\varphi$ (2.2.14)'', with $\mathbb E[\varphi(X)]=u(1,0)$ (Example
+2.2.14). \textbf{Proposition 2.2.15} \emph{Let $X\overset d=N(\{0\}\times[\underline\sigma^2,\overline\sigma^2])$. Then, for each convex (resp.\ concave) function
+$\varphi$ in $C_{l.Lip}(\mathbb R)$, we have $\mathbb E[\varphi(X)]=\frac1{\sqrt{2\pi\overline\sigma^2}}\int_{-\infty}^\infty\varphi(y)\exp(-\frac{y^2}{2\overline\sigma^2})dy$ (resp.\ the
+same with $\underline\sigma^2$).} \textbf{Proposition 6.2.14} (printed p.~133; $\mathcal A^\Theta_{0,\infty}$ = the $\Theta$-valued $\mathbb F$-adapted processes on a
+probability space carrying a BM $W$, $B^{t,\theta}_T=\int_t^T\theta_sdW_s$, and $G(A)=\frac12\max_{\gamma\in\Theta}\operatorname{tr}[\gamma\gamma^TA]$ (6.2.8))
+$\mathbb E[\varphi(B_{t_1},B_{t_2}-B_{t_1},\dots,B_{t_n}-B_{t_{n-1}})]=\sup_{\theta\in\mathcal A^\Theta_{0,\infty}}E_P[\varphi(B^{0,\theta}_{t_1},B^{t_1,\theta}_{t_2},\dots,B^{t_{n-1},\theta}_{t_n})]$,
+for $\varphi\in C_{b.Lip}$. A $G$-Brownian motion has $B_1\overset d=N(\{0\}\times[\underline\sigma^2,\overline\sigma^2])$ (Theorem 3.1.3); in dimension 1,
+$\Theta=[\underline\sigma,\overline\sigma]$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\mathcal A$: progressively measurable $\theta$ with values in $[\underline\sigma,\overline\sigma]$ on $(\Omega,\mathcal F,P)$ with a BM $W$; $X^\theta=\int_0^1\theta_sdW_s$.
+\end{notacao}
+
+\passo{1 (representation for polynomials)}{Claim: $\mathbb E[\varphi(X)]=\sup_{\theta\in\mathcal A}E_P[\varphi(X^\theta)]$ for polynomial $\varphi$. $X\overset d=B_1$, so Prop.~6.2.14
+gives it for $\varphi\in C_{b.Lip}$. For a polynomial $\varphi$ put $\varphi_N=(-N)\vee(\varphi\wedge N)\in C_{b.Lip}$; $|\varphi-\varphi_N|\le\varphi^2/N$. Then
+$|\mathbb E\varphi(X)-\mathbb E\varphi_N(X)|\le\mathbb E[\varphi(X)^2]/N$ and $\sup_\theta E_P|\varphi(X^\theta)-\varphi_N(X^\theta)|\le\sup_\theta E_P[\varphi(X^\theta)^2]/N$, which
+is finite by BDG ($|\theta|\le\overline\sigma$). Let $N\to\infty$. In particular $\mathbb E[\varphi(X)]\ge E_P[\varphi(X^\theta)]$ for every $\theta\in\mathcal A$: to prove $>0$ it
+suffices to exhibit one scenario with positive expectation.}
+
+\passo{2 ($\mathbb E[X^3]>0$)}{Take $\theta_s=\overline\sigma$ on $[0,\frac12]$ and, on $(\frac12,1]$, $\theta_s=\overline\sigma$ if $Y:=\overline\sigma W_{1/2}>0$, $\theta_s=\underline\sigma$ otherwise
+(adapted, values in $\Theta$). With $s(Y)$ this choice and $\Delta=W_1-W_{1/2}\sim N(0,\frac12)$ independent of $Y$: $X^\theta=Y+s(Y)\Delta$ and
+\begin{align*}E(X^\theta)^3&=EY^3+3E[Ys(Y)^2]E\Delta^2+3E[Y^2s(Y)]E\Delta+E[s(Y)^3]E\Delta^3\\
+&=\tfrac32\bigl(\overline\sigma^2EY^+-\underline\sigma^2EY^-\bigr)=\tfrac32(\overline\sigma^2-\underline\sigma^2)EY^+,\end{align*}
+and $EY^+=\overline\sigma/(2\sqrt\pi)$. So $\boxed{\mathbb E[X^3]\ge\frac{3\overline\sigma(\overline\sigma^2-\underline\sigma^2)}{4\sqrt\pi}>0}$. ($\underline\sigma^2=0.25$,
+$\overline\sigma^2=1$: bound $0.31736$; the $G$-heat equation (2.2.14) solved by a monotone explicit scheme gives $0.49924$ and $0.49934$ for
+$\Delta x=0.04,0.02$.) Classical normal laws give $0$: no $N(0,\sigma^2)$ reproduces $\mathbb E[X^3]$; the optimal scenario uses $\overline\sigma$ where the
+value function is convex and $\underline\sigma$ where it is concave. Compare $\mathbb E[X^2]=\overline\sigma^2$ ($x^2$ is convex, Prop.~2.2.15).}
+
+\passo{3 ($\mathbb E[X^4-3X^2]$ when $\overline\sigma^2=1$)}{$\theta\equiv\overline\sigma=1$ gives $E[N^4-3N^2]=0$, so $\mathbb E[X^4-3X^2]\ge0$. For strictness take
+$\theta=1$ on $[0,\frac12]$, $Y=W_{1/2}\sim N(0,a)$, $a=b=\frac12$, and on $(\frac12,1]$ a constant $s\in\{\underline\sigma,1\}$ chosen from $Y$. For $X=Y+s\Delta$,
+$\Delta\sim N(0,b)$: $E[X^4-3X^2\mid Y=y]=y^4+6y^2s^2b+3s^4b^2-3y^2-3s^2b=:k(y,s)$, and
+$k(y,1)-k(y,\underline\sigma)=b(1-\underline\sigma^2)\bigl[6y^2+3b(1+\underline\sigma^2)-3\bigr]$. Choose $s=\underline\sigma$ when the bracket is negative. Since
+$E\,k(Y,1)=3(a+b)^2-3(a+b)=0$,
+\[E[(X^\theta)^4-3(X^\theta)^2]=b(1-\underline\sigma^2)\,E\bigl[(3-3b(1+\underline\sigma^2)-6Y^2)^+\bigr]>0,\]
+because $3-3b(1+\underline\sigma^2)>0$ for $b=\frac12$, $\underline\sigma^2<1$. For $\underline\sigma^2=0.25$ this scenario gives $0.13247$; the $G$-heat equation gives
+$0.2636$. For $\overline\sigma^2>1$ the claim is immediate: $\mathbb E[X^4-3X^2]\ge3\overline\sigma^4-3\overline\sigma^2>0$.}
+
+\passo{4 (the second claim is false without normalisation)}{Sub-additivity and Prop.~2.2.15 ($x^4$ convex): $\mathbb E[X^4-3X^2]\le\mathbb E[X^4]+\mathbb E[-3X^2]
+=3\overline\sigma^4-3\underline\sigma^2$. For $\underline\sigma^2=0.4$, $\overline\sigma^2=0.5$ this is $-0.45<0$ (the $G$-heat equation gives $-0.669$). So
+``$\mathbb E[X^4-3X^2]>0$'' holds when $\overline\sigma^2\ge1$ (Step 3) but not for all $\underline\sigma^2<\overline\sigma^2$; the intended reading is the normalisation
+$\overline\sigma^2=1$, under which $X^4-3X^2$ has classical mean $0$, as $X^3$ does.}
+
+\par\smallskip\noindent\textbf{Answer.} $\mathbb E[X^3]\ge\frac{3\overline\sigma(\overline\sigma^2-\underline\sigma^2)}{4\sqrt\pi}>0$ ($\approx0.499$ for $(0.25,1)$);
+$\mathbb E[X^4-3X^2]>0$ when $\overline\sigma^2\ge1$ (scenario value $0.132$, PDE $0.264$ for $(0.25,1)$), but $\le3\overline\sigma^4-3\underline\sigma^2<0$ for e.g.\
+$(0.4,0.5)$: the printed statement needs $\overline\sigma^2=1$.
+\refbib{rules/15 ``(d) G-expectation'', self-check question 6; deck ``Convex payoffs'' and Example 4; Peng Prop.~2.2.15, Prop.~6.2.14.}
+\end{sol}
+
+\end{document}

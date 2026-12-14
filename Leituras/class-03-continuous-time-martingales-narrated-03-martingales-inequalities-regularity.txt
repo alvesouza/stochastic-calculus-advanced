@@ -1,0 +1,175 @@
+Class 03, part 3 of 7: martingales in continuous time, Doob's inequalities, upcrossings and càdlàg modifications.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. This is part three of the deep narration of class 03. Part two set up the measurability layer: modifications, progressive processes, the usual conditions, stopping times and script F T. This part defines martingales in continuous time and proves the first theorems: orthogonality of increments, Doob's maximal and L p inequalities, the upcrossing inequality, the existence of limits along a countable dense set, and the central regularity result, the càdlàg modification theorem, with the two examples that show its hypotheses are needed. Convergence, closure and optional stopping follow in part four.
+
+Deck section three: martingales in continuous time.
+
+Three point one, definition and first examples. A process X, adapted, with X t integrable for all t, is a martingale if the conditional expectation of X t given script F s equals X s for all s at most t. It is a supermartingale if that conditional expectation is at most X s, and a submartingale if it is at least X s. References: Le Gall definition 3.10, Karatzas and Shreve definition 1.3.1.
+
+Examples, Le Gall section 3.3, printed pages 50 to 51. Three families. First, processes with independent centred increments: X t minus X s independent of script F s, with mean zero. Second, Brownian motion: B t is a martingale, B t squared minus t is a martingale, and the exponential of theta B t minus theta squared t over 2 is a martingale. Third, the Poisson process of rate lambda, in its canonical filtration: N t minus lambda t is a martingale; N t minus lambda t, squared, minus lambda t, is a martingale; and the exponential of theta N t minus lambda t times e to the theta minus 1 is a martingale. These Poisson martingales have no continuous modification.
+
+Convex functions, Le Gall proposition 3.12. If X is a martingale, f is convex, and f of X t is integrable for every t, then f of X is a submartingale. The proof is conditional Jensen, from class 01: the conditional expectation of f of X t given script F s is at least f of the conditional expectation of X t, which is f of X s.
+
+A deeper look at the first examples, checking each from the definition. An illustration, not from the book, using only independent increments.
+
+Brownian motion. B t minus B s is independent of script F s with mean zero, so the conditional expectation of B t given script F s is B s. For the square, write B t squared as B s squared, plus 2 B s times the increment, plus the increment squared. Conditioning on script F s, the middle term has conditional mean zero by taking out what is known, and the last has conditional mean t minus s by independence. So the conditional expectation of B t squared is B s squared plus t minus s, and B t squared minus t is a martingale. For the exponential, the moment generating function of a centred normal with variance t minus s is e to the theta squared times t minus s over 2, which exactly cancels the correction term.
+
+Poisson. The same computation with an increment of mean and variance lambda times t minus s gives the first two Poisson martingales. For the exponential one, the expectation of e to the theta times a Poisson variable with mean mu is e to the mu times e to the theta minus 1; with mu equal to lambda times t minus s this cancels the correction. A number: with lambda equal to 2, t equal to 1 and theta equal to 1, the expectation of e to the N 1 is e to the 2 times e minus 1, about 31.08, so the martingale at time 1 is e to the N 1 divided by 31.08, with mean exactly 1.
+
+Why the Poisson martingales have no continuous modification. A continuous modification would be indistinguishable from the right-continuous Poisson martingale, by part two, and the Poisson martingale jumps by 1 at each jump time of N, which happens with probability 1 on any interval of positive length. A continuous path cannot equal a path with a jump of size 1.
+
+The convex-function proposition, one condition to watch. f of X must be integrable at each time. For a martingale X and f of x equal to the absolute value, or to x squared when X is square-integrable, this is automatic. For f of x equal to e to the x, it is a real condition: for Brownian motion it holds, by the Gaussian moment generating function, but for a general martingale it must be checked. Without integrability, conditional Jensen has nothing to say. Where it is used: the absolute value and the square of a martingale are submartingales, which is how Doob's maximal inequality is applied to martingales in the next pages, and how M squared enters Doob-Meyer in part five.
+
+Three point two, orthogonal increments. Proposition, Le Gall proposition 3.14. Let M be a square-integrable martingale and s equal to t zero, less than t 1, less than and so on, less than t p equal to t, a partition. Then the conditional expectation, given script F s, of the sum over i from 1 to p of the squared increments, M at t i minus M at t i minus 1, squared, equals the conditional expectation of M t squared minus M s squared given script F s, which equals the conditional expectation of M t minus M s, squared, given script F s.
+
+Proof. For each i, condition first on script F at t i minus 1, by the tower property, and expand the square. The conditional expectation of the squared increment given script F at t i minus 1 equals the conditional expectation of M at t i squared, minus 2 times M at t i minus 1 times the conditional expectation of M at t i, plus M at t i minus 1 squared. The middle conditional expectation is M at t i minus 1, by the martingale property, so the whole thing equals the conditional expectation of M at t i squared minus M at t i minus 1 squared, given script F at t i minus 1. Now condition on script F s and sum over i: the right side telescopes to M t squared minus M s squared. The last equality of the proposition is the case of the trivial partition with p equal to 1. End of proof.
+
+Key idea: the sum of squared increments has the same conditional mean on every partition. Class 06 shows that the sums themselves converge, in probability, to angle M at time t.
+
+A deeper look at orthogonal increments, with numbers. An illustration, not from the book, computed by the narration's script. Take the compensated Poisson martingale with lambda equal to 2 on the interval from zero to 3, and split the interval into p cells of equal length h. The increments of M on the cells are independent centred Poisson variables with variance lambda h, so the expected sum of their squares is p times lambda h, which is lambda times 3, which is 6, for every p. That is the proposition: the conditional mean does not depend on the partition.
+
+The variance does. The fourth central moment of a Poisson variable with mean mu is mu plus 3 mu squared, so the variance of one squared centred increment is mu plus 2 mu squared, and the variance of the sum over the p cells is lambda t plus 2 lambda squared t h. With one cell, it is 78. With three cells of length 1, it is 30. With thirty cells of length 0.1, it is 8.4. As the mesh tends to zero it tends to 6, which is the variance of N at time 3. The sums of squared increments concentrate around a random limit, N t, the square bracket. You are watching, in numbers, the convergence that class 06 proves in general.
+
+Why square-integrability. Without it the squares are not integrable and the conditional expectations in the statement do not exist. Where it is used later: the isometry of the stochastic integral, class 07, is this proposition applied to simple integrands.
+
+Three point three, Doob's inequalities in continuous time. Proposition, Le Gall proposition 3.15, Karatzas and Shreve theorem 1.3.8. Two parts.
+
+Part i. Let X be a supermartingale with right-continuous paths, t greater than zero and lambda greater than zero. Then lambda times the probability that the supremum over s from zero to t of the absolute value of X s exceeds lambda is at most the expectation of the absolute value of X zero plus 2 times the expectation of the absolute value of X t.
+
+Part ii. Let X be a martingale with right-continuous paths, and p greater than 1. Then the expectation of the supremum over s from zero to t of the absolute value of X s, to the power p, is at most p over p minus 1, to the power p, times the expectation of the absolute value of X t to the power p.
+
+For p equal to 2 the constant is 4: the expectation of the supremum over s up to t of M s squared is at most 4 times the expectation of M t squared. This is the inequality behind the completeness of script M two c at the end of today, and behind the Burkholder-Davis-Gundy inequalities in class 08.
+
+The rule file states the maximal inequality in its submartingale form: lambda times the probability that the supremum over s up to t of X s is at least lambda is at most the expectation of X t positive part; and the L p inequality in norm form: the L p norm of the supremum of the absolute values is at most p over p minus 1 times the L p norm of M t. The deck's supermartingale form is the one proved here.
+
+Three point four, the proof of Doob's inequalities: discrete to continuous. Three steps.
+
+Step one, finite sets. Let D be a countable dense set containing zero and t, and write D intersected with the interval from zero to t as an increasing union over m of finite sets D m, each of the form zero equal to t zero superscript m, less than and so on, less than t m superscript m equal to t. The sequence Y k equal to X at t k superscript m is a discrete supermartingale for the filtration script G k equal to script F at t k superscript m. The discrete maximal inequality, from class 02 and Le Gall appendix A2, gives: lambda times the probability that the maximum over s in D m of the absolute value of X s exceeds lambda is at most the expectation of the absolute value of X zero plus 2 times the expectation of the absolute value of X t.
+
+Step two, the countable set. The events "the maximum over D m of the absolute value of X s exceeds lambda" increase to the event "the supremum over D intersected with the interval from zero to t of the absolute value of X s exceeds lambda". By continuity of probability from below, the same bound holds for the supremum over the countable set.
+
+Step three, all of the interval from zero to t. By right-continuity, and because t is in D, the supremum over s in D intersected with the interval from zero to t of the absolute value of X s equals the supremum over all s in the interval from zero to t. End of proof.
+
+Part ii is identical, with the discrete L p inequality in step one and monotone convergence in step two.
+
+Key idea: every continuous-time inequality in this class is proved by these three steps. Only step three uses the paths.
+
+A deeper look at Doob's inequalities, with two computed examples.
+
+First, the L two inequality for the Poisson martingale. An illustration, not from the book, computed by the narration's script with exact jump times and two hundred thousand paths, seed 303. Lambda equals 2 and t equals 3. Between jumps the compensated process decreases linearly, so its supremum of squares is attained either just after a jump, just before one, at time zero, or at time 3; the script checks all of them. The sample mean of the supremum over s up to 3 of M s squared is 9.983, with a standard error of 0.022. The sample mean of M 3 squared is 5.994, against the exact 6. The ratio is 1.666, inside the interval from 1 to 4 that in-class exercise five derives. Doob's constant 4 is an upper bound; here the truth is well below it.
+
+Second, the maximal inequality for Brownian motion, where the exact answer is known from class 05. An illustration, not from the book. The absolute value of B is a nonnegative submartingale, so the submartingale form of the maximal inequality gives: the probability that the supremum over s up to 1 of the absolute value of B s is at least 2 is at most the expectation of the absolute value of B 1, over 2, which is 0.3989. The exact probability, from the classical series for the exit time of Brownian motion from a symmetric interval, is 0.0910. And the probability that the endpoint alone is at least 2 in absolute value is 0.0455: the supremum doubles it, roughly, as the reflection principle of class 05 predicts, and Doob's bound is about four times larger again. Doob's inequality is universal, so it cannot be sharp for every process; its value is that it needs nothing but the submartingale property.
+
+Why right-continuity, once more. Steps one and two of the proof never look at a path: they need only finitely many and then countably many times. Step three is where the supremum over the countable set is identified with the supremum over the whole interval, and that needs right-continuity plus the endpoint t in the countable set. Without the endpoint, a jump exactly at t could be missed; without right-continuity, the path's values at irrational times are unconstrained.
+
+What if p equals 1? The L p inequality fails: there is no constant C with the expectation of the supremum bounded by C times the expectation at time t for all martingales. The replacement is an L log L bound, which this course does not use. That is why every square-integrability statement later, script M two, the isometry, the Burkholder-Davis-Gundy inequalities, is phrased with p at least 2, or proved by different means at p equal to 1.
+
+Where it is used later. Completeness of script M two c at the end of part five; the uniform convergence of the Lévy-Ciesielski series in class 04; the construction of the stochastic integral as a continuous martingale in class 07; and the Burkholder-Davis-Gundy inequalities of class 08, whose p equal to 2 case is this inequality.
+
+Three point five, upcrossings. For a function f on a set I of times, I contained in the half-line, and a less than b, the number M superscript f, sub a b, of I, the upcrossings of the interval from a to b, is the largest k such that there are times s 1 less than t 1 less than and so on less than s k less than t k in I, with f of s i at most a and f of t i at least b. Le Gall section 3.3.
+
+The upcrossing inequality, Le Gall section 3.3, Karatzas and Shreve theorem 1.3.8 part iii. For a supermartingale X and a finite set F contained in the interval from zero to T, with T in F: the expectation of the number of upcrossings of X over F is at most the expectation of X T minus a, negative part, divided by b minus a.
+
+Let finite sets F increase to D intersected with the interval from zero to T. By monotone convergence, the same bound holds for D intersected with the interval from zero to T.
+
+The picture: a schematic path between a lower dashed line at a and an upper dashed line at b. The path dips below a and rises above b, marked 1; dips below a again and rises above b, marked 2; then a last rise from below a does not reach b. So the number of completed upcrossings is 2.
+
+A deeper look at upcrossings, with an exact count. An illustration, not from the book, computed by exact enumeration of all 64 paths of a simple random walk with six steps from zero, and the interval from minus 1 to 1. An upcrossing needs the walk to reach minus 1 and later reach plus 1. Of the 64 paths, 14 complete exactly one upcrossing, and none completes two, because two upcrossings need at least seven steps: one down, two up, two down, two up. So the expected number of upcrossings is 14 over 64, which is 0.21875. The upcrossing inequality bounds it by the expectation of the negative part of S 6 plus 1, over 2. The negative part is positive only when S 6 is minus 2, minus 4 or minus 6, and the bound evaluates to 0.296875. The inequality holds, with room to spare.
+
+Why it matters. The upcrossing count is the only thing that can stop a path from oscillating forever. If, for every pair of rationals a less than b, the path crosses from below a to above b only finitely often, then it cannot oscillate between two values near any time, and limits exist. The inequality turns a probabilistic assumption, bounded expectations, into the analytic statement "finitely many upcrossings almost surely".
+
+A common confusion. The bound depends only on the value at the last time, not on the size of the finite set. That is what allows the finite sets to increase to a countable dense set by monotone convergence, with the same bound.
+
+Three point six, limits along a countable dense set. The analytic lemma, Le Gall lemma 3.16, stated without proof. Let f be a function on D, bounded on D intersected with the interval from zero to T, with a finite number of upcrossings of the interval from a to b over D intersected with the interval from zero to T, for all rationals a less than b and all T in D. Then f of t plus, the limit of f of s as s decreases strictly to t through D, exists for all t at least zero; f of t minus exists for all t greater than zero; and the function t maps to f of t plus is càdlàg.
+
+Theorem, Le Gall theorem 3.17. Let X be a supermartingale and D a countable dense set. Part i: for almost every omega, the map s maps to X s of omega, on D, has right limits X t plus at every t at least zero, and left limits at every t greater than zero. Part ii: X t plus is integrable, and X t is at least the conditional expectation of X t plus given script F t, with equality if the map t maps to the expectation of X t is right-continuous. And the process X t plus is a supermartingale for the filtration script F t plus; a martingale if X is.
+
+Proof of part i. Four steps.
+
+Step one. By the countable form of Doob's inequality, the remark after Le Gall proposition 3.15, for each T in D the supremum over s in D intersected with the interval from zero to T of the absolute value of X s is finite almost surely.
+
+Step two. Upcrossings: the expectation of the number of upcrossings over D intersected with the interval from zero to T is at most the expectation of X T minus a, negative part, over b minus a, which is finite. So the number of upcrossings over D intersected with the interval from zero to T is finite almost surely.
+
+Step three. The exceptional set, script N, is the union over T in D of two kinds of events: the event that the supremum over D intersected with the interval from zero to T of the absolute value of X s is infinite, and, for each pair of rationals a less than b, the event that the number of upcrossings over D intersected with the interval from zero to T is infinite. This is a countable union of null sets, so the probability of script N is zero.
+
+Step four. Off script N, the path restricted to D satisfies the analytic lemma. End of proof.
+
+The proof never looks at X t for t outside D. That is why it works for any supermartingale, with no path assumption at all.
+
+Proof of part ii. Five steps.
+
+Step one. Set X t plus equal to the limit of X s as s decreases strictly to t through D, where the limit exists, and zero otherwise. It is script F t plus measurable.
+
+Step two. Take t n in D decreasing strictly to t. The sequence Y minus n equal to X at t n is a backward supermartingale for the filtration script H minus n equal to script F at t n, and the supremum over n of the expectation of the absolute value of X at t n is finite; Le Gall proposition 3.13.
+
+Step three. Backward supermartingale convergence, from class 02: X at t n converges to X t plus almost surely and in L one. Hence X t plus is integrable.
+
+Step four. Pass to the limit in the inequality "X t is at least the conditional expectation of X at t n given script F t", using the L one continuity of conditional expectation given script F t: X t is at least the conditional expectation of X t plus given script F t.
+
+Step five. If the mean of X is right-continuous, the expectation of X t equals the limit of the expectations of X at t n, which equals the expectation of X t plus. So the nonnegative variable X t minus the conditional expectation of X t plus given script F t has mean zero, and is therefore zero almost surely: equality.
+
+Le Gall stresses, about step four: "an a.s. convergence would not be sufficient to warrant this passage to the limit". The supermartingale property of X t plus follows the same way.
+
+A deeper look at Le Gall theorem 3.17, part ii, with the simplest possible example. An illustration, not from the book. Let f of t equal 1 for t at most 1 and zero for t greater than 1, and let X t equal f of t, a deterministic process, with any filtration. It is nonincreasing, so it is a supermartingale. At t equal to 1, X 1 is 1, and the right limit X 1 plus is zero. The theorem says X t is at least the conditional expectation of X t plus: 1 is at least zero, true and strict. The equality case needs the mean, here f itself, to be right-continuous at t, and it is not. So the inequality in part ii is not a technicality: it is sharp, and it is exactly what the right-continuity of the mean repairs.
+
+Three point seven, càdlàg modifications. Theorem, Le Gall theorem 3.18, Karatzas and Shreve theorem 1.3.13. Assume the filtration is right-continuous and complete. If X is a supermartingale and t maps to the expectation of X t is right-continuous, then X has a modification with càdlàg paths which is again a supermartingale for script F t.
+
+Proof. Four steps.
+
+Step one. Put Y t equal to X t plus off script N, and Y t equal to zero on script N. By the analytic lemma, Y is càdlàg.
+
+Step two. X t plus is script F t plus measurable, and script F t plus equals script F t by right-continuity of the filtration; script N is in script F zero by completeness. So Y is adapted.
+
+Step three. By theorem 3.17 part ii, X t equals the conditional expectation of X t plus given script F t, which is X t plus because X t plus is now script F t measurable, which is Y t, almost surely. So Y is a modification of X.
+
+Step four. The supermartingale inequality is a statement about each pair of times s and t separately, so it transfers to the modification. End of proof.
+
+Every martingale has constant mean, so under the usual conditions every martingale has a càdlàg modification. From now on martingales are taken càdlàg.
+
+The rule file states the regularity theorem for submartingales, Karatzas and Shreve section 1.3, with the same proof idea: upcrossings over dyadic rationals are almost surely finite, so limits along rationals exist. A submartingale is the negative of a supermartingale, so the two statements are the same theorem.
+
+A deeper look at the càdlàg modification theorem.
+
+An illustration, not from the book, of what the theorem does. Start from a Poisson process N with right-continuous paths, and spoil it: let U be uniform on the interval from zero to 3, independent of N, and let Y t equal N t plus the indicator that t equals U. For each fixed t, Y t equals N t except on the null event "U equals t", so Y is a modification of N. Its paths are not càdlàg: each has an isolated spike at U. If U is known at time zero, Y is adapted, and Y t minus lambda t is still a martingale, because at each fixed time it differs from N t minus lambda t only on a null event, and conditional expectations do not see null events. The regularisation of the theorem takes right limits along a countable dense set D; with probability 1, U is not in D, so the limits ignore the spike, and the result Y t plus is N t again. The theorem recovers the good version, and by part two it is unique up to indistinguishability.
+
+The five foundations of the regularity result, said explicitly.
+
+Foundation one, the formal problem. Given a supermartingale X, defined at each time only up to a null set, find a process Y on the same space, with Y t equal to X t almost surely for each t, whose paths are right-continuous with left limits, and which is still a supermartingale for the same filtration.
+
+Foundation two, the defining conditions of the solution. Y is a modification of X; Y is adapted to script F t; every path of Y is càdlàg; and the supermartingale inequality holds for Y for each pair of times.
+
+Foundation three, the assumptions and what each buys. The supermartingale property buys the upcrossing and maximal inequalities, hence finite upcrossings and bounded paths along D, hence right and left limits along D. Right-continuity of the filtration buys that the right limit X t plus, which is script F t plus measurable, is script F t measurable: adaptedness. Completeness buys that setting Y to zero on the exceptional null set keeps it adapted. Right-continuity of the mean buys equality in Le Gall theorem 3.17 part ii, so that Y t equals X t almost surely, not merely Y t at most X t in conditional mean.
+
+Foundation four, the formal statement. Le Gall theorem 3.18, Karatzas and Shreve theorem 1.3.13: under the usual conditions, a supermartingale with right-continuous mean has a càdlàg modification that is again a supermartingale. Corollary: every martingale has a càdlàg modification.
+
+Foundation five, how it is tested numerically. You cannot test a modification on a computer directly, because a simulation only ever produces values at finitely many times. What you test is the consequence: on a simulated path at a fine grid, the running supremum and the number of upcrossings stay stable as the grid is refined, and expectations of path functionals such as the supremum, computed on two grids, agree within their standard errors. Part six and the lab do this for the Poisson process, where exact jump times make the path exactly càdlàg.
+
+What if the mean is not right-continuous? The deck's second example: no right-continuous modification at all. What if the filtration is not right-continuous? The deck's first example. What if we ask for a continuous modification? That needs much more, a moment condition on increments, the Kolmogorov-Čentsov theorem of class 04. And the Poisson process shows that a martingale may have no continuous modification at all.
+
+Where it is used later. Every martingale from class 04 on is taken càdlàg without comment, and that is this theorem. The stochastic integral of class 07 is defined as a càdlàg, in fact continuous, martingale, again by this theorem.
+
+Why both hypotheses are needed, Le Gall's remarks after theorem 3.18. Two examples.
+
+The right-continuous filtration. Let omega have two points, minus 1 and 1, each of probability one half, and epsilon of omega equal to omega. Let X t be zero for t between zero and 1, and epsilon for t greater than 1. X is a martingale in its canonical filtration, which is complete, because there are no nonempty null sets. But no modification is right-continuous at t equal to 1, because X 1 is zero while X 1 plus is epsilon. Here script F superscript X at 1 plus is not equal to script F superscript X at 1.
+
+The right-continuous mean. Let X t equal f of t, with f deterministic, nonincreasing, and not right-continuous. This is a supermartingale with no right-continuous modification.
+
+Pitfall: "take a càdlàg version" is a theorem with hypotheses, not a convention. In this course the hypotheses hold because we always work under the usual conditions.
+
+Checklist for this part. You should be able to state the continuous-time martingale examples, including the three Brownian and the three Poisson martingales, and verify each from independent increments; prove the orthogonality of increments and say what it implies for sums of squared increments; state both Doob inequalities with their constants and prove them in the three steps of finite set, countable set and right-continuity; state the upcrossing inequality; prove Le Gall theorem 3.17, part i through the countable exceptional set and part ii through backward supermartingale convergence in L one; prove the càdlàg modification theorem and say what each usual condition is used for; and give the two examples showing both hypotheses are needed.
+
+Think-aloud checks for part three.
+
+Check one. In the proof of Doob's maximal inequality, why must t belong to the countable dense set D? Pause here and think it through before you go on.
+
+The answer. Step three identifies the supremum over D intersected with the interval from zero to t with the supremum over the whole interval. Right-continuity lets every time s strictly less than t be approached from the right by points of D inside the interval. But the endpoint t can only be approached from the right by points beyond t, which are outside the interval. So t itself must be in D, otherwise the value at t, which can be a jump, would be missed.
+
+Check two. A martingale has constant mean. Why does that make the right-continuity-of-the-mean hypothesis automatic for martingales? Pause here and think it through before you go on.
+
+The answer. The expectation of X t equals the expectation of X zero for every t, by the tower property. A constant function is continuous, in particular right-continuous. So under the usual conditions every martingale has a càdlàg modification, with no further hypothesis.
+
+Check three. On the deck's two-point example, X t equal to zero up to time 1 and to epsilon after 1, what would change if the filtration were replaced by its right-continuous version script F t plus? Pause here and think it through before you go on.
+
+The answer. Script F 1 plus contains epsilon. In the filtration script F t plus, X 1 must be compared with the conditional expectation of X at a slightly later time given script F 1 plus, which is epsilon itself, not zero. So X is no longer a martingale for script F t plus: the martingale property at time 1 fails, because the conditional expectation of X at 1 plus h given script F 1 plus is epsilon, which is not X 1. The process that is a martingale for script F t plus is the right-continuous one, epsilon times the indicator that t is at least 1. The theorem's hypothesis is what makes the regularised process and the original one agree.

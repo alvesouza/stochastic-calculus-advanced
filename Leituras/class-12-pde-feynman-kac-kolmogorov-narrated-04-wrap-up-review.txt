@@ -1,0 +1,181 @@
+Class 12, Brownian motion and partial differential equations: the Dirichlet problem, Kolmogorov's equations and Feynman–Kac. Split file 4 of 4: wrap-up and the support parts, parts eleven to eighteen.
+
+Part eleven. Wrap-up: the lab, the readings, the summary and the next class.
+
+Lab 12 lives in the folder Labs, lab-12-pde-feynman-kac-kolmogorov. Three items.
+
+Item a: walk-on-spheres on the unit disk with g equal to the real part of e to the e to the i theta, against Poisson-kernel quadrature, which must match e to the x cosine y to ten to the minus ten. The error must be below ten to the minus two at five points for epsilon equal to 0.00625; the epsilon-shell bias slope one plus or minus 0.2; and report the mean number of steps.
+
+Item b: Feynman–Kac with V equal to x squared over two. The closed form, checked with sympy; Crank–Nicolson maximum error below ten to the minus three; Monte Carlo within three standard errors at x in 0, 1 and 2, at t equal to one.
+
+Item c: the arcsine law for the integral from zero to one of the indicator that W s is positive: Kolmogorov–Smirnov p above 0.01, with a discretisation-bias check, ten thousand against five thousand steps.
+
+Readings. Primary: Karatzas and Shreve sections 4.1 to 4.4, on harmonic functions, the Dirichlet problem, the heat equation and Feynman–Kac, PDF pages 262 to 303; and Karatzas and Shreve section 5.7, connections with partial differential equations, PDF pages 386 to 393. Secondary: Le Gall chapter 7, sections 7.1 to 7.4, PDF pages 197 to 220. Øksendal sections 8.1 and 8.2 and 9.1 to 9.3, PDF pages 171 to 178 and 211 to 241. Schilling and Partzsch chapter 8; Steele chapters 11 and 15. Arguin sections 6.4, 8.3 and 8.4; Klebaner sections 5.8 and 6.2.
+
+The rules file gives the titles: Karatzas and Shreve chapter 4, "Brownian Motion and Partial Differential Equations", with 4.2 "Harmonic Functions and the Dirichlet Problem", 4.3 "The One-Dimensional Heat Equation", 4.4 "The Formulas of Feynman and Kac", and 5.7 "Connections with Partial Differential Equations"; and Le Gall chapter 7, "Brownian Motion and Partial Differential Equations".
+
+The deck's seven self-check questions reappear in the self-test below with pause cues.
+
+The summary, in six points. Heat equation: the expectation from x of f of W t solves it; uniqueness holds only in Tychonoff's growth class, or for positive solutions. Dirichlet problem: the expectation from x of g of W at tau D is always harmonic and attains continuous data exactly at regular points; the cone condition implies regularity; the Poisson kernel solves it for balls. Recurrence in dimension at most two and transience in dimension three or more, from radial harmonic functions. Kolmogorov: backward, the time derivative of u equals script A u, in the start variable; forward, the time derivative of p equals script A star p, in the end variable. Feynman–Kac: classical solutions of minus the time derivative of v plus k v equal to script A v plus g, with controlled growth, are expectations of killed or discounted functionals; uniqueness, not existence. Kac's one-dimensional formula gives occupation-time laws, such as the arcsine law.
+
+Next class: local time and Tanaka's formula. Itô's formula for the absolute value: Tanaka's formula, the absolute value of W t equals the integral from zero to t of the sign of W s d W s plus L zero t; local time as the missing second-order term. Semimartingale local times L a t, continuity in a, and the occupation-times formula: the integral from zero to t of f of X s against the bracket of X equals the integral of f of a times L a t d a. Itô–Tanaka for convex functions; Skorokhod reflection; Lévy's theorem, that the pair, the absolute value of W and L, has the same law as the pair, M minus W and M, with M the running maximum. Today's arcsine law is an occupation-time statement; local time is its density in space. Read ahead: Le Gall chapter 9, and Karatzas and Shreve sections 3.6 and 3.7.
+
+Checklist for part eleven. You should be able to state the three lab targets and the primary readings.
+
+Part twelve. Pitfalls, in error and correction form.
+
+One. The error is claiming the probabilistic formula solves the equation without checking regularity. The correction is that it is a candidate; Feynman–Kac proves uniqueness of classical solutions, and existence needs analysis.
+
+Two. The error is dropping the growth condition. The correction is Tychonoff's counterexample: genuine non-uniqueness outside the class.
+
+Three. The error is forgetting irregular boundary points in dimension two or more. The correction is to check the cone or arc condition; at irregular points the expectation misses the boundary data.
+
+Four. The error is mixing the forward-in-time form, the time derivative of u equals script A u minus k u, with the terminal-value form, minus the time derivative of u plus k u equals script A u. The correction is u of t equals v of T minus t, with the integrals running over different intervals.
+
+Five. The error is using script A in the end variable. The correction is that the forward equation uses the adjoint, with the drift sign flipped.
+
+Six. The error is reporting walk-on-spheres error without separating the epsilon-shell bias. The correction is to report bias and Monte Carlo error separately and fit the bias slope only where bias exceeds three standard errors.
+
+Seven. The error is checking one Monte Carlo estimate against another with the same bias. The correction is an independent reference: a closed form, quadrature, or a partial differential equation solver.
+
+Eight. The error is using tau D to define regularity. The correction is sigma D, with strictly positive times.
+
+Part thirteen. Spoken formula sheet. Pause after each item's name, say the formula, then hear it.
+
+The heat kernel. p of t, x and y equals one over root two pi t times e to the minus x minus y squared over two t.
+
+The heat solution. u of t and x equals the expectation from x of f of W t, for t less than one over two a.
+
+Tychonoff's class. The absolute value of u is at most K e to the a x squared.
+
+The Dirichlet representation. u of x equals the expectation from x of g of W at tau D.
+
+Regularity. P sub a of sigma D equal to zero equals one.
+
+The Poisson kernel. r to the d minus two times r squared minus the squared norm of x, over the norm of x minus y to the d, against normalised surface measure.
+
+Annulus exit in dimension two. Log R minus log of the norm of x, over log R minus log epsilon.
+
+Annulus exit in dimension three or more. R to the two minus d minus the norm of x to the two minus d, over R to the two minus d minus epsilon to the two minus d.
+
+Hitting a small ball in dimension three or more. Epsilon over the norm of x to the d minus two.
+
+The adjoint. Script A star h equals one half the sum of second partials of a i j h minus the sum of first partials of b i h.
+
+Backward equation. The time derivative of u equals script A u, in the start variable.
+
+Forward equation. The time derivative of p equals script A star p, in the end variable.
+
+Feynman–Kac. v of t and x equals the expectation from x of f of W at T minus t times e to the minus the integral of k, plus the integral of g times e to the minus the integral of k up to theta.
+
+The growth threshold. a less than one over two T d.
+
+Kac's equation. Alpha plus k, times z, equals one half z second plus f.
+
+The arcsine Laplace transform. One over the square root of alpha times alpha plus beta.
+
+The arcsine law. The probability that Gamma plus of t is at most theta equals two over pi times the arcsine of the square root of theta over t.
+
+The quadratic potential. u of t and x equals cosh t to the minus one half times e to the minus x squared over two tanh t.
+
+Drift crossing. The probability that W ever reaches beta t plus gamma is e to the minus two beta gamma.
+
+Hopf–Cole. V equals minus log of the expectation of e to the minus the integral of k.
+
+Part fourteen. Implementation routines, described in words.
+
+Routine one, walk-on-spheres. Repeatedly jump to a uniform point on the largest circle inside the domain, stop in an epsilon-shell, return the boundary data at the nearest boundary point; report the mean, the standard error, the bias against a reference for a range of epsilon, and the mean number of steps.
+
+Routine two, Poisson-kernel quadrature. Integrate the kernel times the data over the circle by adaptive quadrature; it is the independent reference for the walk.
+
+Routine three, Crank–Nicolson. Build the sparse operator one half the second difference minus the potential, factor identity minus half delta t times it once, and step; check the error against the closed form and the sensitivity to the domain truncation.
+
+Routine four, Monte Carlo Feynman–Kac. Simulate paths, integrate the potential along each by the trapezoid rule, average the killing weights, and compare with the closed form within three standard errors.
+
+Routine five, the arcsine law. Simulate many long walks, record the fraction of time positive, run a Kolmogorov–Smirnov test against the arcsine distribution, and repeat with half the steps to check discretisation bias.
+
+Part fifteen. Reading route and exercises, addresses only.
+
+First, Karatzas and Shreve chapter 4, PDF pages 262 to 303: Definitions 4.2.1, 4.2.9 and 4.2.18; Propositions 4.2.2, 4.2.5, 4.2.6 and 4.2.7; Corollary 4.2.3; Remarks 4.2.10 and 4.2.11; Theorems 4.2.12, 4.2.19 and 4.2.23; Example 4.2.17; Problem 4.2.16; Exercises 4.2.24 and 4.2.27; Problems 4.3.1 and 4.3.2, Theorem 4.3.3, Remarks 4.3.4 and 4.3.5, Exercises 4.3.8 and 4.3.13; Definition 4.4.1, Theorem 4.4.2, Remarks 4.4.3 and 4.4.4, Corollary 4.4.5, Exercise 4.4.6, Theorem 4.4.9 and Proposition 4.4.11. Second, Karatzas and Shreve section 5.7, PDF pages 386 to 393: Definition 5.7.1, Proposition 5.7.2, Lemma 5.7.4, Theorem 5.7.6, Remark 5.7.8, Definition 5.7.9, Exercise 5.7.12. Third, Le Gall chapter 7, PDF pages 197 to 220: Theorem 7.1, Definitions 7.2 and 7.6, Proposition 7.4, Lemma 7.5, Proposition 7.7, Theorem 7.8, Lemmas 7.9 and 7.11 to 7.13, Theorem 7.14, Proposition 7.16, Exercises 6.26, 7.24 and 7.28.
+
+Part sixteen. Self-test. Pause after each question.
+
+Question one. Prove that the expectation from x of f of W at tau D is harmonic in D using the strong Markov property. Pause.
+
+Answer: show the mean-value property: the paths before and after the exit of a small ball exit D at the same point, the strong Markov property at the ball's exit gives u of x as the average of u over the exit position, and that position is uniform on the sphere.
+
+Question two. Show the centre of the punctured disk is irregular, and identify the expectation from x of f of W at tau D there. Pause.
+
+Answer: Brownian motion from the centre does not return to it, so sigma D is positive; from any x, the walk exits through the outer circle, so the expectation is the harmonic extension of the outer data alone, ignoring the value at the centre.
+
+Question three. Prove the cone criterion for regularity. Where is Blumenthal's zero-one law used? Pause.
+
+Answer: by scaling, the probability that W t lies in the cone is a fixed positive q for all t, so the probability that sigma D is zero is at least q; Blumenthal upgrades it to one.
+
+Question four. Prove Feynman–Kac for bounded nonnegative k and bounded f, with g zero. Which term needs the growth condition in general? Pause.
+
+Answer: Itô on v times the discount factor, localise, take expectations, and pass to the limit by bounded convergence. In general, the boundary term at the exit of a large ball needs the growth condition, to beat the Gaussian tail.
+
+Question five. Derive the Fokker–Planck equation from Itô's formula. Why does the drift change sign? Pause.
+
+Answer: differentiate the expectation of f of X t in time, write it against the density, and integrate by parts; the first-derivative drift term picks up a minus sign when moved onto the density.
+
+Question six. Derive the arcsine law from Kac's formula. Why is the density largest near zero and one? Pause.
+
+Answer: solve the piecewise ordinary differential equation, match at zero to get z of zero equal to one over the square root of alpha times alpha plus beta, and invert the double Laplace transform. The density is largest at the ends because a Brownian path that starts on one side tends to stay there for long stretches; excursions are long.
+
+Question seven. Use annulus exit probabilities to show planar Brownian motion is neighbourhood-recurrent but does not hit points. Pause.
+
+Answer: with the logarithm, letting R tend to infinity gives probability one of reaching any small ball; letting epsilon tend to zero first gives probability zero of reaching the point.
+
+Part seventeen. Glossary.
+
+Harmonic function: a twice differentiable function with zero Laplacian.
+
+Mean-value property: the value at a point equals the average over every sphere around it inside the domain.
+
+Dirichlet problem: find a harmonic function with prescribed continuous boundary values.
+
+Harmonic measure: the exit distribution of Brownian motion from the domain.
+
+Regular boundary point: a point from which Brownian motion leaves the domain immediately, almost surely.
+
+Blumenthal's zero-one law: events of the germ sigma-field at time zero have probability zero or one.
+
+Cone condition: an exterior cone at a boundary point; sufficient for regularity.
+
+Lebesgue's thorn: a sharp inward cusp in three dimensions whose tip is irregular.
+
+Poisson kernel: the density of the exit distribution of the ball.
+
+Tychonoff class: solutions bounded by K e to the a x squared, where the heat equation's solution is unique.
+
+Widder's theorem: nonnegative solutions of the heat equation are unique.
+
+Backward equation: the evolution in the starting point, with the generator.
+
+Forward, or Fokker–Planck, equation: the evolution of the density in the end point, with the adjoint.
+
+Feynman–Kac formula: a classical solution with potential and Lagrangian, in the right growth class, equals an expectation of discounted data.
+
+Kac's formula: the one-dimensional resolvent version, which also produces the solution.
+
+Arcsine law: the law of the fraction of time Brownian motion spends positive.
+
+Walk-on-spheres: a grid-free sampler of harmonic measure through exact sphere exits.
+
+Crank–Nicolson: a second-order implicit time-stepping scheme for parabolic equations.
+
+Hopf–Cole transform: the exponential change of variables that linearises the quadratic gradient term.
+
+Part eighteen. The whole topic in five lines.
+
+One. The heat equation is solved by the expectation of f of W t, but uniquely only in Tychonoff's growth class or among positive solutions.
+
+Two. The expectation of the boundary data at the exit is always harmonic and attains the data exactly at regular points; cones give regularity, punctures and thorns destroy it.
+
+Three. Radial harmonic functions in annuli give recurrence in the plane and transience in three or more dimensions.
+
+Four. The backward equation uses the generator in the start variable; the forward equation uses its adjoint in the end variable.
+
+Five. Feynman–Kac is a uniqueness theorem: classical solutions in the right growth class are expectations of killed and discounted data, and in one dimension Kac's formula yields the arcsine law.

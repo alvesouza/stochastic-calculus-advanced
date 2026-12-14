@@ -1,0 +1,1066 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 07 --- Stochastic Integration}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Htwo}{\mathbb{H}^2}
+\newcommand{\Ecal}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: why a new integral, and why against general martingales
+    \item The Hilbert spaces $\Htwo$ and $L^2(M)$; elementary processes and their density
+    \item The isometry construction for $M\in\Htwo$ (with proof)
+    \item The characterisation $\br{H\cdot M,N}=H\cdot\br{M,N}$, stopping, associativity
+    \item Extension to continuous local martingales and semimartingales
+    \item Stochastic dominated convergence; left-point Riemann sums
+    \item Stratonovich integral and conversion
+    \item Worked examples, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 06):} continuous local martingales, $\br{M}$ and $\br{M,N}$, Kunita--Watanabe,
+      continuous semimartingales $X=M+V$; a continuous FV local martingale is constant.
+    \item \textbf{This class:} $\int_0^tH_s\,\dd X_s$ for progressive $H$ and continuous semimartingales $X$.
+    \item \textbf{Next (Class 08):} It\^o's formula and its consequences (L\'evy, Dambis--Dubins--Schwarz, BDG).
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L8--L10, L12 (Stratonovich); Karatzas, Columbia G4153,
+      L22; Princeton MAT 486, Oct 6--16.
+    \item \textbf{Primary text:} Le Gall \S5.1 (PDF pp.~109--124); reference proofs in Karatzas--Shreve \S3.2.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Prove that $\Htwo$ is a Hilbert space and that elementary processes are dense in $L^2(M)$.
+    \item Construct $H\cdot M$ as the isometric extension and prove the bracket characterisation.
+    \item Extend to $L^2_{\mathrm{loc}}(M)$ by localisation and to semimartingales; know which moment
+      identities survive.
+    \item Prove the stochastic dominated convergence theorem and the convergence of left-point Riemann sums.
+    \item Compute $\int W\circ\dd W$ vs $\int W\,\dd W$; convert Stratonovich to It\^o.
+    \item Test the isometry, the martingale property and Riemann-sum rates by simulation.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: Riemann sums depend on the evaluation point}
+  \small
+  For $W$ a Brownian motion and $\Pi_n$ a partition of $[0,t]$, consider
+  \[
+    S_\theta(\Pi_n)=\sum_i\bigl[(1-\theta)W_{t_i}+\theta W_{t_{i+1}}\bigr](W_{t_{i+1}}-W_{t_i}),\qquad\theta\in[0,1].
+  \]
+  \begin{itemize}
+    \item For a $C^1$ path all choices of $\theta$ give $\frac12W_t^2$.
+    \item For BM, $S_1-S_0=\sum(\Delta W)^2\to t\ne0$: the limit depends on $\theta$ (KS Problem 3.2.29,
+      worked example 1).
+    \item Reason: infinite first variation (Class 05). A Stieltjes integral $\int W\,\dd W$ does not exist pathwise.
+  \end{itemize}
+  \keyidea{The It\^o integral fixes $\theta=0$ (left point, integrand decided before the increment) and defines the
+  integral as an $L^2$ limit, not pathwise.}
+\end{frame}
+
+\begin{frame}{Motivation 2: the continuous martingale transform}
+  \small
+  Class 02: for a discrete martingale $M$ and a predictable $H$, the transform
+  \[
+    (H\cdot M)_n=\sum_{k=1}^nH_k(M_k-M_{k-1})
+  \]
+  is again a martingale, with $\E[(H\cdot M)_n^2]=\E\sum H_k^2(M_k-M_{k-1})^2$ when square integrable.
+  \begin{itemize}
+    \item Stochastic integration is the continuous-time limit of this ``gains from trading'' object.
+    \item The natural control on the integrand is $\E\int H^2\,\dd\br{M}$: the quadratic variation of Class 06 plays
+      the role of $\dd t$.
+    \item Working with a general continuous local martingale $M$ (not just BM) costs nothing extra once $\br{M}$ exists ---
+      and is needed for time changes (Class 08) and Girsanov (Unit 09).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 3: the construction in one picture}
+  \centering
+  \begin{tikzpicture}[node distance=1.2cm,>=Latex,font=\small]
+    \node[draw,rounded corners,fill=accent!10,align=center] (E) {elementary $H$\\$\sum H_{(i)}\1_{(t_i,t_{i+1}]}$};
+    \node[draw,rounded corners,fill=accent!10,align=center,right=2.6cm of E] (EM) {$\sum H_{(i)}(M_{t_{i+1}\wedge t}-M_{t_i\wedge t})$\\in $\Htwo$};
+    \node[draw,rounded corners,align=center,below=1.4cm of E] (L) {$L^2(M)$\\$\|H\|^2=\E\int H^2\dd\br{M}$};
+    \node[draw,rounded corners,align=center,below=1.4cm of EM] (H) {$\Htwo$\\$\|X\|^2=\E\br{X}_\infty$};
+    \node[draw,rounded corners,align=center,below=1.1cm of L] (Lloc) {$L^2_{\mathrm{loc}}(M)$, $M$ loc.\ mart.};
+    \node[draw,rounded corners,align=center,below=1.1cm of H] (S) {continuous semimartingales};
+    \draw[->,thick] (E) -- node[above] {isometry} (EM);
+    \draw[->] (E) -- node[left] {dense} (L);
+    \draw[->] (EM) -- (H);
+    \draw[->,thick,accent] (L) -- node[above] {unique extension} (H);
+    \draw[->,dashed] (L) -- node[left] {localise} (Lloc);
+    \draw[->,dashed] (H) -- node[right] {$+$ Stieltjes} (S);
+  \end{tikzpicture}
+\end{frame}
+
+% ------------------------------------------------------------ Setup
+\section{The spaces}
+
+\begin{frame}{The space $\Htwo$}
+  \small
+  Throughout: $(\Omega,\F,(\F_t),\P)$ with a complete filtration (LG \S5.1). $\Htwo$ = continuous martingales $M$ bounded
+  in $L^2$ with $M_0=0$ (indistinguishable processes identified).
+  \begin{itemize}
+    \item Equivalently: $M$ continuous local martingale, $M_0=0$, $\E\br{M}_\infty<\infty$ (LG Prop.~4.13).
+    \item $M_t=\E[M_\infty\mid\F_t]$, $M_\infty\in L^2$ the a.s.\ limit (LG Thm.~3.21).
+    \item Scalar product and norm:
+      \[
+        (M,N)_{\Htwo}=\E\br{M,N}_\infty=\E[M_\infty N_\infty],\qquad\|M\|_{\Htwo}=\E[\br{M}_\infty]^{1/2}=\E[M_\infty^2]^{1/2}.
+      \]
+  \end{itemize}
+  \begin{block}{Proposition (LG Prop.~5.1)}
+    $\Htwo$ with $(\cdot,\cdot)_{\Htwo}$ is a Hilbert space.
+  \end{block}
+  (KS Prop.~1.5.23 is the same statement for the metric on $\mathcal{M}_2^c$ seen in Class 03.)
+\end{frame}
+
+\begin{frame}{Proof that $\Htwo$ is complete}
+  \small
+  Let $(M^n)$ be Cauchy in $\Htwo$: $\E[(M^n_\infty-M^m_\infty)^2]\to0$, so $M^n_\infty\to Z$ in $L^2$.
+  \begin{enumerate}
+    \item \textbf{Doob in $L^2$} for the martingale $M^n-M^m$:
+      $\E[\sup_t(M^n_t-M^m_t)^2]\le4\E[(M^n_\infty-M^m_\infty)^2]\to0$.
+    \item \textbf{Fast subsequence:} choose $n_k$ with $\sum_k\E[\sup_t(M^{n_k}_t-M^{n_{k+1}}_t)^2]^{1/2}<\infty$. Then
+      $\sum_k\sup_t|M^{n_k}_t-M^{n_{k+1}}_t|<\infty$ a.s.
+    \item \textbf{Uniform limit:} $M^{n_k}\to M$ uniformly on $\R_+$ a.s.; set $M=0$ on the null set. $M$ is continuous,
+      and adapted because the filtration is complete.
+    \item \textbf{Martingale:} pass to the limit in $M^{n_k}_t=\E[M^{n_k}_\infty\mid\F_t]$: $M_t=\E[Z\mid\F_t]$.
+    \item So $M\in\Htwo$, $M_\infty=Z$, and $\|M^n-M\|_{\Htwo}=\|M^n_\infty-Z\|_{L^2}\to0$. \hfill$\square$
+  \end{enumerate}
+  \keyidea{Completeness of the target space is where continuity of the integral's paths comes from: uniform a.s.\
+  limits of continuous martingales are continuous.}
+\end{frame}
+
+\begin{frame}{The space $L^2(M)$}
+  \small
+  Let $\mathcal{P}$ be the progressive $\sigma$-field on $\Omega\times\R_+$. For $M\in\Htwo$:
+  \[
+    L^2(M)=\Bigl\{H\text{ progressive}:\ \|H\|^2_{L^2(M)}=\E\int_0^\infty H_s^2\,\dd\br{M}_s<\infty\Bigr\},
+  \]
+  with $H\sim H'$ if $H=H'$, $\dd\P\otimes\dd\br{M}$-a.e.
+  \begin{itemize}
+    \item $L^2(M)=L^2(\Omega\times\R_+,\mathcal{P},\dd\P\,\dd\br{M})$, where $\dd\P\,\dd\br{M}$ is the finite measure
+      $A\mapsto\E\int_0^\infty\1_A(\omega,s)\,\dd\br{M}_s$ of total mass $\|M\|^2_{\Htwo}$.
+    \item An ordinary $L^2$ space: Hilbert, with $(H,K)_{L^2(M)}=\E\int H_sK_s\,\dd\br{M}_s$.
+    \item For $M=W$ on $[0,T]$: $\dd\br{W}_s=\dd s$, and $L^2(W)$ is the usual space $\E\int_0^TH_s^2\,\dd s<\infty$
+      (\O{}ksendal's $\mathcal{V}(0,T)$, Def.~3.1.4, up to the measurability condition).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Elementary processes}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \small
+      \textbf{Definition (LG Def.~5.2).} $H$ is elementary if
+      \[
+        H_s(\omega)=\sum_{i=0}^{p-1}H_{(i)}(\omega)\1_{(t_i,t_{i+1}]}(s),
+      \]
+      $0=t_0<\dots<t_p$, each $H_{(i)}$ \textbf{bounded and $\F_{t_i}$-measurable}. $\Ecal$ = elementary processes.
+      \begin{itemize}
+        \item Left-continuous and adapted $\Rightarrow$ progressive.
+        \item $H_{(i)}$ is known at the left endpoint $t_i$: the integrand cannot anticipate the increment
+          $M_{t_{i+1}}-M_{t_i}$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.3cm,y=1cm]
+        \draw[-Latex] (0,0) -- (4.3,0) node[right,font=\scriptsize] {$s$};
+        \draw[-Latex] (0,-1) -- (0,1.6);
+        \foreach \a/\b/\h in {0/1/0.8,1/2/-0.5,2/3/1.2,3/4/0.3}
+          {\draw[very thick,accent] (\a,\h) -- (\b,\h); \draw[accent] (\a,\h) circle (1.5pt); \fill[accent] (\b,\h) circle (1.5pt);}
+        \foreach \x/\l in {0/t_0,1/t_1,2/t_2,3/t_3,4/t_4} \node[below,font=\scriptsize] at (\x,-1) {$\l$};
+        \foreach \x in {1,2,3,4} \draw[dotted] (\x,-1) -- (\x,1.4);
+        \node[accent,font=\scriptsize] at (2.5,1.45) {$H_{(2)}\in\F_{t_2}$};
+      \end{tikzpicture}\\
+      {\scriptsize Open at the left, closed at the right: $H_s$ for $s\in(t_i,t_{i+1}]$ uses only $\F_{t_i}$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Density of elementary processes}
+  \begin{block}{Proposition (LG Prop.~5.3)}
+    For every $M\in\Htwo$, $\Ecal$ is dense in $L^2(M)$.
+  \end{block}
+  \small
+  \textbf{Proof.} In a Hilbert space it suffices: $K\in L^2(M)$, $K\perp\Ecal$ $\Rightarrow$ $K=0$.
+  \begin{enumerate}
+    \item Put $X_t=\int_0^tK_u\,\dd\br{M}_u$. Cauchy--Schwarz:
+      $\E\int_0^t|K_u|\,\dd\br{M}_u\le\|K\|_{L^2(M)}\,(\E\br{M}_\infty)^{1/2}<\infty$. So $X$ is a well-defined
+      continuous finite-variation process with $X_t\in L^1$.
+    \item For $s<t$, $F$ bounded $\F_s$-measurable, $H=F\1_{(s,t]}\in\Ecal$. Orthogonality:
+      \[
+        0=(H,K)_{L^2(M)}=\E\Bigl[F\int_s^tK_u\,\dd\br{M}_u\Bigr]=\E[F(X_t-X_s)] .
+      \]
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Density of elementary processes: end of proof}
+  \small
+  \begin{enumerate}
+    \setcounter{enumi}{2}
+    \item Step 2 for all bounded $\F_s$-measurable $F$: $X$ is a continuous martingale.
+    \item $X$ is also of finite variation. A continuous FV (local) martingale is constant (LG Thm.~4.8, Class 06):
+      $X\equiv X_0=0$.
+    \item So, a.s., the signed measure $K_u\,\dd\br{M}_u$ vanishes on every $[0,t]$, hence $K=0$
+      $\dd\br{M}$-a.e., a.s.: $K=0$ in $L^2(M)$. \hfill$\square$
+  \end{enumerate}
+  \keyidea{The density proof uses the key structural fact of Class 06 (FV martingales are constant) instead of an
+  explicit approximation. KS Prop.~3.2.8 proves density constructively (via KS Lemmas 3.2.4 and 3.2.7), which is
+  longer but shows what the approximants look like.}
+\end{frame}
+
+\begin{frame}{Karatzas--Shreve's route (\S3.2.A)}
+  \small
+  KS build the same integral with different bookkeeping, for $M\in\mathcal{M}_2^c$ (not necessarily bounded in $L^2$):
+  \begin{itemize}
+    \item $\mathcal{L}$ (KS Def.~3.2.1): measurable adapted $X$ with $[X]_T^2=\E\int_0^TX_t^2\,\dd\br{M}_t<\infty$ for all
+      $T$; metric $\sum_n2^{-n}(1\wedge[X]_n)$. $\mathcal{L}^*$: the progressively measurable ones.
+    \item Simple processes (KS Def.~3.2.3): $X_t=\xi_0\1_{\{0\}}(t)+\sum_i\xi_i\1_{(t_i,t_{i+1}]}(t)$ with $\xi_i$ uniformly
+      bounded and $\F_{t_i}$-measurable, $t_n\uparrow\infty$.
+    \item Density is proved \emph{constructively}: KS Lemma 3.2.4 (bounded adapted $X$ approximated in
+      $\E\int|X^{(m)}-X|^2\dd t$), KS Prop.~3.2.6 (if $\br{M}$ is absolutely continuous, simple processes are dense in $\mathcal{L}$),
+      KS Prop.~3.2.8 (simple processes dense in $\mathcal{L}^*$ in general, via KS Lemma 3.2.7 with $A=\br{M}$).
+    \item KS then extend to local martingales and $\mathcal{P}^*$ (KS Defs.~3.2.22--3.2.23).
+  \end{itemize}
+  Le Gall's orthogonality argument (Prop.~5.3) is shorter; KS's tells you what the approximating integrands look like.
+\end{frame}
+
+% ------------------------------------------------------------ Construction
+\section{The integral for $M\in\Htwo$}
+
+\begin{frame}{The main theorem}
+  \begin{block}{Theorem (LG Thm.~5.4; KS Def.~3.2.9, Prop.~3.2.10)}
+    Let $M\in\Htwo$. For $H\in\Ecal$, $H=\sum_iH_{(i)}\1_{(t_i,t_{i+1}]}$,
+    \[
+      (H\cdot M)_t=\sum_{i=0}^{p-1}H_{(i)}\bigl(M_{t_{i+1}\wedge t}-M_{t_i\wedge t}\bigr)
+    \]
+    defines $H\cdot M\in\Htwo$. The map $H\mapsto H\cdot M$ extends to an isometry $L^2(M)\to\Htwo$.
+    $H\cdot M$ is the unique element of $\Htwo$ with
+    \[
+      \br{H\cdot M,N}=H\cdot\br{M,N}\qquad\forall N\in\Htwo.\tag{5.2}
+    \]
+    For a stopping time $T$: $(\1_{[0,T]}H)\cdot M=(H\cdot M)^T=H\cdot M^T$. \hfill(5.3)
+  \end{block}
+  \small
+  Notation $(H\cdot M)_t=\int_0^tH_s\,\dd M_s$. In (5.2) the right side is a Stieltjes integral against the FV process
+  $\br{M,N}$.
+\end{frame}
+
+\begin{frame}{Proof, step 1: the elementary integral is an isometry}
+  \small
+  Fix $H\in\Ecal$ and set $M^i_t=H_{(i)}(M_{t_{i+1}\wedge t}-M_{t_i\wedge t})$.
+  \begin{enumerate}
+    \item \textbf{Well defined, linear:} independent of the representation of $H$ (refine partitions).
+    \item \textbf{Each $M^i\in\Htwo$:} for $s<t$, if $s\ge t_i$ take $H_{(i)}$ out; if $s<t_i$, condition first on
+      $\F_{t_i}$. Bounded $H_{(i)}$ keeps it in $L^2$.
+    \item \textbf{Orthogonal pieces:} $\br{M^i,M^j}=0$ for $i\ne j$ (disjoint time intervals), and
+      \[
+        \br{M^i}_t=H_{(i)}^2\bigl(\br{M}_{t_{i+1}\wedge t}-\br{M}_{t_i\wedge t}\bigr).
+      \]
+    \item \textbf{Sum:} $\br{H\cdot M}_t=\sum_iH_{(i)}^2(\br{M}_{t_{i+1}\wedge t}-\br{M}_{t_i\wedge t})=\int_0^tH_s^2\,\dd\br{M}_s$.
+    \item \textbf{Isometry:} $\|H\cdot M\|^2_{\Htwo}=\E\br{H\cdot M}_\infty=\E\int_0^\infty H_s^2\,\dd\br{M}_s=\|H\|^2_{L^2(M)}$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof, step 2: extension}
+  \small
+  \begin{enumerate}
+    \setcounter{enumi}{5}
+    \item By linearity and the isometry, $H\sim H'$ in $L^2(M)$ $\Rightarrow$ $H\cdot M=H'\cdot M$: the map is well
+      defined on \emph{equivalence classes} of elementary processes.
+    \item $\Ecal$ is dense in $L^2(M)$ (Prop.~5.3) and $\Htwo$ is complete (Prop.~5.1). A linear isometry from a
+      dense subspace into a complete space extends uniquely to the closure:
+      \[
+        H\cdot M:=\lim_n H^n\cdot M\ \text{ in }\Htwo,\qquad H^n\in\Ecal,\ H^n\to H\text{ in }L^2(M).
+      \]
+    \item Concretely: $\E\bigl[\sup_t|(H^n\cdot M)_t-(H\cdot M)_t|^2\bigr]\le4\|H^n-H\|^2_{L^2(M)}$ (Doob), so the
+      convergence is uniform in $t$ in $L^2$, and a.s.\ along a subsequence.
+  \end{enumerate}
+  \pitfall{The limit is defined up to indistinguishability, as an element of $\Htwo$ --- not $\omega$ by $\omega$.
+  There is no formula ``$\int_0^tH_s(\omega)\,\dd M_s(\omega)$'' for a fixed $\omega$.}
+\end{frame}
+
+\begin{frame}{Tool from Class 06: the Kunita--Watanabe inequality}
+  \small
+  \begin{block}{Proposition (LG Prop.~4.18; KS Prop.~3.2.14)}
+    For continuous local martingales $M,N$ and measurable $H,K$, a.s.\ for every $t\le\infty$,
+    \[
+      \int_0^t|H_s|\,|K_s|\,|\dd\br{M,N}_s|\le\Bigl(\int_0^tH_s^2\,\dd\br{M}_s\Bigr)^{1/2}\Bigl(\int_0^tK_s^2\,\dd\br{N}_s\Bigr)^{1/2}.
+    \]
+  \end{block}
+  \begin{itemize}
+    \item Taking expectations and Cauchy--Schwarz:
+      $\E\int_0^\infty|H|\,|\dd\br{M,N}|\le\|H\|_{L^2(M)}\|N\|_{\Htwo}$ (used with $K=1$).
+    \item This is what makes $H\cdot\br{M,N}$ a well-defined Stieltjes integral for every $H\in L^2(M)$, and the map
+      $H\mapsto(H\cdot\br{M,N})_\infty$ continuous into $L^1$.
+    \item Proof idea (Class 06): $\br{M+\lambda N}\ge0$ is a nonnegative quadratic in $\lambda$ on every interval, so
+      $|\br{M,N}|\le\br{M}^{1/2}\br{N}^{1/2}$ intervalwise; then approximate $H,K$ by step functions.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof, step 3: the bracket characterisation (5.2)}
+  \small
+  Fix $N\in\Htwo$.
+  \begin{enumerate}
+    \item \textbf{Well defined:} Kunita--Watanabe (LG Prop.~4.18, Class 06):
+      $\E\int_0^\infty|H_s|\,|\dd\br{M,N}_s|\le\|H\|_{L^2(M)}\|N\|_{\Htwo}<\infty$.
+    \item \textbf{Elementary $H$:} $\br{M^i,N}_t=H_{(i)}(\br{M,N}_{t_{i+1}\wedge t}-\br{M,N}_{t_i\wedge t})$; sum over $i$:
+      $\br{H\cdot M,N}=H\cdot\br{M,N}$.
+    \item \textbf{Continuity:} $X\mapsto\br{X,N}_\infty$ is continuous $\Htwo\to L^1$, since by KW
+      $\E|\br{X,N}_\infty|\le\|X\|_{\Htwo}\|N\|_{\Htwo}$. Likewise $H\mapsto(H\cdot\br{M,N})_\infty$ is continuous
+      $L^2(M)\to L^1$.
+    \item \textbf{Limit:} for $H^n\to H$ in $L^2(M)$: $\br{H\cdot M,N}_\infty=\lim\br{H^n\cdot M,N}_\infty=
+      \lim(H^n\cdot\br{M,N})_\infty=(H\cdot\br{M,N})_\infty$ in $L^1$.
+    \item \textbf{All $t$:} replace $N$ by $N^t$. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof, step 4: uniqueness and stopping}
+  \small
+  \textbf{Uniqueness.} If $X\in\Htwo$ also satisfies (5.2), then $\br{H\cdot M-X,N}=0$ for all $N\in\Htwo$. Take
+  $N=H\cdot M-X$: $\br{N}=0$, so $N=0$ (LG Prop.~4.12: a continuous local martingale with zero bracket is
+  constant).
+
+  \textbf{Stopping (5.3).} For $N\in\Htwo$:
+  \[
+    \br{(H\cdot M)^T,N}_t=\br{H\cdot M,N}_{t\wedge T}=(H\cdot\br{M,N})_{t\wedge T}=\bigl((\1_{[0,T]}H)\cdot\br{M,N}\bigr)_t,
+  \]
+  so $(H\cdot M)^T$ has the characteristic property of $(\1_{[0,T]}H)\cdot M$. Similarly
+  $\br{H\cdot M^T,N}=H\cdot\br{M,N}^T=(\1_{[0,T]}H)\cdot\br{M,N}$. \hfill$\square$
+
+  \keyidea{Once (5.2) is proved, every algebraic property follows by checking it against all $N$ --- the bracket is
+  a non-degenerate pairing on $\Htwo$.}
+\end{frame}
+
+\begin{frame}{Consequences: brackets and moments}
+  \small
+  Applying (5.2) twice, with associativity of Stieltjes integrals (LG (5.4)--(5.5)):
+  \[
+    \Bigl\langle\int H\,\dd M\Bigr\rangle_t=\int_0^tH_s^2\,\dd\br{M}_s,\qquad
+    \Bigl\langle\int H\,\dd M,\int K\,\dd N\Bigr\rangle_t=\int_0^tH_sK_s\,\dd\br{M,N}_s .
+  \]
+  For $M,N\in\Htwo$, $H\in L^2(M)$, $K\in L^2(N)$, $t\in[0,\infty]$ (LG (5.6)--(5.9)):
+  \begin{align*}
+    \E\Bigl[\int_0^tH\,\dd M\Bigr]&=0, &
+    \E\Bigl[\int_0^tH\,\dd M\int_0^tK\,\dd N\Bigr]&=\E\int_0^tH_sK_s\,\dd\br{M,N}_s,\\
+    \E\Bigl[\Bigl(\int_0^tH\,\dd M\Bigr)^2\Bigr]&=\E\int_0^tH_s^2\,\dd\br{M}_s, &
+    \E\Bigl[\int_0^tH\,\dd M\Bigm|\F_s\Bigr]&=\int_0^sH\,\dd M .
+  \end{align*}
+  Le Gall: ``these formulas (and particularly (5.6) and (5.8)) may no longer hold for the extensions'' to local
+  martingales.
+\end{frame}
+
+\begin{frame}{Associativity}
+  \begin{block}{Proposition (LG Prop.~5.5)}
+    Let $H\in L^2(M)$ and $K$ progressive. Then $KH\in L^2(M)$ iff $K\in L^2(H\cdot M)$, and then
+    \[
+      (KH)\cdot M=K\cdot(H\cdot M),\qquad\text{i.e.}\quad\int_0^tK_s\,\dd\Bigl(\int_0^sH\,\dd M\Bigr)=\int_0^tK_sH_s\,\dd M_s .
+    \]
+  \end{block}
+  \small
+  \textbf{Proof.} Integrability: $\E\int K_s^2H_s^2\,\dd\br{M}_s=\E\int K_s^2\,\dd\br{H\cdot M}_s$ by the bracket formula.
+  Identity: for every $N\in\Htwo$,
+  \[
+    \br{(KH)\cdot M,N}=KH\cdot\br{M,N}=K\cdot(H\cdot\br{M,N})=K\cdot\br{H\cdot M,N},
+  \]
+  using associativity of Stieltjes integrals in the middle; uniqueness in (5.2). \hfill$\square$
+
+  Differential notation: if $\dd Y=H\,\dd M$ then $K\,\dd Y=KH\,\dd M$ --- the rule that makes stochastic calculus
+  feel like calculus.
+\end{frame}
+
+% ------------------------------------------------------------ Local martingales
+\section{Local martingales and semimartingales}
+
+\begin{frame}{Extension to continuous local martingales}
+  \small
+  For a continuous local martingale $M$:
+  \[
+    L^2_{\mathrm{loc}}(M)=\Bigl\{H\text{ progressive}:\ \int_0^tH_s^2\,\dd\br{M}_s<\infty\ \ \forall t,\ \text{a.s.}\Bigr\}.
+  \]
+  \begin{block}{Theorem (LG Thm.~5.6; KS Def.~3.2.23)}
+    For every $H\in L^2_{\mathrm{loc}}(M)$ there is a unique continuous local martingale $H\cdot M$ with $(H\cdot M)_0=0$ and
+    \[
+      \br{H\cdot M,N}=H\cdot\br{M,N}\quad\text{for every continuous local martingale }N .\tag{5.10}
+    \]
+    Stopping (5.11) and associativity (5.12) hold as before; for $M\in\Htwo$, $H\in L^2(M)$ the definitions agree.
+  \end{block}
+  The integrand only needs $\int H^2\,\dd\br{M}<\infty$ \emph{pathwise}: e.g.\ every continuous adapted $H$ is in
+  $L^2_{\mathrm{loc}}(W)$, with no moment condition.
+\end{frame}
+
+\begin{frame}{Proof of LG Theorem 5.6: localisation}
+  \small
+  Assume $M_0=0$ and $\int_0^tH_s^2\,\dd\br{M}_s<\infty$ for all $t$ and all $\omega$ (modify on a null set).
+  \begin{enumerate}
+    \item $T_n=\inf\{t:\int_0^t(1+H_s^2)\,\dd\br{M}_s\ge n\}\uparrow\infty$.
+    \item $\br{M^{T_n}}_\infty=\br{M}_{T_n}\le n$, so $M^{T_n}\in\Htwo$ (LG Thm.~4.13); and
+      $\int_0^\infty H_s^2\,\dd\br{M^{T_n}}_s\le n$, so $H\in L^2(M^{T_n})$.
+    \item By (5.3), for $m>n$: $H\cdot M^{T_n}=(H\cdot M^{T_m})^{T_n}$ --- the integrals are \emph{consistent}.
+    \item Define $H\cdot M$ by $(H\cdot M)^{T_n}=H\cdot M^{T_n}$ for all $n$: well defined, continuous, adapted, and a
+      continuous local martingale (reduced by $T_n$).
+    \item (5.10): for $N$ with $N_0=0$, let $S_n=T_n\wedge\inf\{t:|N_t|\ge n\}$; then
+      $\br{H\cdot M,N}^{S_n}=\br{H\cdot M^{T_n},N^{S_n}}=(H\cdot\br{M,N})^{S_n}$; let $n\to\infty$.
+    \item Uniqueness: LG Prop.~4.12 as before. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{What survives localisation}
+  \small
+  \begin{itemize}
+    \item If $\E\int_0^tH_s^2\,\dd\br{M}_s<\infty$ (LG (5.13)), then $(H\cdot M)^t\in\Htwo$ and
+      \[
+        \E\Bigl[\int_0^tH\,\dd M\Bigr]=0,\qquad\E\Bigl[\Bigl(\int_0^tH\,\dd M\Bigr)^2\Bigr]=\E\int_0^tH_s^2\,\dd\br{M}_s .
+      \]
+    \item Without (5.13) only the inequality survives (LG (5.14)):
+      \[
+        \E\Bigl[\Bigl(\int_0^tH\,\dd M\Bigr)^2\Bigr]\le\E\int_0^tH_s^2\,\dd\br{M}_s .
+      \]
+      (If the right side is finite it is an equality; if infinite, trivial.)
+    \item $H\cdot M$ may be a \emph{strict} local martingale: $\E(H\cdot M)_t\ne0$ is possible (Class 06's $1/|B|$ in
+      3-d is $\int\dots\dd B$; Class 08).
+  \end{itemize}
+  \pitfall{``$\E\int_0^tH\,\dd W=0$ always'' is false for $H\in L^2_{\mathrm{loc}}\setminus L^2$. Check (5.13) or a
+  localisation argument first.}
+\end{frame}
+
+\begin{frame}{Connection with the Wiener integral}
+  \small
+  For deterministic $h\in L^2(\R_+,\dd t)$ and an $(\F_t)$-Brownian motion $B$ (LG \S5.1.2):
+  \begin{itemize}
+    \item The Wiener integral $\int_0^th(s)\,\dd B_s=G(h\1_{[0,t]})$, with $G$ the Gaussian white noise of $B$
+      (Class 04), coincides with $(h\cdot B)_t$: immediate for step functions, then density.
+    \item Hence $\int_0^th\,\dd B\sim N\bigl(0,\int_0^th^2\,\dd s\bigr)$, and the process $t\mapsto\int_0^th\,\dd B$ is a
+      continuous Gaussian martingale with independent increments.
+    \item For \emph{random} $H$ the integral is in general \emph{not} Gaussian: $\int_0^1W_s\,\dd W_s=(W_1^2-1)/2$.
+  \end{itemize}
+  \textbf{Example.} $\int_0^ts\,\dd B_s\sim N(0,t^3/3)$; integration by parts (Class 08) gives
+  $\int_0^ts\,\dd B_s=tB_t-\int_0^tB_s\,\dd s$.
+\end{frame}
+
+\begin{frame}{Integration with respect to semimartingales}
+  \small
+  $H$ progressive is \textbf{locally bounded} if $\sup_{s\le t}|H_s|<\infty$ a.s.\ for every $t$ (e.g.\ continuous
+  adapted $H$). Then $H\in L^2_{\mathrm{loc}}(M)$ for every continuous local martingale $M$ and $\int_0^t|H|\,|\dd V|<\infty$
+  for FV $V$.
+  \begin{block}{Definition (LG Def.~5.7)}
+    For a continuous semimartingale $X=M+V$ (canonical decomposition) and $H$ locally bounded progressive:
+    $H\cdot X=H\cdot M+H\cdot V$.
+  \end{block}
+  \textbf{Properties} (LG \S5.1.3):
+  \begin{enumerate}
+    \item[(i)] bilinear; (ii) $H\cdot(K\cdot X)=(HK)\cdot X$; (iii) $(H\cdot X)^T=(H\1_{[0,T]})\cdot X=H\cdot X^T$;
+    \item[(iv)] $X$ local martingale (FV) $\Rightarrow$ $H\cdot X$ local martingale (FV);
+    \item[(v)] for $H=\sum_iH_{(i)}\1_{(t_i,t_{i+1}]}$ with $H_{(i)}$ $\F_{t_i}$-measurable but \emph{not necessarily
+      bounded}: $(H\cdot X)_t=\sum_iH_{(i)}(X_{t_{i+1}\wedge t}-X_{t_i\wedge t})$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of property (v): unbounded coefficients}
+  \small
+  Reduce to $X=M$ a continuous local martingale, $M_0=0$, and by (5.11) to $M\in\Htwo$.
+  \begin{enumerate}
+    \item $T_n=\inf\{t:|H_t|\ge n\}=\inf\{t_i:|H_{(i)}|\ge n\}$ is a stopping time and $T_n\uparrow\infty$.
+    \item $H\1_{[0,T_n]}=\sum_iH^n_{(i)}\1_{(t_i,t_{i+1}]}$ with $H^n_{(i)}=H_{(i)}\1_{\{T_n>t_i\}}$: bounded by $n$ and
+      $\F_{t_i}$-measurable, so $H\1_{[0,T_n]}\in\Ecal$.
+    \item By the elementary formula and (5.11):
+      \[
+        (H\cdot M)_{t\wedge T_n}=\bigl((H\1_{[0,T_n]})\cdot M\bigr)_t=\sum_iH^n_{(i)}(M_{t_{i+1}\wedge t}-M_{t_i\wedge t}).
+      \]
+    \item Let $n\to\infty$: both sides converge pathwise. \hfill$\square$
+  \end{enumerate}
+  This is what licenses using left-point Riemann sums with unbounded (e.g.\ Gaussian) coefficients in simulation.
+\end{frame}
+
+% ------------------------------------------------------------ Convergence
+\section{Convergence theorems}
+
+\begin{frame}{Stochastic dominated convergence}
+  \begin{block}{Proposition (LG Prop.~5.8)}
+    Let $X=M+V$ be a continuous semimartingale, $t>0$; $H^n,H$ locally bounded progressive; $K\ge0$ progressive. Assume a.s.:
+    (i) $H^n_s\to H_s$ for all $s\in[0,t]$; (ii) $|H^n_s|\le K_s$ for all $n$ and $s\in[0,t]$; (iii)
+    $\int_0^tK_s^2\,\dd\br{M}_s<\infty$ and $\int_0^tK_s\,|\dd V_s|<\infty$. Then
+    \[
+      \int_0^tH^n_s\,\dd X_s\ \longrightarrow\ \int_0^tH_s\,\dd X_s\quad\text{in probability.}
+    \]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item (iii) holds automatically if $K$ is locally bounded.
+    \item It suffices that (i)--(ii) hold $\dd\br{M}$-a.e.\ and $|\dd V|$-a.e.
+    \item KS Prop.~3.2.26 is a version for local martingales, with convergence uniform on $[0,T]$ in probability.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the stochastic DCT}
+  \small
+  \textbf{FV part.} Pathwise: ordinary dominated convergence for the Stieltjes integrals $\int H^n\,\dd V$, with dominating
+  function $K\in L^1(|\dd V|)$ a.s.
+
+  \textbf{Martingale part.}
+  \begin{enumerate}
+    \item For $p\ge1$ let $T_p=\inf\{r\in[0,t]:\int_0^rK_s^2\,\dd\br{M}_s\ge p\}\wedge t$. By (iii), $T_p=t$ for all large
+      $p$, a.s.
+    \item Bound (5.14) applied to the stopped integrals:
+      \[
+        \E\Bigl[\Bigl(\int_0^{T_p}H^n\,\dd M-\int_0^{T_p}H\,\dd M\Bigr)^2\Bigr]\le\E\int_0^{T_p}(H^n_s-H_s)^2\,\dd\br{M}_s .
+      \]
+    \item The integrand $\to0$ and is dominated by $4K_s^2$, with $\int_0^{T_p}4K^2\,\dd\br{M}\le4p$: ordinary DCT
+      (in $\dd\P\otimes\dd\br{M}$) sends the right side to $0$.
+    \item $\P\bigl(|\int_0^tH^n\dd M-\int_0^tH\dd M|>\varepsilon\bigr)\le\P(T_p<t)+\varepsilon^{-2}\times(\text{step 2})$; let
+      $n\to\infty$, then $p\to\infty$. \hfill$\square$
+  \end{enumerate}
+  Note the mode: convergence in \emph{probability}. Without $L^2$ bounds nothing stronger is available.
+\end{frame}
+
+\begin{frame}{Left-point Riemann sums}
+  \begin{block}{Proposition (LG Prop.~5.9)}
+    $X$ a continuous semimartingale, $H$ adapted with continuous paths, $0=t^n_0<\dots<t^n_{p_n}=t$ with mesh $\to0$:
+    \[
+      \sum_{i=0}^{p_n-1}H_{t^n_i}\bigl(X_{t^n_{i+1}}-X_{t^n_i}\bigr)\ \longrightarrow\ \int_0^tH_s\,\dd X_s\quad\text{in probability.}
+    \]
+  \end{block}
+  \small
+  \textbf{Proof.} $H^n_s=H_{t^n_i}$ for $s\in(t^n_i,t^n_{i+1}]$ ($H^n_0=H_0$, $0$ after $t$). Then:
+  \begin{itemize}
+    \item $H^n$ is progressive (left-continuous, adapted) and $H^n_s\to H_s$ by continuity of $H$;
+    \item $|H^n_s|\le K_s:=\max_{r\le s}|H_r|$, locally bounded;
+    \item $\int_0^tH^n\,\dd X$ equals the Riemann sum by property (v).
+  \end{itemize}
+  Apply the stochastic DCT. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Right-point sums fail (LG remark after Prop.~5.9)}
+  \small
+  Take $H=X$ and increasing subdivisions. Write
+  \[
+    \sum_iX_{t_{i+1}}(X_{t_{i+1}}-X_{t_i})=\sum_iX_{t_i}(X_{t_{i+1}}-X_{t_i})+\sum_i(X_{t_{i+1}}-X_{t_i})^2 .
+  \]
+  The first sum $\to\int_0^tX\,\dd X$ (Prop.~5.9); the second $\to\br{X}_t$ (LG Prop.~4.21, Class 06). So
+  \[
+    \lim\sum_iX_{t_{i+1}}\Delta_iX=\int_0^tX_s\,\dd X_s+\br{X}_t,\qquad
+    X_t^2-X_0^2=2\int_0^tX_s\,\dd X_s+\br{X}_t,
+  \]
+  the second identity by adding the two limits. The right-point limit is not $\int X\,\dd X$ unless the
+  martingale part of $X$ is degenerate.
+
+  \keyidea{This identity is It\^o's formula for $f(x)=x^2$, obtained with no Taylor expansion --- Class 08 starts from
+  here.}
+\end{frame}
+
+% ------------------------------------------------------------ Stratonovich
+\section{Stratonovich integral}
+
+\begin{frame}{The Stratonovich integral}
+  \small
+  For continuous semimartingales $X,Y$ define
+  \[
+    \int_0^tY_s\circ\dd X_s:=\int_0^tY_s\,\dd X_s+\frac12\br{Y,X}_t .
+  \]
+  \begin{itemize}
+    \item Equivalent limit (by the two Riemann-sum limits above): $\sum_i\frac12(Y_{t_i}+Y_{t_{i+1}})(X_{t_{i+1}}-X_{t_i})$,
+      the trapezoidal rule.
+    \item $\int_0^tW\circ\dd W=\frac12W_t^2$: the ordinary chain rule holds for Stratonovich integrals
+      (KS Problem 3.2.29 with $\theta=\frac12$).
+    \item Not a martingale in general: $\E\int_0^1W\circ\dd W=\frac12$.
+    \item Requires $Y$ to be a semimartingale (so that $\br{Y,X}$ exists); the It\^o integral only needs $Y$ progressive
+      and square-integrable against $\dd\br{X}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Why Stratonovich appears: Wong--Zakai (\O{}ksendal \S3.3)}
+  \small
+  \O{}ksendal, \S3.3 (printed pp.~35--37 [PDF pp.~66--68]): if $B^{(n)}$ are $C^1$ approximations of $B$ converging
+  uniformly on bounded intervals, and $X^{(n)}$ solves the ODE
+  $\frac{\dd X}{\dd t}=b(t,X)+\sigma(t,X)\frac{\dd B^{(n)}}{\dd t}$, then $X^{(n)}\to X$ where
+  \[
+    X_t=X_0+\int_0^tb(s,X_s)\,\dd s+\int_0^t\sigma(s,X_s)\circ\dd B_s
+  \]
+  (Wong and Zakai 1969; Sussmann 1978), i.e.\ the It\^o equation with the extra drift (\O{}ksendal (3.3.6))
+  \[
+    X_t=X_0+\int_0^tb\,\dd s+\frac12\int_0^t\sigma'(s,X_s)\sigma(s,X_s)\,\dd s+\int_0^t\sigma\,\dd B_s ,
+  \]
+  $\sigma'=\partial_x\sigma$.
+  \begin{itemize}
+    \item Smoothing the noise selects Stratonovich; ``not looking into the future'' selects It\^o.
+    \item The two coincide when $\sigma$ does not depend on $x$.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (KS Problem 3.2.29): problem}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 3.2.29, printed p.~148 [PDF p.~171]; solution in KS \S3.8 (not checked).
+
+  \textbf{Statement.} ``Let $W$ be a standard Brownian motion, $\theta$ a number in $[0,1]$, and
+  $\Pi=\{t_0,t_1,\dots,t_m\}$ a partition of $[0,t]$ with $0=t_0<t_1<\dots<t_m=t$. Consider the approximating sum
+  \[
+    S_\theta(\Pi)\triangleq\sum_{i=0}^{m-1}\bigl[(1-\theta)W_{t_i}+\theta W_{t_{i+1}}\bigr](W_{t_{i+1}}-W_{t_i})
+  \]
+  for the stochastic integral $\int_0^tW_s\,dW_s$. Show that
+  \[
+    \lim_{\|\Pi\|\to0}S_\theta(\Pi)=\tfrac12W_t^2+\bigl(\theta-\tfrac12\bigr)t,
+  \]
+  where the limit is in $L^2$.''
+
+  \textbf{Method.} Write $S_\theta=S_0+\theta\sum(\Delta W)^2$ and compute $S_0$ by a telescoping identity.
+\end{frame}
+
+\begin{frame}{Worked example 1: steps}
+  \small
+  \textbf{Step 1 (telescoping).} With $\Delta_i=W_{t_{i+1}}-W_{t_i}$: $W_{t_{i+1}}^2-W_{t_i}^2=2W_{t_i}\Delta_i+\Delta_i^2$.
+  Summing,
+  \[
+    S_0(\Pi)=\tfrac12W_t^2-\tfrac12\sum_i\Delta_i^2 .
+  \]
+  \textbf{Step 2.} $S_\theta=S_0+\theta\sum_i\Delta_i^2=\tfrac12W_t^2+(\theta-\tfrac12)\sum_i\Delta_i^2$.
+
+  \textbf{Step 3.} $\sum_i\Delta_i^2\to t$ in $L^2$ with $\E[(\sum\Delta_i^2-t)^2]=2\sum(t_{i+1}-t_i)^2\le2t\|\Pi\|$ (Class 05).
+  Hence
+  \[
+    \E\bigl[(S_\theta-\tfrac12W_t^2-(\theta-\tfrac12)t)^2\bigr]=(\theta-\tfrac12)^2\cdot2\sum(t_{i+1}-t_i)^2 .
+  \]
+  \textbf{Answer.} Limit $\frac12W_t^2+(\theta-\frac12)t$. For a uniform partition of $[0,1]$ into $n$ cells and
+  $\theta\in\{0,1\}$ the $L^2$ error is \emph{exactly} $\frac12\sqrt{2/n}=1/\sqrt{2n}$.
+\end{frame}
+
+\begin{frame}{Worked example 1: computed check and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d07.py}, $2\times10^4$ paths per $n$; ``mid'' evaluates $W$ at the time midpoint, ``avg'' is
+  $\theta=\frac12$):
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      sum & target & $L^2$ error, $n=16$ & $L^2$ error, $n=2048$ & fitted slope in $n$\\
+      \midrule
+      left ($\theta=0$) & $(W_1^2-1)/2$ & 0.1757 & 0.01562 & $-0.499$\\
+      right ($\theta=1$) & $(W_1^2+1)/2$ & 0.1757 & 0.01562 & $-0.499$\\
+      avg ($\theta=\frac12$) & $W_1^2/2$ & 0.0000 & 0.00000 & --- \\
+      time-midpoint & $W_1^2/2$ & 0.1250 & 0.01117 & $-0.499$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Theory for left/right: $1/\sqrt{32}=0.1768$ and $1/\sqrt{4096}=0.0156$.
+  \begin{itemize}
+    \item $\theta=\frac12$ is \emph{exactly} $\frac12W_1^2$ for every partition (algebra: $\frac12(a+b)(b-a)$ telescopes), so
+      its ``error'' is rounding.
+    \item Time-midpoint and $\theta=\frac12$ share the limit but not the finite-$n$ behaviour.
+    \item Lab 07 target: slope $-0.5\pm0.05$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 2 (KS Problem 3.2.12, Exercise 3.2.13): Wald identities}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 3.2.12 and Exercise 3.2.13, printed p.~141 [PDF p.~164].
+
+  \textbf{Statement.} ``Let $W=\{W_t,\F_t;0\le t<\infty\}$ be a standard, one-dimensional Brownian motion, and let $T$ be a
+  stopping time of $\{\F_t\}$ with $ET<\infty$. Prove the Wald identities $E(W_T)=0$, $E(W_T^2)=ET$. (Warning: The
+  optional sampling theorem cannot be applied directly because $W$ does not have a last element and $T$ may not be
+  bounded. \dots)'' Exercise 3.2.13: ``Let $W$ be as in Problem 2.12, let $b$ be a real number, and let $T_b$ be the
+  passage time to $b$ \dots. Use Problem 2.12 to show that for $b\ne0$, we have $ET_b=\infty$.''
+
+  \textbf{Method.} Write $W_{t\wedge T}=\int_0^t\1_{\{s\le T\}}\,\dd W_s$ and use the isometry: the stopped process is in
+  $\Htwo$ precisely because $\E T<\infty$.
+\end{frame}
+
+\begin{frame}{Worked example 2: steps and answer}
+  \small
+  \begin{enumerate}
+    \item $H=\1_{[0,T]}$ is progressive (left-continuous, adapted) and $\|H\|^2_{L^2(W)}=\E\int_0^\infty\1_{\{s\le T\}}\dd s=\E T<\infty$.
+    \item So $H\cdot W=W^T\in\Htwo$ (by (5.3)), with terminal value $W_T$ and $\|W^T\|^2_{\Htwo}=\E W_T^2$.
+    \item Isometry: $\E W_T^2=\E T$. Martingale in $\Htwo$ closed by $W_T$: $\E W_T=\E W_0=0$.
+    \item Exercise 3.2.13: if $\E T_b<\infty$ then $\E W_{T_b}=0$; but $W_{T_b}=b\ne0$. So $\E T_b=\infty$.
+  \end{enumerate}
+  \textbf{Computed} (\texttt{d07.py}: exit time of $(-1,2)$, Euler step $10^{-4}$, $2\times10^4$ paths; exact
+  $\E W_T=0$, $\E W_T^2=\E T=2$): $\overline{W_T}=-0.0147$ (SE $0.0100$), $\overline{W_T^2}=2.0029$, $\overline T=2.0118$ (SE $0.0130$).
+
+  \textbf{Interpretation.} The isometry \emph{is} the second Wald identity; $\E T<\infty$ is exactly the $\Htwo$
+  condition. The residual bias is the discrete overshoot of Class 05.
+\end{frame}
+
+\begin{frame}{Worked example 3 (LG Exercise 5.25): problem}
+  \small
+  \textbf{Source:} Le Gall, Exercise 5.25, printed p.~141 [PDF p.~153]; no solution in the book.
+
+  \textbf{Statement.} ``Let $B$ be an $(\F_t)$-Brownian motion with $B_0=0$, and let $H$ be an adapted process with
+  continuous sample paths. Show that $\frac1{B_t}\int_0^tH_s\,dB_s$ converges in probability when $t\to0$ and determine the
+  limit.''
+
+  \textbf{Answer to show:} the limit is $H_0$.
+
+  \textbf{Method.} Split $\int_0^tH\,\dd B=H_0B_t+\int_0^t(H_s-H_0)\,\dd B_s$; show the remainder is $o_P(\sqrt t)$ while
+  $|B_t|$ is of exact order $\sqrt t$.
+\end{frame}
+
+\begin{frame}{Worked example 3: solution}
+  \small
+  \begin{enumerate}
+    \item $\frac1{B_t}\int_0^tH\,\dd B=H_0+\frac{R_t}{B_t}$, $R_t=\int_0^t(H_s-H_0)\,\dd B_s$ ($B_t\ne0$ a.s.).
+    \item \textbf{Localise:} $\tau_\delta=\inf\{s:|H_s-H_0|\ge\delta\}>0$ a.s.\ by continuity. On $\{t<\tau_\delta\}$,
+      $R_t=R'_t:=\int_0^t(H_s-H_0)\1_{\{s\le\tau_\delta\}}\,\dd B_s$, and $\E R'^2_t\le\delta^2t$ (isometry).
+    \item \textbf{Ratio:} for $c>0$,
+      \[
+        \P\Bigl(\Bigl|\frac{R_t}{B_t}\Bigr|>\varepsilon\Bigr)\le\P(t\ge\tau_\delta)+\P(|B_t|<c\sqrt t)+\P(|R'_t|>\varepsilon c\sqrt t)
+        \le\P(t\ge\tau_\delta)+\frac{2c}{\sqrt{2\pi}}+\frac{\delta^2}{\varepsilon^2c^2} .
+      \]
+    \item $t\to0$ kills the first term; choose $c$ small, then $\delta$ small. \hfill$\square$
+  \end{enumerate}
+  \textbf{Computed} ($H_s=1+B_s+s$, $H_0=1$; \texttt{d07.py}, $5\times10^4$ paths, 2000 Euler steps on $[0,t]$):
+  median $|R-1|$ $=0.199,\ 0.061,\ 0.019$ and $\widehat\P(|R-1|>0.1)=0.72,\ 0.33,\ 0.12$ at $t=10^{-1},10^{-2},10^{-3}$, where $R=\frac1{B_t}\int_0^tH\,\dd B$.
+
+  \textbf{Interpretation.} Near $0$ the integral ``is'' $H_0B_t$: the integrand is frozen at its left value. The convergence
+  is only in probability: $1/B_t$ has no moments.
+\end{frame}
+
+\begin{frame}{Worked example 4 (Lab 07 (c), task 3): the isometry for a stopped integrand}
+  \small
+  \textbf{Problem.} $H_t=\sin(W_t)\1_{\{t\le\tau\}}$, $\tau=\inf\{t:W_t=\frac12\}$, on $[0,1]$. Check
+  $\E[(H\cdot W)_1^2]=\E\int_0^1H_t^2\,\dd t$ and $\E(H\cdot W)_1=0$.
+
+  \textbf{Why it holds.} $|H|\le1$, so $H\in L^2(W)$ on $[0,1]$; $H$ is progressive (product of a continuous adapted process
+  and the left-continuous adapted $\1_{[0,\tau]}$). Theorem 5.4 applies.
+
+  \textbf{Computed} (\texttt{d07.py}, $10^5$ paths, left-point sums with $n=1000$ steps): $\overline{I^2}=0.13497$, $\overline{\int H^2}=0.13509$, difference $-0.00012$ (SE $0.00110$, $t=-0.11$); $\overline I=-0.00038$ (SE $0.00116$).
+
+  \textbf{Interpretation.}
+  \begin{itemize}
+    \item The left-point discretisation satisfies the discrete isometry \emph{exactly in expectation}; what the test detects is
+      a bug (e.g.\ evaluating $H$ after the increment, or updating $\1_{\{t\le\tau\}}$ too early).
+    \item Replace $H_{t_i}$ by $H_{t_{i+1}}$ in the code and $\E(H\cdot W)_1$ becomes $\approx\E\int_0^1\cos(W_t)\1_{\{t\le\tau\}}\dd t\ne0$:
+      the test then fails loudly.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 5: a Wiener integral and integration by parts}
+  \small
+  \textbf{Problem.} Find the law of $I=\int_0^1s\,\dd B_s$ and of $J=\int_0^1B_s\,\dd s$, and their covariance.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item Wiener integral: $I\sim N(0,\int_0^1s^2\,\dd s)=N(0,\frac13)$.
+    \item Integration by parts (right-point identity of LG with $X_t=tB_t$, or It\^o's product rule, Class 08):
+      $B_1=\int_0^1s\,\dd B_s+\int_0^1B_s\,\dd s$, i.e.\ $J=B_1-I$.
+    \item $\operatorname{Cov}(I,B_1)=\E[\int_0^1s\,\dd B_s\int_0^11\,\dd B_s]=\int_0^1s\,\dd s=\frac12$ (polarised isometry).
+    \item $\operatorname{Var}J=1-2\cdot\frac12+\frac13=\frac13$; $\operatorname{Cov}(I,J)=\frac12-\frac13=\frac16$.
+  \end{enumerate}
+  \textbf{Interpretation.} $(I,J,B_1)$ is a Gaussian vector because every coordinate is a Wiener integral of a deterministic
+  function ($J=\int_0^1(1-s)\,\dd B_s$). Random integrands break Gaussianity, deterministic ones never do.
+\end{frame}
+
+% ------------------------------------------------------------ Code
+\section{Computation}
+
+\begin{frame}[fragile]{Code: Riemann sums for $\int_0^1W\,\dd W$}
+\begin{lstlisting}[language=Python]
+import numpy as np
+rng = np.random.default_rng(7)
+def riemann_errors(n, P, rng):
+    """L2 errors of left/right/average/time-midpoint sums for int_0^1 W dW
+    on a uniform n-cell grid; the midpoint needs a 2n-step path."""
+    dZ = rng.standard_normal((P, 2*n)) / np.sqrt(2*n)
+    Wf = np.concatenate([np.zeros((P, 1)), np.cumsum(dZ, 1)], 1)
+    W, Wm = Wf[:, ::2], Wf[:, 1::2]; dW = np.diff(W, axis=1); W1 = W[:, -1]
+    left = (W[:, :-1]*dW).sum(1); right = (W[:, 1:]*dW).sum(1)
+    mid = (Wm*dW).sum(1)
+    rms = lambda x: np.sqrt(np.mean(x**2))
+    return rms(left-(W1**2-1)/2), rms(right-(W1**2+1)/2), rms(mid-W1**2/2)
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Each $n$ uses fresh paths: the slope measures $L^2$ convergence, not a.s.\ convergence along one path.
+    \item Verify: the left and right errors should agree with $1/\sqrt{2n}$ to within Monte Carlo noise.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: It\^o isometry with a stopped integrand}
+\begin{lstlisting}[language=Python]
+n, P = 1000, 100_000; dt = 1/n
+W = np.zeros(P); alive = np.ones(P, bool)       # alive = 1{t <= tau}
+I = np.zeros(P); Q = np.zeros(P)
+for _ in range(n):
+    H = np.sin(W) * alive                        # H at the LEFT point t_i
+    dW = np.sqrt(dt) * rng.standard_normal(P)
+    I += H * dW                                  # stochastic integral
+    Q += H**2 * dt                               # int H^2 dt
+    W += dW
+    alive &= W < 0.5                             # tau updated AFTER using H
+d = I**2 - Q
+t_stat = d.mean() / (d.std(ddof=1) / np.sqrt(P))  # isometry test
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item The order of the last three updates is the whole content of ``progressive, left-point''.
+    \item $\tau$ detected on the grid is late (Class 05); the identity tested is for the discretely stopped integrand, which is
+      what the code integrates.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: Stratonovich via the trapezoid, and conversion check}
+\begin{lstlisting}[language=Python]
+def ito_and_strat(Y, X):
+    """Left-point (Ito) and trapezoidal (Stratonovich) sums of int Y dX
+    along the grid of the arrays Y, X (paths in rows)."""
+    dX = np.diff(X, axis=1)
+    ito = (Y[:, :-1] * dX).sum(1)
+    strat = (0.5 * (Y[:, :-1] + Y[:, 1:]) * dX).sum(1)
+    return ito, strat
+# check: strat - ito  ->  0.5 * <Y, X>_t  (realised covariation)
+# e.g. Y = X = W:  strat - ito = 0.5 * sum (dW)^2  ->  t/2
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item For $Y=f(W)$, $X=W$: Stratonovich $-$ It\^o $\to\frac12\int_0^tf'(W_s)\,\dd s$.
+    \item The identity $\text{strat}-\text{ito}=\frac12\sum\Delta Y\Delta X$ holds \emph{exactly} for every grid; the theorem is the
+      limit of the right side.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: theorem $\to$ test}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.28\textwidth}p{0.33\textwidth}p{0.29\textwidth}}
+      \toprule
+      Statement & Estimator & Test / target\\
+      \midrule
+      Riemann sums $\to$ It\^o / Strat.\ / backward & $L^2$ error vs closed forms & slope $-0.5\pm0.05$ in $n$\\
+      Isometry & $\overline{I^2-\int H^2}$ & $|t|\le3$\\
+      Martingale property & $\overline{I}$, $\overline{(I_t-I_s)\1_A}$ & $|t|\le3$\\
+      Bracket formula $\br{H\cdot W}=\int H^2$ & realised $\sum(\Delta I)^2$ vs $\int H^2$ & $L^1$ error $\to0$\\
+      Wald identities & $\overline{W_T}$, $\overline{W_T^2}$, $\overline{T}$ & agreement, with bias check in $\Delta t$\\
+      Local behaviour (LG Ex.~5.25) & $\frac1{B_t}\int_0^tH\dd B-H_0$ & median $\to0$ as $t\to0$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Numerical verification: results}
+  \small
+  All from \texttt{d07.py} (seed 7; output in \texttt{d07.out}):
+  \begin{itemize}
+    \item Riemann sums, $L^2$ error at $n=16\to2048$: left and right $0.1757\to0.01562$ (theory $0.1768\to0.0156$),
+      time-midpoint $0.1250\to0.01117$; fitted slopes $-0.499$ for all three.
+    \item $\theta=\frac12$ sums: error $0.0000$ at every $n$ --- an algebraic identity, not a convergence.
+    \item Isometry, stopped $\sin(W)$ integrand: difference $-0.00012$, SE $0.00110$ ($t=-0.11$); mean of the integral
+      $-0.00038$, SE $0.00116$.
+    \item Wald: $\overline{W_T^2}=2.0029$, $\overline T=2.0118\pm0.0130$, exact $2$; $\overline{W_T}=-0.0147\pm0.0100$.
+    \item LG Ex.~5.25: median $|R-1|$ falls $0.199\to0.061\to0.019$ as $t$ falls by factors of 10: roughly
+      $\sqrt t$, consistent with $R-1=O_P(\sqrt t)$ for this smooth $H$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{Anticipation bugs.} Using $H_{t_{i+1}}$, or updating a stopping indicator before using it, turns It\^o into
+      a backward integral. The isometry and mean-zero tests catch it; the $L^2$ rate test may not.
+    \item \textbf{Strict local martingales.} For $H\in L^2_{\mathrm{loc}}\setminus L^2$ the mean-zero test can fail
+      legitimately; check $\E\int H^2\dd\br{M}<\infty$ before testing.
+    \item \textbf{Heavy tails.} $\frac1{B_t}\int H\dd B$ has no mean: use medians and exceedance probabilities, not means
+      and SEs.
+    \item \textbf{Discretised stopping.} Grid-detected $\tau$ is late by $O(\sqrt{\Delta t})$ in level; separate
+      discretisation bias from Monte Carlo error by varying $\Delta t$.
+    \item \textbf{Exact algebraic identities} (trapezoid for $\int W\circ\dd W$, telescoping) pass any test with zero
+      error: they verify the code, not the theorem.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: the integral is not pathwise}
+  \small
+  \begin{itemize}
+    \item $\int_0^tH\,\dd M$ is an element of $\Htwo$ (or a local martingale) defined up to indistinguishability. Changing
+      $H$ on a $\dd\P\otimes\dd\br{M}$-null set does not change it; but there is no $\omega$-wise formula.
+    \item Riemann sums converge in probability (a.s.\ along fast subsequences), and only for \emph{left-point},
+      adapted integrands with continuous (or at least suitable) paths.
+    \item Rough-path theory (Unit 15; Friz--Hairer \S5.1--5.2) makes the integral pathwise by adding the iterated integral
+      $\int W\,\dd W$ as extra data.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 2: measurability of the integrand}
+  \small
+  \begin{itemize}
+    \item The integrand must be progressive (or predictable); merely measurable and adapted is not enough in general.
+    \item Anticipating integrands such as $H_s=W_1$ for $s\le1$ are not in $L^2(W)$: ``$\int_0^1W_1\,\dd W_s=W_1^2$'' is
+      \emph{not} an It\^o integral (its mean is $1$). Anticipating calculus (Skorokhod integral, Unit 15) gives a
+      different answer.
+    \item Elementary processes are left-continuous on $(t_i,t_{i+1}]$: using $[t_i,t_{i+1})$ with $\F_{t_{i+1}}$-measurable
+      coefficients is the most common way to break this.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 3: moments after localisation}
+  \small
+  \begin{itemize}
+    \item $H\in L^2_{\mathrm{loc}}(M)$ gives a local martingale. $\E\int H\,\dd M=0$ and the isometry need
+      $\E\int H^2\,\dd\br{M}<\infty$.
+    \item Example: $H_s=e^{W_s^2}$ on $[0,1]$: $\int_0^1H^2\,\dd s<\infty$ a.s.\ but $\E\int_0^1e^{2W_s^2}\dd s=\infty$
+      ($\E e^{2W_s^2}=\infty$ for $s\ge\frac14$).
+    \item Positivity does not rescue you: a nonnegative local martingale is a supermartingale (Fatou), so its mean can
+      only decrease.
+  \end{itemize}
+  \pitfall{Writing $\E\bigl[\int_0^tH\,\dd W\bigr]=0$ without checking $\E\int_0^tH^2\,\dd s<\infty$ is the single most common
+  error in applied stochastic calculus.}
+\end{frame}
+
+\begin{frame}{Pitfall 4: It\^o vs Stratonovich in modelling}
+  \small
+  \begin{itemize}
+    \item Same symbols, different processes: $\dd X=\sigma X\,\dd W$ (It\^o) has $X_t=X_0e^{\sigma W_t-\sigma^2t/2}$;
+      $\dd X=\sigma X\circ\dd W$ has $X_t=X_0e^{\sigma W_t}$.
+    \item Converting requires the bracket $\br{\sigma(X),W}$, i.e.\ a semimartingale integrand.
+    \item Numerical schemes inherit the choice: Euler--Maruyama approximates It\^o; schemes built on smoothed noise
+      (Wong--Zakai) approximate Stratonovich.
+  \end{itemize}
+  \pitfall{Simulating ``white-noise'' ODEs with smooth noise and comparing with an It\^o closed form produces a drift
+  mismatch of exactly $\frac12\sigma\sigma'$.}
+\end{frame}
+
+% ------------------------------------------------------------ Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1: an isometry computation}
+  \small
+  Compute $\E\bigl[\bigl(\int_0^1W_s\,\dd W_s\bigr)^2\bigr]$ in two ways.
+  \pause
+  \begin{block}{Answer}
+    Isometry: $\E\int_0^1W_s^2\,\dd s=\int_0^1s\,\dd s=\frac12$. Closed form: $\int_0^1W\,\dd W=\frac12(W_1^2-1)$, and
+    $\E[\frac14(W_1^2-1)^2]=\frac14\operatorname{Var}(W_1^2)=\frac14\cdot2=\frac12$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2: stopping inside the integral}
+  \small
+  Let $T=\inf\{t:|W_t|=1\}$. Show that $\int_0^{t\wedge T}W_s\,\dd W_s$ is a martingale bounded in $L^2$, and compute
+  $\E\int_0^TW_s^2\,\dd s$.
+  \pause
+  \begin{block}{Answer}
+    $H=W\1_{[0,T]}$ satisfies $|H|\le1$ and $\E\int_0^\infty H^2\,\dd s\le\E T=1$ (Class 03), so $H\cdot W\in\Htwo$ and
+    equals $(W\cdot W)^T$ by (5.3). Using $\int_0^{T}W\,\dd W=\frac12(W_T^2-T)=\frac12(1-T)$ and the isometry:
+    $\E\int_0^TW_s^2\,\dd s=\frac14\E(1-T)^2=\frac14\operatorname{Var}T$. (With $\E T^2=5/3$ for exit from $(-1,1)$ this is
+    $\frac14(\frac53-1)=\frac16$; $\E T^2$ is derived in Class 08 from the martingale $W^4-6tW^2+3t^2$.)
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3: associativity in practice}
+  \small
+  Let $Y_t=\int_0^te^{s}\,\dd W_s$. Express $\int_0^te^{-s}\,\dd Y_s$ as an integral against $W$, and compute $\br{Y}_t$.
+  \pause
+  \begin{block}{Answer}
+    Associativity (LG Prop.~5.5): $\int_0^te^{-s}\,\dd Y_s=\int_0^te^{-s}e^{s}\,\dd W_s=W_t$.
+    Bracket: $\br{Y}_t=\int_0^te^{2s}\,\dd s=\frac12(e^{2t}-1)$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4: Stratonovich of $f(W)$}
+  \small
+  Show that $\int_0^tf'(W_s)\circ\dd W_s=f(W_t)-f(W_0)$ for $f\in C^3$, assuming It\^o's formula
+  $f(W_t)-f(W_0)=\int_0^tf'(W)\,\dd W+\frac12\int_0^tf''(W)\,\dd s$ (Class 08).
+  \pause
+  \begin{block}{Answer}
+    $\int f'(W)\circ\dd W=\int f'(W)\,\dd W+\frac12\br{f'(W),W}_t$. By It\^o, $f'(W)=f'(W_0)+\int f''(W)\,\dd W+\text{FV}$, so
+    $\br{f'(W),W}_t=\int_0^tf''(W_s)\,\dd s$. Substituting gives exactly It\^o's formula: $f(W_t)-f(W_0)$. Stratonovich
+    obeys the ordinary chain rule.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------ Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{Lab 07}
+  \labbox{\texttt{Labs/lab-07-stochastic-integration/}
+  \begin{enumerate}
+    \item[(a)] Left and right sums for $\int_0^1W\,\dd W$: $L^2$ error slope $-0.5\pm0.05$ in $n$ against $(W_1^2\mp1)/2$;
+      trapezoid equals $W_1^2/2$ to $10^{-12}$; true-midpoint error slope $-0.5\pm0.05$.
+    \item[(b)] $\E L_n=0$ while $\E R_n=1$ (within 3 SE): only the left sum is a martingale transform.
+    \item[(c)] Isometry for $H_t=\sin(W_t)\1_{\{t\le\tau\}}$, $\tau=\inf\{t:W_t=0.5\}\wedge1$, $n=2^{12}$, $10^5$ paths:
+      paired difference within 3 SE.
+    \item[(d)] Stratonovich conversion for $f=\sin$: $\int f(W)\circ\dd W=\int f(W)\dd W+\frac12\int f'(W)\dd t=1-\cos W_1$.
+  \end{enumerate}}
+  \small
+  Our runs (\texttt{d07.py}): slopes $-0.499$; isometry $t=-0.11$ with $n=1000$.
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Le Gall \S5.1 (5.1.1--5.1.4)}{PDF pp.~109--124, primary}
+    \reading{Karatzas--Shreve (2nd ed.) \S3.2}{PDF pp.~152--170}
+    \reading{Schilling--Partzsch, \emph{Brownian Motion}, Ch.~14--15}{supporting}
+    \reading{Steele, Ch.~6--7}{supporting}
+    \reading{\O{}ksendal (6th ed.) \S3.1--3.3}{PDF pp.~52--73}
+    \reading{Kunita, \emph{Stochastic Flows and SDEs}, \S2.3 (scan)}{supporting}
+    \reading{Friz--Hairer \S5.1--5.2 (rough-path view)}{optional}
+  \end{itemize}
+  \small
+  Exercises: KS Problems 3.2.12, 3.2.27--3.2.29, Exercise 3.2.13; Le Gall Exercise 5.25; \O{}ksendal Exercises 3.1--3.5.
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Which two completeness/density facts make the isometric extension possible?
+    \item Why are elementary processes defined with intervals $(t_i,t_{i+1}]$ and $\F_{t_i}$-measurable coefficients?
+    \item How does (5.2) imply both stopping identities in (5.3)?
+    \item In the localisation proof, why are the integrals $H\cdot M^{T_n}$ consistent?
+    \item Which moment identities survive for $H\in L^2_{\mathrm{loc}}(M)$, and under what condition?
+    \item State the stochastic DCT and explain why the conclusion is only ``in probability''.
+    \item Why does the right-point Riemann sum of $\int X\,\dd X$ converge to $\int X\,\dd X+\br{X}$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item $\Htwo$ (norm $\E\br{M}_\infty^{1/2}$) is Hilbert; $L^2(M)=L^2(\dd\P\otimes\dd\br{M})$ on the progressive $\sigma$-field;
+      elementary processes are dense.
+    \item $H\cdot M$: isometric extension from elementary processes; characterised by $\br{H\cdot M,N}=H\cdot\br{M,N}$.
+    \item Stopping, associativity, $\br{H\cdot M}=H^2\cdot\br{M}$, moment identities in $\Htwo$.
+    \item Local martingales: localise; moments need $\E\int H^2\dd\br{M}<\infty$; semimartingales: add Stieltjes.
+    \item Stochastic DCT $\Rightarrow$ left-point Riemann sums converge in probability; right-point sums add $\br{X}$.
+    \item Stratonovich $=$ It\^o $+\frac12\br{Y,X}$; chain rule; Wong--Zakai limit of smoothed noise.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Class 08 --- It\^o's formula, L\'evy, DDS, BDG}
+  \begin{itemize}
+    \item multidimensional It\^o formula for continuous semimartingales;
+    \item stochastic exponential $\mathcal{E}(M)$;
+    \item L\'evy's characterisation of Brownian motion;
+    \item Dambis--Dubins--Schwarz time change (and Knight, statement);
+    \item Burkholder--Davis--Gundy inequalities for all $p>0$;
+    \item Bessel processes: recurrence and transience.
+  \end{itemize}
+  \small
+  Today's tools that reappear: the right-point identity $X_t^2=X_0^2+2\int X\dd X+\br{X}_t$, stochastic DCT, stopping
+  and localisation.
+\end{frame}
+
+\end{document}

@@ -1,0 +1,295 @@
+Class 06, part 3 of 4: worked examples, computation, numerical verification, pitfalls, in-class exercises, and the wrap-up.
+
+This file is one track of the full narration of class 06. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+Part eight: worked examples. This part covers the deck's eighth section: five worked examples, each with its source, the problem, every step, the answer, and the interpretation.
+
+Worked example 1: the expectation of one over the absolute value of a three-dimensional Brownian motion. The source is Le Gall, Exercise 5.33, question 8, printed page 148, PDF page 160; the book gives no solution. The closed form below is derived in the rule file for this unit, rules 06 semimartingales-quadratic-variation, and in task 1 of Lab 06.
+
+The statement, quoted from Le Gall: "Let" B t, with coordinates B one t through B N t, "be an N-dimensional" F t "Brownian motion started from" x, with coordinates x one through x N, a point of R N. "... 8. We assume N equals 3. Using the form of the Gaussian density, verify that the collection of random variables" one over the absolute value of B t, for t at least 0, "is bounded in" L two. "Show that" this collection "is a continuous local martingale but is not a (true) martingale."
+
+The plan: compute the expectation, started at x, of one over the absolute value of B t exactly, and show that it is strictly less than one over the absolute value of x. Five steps.
+
+Step one. Write B t as x plus the square root of t times Z, with Z a standard three-dimensional Gaussian vector. Let R be the absolute value of B t minus x. R has density f R of rho equal to the square root of two over pi, times t to the minus three halves, times rho squared, times e to the minus rho squared over two t. That is a scaled chi distribution with three degrees of freedom. And the direction of B t minus x is uniform on the sphere, independent of R.
+
+Step two. Newton's theorem: the average of one over the absolute value of y over the sphere of points at distance rho from x equals one over the maximum of the absolute value of x and rho.
+
+Now the computation. Let a be the absolute value of x. Conditioning on R and using Newton's theorem: the expectation, started at x, of one over the absolute value of B t equals one over a times the probability that R is at most a, plus the expectation of one over R on the event that R exceeds a.
+
+Step three. The expectation of one over R on the event R greater than a equals the square root of two over pi, times t to the minus three halves, times the integral from a to infinity of rho times e to the minus rho squared over two t, d rho. That integral is t times e to the minus a squared over two t. So the result is the square root of two over pi, times t to the minus one half, times e to the minus a squared over two t.
+
+Step four. Integration by parts: the probability that R is at most a equals two capital Phi of a over the square root of t, minus one, minus the square root of two over pi, times a over the square root of t, times e to the minus a squared over two t.
+
+Step five. Multiply step four by one over a and add step three. The exponential terms cancel. The boxed result: the expectation, started at x, of one over the absolute value of B t equals one over the absolute value of x, times two capital Phi of the absolute value of x over the square root of t, minus one. And this is strictly less than one over the absolute value of x.
+
+The L two bound, for the absolute value of x equal to one. Off the ball where the absolute value of y is less than one half, the absolute value of y to the minus two is at most 4. On that ball, the distance from y to x is at least one half, so the Gaussian density p t of x and y is at most a constant c, defined as the supremum over t positive of two pi t to the minus three halves times e to the minus one over eight t, which is finite. Hence the expectation of the absolute value of B t to the minus two is at most 4 plus c times the integral over the ball of radius one half of the absolute value of y to the minus two, d y. That integral equals two pi. So the bound is 4 plus two pi c, for all t: bounded in L two.
+
+Worked example 1: the computed check and the interpretation. The computation is from d06.py, with x equal to the point one, zero, zero, exact sampling of B t as x plus the square root of t times Z, and ten to the 6 draws for each t.
+
+The table has four rows, one for each t, with four columns: the Monte Carlo mean plus or minus its standard error; the closed form; a quadrature of the expectation of one over the maximum of a and R; and the relative error.
+
+At t equal to 0.5: Monte Carlo 0.84251 plus or minus 0.00059; closed form 0.84270; quadrature 0.8427007929; relative error 2.3 times ten to the minus 4.
+
+At t equal to 1: Monte Carlo 0.68224 plus or minus 0.00050; closed form 0.68269; quadrature 0.6826894921; relative error 6.6 times ten to the minus 4.
+
+At t equal to 2: Monte Carlo 0.52047 plus or minus 0.00039; closed form 0.52050; quadrature 0.5204998778; relative error 5.1 times ten to the minus 5.
+
+At t equal to 5: Monte Carlo 0.34508 plus or minus 0.00026; closed form 0.34528; quadrature 0.3452791540; relative error 5.9 times ten to the minus 4.
+
+Three remarks. First, the four values strictly decrease: the expectation of X t is less than X zero, which is one, at every t. Not a martingale. Second, the variance is finite, because p equal to two is less than three, so the standard error is meaningful; with moments of order p at least three, the same experiment would be unreliable. Third, the Lab 06 parent check, in its README, reports the same closed-form values: 0.84270, 0.68269, 0.52050 and 0.34528.
+
+Worked example 2. The source is Le Gall, Exercise 4.22, printed page 91, PDF page 104; the book gives no solution.
+
+The statement, quoted: "Let U be an" F zero "measurable real random variable, and let M be a continuous local martingale. Show that the process" N t equal to U times M t "is a continuous local martingale. (This result was used in the construction of the quadratic variation of a continuous local martingale.)"
+
+The solution. Take M zero equal to zero; otherwise note that N minus N zero equals U times M minus M zero. Three steps.
+
+Step one. Let T n be the infimum of times with the absolute value of M t at least n. Define S n as T n on the event that the absolute value of U is at most n, and as zero on the event that the absolute value of U exceeds n. The event "S n at most t" equals: the event "T n at most t and the absolute value of U at most n", union the event "the absolute value of U exceeds n". Both pieces are in F t, so S n is a stopping time. And S n increases to infinity.
+
+Step two. N stopped at S n, at time t, equals U times the indicator that the absolute value of U is at most n, times M at the minimum of t and T n. It is bounded by n squared.
+
+Step three. For s less than t: the conditional expectation, given F s, of U times the indicator that the absolute value of U is at most n, times M at the minimum of t and T n, equals U times that indicator times M at the minimum of s and T n. This is "taking out what is known", since F zero is contained in F s, together with the fact that M stopped at T n is a bounded martingale. End of proof.
+
+The interpretation: U need not be integrable. U times B, with the expected absolute value of U infinite, is a local martingale that is not a martingale; Le Gall's Remark two after Definition 4.6.
+
+Worked example 3: Gaussian martingales. The source is Le Gall, Exercise 4.23, printed page 91, PDF page 104; the book gives no solution.
+
+The statement, quoted: "1. Let M be a (true) martingale with continuous sample paths, such that" M zero "equals 0. We assume that" M t, for t at least 0, "is also a Gaussian process. Show that, for every t at least 0 and every s greater than 0, the random variable" M at t plus s minus M t "is independent of" the sigma-algebra generated by M r, for r from 0 to t. "2. Under the assumptions of question 1., show that there exists a continuous monotone nondecreasing function f from" the half-line to the half-line "such that" the bracket of M with itself at time t "equals f of t for every t at least 0."
+
+The solution, three steps.
+
+Step one. By the martingale property: for r at most t, the expectation of the increment M at t plus s minus M t, times M r, equals the expectation of M r times the conditional expectation of that increment given F t, which is zero. In a Gaussian space, uncorrelated means independent: Le Gall Theorem 1.9 and Corollary 1.10, from class 01. So the increment is independent of the sigma-algebra generated by M r for r up to t.
+
+Step two. Put f of t equal to the expectation of M t squared. It is continuous, and nondecreasing by the orthogonality of increments. For s less than t, let script G s be the sigma-algebra generated by M r for r up to s. Then the conditional expectation of M t squared minus M s squared given script G s equals the expectation of the squared increment M t minus M s, which is f of t minus f of s. So M squared minus f is a script G t martingale.
+
+Step three. By display 4.3, the bracket of M at time t is a limit of sums of squared increments, which does not depend on the filtration. In the canonical filtration, uniqueness gives the bracket of M equal to f. A deterministic bracket is equivalent to M being a time-changed Brownian motion, in class 08.
+
+Worked example 4: convergence if and only if the bracket is finite. The source is Le Gall, Exercise 4.24, printed page 92, PDF page 105; the book gives no solution.
+
+The statement, quoted: "Let M be a continuous local martingale with" M zero "equal to 0. 1. For every integer n at least 1, we set" T n "equal to the infimum of the times t at least 0 such that" the absolute value of M t "equals n. Show that, a.s.," the event "the limit as t tends to infinity of M t exists and is finite" equals the union over n from 1 to infinity of the events "T n is infinite", and is contained in the event "the bracket of M with itself at infinity is finite". "2. We set" S n "equal to the infimum of the times t at least 0 such that" the bracket of M with itself at time t "equals n, for every n at least 1. Show that, a.s.," the event "the bracket at infinity is finite" equals the union over n of the events "S n is infinite", and is contained in the event "the limit of M t exists and is finite", "and conclude that" the event "the limit of M t exists and is finite" equals the event "the bracket of M with itself at infinity is finite", "a.s."
+
+The key steps, three.
+
+Step one. M stopped at T n is bounded by n: a martingale bounded in L two. So the expectation of the bracket of M at T n, which is the bracket at infinity of M stopped at T n, is at most n squared, by Theorem 4.13. Hence the bracket at infinity is finite almost surely on the event "T n is infinite".
+
+Step two. The expectation of the bracket at infinity of M stopped at S n is at most n. So M stopped at S n is a martingale bounded in L two, and it converges almost surely. On the event "S n is infinite" it is M itself.
+
+Step three. A continuous path with a finite limit is bounded, so it lies in some event "T n is infinite".
+
+Worked example 4: the interpretation. Three points.
+
+First, the bracket decides the fate of the path. A continuous local martingale either converges, or its bracket at infinity is infinite and, by the Dambis–Dubins–Schwarz theorem in class 08, it oscillates like a Brownian motion run forever: its lim sup is plus infinity and its lim inf is minus infinity.
+
+Second, for M t equal to the integral from zero to t of a deterministic function h of s against d B s: M converges if and only if the integral from zero to infinity of h squared is finite.
+
+Third, for the inverse Bessel three process: X t tends to zero almost surely, by transience, Le Gall Exercise 5.33, question 7. So the bracket of X at infinity is finite almost surely, even though the expectation of the bracket of X at time t is infinite. Finite almost surely and finite in mean are different things.
+
+The key idea: pathwise statements about M correspond to pathwise statements about the bracket of M; integrability statements correspond to integrability of the bracket, as in Theorem 4.13.
+
+Worked example 5: the bracket of one over the absolute value of B along refining grids. This is task 5 of Lab 06.
+
+The problem. On the unit interval, compare the realised sum of squared increments of X, on grids of n steps, with the integral from zero to one of X s to the fourth, d s.
+
+The method. Simulate B on a fine grid of two to the 16 steps. Compute X as one over the absolute value of B. Subsample to n equal to two to the 6, up to two to the 14. Compute the integral by the trapezoid rule on the finest grid.
+
+The computed results, from d06.py with 400 paths. The mean L one error falls only from 121 to 62 between n equal to 64 and n equal to 16384: a slope of minus 0.11. A first run with another seed gave minus 0.23. The reason: the integral from zero to one of X to the fourth has median 0.58 but mean 126, and maximum 2 times ten to the 4. One path came within 0.007 of the origin.
+
+Robust metrics behave as theory says. The median absolute error goes from 0.109 to 0.0061, with slope minus 0.527. The median relative error goes from 0.222 to 0.0138, with slope minus 0.506. The mean relative error has slope minus 0.458. These are from the output file d06b.out.
+
+The interpretation, two points. First, the bracket is a limit in probability; the L one error is the natural metric, and for a smooth function of Brownian motion it decays like n to the minus one half. That is the central limit theorem for realised variance. Second, paths that come close to zero make X to the fourth huge, so the error distribution is heavy-tailed. That is why the lab uses the mean L one error and ten to the 3 paths.
+
+Checklist for part eight. You should be able to derive the closed form for the expectation of one over the absolute value of B t in five steps, with the chi-three density and Newton's theorem, and prove the L two bound 4 plus two pi c. You should be able to quote the four closed-form values 0.84270, 0.68269, 0.52050 and 0.34528. You should be able to prove that U times M is a local martingale for F zero measurable U, with the stopping times S n. You should be able to show that a Gaussian continuous martingale has independent increments and a deterministic bracket. You should be able to prove that convergence of M is equivalent to a finite bracket at infinity. And you should be able to explain why the mean L one error of the realised bracket of one over the absolute value of B decays far more slowly than n to the minus one half, while robust metrics do not.
+
+Part nine: computation. This part covers the deck's ninth section, three code slides. The code is never read aloud. Each routine is described by its inputs, its order of operations, and the trap that breaks it.
+
+Routine one: closed form against Monte Carlo.
+
+The routine seeds the random generator with seed 6, sets a equal to one, and places the starting point x at a, zero, zero. Then, for each t in 0.5, 1, 2 and 5, it does four things in order.
+
+First, it samples B t directly from its exact law: x plus the square root of t times a matrix of standard normals with one million rows and three columns. Second, it computes X as one over the Euclidean norm of each row. Third, it evaluates the closed form, two capital Phi of a over the square root of t, minus one, all over a. Fourth, it evaluates the same expectation a second way, by numerical quadrature: it defines the density of R, the scaled chi-three density, and adds two integrals, the density over a from zero to a, and the density over r from a to infinity. Together these are the expectation of one over the maximum of a and R.
+
+It prints, for each t, the Monte Carlo mean, its standard error, computed as the sample standard deviation divided by one thousand, the square root of the one million draws, the closed form, and the quadrature value.
+
+Two remarks from the slide. There is no time stepping: the law of B t is exact, so the only error is Monte Carlo error. And the quadrature verifies the derivation, Newton's theorem plus the chi-three density, independently of the simulation.
+
+The traps: the hard-coded divisor of one thousand is right only for one million draws; and the standard error is meaningful only because the second moment of X t is finite.
+
+The rule file gives the same routine with seed 1 instead of 6, without the quadrature, and with the acceptance rule "within 3 standard errors and 1 per cent". The deck's numbers come from seed 6.
+
+Routine two: the realised bracket on subgrids.
+
+The routine is called realised versus integrated. Its inputs are the number of paths P, the fine resolution exponent m with default 16, the list of coarse exponents k from 6 to 14, and a random generator. It simulates P paths of X, equal to one over the absolute value of B, on the unit interval with two to the m steps, and returns, for each k, an array of the absolute differences between the realised sum of squared increments on the two to the k step subgrid and the integral from zero to one of X to the fourth.
+
+The order of operations. Set the step d t to two to the minus m. Start every path's three-dimensional B at x, and set the first value of X to one over a. Then loop over the two to the m steps: add the square root of d t times a fresh standard normal vector to B, and record X as one over the norm of B. After the loop, compute X to the fourth and its trapezoid integral: the average of each pair of neighbouring values, summed, times d t. Finally, for each k, keep every two to the m minus k point of X, take differences, square, sum along the path, subtract the trapezoid integral, and take the absolute value.
+
+The traps. Memory: P times two to the 16 doubles must fit, so run in chunks. And the fine-grid trapezoid is itself an approximation: keep n at most two to the 14 so that its error stays below the realised-variance error being measured.
+
+Routine three: localisation.
+
+The inputs: P equal to 20,000 paths, 4000 steps, and horizon T equal to 2.0, so the step d t is T over the number of steps. All paths start at x. For each of the two levels n equal to 2 and n equal to 4, the routine keeps a flag per path saying whether the path is still alive, that is, not yet stopped, and a stored stopped value.
+
+The loop over steps: advance B by the square root of d t times a standard normal vector; compute X as one over the norm of B; and for each level n, find the paths that are still alive and now have X at least n. These paths have just reached tau n, the infimum of times with X t at least n. Record their current X as the stopped value, and mark them as no longer alive.
+
+After the loop, for each level n: the value X at the minimum of T and tau n is the final X for paths still alive, and the stored value for stopped paths. Print its mean, its standard error with the unbiased divisor over the square root of P, and the fraction of paths stopped.
+
+The trap from the slide: the stopped value is recorded at the first grid time with X at least n, so it overshoots n slightly. That is discrete monitoring, as in class 05, and it biases the expectation of X at the minimum of T and tau n upward.
+
+Checklist for part nine. You should be able to describe the closed-form check, and say why exact sampling and an independent quadrature make it a clean test. You should be able to describe the realised-versus-integrated routine, its memory constraint, and why the finest grid limits the coarse levels to two to the 14. And you should be able to describe the localisation routine and the direction of its overshoot bias.
+
+Part ten: numerical verification. This part covers the deck's tenth section, three slides: from theorem to test, the results, and the threats.
+
+From theorem to test. The slide is a table with three columns: the statement, the estimator, and the test or target. Five rows.
+
+Row one. Statement: X, one over the absolute value of B, is not a martingale. Estimator: the Monte Carlo mean of X t, with exact sampling. Test: within 1 per cent and within 3 standard errors of the closed form, and strictly decreasing in t.
+
+Row two. Statement: the derivation of the closed form. Estimator: quadrature of the expectation of one over the maximum of a and R. Test: agreement to ten to the minus 8.
+
+Row three. Statement: the localised process is a martingale. Estimator: the sample mean of X at the minimum of t and tau n. Test: approximately X zero, against the expectation of X t, which is less than X zero.
+
+Row four. Statement: display 4.3, the sum of squared increments of X tends to the bracket of X. Estimator: the mean of the absolute value of the realised bracket minus the integral of X to the fourth. Test: slope minus 0.5, plus or minus 0.1, in n.
+
+Row five. Statement: a finite-variation process that is also a local martingale is zero. Estimator: none. Test: it is a theorem; the Poisson example shows that continuity is needed.
+
+The results. All are from d06.py, with seed 6, and output in d06.out. Three items.
+
+First, the closed form: see worked example 1. The relative errors are below ten to the minus 3, and the quadrature matches to ten to the minus 10.
+
+Second, localisation at t equal to 2, with 4000 Euler steps and 2 times ten to the 4 paths. The mean of X at the minimum of 2 and tau 2 is 1.0056 plus or minus 0.0056, with the estimated probability that tau 2 is at most 2 equal to 0.354. The mean of X at the minimum of 2 and tau 4 is 0.9986 plus or minus 0.0094, with the estimated probability that tau 4 is at most 2 equal to 0.140. Both are approximately X zero, which is one. The unstopped mean of X 2 is 0.5198 plus or minus 0.0027, against the closed form 0.5205.
+
+Third, the bracket. The lab's target, a mean L one error with slope minus 0.5 plus or minus 0.1, fails in our runs, with slopes minus 0.11 and minus 0.23. The error is dominated by a few paths near the origin. The median absolute error and the mean relative error give slopes minus 0.527 and minus 0.458.
+
+The key idea: the strict-local-martingale defect, X zero minus the expectation of X t, is visible at moderate sample sizes because the variance is finite. The localised means show where the missing mass went: to the paths that approach the origin.
+
+The threats. Five of them.
+
+First, time stepping near the singularity. Euler steps of B are exact, but X, one over the absolute value of B, evaluated on a grid misses close approaches between grid points. Realised brackets are biased low on such paths.
+
+Second, heavy tails of the bracket. The expectation of the bracket of X at time t is infinite, so averages over paths of the integral of X to the fourth do not converge. Compare the realised and the integrated bracket path by path.
+
+Third, moment conditions for Monte Carlo. The expectation of X t squared is finite but the expectation of X t cubed is infinite. The central limit theorem holds, but standard errors of the standard errors do not.
+
+Fourth, overshoot at tau n. Discrete detection of X at least n records values above n, so the localised mean is biased up.
+
+Fifth, the starting point. Results depend on the absolute value of x only through the absolute value of x over the square root of t. Test several t, not one.
+
+Checklist for part ten. You should be able to state the five rows of the verification table with their tolerances. You should be able to quote the localisation results, 1.0056 and 0.9986 against X zero equal to one, and the unstopped 0.5198 against 0.5205. You should be able to explain why the lab's bracket target fails and which robust metrics succeed. And you should be able to list the five threats.
+
+Part eleven: pitfalls. This part covers the deck's eleventh section, four pitfall slides. The support part on pitfalls, near the end, repeats them in the "error and correction" form together with the rule file's list.
+
+Pitfall 1: "local martingale plus integrable implies martingale".
+
+This is false. One over the absolute value of a three-dimensional Brownian motion has X t in L two for all t, and even the supremum over t of the expectation of X t squared is finite.
+
+What works: domination, the supremum over s up to t of the absolute value of M s being integrable, Proposition 4.7 statement two; class DL; and the expectation of the bracket of M at time t being finite, Theorem 4.13 part two.
+
+What does not work: the expected absolute value of M t being finite for each t; uniform integrability of the family M t over deterministic times; boundedness in L p.
+
+The warning on the slide: Doob's inequality is a statement about martingales. Applying it to a local martingale to "prove" that it is a martingale is circular. That is Le Gall's remark after Theorem 4.13.
+
+Pitfall 2: modes of convergence of the quadratic variation.
+
+First, display 4.3 is convergence in probability, and in L two for bounded M. Almost sure convergence needs extra conditions, such as summable mesh for Brownian motion, from class 05, or a subsequence.
+
+Second, the partitions must be deterministic, or at least not chosen using future path information.
+
+Third, for semimartingales, the finite-variation part contributes nothing in the limit, but at finite n it biases the realised variance. Drift matters at coarse sampling.
+
+Pitfall 3: brackets with jumps, and non-unique decompositions.
+
+First, for càdlàg martingales, the square bracket of M, the sum of squares including jumps, and the angle bracket of M, the predictable compensator, differ. For the compensated Poisson process N minus lambda t, the square bracket is N, and the angle bracket is lambda t. That is class 03 and Unit 14. Today's angle bracket is for continuous processes.
+
+Second, the decomposition X equals X zero plus M plus A is unique because A is required to be continuous, or more generally predictable. Allowing càdlàg, non-predictable finite-variation parts destroys uniqueness: N t equals N t minus lambda t, plus lambda t; and it also equals zero plus N t.
+
+Pitfall 4: measurability in Kunita–Watanabe, and brackets of non-martingales.
+
+First, Kunita–Watanabe needs H and K measurable in the pair s and omega. Otherwise the integral of H squared against d of the bracket of M need not be a random variable.
+
+Second, the bracket of X and Y for semimartingales is defined as the bracket of the martingale parts. Do not compute it as X Y minus the integral of X d Y minus the integral of Y d X before class 08 proves that identity, the integration by parts formula.
+
+Third, "uncorrelated implies orthogonal" is false. Orthogonality, the bracket of M and N being zero, is a pathwise statement. Zero correlation of M t and N t is a statement about one time.
+
+Checklist for part eleven. You should be able to list what does and does not upgrade a local martingale to a martingale, and say why using Doob's inequality for that is circular. You should be able to state the mode of convergence of the sums of squares and its conditions. You should be able to explain the difference between the square and the angle bracket with jumps, and why predictability gives uniqueness. And you should be able to state the measurability hypothesis of Kunita–Watanabe, and why uncorrelated is not orthogonal.
+
+Part twelve: in-class exercises. This part covers the deck's twelfth section, four exercises. Each question is read in full, then comes a pause cue, then the answer as the slide gives it.
+
+In-class exercise 1: the supermartingale and martingale criterion. This is the rule file's self-check question 1.
+
+The statement. Prove that a nonnegative continuous local martingale M, with M zero integrable, is a martingale if and only if the expectation of M t equals the expectation of M zero for all t.
+
+Pause the audio here and work it out before you go on.
+
+The answer. By Proposition 4.7, statement one, M is a supermartingale. So, for s less than t, the variable Y, equal to M s minus the conditional expectation of M t given F s, is nonnegative. If the expectation of M t equals the expectation of M zero for all t, then the expectation of M s equals the expectation of M t, because supermartingale means are nonincreasing and here they are squeezed between equal values. So the expectation of Y is zero, and since Y is nonnegative, Y is zero almost surely: M is a martingale. The converse is immediate. Applied to one over the absolute value of B: its strictly decreasing mean proves it is not a martingale.
+
+The rule file phrases the same question with the condition "the expectation of M t equals M zero for all t".
+
+In-class exercise 2. The source is Le Gall, Exercise 4.25, printed pages 92 to 93, PDF pages 105 to 106; the book gives no solution.
+
+The statement, abridged to its parts 1 to 3, quoted: "For every integer n at least 1, let" M n "be a continuous local martingale with" M n at time zero "equal to 0. We assume that" the limit, as n tends to infinity, of the bracket of M n with itself at infinity, "is 0 in probability. 1. Let epsilon be greater than 0, and, for every n at least 1, let" T n epsilon "be the infimum of the times t at least 0 such that" the bracket of M n with itself at time t "is at least epsilon. Justify the fact that" T n epsilon "is a stopping time, then prove that the stopped continuous local martingale" M n epsilon at time t, equal to M n at the minimum of t and T n epsilon, "is a true martingale bounded in" L two. "2. Show that" the expectation of the supremum over t at least 0 of the absolute value of M n epsilon t, squared, "is at most 4 epsilon. 3. ... show that" the supremum over t at least 0 of the absolute value of M n t "tends to 0 in probability."
+
+Pause the audio here and work it out before you go on.
+
+The answer. Part one. T n epsilon is the hitting time of a closed set by a continuous adapted process, so it is a stopping time. The bracket of M n epsilon at infinity is at most epsilon, so Theorem 4.13, part one, applies: M n epsilon is a true martingale bounded in L two.
+
+Part two. By Doob's inequality, the expectation of the supremum of the absolute value of M n epsilon, squared, is at most four times the expectation of M n epsilon at infinity, squared. That equals four times the expectation of the bracket of M n at T n epsilon, which is at most four epsilon.
+
+Part three. The probability that the supremum of the absolute value of M n is at least a is at most the probability that the supremum of the absolute value of M n epsilon is at least a, plus the probability that T n epsilon is finite. By Chebyshev and part two, this is at most four epsilon over a squared, plus the probability that the bracket of M n at infinity is at least epsilon. Let n tend to infinity, then let epsilon tend to zero.
+
+In-class exercise 3: brackets of stopped processes. This is the rule file's self-check question 3.
+
+The statement. Show that the bracket of M stopped at T equals the bracket of M, stopped at T; and that the bracket of M at infinity equal to zero, with M zero equal to zero, implies that M is identically zero.
+
+Pause the audio here and work it out before you go on.
+
+The answer. M squared minus the bracket of M is a continuous local martingale, hence so is its stopped version: M stopped at T, squared, minus the bracket of M stopped at T. The bracket of M stopped at T is increasing and continuous. Uniqueness in Theorem 4.9 gives the bracket of M stopped at T equal to the bracket of M, stopped at T.
+
+If the bracket of M at infinity is zero, then the bracket of M is identically zero, since it is increasing and starts at zero. Le Gall Proposition 4.12 then gives M equal to zero.
+
+In-class exercise 4: the expected bracket of X, one over the absolute value of B, is infinite. This is the rule file's self-check question 6.
+
+The statement. Show that the expectation of the integral from zero to t of X s to the fourth, d s, is infinite, for B a three-dimensional Brownian motion started at a point x different from zero, and t strictly positive.
+
+Pause the audio here and work it out before you go on.
+
+The answer. By Tonelli, the expectation of the integral from zero to t of X s to the fourth, d s, equals the integral from zero to t of the expectation of the absolute value of B s to the minus four, d s. For each s strictly positive, B s has a density p s of y that is continuous and positive at y equal to zero. So the expectation of the absolute value of B s to the minus four is at least a positive constant c s times the integral, over the ball of radius delta around the origin, of the absolute value of y to the minus four, d y. In spherical coordinates that is c s times four pi times the integral from zero to delta of r to the minus four times r squared, d r, which is infinite.
+
+Hence X is not in H two on any interval from zero to t. Yet the bracket of X at time t is finite almost surely, because B avoids the origin.
+
+Checklist for part twelve. You should be able to prove the mean criterion for nonnegative local martingales. You should be able to prove that local martingales with brackets tending to zero in probability have suprema tending to zero in probability, with the constant four epsilon. You should be able to prove the stopped-bracket identity and that a zero bracket forces a zero martingale. And you should be able to show that the expected bracket of one over the absolute value of B is infinite, by the integral of r to the minus four times r squared.
+
+Part thirteen: wrap-up. This part covers the deck's last section: Lab 06, the readings, the self-check questions, the summary, and the next class. The readings and the self-check questions are listed briefly here and treated fully in the support parts.
+
+Lab 06. The folder is Labs, then lab-06-semimartingales-quadratic-variation. The lab studies X equal to one over the absolute value of B, for B a three-dimensional Brownian motion started at a point x with the absolute value of x equal to one. Three targets.
+
+Target zero. Derive the closed form in the notebook. A quadrature of the integral of p t of x and y over the absolute value of y, d y, must agree with it to ten to the minus 8.
+
+Target a. At t in 0.5, 1, 2 and 5: the Monte Carlo mean, with ten to the 6 draws, must lie within 1 per cent relative, and also within 3 standard errors, of one over the absolute value of x times two capital Phi of the absolute value of x over the square root of t, minus one. And the four values must strictly decrease.
+
+Target b. The L one error of the realised sum of squared increments of X against the integral of X to the fourth, d s: the fitted slope in n must be minus 0.5 plus or minus 0.1, with a finest grid of two to the 16. As part ten reported, this target fails in the deck's own runs, while robust metrics pass.
+
+Also in the lab: the localisation table, for n equal to 2 and 4, and an explanation of why X is a supermartingale.
+
+The readings: Le Gall chapter 4, sections 4.1 to 4.5, with Exercises 4.22 to 4.27, the primary source; Karatzas and Shreve section 1.5; Kunita; Klebaner; Steele; and Le Gall Exercise 5.33. Part seventeen gives the full route.
+
+The self-check questions: seven on the slide. Part eighteen asks them, with the rule file's seven, each followed by a pause.
+
+The summary slide, seven points.
+
+One. Finite-variation processes: pathwise Stieltjes integrals, and the sum of squared increments tends to zero.
+
+Two. Continuous local martingales: reduce them with T n, the first time the absolute value of M reaches n. Nonnegative implies supermartingale; dominated implies martingale.
+
+Three. A continuous local martingale of finite variation is zero, and that gives uniqueness everywhere.
+
+Four. The bracket of M is the unique increasing process with M squared minus the bracket a local martingale, and it equals the limit in probability of the sums of squared increments.
+
+Five. A martingale is bounded in L two if and only if the expectation of its bracket at infinity is finite. The bracket of M and N comes by polarisation. And the Kunita–Watanabe inequality.
+
+Six. A continuous semimartingale is X equals X zero plus M plus A, uniquely, and the bracket of X equals the bracket of M.
+
+Seven. One over the absolute value of a three-dimensional Brownian motion is a local martingale, bounded in L two, with expectation one over the absolute value of x times two capital Phi of the absolute value of x over the square root of t, minus one. It is not a martingale.
+
+The next class: class 07, Stochastic integration. Four topics. The space H two and the space L two of M; elementary processes and their density. The isometry that sends H to H dot M, and the characterisation of H dot M by its brackets: the bracket of H dot M with N equals H dot the bracket of M and N. Extension to local martingales and semimartingales. Stochastic dominated convergence, left-point Riemann sums, and the Stratonovich integral.
+
+Today's tools that reappear: Theorem 4.8, for the density of elementary integrands; Theorem 4.13, for H two; Kunita–Watanabe, for the continuity of the bracket map; and localisation.
+
+Checklist for part thirteen. You should be able to list the lab targets with their tolerances, and recite the seven-point summary from memory.

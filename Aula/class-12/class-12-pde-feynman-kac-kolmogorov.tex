@@ -1,0 +1,986 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 12 --- Brownian Motion and PDEs: Dirichlet Problem, Kolmogorov Equations, Feynman--Kac}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\A}{\mathcal{A}}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: non-uniqueness for the heat equation; a Dirichlet problem with no solution; killing and the arcsine law
+    \item Setup: harmonic functions, the Dirichlet and Cauchy problems, regular boundary points
+    \item Heat equation: probabilistic solution; Tychonoff uniqueness and its counterexample
+    \item Dirichlet problem: harmonicity of $\E_xf(W_{\tau_D})$; regularity $\Leftrightarrow$ continuity at the boundary; cone condition;
+      Poisson kernel; recurrence and transience
+    \item Kolmogorov backward and forward (Fokker--Planck) equations
+    \item Feynman--Kac with potential and Lagrangian (proof under polynomial growth); Kac's one-dimensional formula; arcsine law
+    \item Worked examples, code, numerical verification (walk-on-spheres, Crank--Nicolson, Monte Carlo), pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 11):} generators, Dynkin's formula, the martingale problem; $Q_tf$ solves $\partial_tu=Lu$ in
+      semigroup form.
+    \item \textbf{This class:} the same objects as \emph{classical} PDE solutions: which PDE, which boundary/terminal data, which
+      growth class makes the solution unique, and when the probabilistic formula really attains the boundary data.
+    \item \textbf{Next (Class 13):} local time and Tanaka's formula --- It\^o's formula for $|x|$, where the PDE picture
+      degenerates to a point.
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L23--L24; Columbia G4153 (Karatzas) L27 (Dirichlet problem),
+      L28 (Feynman--Kac, arcsine law); Princeton MAT 486, Nov 23 (Dirichlet problem).
+    \item \textbf{Overlap:} the quant course (Unit 05) priced with Feynman--Kac; here existence, uniqueness and boundary regularity
+      are the point.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Solve the heat equation probabilistically; explain why uniqueness needs a growth condition (Tychonoff).
+    \item Prove that $u(x)=\E_x f(W_{\tau_D})$ is harmonic and that it attains continuous boundary data exactly at regular points;
+      prove the cone criterion.
+    \item Derive the Kolmogorov backward and forward equations for diffusions.
+    \item Prove Feynman--Kac with potential $k\ge0$ and Lagrangian $g$ under polynomial (Gaussian-type) growth.
+    \item Use Kac's one-dimensional formula to derive L\'evy's arcsine law.
+    \item Relate recurrence and transience of BM to harmonic functions in annuli.
+    \item Implement walk-on-spheres and Crank--Nicolson references and verify Feynman--Kac numerically.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: the heat equation has too many solutions}
+  \begin{itemize}
+    \item $u(t,x)=\E_xf(W_t)=\int p_t(x,y)f(y)\,\dd y$ solves $\partial_tu=\frac12\partial_{xx}u$, $u(0,\cdot)=f$.
+    \item Is it \emph{the} solution? Tychonoff's example (next section): with $g(t)=e^{-1/t^2}$ ($t>0$), $g(0)=0$,
+      \[
+        u(t,x)=\sum_{k\ge0}g^{(k)}(t)\,\frac{2^k\,x^{2k}}{(2k)!}
+      \]
+      solves $\partial_tu=\frac12\partial_{xx}u$ with $u(0,\cdot)=0$ and $u\not\equiv0$.
+    \item It grows faster than any $e^{a x^2}$. Uniqueness holds in the class $|u|\le Ke^{ax^2}$ (KS Thm.~4.3.3).
+  \end{itemize}
+  \keyidea{The probabilistic formula selects the solution in the right growth class; Feynman--Kac is a \emph{uniqueness} theorem.}
+\end{frame}
+
+\begin{frame}{Motivation 2: a Dirichlet problem with no solution}
+  \begin{columns}
+  \begin{column}{0.58\textwidth}
+  \begin{itemize}
+    \item $D=B_1\setminus\{0\}$ in $\R^d$, $d\ge2$ (punctured ball). Boundary data: $g=0$ on $|x|=1$, $g(0)=1$.
+    \item BM from $x\in D$ never hits $0$ ($d\ge2$), so $\E_xg(W_{\tau_D})=0$ for all $x\in D$.
+    \item Any solution would be harmonic, bounded, and by uniqueness equal to $0$ --- but must tend to $1$ at $0$.
+      No solution (Le Gall Exercise 7.24).
+    \item The origin is an \emph{irregular} boundary point.
+  \end{itemize}
+  \end{column}
+  \begin{column}{0.38\textwidth}
+  \begin{tikzpicture}[scale=1.25]
+    \fill[accent!10] (0,0) circle (1);
+    \draw[thick] (0,0) circle (1);
+    \fill[white] (0,0) circle (0.05); \draw[warn,thick] (0,0) circle (0.05);
+    \node[warn,font=\scriptsize] at (0.25,0.12) {$g=1$};
+    \node[font=\scriptsize] at (0.75,0.85) {$g=0$};
+    \draw[gray] (-0.5,-0.2) -- (-0.4,-0.1) -- (-0.45,0.05) -- (-0.3,0.1) -- (-0.2,-0.05) -- (-0.1,0.06) -- (0.1,-0.08) -- (0.3,-0.2) -- (0.45,-0.45) -- (0.6,-0.6) -- (0.72,-0.7);
+  \end{tikzpicture}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Motivation 3: killing, discounting and occupation times}
+  \begin{itemize}
+    \item $u(t,x)=\E_x\bigl[\exp(-\int_0^tk(W_s)\dd s)f(W_t)\bigr]$: BM killed at rate $k$; $u$ solves $\partial_tu=\frac12\Delta u-ku$.
+    \item With $k=\beta\1_{(0,\infty)}$ the Laplace transform in $\beta$ gives the law of the occupation time
+      $\Gamma_+(t)=\int_0^t\1_{\{W_s>0\}}\dd s$:
+      \[
+        \PP_0\bigl[\Gamma_+(t)\le\theta t\bigr]=\frac2\pi\arcsin\sqrt\theta\qquad(\text{L\'evy's arcsine law}).
+      \]
+    \item Counter-intuitive: the most likely fractions of time spent positive are near $0$ and $1$, not $\frac12$.
+  \end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[xscale=4,yscale=0.55]
+    \draw[->] (0,0) -- (1.1,0) node[right] {\small $\theta$};
+    \draw[->] (0,0) -- (0,4.2);
+    \draw[accent,thick,domain=0.02:0.98,samples=80,smooth] plot (\x,{1/(3.14159*sqrt(\x*(1-\x)))});
+    \node[accent,font=\scriptsize] at (0.5,1.4) {density $\frac{1}{\pi\sqrt{\theta(1-\theta)}}$};
+    \draw (1,0) -- (1,-0.2) node[below,font=\scriptsize] {1};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------ setup
+\section{Formal setup}
+
+\begin{frame}{Harmonic functions and the mean-value property}
+  \begin{definition}[Le Gall Def.~7.2; KS Def.~4.2.1]
+    $u\in C^2(D)$ on an open $D\subset\R^d$ is \emph{harmonic} if $\Delta u=0$ in $D$. $u$ has the \emph{mean-value property} if
+    $u(x)=\int u(x+y)\,\sigma_r(\dd y)$ whenever $\bar B(x,r)\subset D$, with $\sigma_r$ the uniform law on the sphere of radius $r$.
+  \end{definition}
+  \begin{itemize}
+    \item Harmonic $\Rightarrow$ mean value (KS Prop.~4.2.2; Le Gall Prop.~7.4): It\^o for $u(W_t)$ up to the exit time of the ball,
+      plus rotation invariance of the exit law.
+    \item Mean value + locally bounded measurable $\Rightarrow$ harmonic ($C^\infty$) (Le Gall Lemma 7.5; KS Prop.~4.2.5).
+    \item Maximum principle (KS Cor.~4.2.3): a harmonic function on a connected open set attaining its maximum inside is constant.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Dirichlet problem and exit times}
+  \begin{definition}[Le Gall Def.~7.6]
+    $D$ a bounded domain, $g\in C(\partial D)$. $u$ solves the \emph{Dirichlet problem} $(D,g)$ if $u$ is harmonic in $D$ and
+    $u(x)\to g(y)$ as $x\to y$, $x\in D$, for every $y\in\partial D$.
+  \end{definition}
+  \begin{itemize}
+    \item Two exit times: $\tau_D=\inf\{t\ge0:W_t\notin D\}$ and $\sigma_D=\inf\{t>0:W_t\notin D\}$ (strict positivity of $t$ matters only
+      for starting points on $\partial D$).
+    \item For bounded $D$: $\E_x\tau_D<\infty$ (Class 11, Dynkin), so $W_{\tau_D}\in\partial D$ is well defined.
+    \item \textbf{Harmonic measure}: $\omega(x,\dd y)=\PP_x(W_{\tau_D}\in\dd y)$. Candidate solution: $u(x)=\int g\,\dd\omega(x,\cdot)=\E_x g(W_{\tau_D})$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Regular boundary points (KS Def.~4.2.9)}
+  \begin{definition}
+    $a\in\partial D$ is \emph{regular} for $D$ if $\PP_a[\sigma_D=0]=1$; otherwise \emph{irregular}.
+  \end{definition}
+  \begin{itemize}
+    \item $\{\sigma_D=0\}\in\F_{0+}$; by Blumenthal's 0--1 law, $\PP_a[\sigma_D=0]\in\{0,1\}$: an irregular point has $\PP_a[\sigma_D=0]=0$
+      (KS Remark 4.2.10).
+    \item Regularity is local (KS Remark 4.2.11).
+    \item $d=1$: every boundary point is regular. $d\ge2$: the centre of a punctured ball is irregular. $d\ge3$: even a connected
+      boundary can have irregular points (Lebesgue's thorn, KS Example 4.2.17).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Cauchy problems}
+  \begin{definition}[Heat equation; KS \S4.3]
+    $u\in C^{1,2}((0,T]\times\R)$ with $\partial_tu=\frac12\partial_{xx}u$ and $u(t,y)\to f(x)$ as $t\downarrow0$, $y\to x$.
+  \end{definition}
+  \begin{definition}[Backward equation with potential and Lagrangian; KS Def.~4.4.1]
+    $v\in C([0,T]\times\R^d)\cap C^{1,2}([0,T)\times\R^d)$ with
+    \[
+      -\partial_tv+kv=\tfrac12\Delta v+g\ \text{ on }[0,T)\times\R^d,\qquad v(T,\cdot)=f,
+    \]
+    $f,k\ge0,g$ continuous.
+  \end{definition}
+  \begin{itemize}
+    \item Terminal-value (backward) form $\leftrightarrow$ initial-value form via $u(t,x)=v(T-t,x)$: $\partial_tu=\frac12\Delta u-ku+g$.
+    \item For a diffusion replace $\frac12\Delta$ by $\A=\frac12\sum a_{ij}\partial_{ij}+\sum b_i\partial_i$ (KS \S5.7).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Generator and its formal adjoint}
+  For $\A f=\frac12\sum_{ij}a_{ij}\partial_{ij}f+\sum_ib_i\partial_if$ define, for smooth $a,b$,
+  \[
+    \A^*h=\tfrac12\sum_{ij}\partial_{ij}(a_{ij}h)-\sum_i\partial_i(b_ih).
+  \]
+  \begin{itemize}
+    \item Integration by parts: $\int(\A f)h\,\dd x=\int f(\A^*h)\,\dd x$ for $f,h\in C^2_c$.
+    \item \textbf{Backward} equation acts on the \emph{starting point} $x$; \textbf{forward} (Fokker--Planck) acts on the \emph{end point} $y$.
+    \item KS Def.~5.7.9: a fundamental solution $\Gamma(t,x;\tau,\xi)$ of the backward equation; under uniform ellipticity and bounded
+      H\"older coefficients it exists and is the transition density (survey).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ heat
+\section{The heat equation}
+
+\begin{frame}{Probabilistic solution of the heat equation (KS (4.3.4); Le Gall Thm.~7.1)}
+  \begin{proposition}
+    If $f$ is Borel with $\int e^{-ax^2}|f(x)|\,\dd x<\infty$ for some $a>0$, then
+    \[
+      u(t,x)=\E_xf(W_t)=\int f(y)\,p(t;x,y)\,\dd y,\qquad p(t;x,y)=\frac{1}{\sqrt{2\pi t}}e^{-(x-y)^2/2t},
+    \]
+    is defined for $0<t<\frac1{2a}$, is $C^\infty$, solves $\partial_tu=\frac12\partial_{xx}u$, and $u(t,y)\to f(x)$ at every continuity point $x$ of
+    $f$ (KS Problems 4.3.1--4.3.2).
+  \end{proposition}
+  \begin{itemize}
+    \item $p$ itself solves the heat equation in $(t,x)$ and in $(t,y)$; differentiate under the integral (KS (3.5)).
+    \item The restriction $t<\frac1{2a}$ is sharp: $f(y)=e^{ay^2}$ gives $u(t,x)=\infty$ for $t\ge\frac1{2a}$.
+    \item Le Gall Thm.~7.1: for $\varphi\in C_0(\R^d)$, $u_t=Q_t\varphi$ solves $\partial_tu=\frac12\Delta u$ --- the semigroup statement of Class 11 made classical.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Tychonoff's uniqueness theorem (KS Thm.~4.3.3)}
+  \begin{theorem}[Tychonoff 1935]
+    Let $u\in C^{1,2}((0,T]\times\R)$ solve $\partial_tu=\frac12\partial_{xx}u$, with $\lim_{t\downarrow0,y\to x}u(t,y)=0$ for all $x$ and
+    \[
+      \sup_{0<t\le T}|u(t,x)|\le Ke^{ax^2}\qquad\text{for some }K,a>0 .
+    \]
+    Then $u\equiv0$ on $(0,T]\times\R$.
+  \end{theorem}
+  \textbf{Sketch in the spirit of KS's probabilistic proof (time reversal, KS Remark 4.3.5; see KS for details).}
+  \begin{enumerate}
+    \item For fixed $(t,x)$, $s\mapsto u(t-s,x+W_s)$ is a local martingale on $[0,t)$ (It\^o + heat equation).
+    \item Stop at the exit of $[-n,n]$ and at $s=t-\varepsilon$; let $\varepsilon\downarrow0$ (boundary data $0$) and $n\to\infty$ using the growth
+      bound against Gaussian tails of the exit position, on short time intervals $t<1/(4a)$ say; iterate in time.
+  \end{enumerate}
+  \textbf{Remark 4.3.4:} two solutions with the same initial data in this growth class coincide.
+\end{frame}
+
+\begin{frame}{The counterexample and positive solutions}
+  \begin{itemize}
+    \item \textbf{Tychonoff's example.} $g(t)=e^{-1/t^2}$, $g(0)=0$, is $C^\infty$ with all derivatives $0$ at $t=0$; Cauchy estimates for its holomorphic
+      extension on disks of radius proportional to $t$ make the series converge (standard; not in the on-disk readings). The series
+      \[
+        u(t,x)=\sum_{k\ge0}g^{(k)}(t)\frac{2^kx^{2k}}{(2k)!}
+      \]
+      converges, and term by term $\frac12\partial_{xx}u=\sum_kg^{(k+1)}\frac{2^kx^{2k}}{(2k)!}=\partial_tu$, $u(0,\cdot)=0$.
+    \item Its growth in $x$ beats every $e^{ax^2}$: Tychonoff's class is exactly what excludes it.
+    \item \textbf{Widder (KS Exercise 4.3.8):} \emph{nonnegative} solutions of the heat equation are unique and are of the form
+      $\int p(t;x,y)\,\mu(\dd y)$ --- physically meaningful temperatures (above absolute zero) need no growth condition.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Dirichlet
+\section{The Dirichlet problem}
+
+\begin{frame}{Representation and uniqueness (Le Gall Prop.~7.7(i); KS Prop.~4.2.7)}
+  \begin{proposition}
+    Let $D$ be bounded, $g\in C(\partial D)$, and $u$ a solution of the Dirichlet problem $(D,g)$. Then $u(x)=\E_x[g(W_{\tau_D})]$ for every
+    $x\in D$. In particular the solution, if it exists, is unique.
+  \end{proposition}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Let $D_\varepsilon$ be the component of $\{z\in D:\mathrm{dist}(z,D^c)>\varepsilon\}$ containing $x$, $T_\varepsilon$ its exit time. $u$ is
+      $C^2$ with bounded derivatives on $\bar D_\varepsilon$, so $u(W_{t\wedge T_\varepsilon})$ is a bounded martingale (It\^o, $\Delta u=0$):
+      $u(x)=\E_x u(W_{T_\varepsilon})$.
+    \item $T_\varepsilon\uparrow\tau_D$ as $\varepsilon\downarrow0$ (the limit $T_0\le\tau_D$ and $W_{T_0}\in\partial D$ by continuity).
+    \item $u$ extended by $g$ is continuous on $\bar D$, hence bounded: dominated convergence gives $u(x)=\E_xg(W_{\tau_D})$. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Harmonicity of the candidate (Le Gall Prop.~7.7(ii); KS Prop.~4.2.6)}
+  \begin{proposition}
+    For $g$ bounded measurable on $\partial D$, $u(x)=\E_x[g(W_{\tau_D})]$ is harmonic in $D$.
+  \end{proposition}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item By Lemma 7.5 it suffices to prove the mean-value property. Fix $\bar B(x,r)\subset D$, $T_{x,r}$ the exit time of $B(x,r)$.
+    \item Let $\Phi(w)$ = value of $g$ at the first exit point of the path $w$ from $D$. Paths $(W_t)$ and $(W_{T_{x,r}+t})$ exit $D$ at the same point:
+      $g(W_{\tau_D})=\Phi((W_{T_{x,r}+t})_{t\ge0})$.
+    \item Strong Markov property at $T_{x,r}$ (Class 11, Thm.~6.17):
+      \[
+        u(x)=\E_x\bigl[\E_{W_{T_{x,r}}}[\Phi]\bigr]=\E_x\bigl[u(W_{T_{x,r}})\bigr]=\int u(x+y)\,\sigma_r(\dd y),
+      \]
+      since $W_{T_{x,r}}-x$ is uniform on the sphere (rotation invariance). \hfill$\square$
+  \end{enumerate}
+  \textcolor{warn}{Harmonic in $D$ does not mean ``attains $g$ on $\partial D$'': that is regularity (next frames).}
+\end{frame}
+
+\begin{frame}{Regularity $\Leftrightarrow$ continuity at the boundary (KS Thm.~4.2.12)}
+  \begin{theorem}
+    Let $d\ge2$, $a\in\partial D$. The following are equivalent:
+    \begin{enumerate}
+      \item[(i)] $\lim_{x\to a,x\in D}\E_xf(W_{\tau_D})=f(a)$ for every bounded measurable $f$ on $\partial D$ continuous at $a$;
+      \item[(ii)] $a$ is regular for $D$;
+      \item[(iii)] for all $\varepsilon>0$, $\lim_{x\to a,x\in D}\PP_x[\tau_D>\varepsilon]=0$.
+    \end{enumerate}
+  \end{theorem}
+  \begin{itemize}
+    \item Consequence: if every boundary point is regular, $\E_xg(W_{\tau_D})$ solves the Dirichlet problem for every continuous $g$, and it is
+      the unique solution.
+    \item KS Exercise 4.2.27: the converse --- if the Dirichlet problem is solvable for all continuous $g$, every point is regular.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof: (ii) $\Rightarrow$ (iii) $\Rightarrow$ (i)}
+  \textbf{(ii)$\Rightarrow$(iii).} For $0<\delta<\varepsilon$, $g_\delta(x)=\PP_x[W_s\in D,\ \delta\le s\le\varepsilon]=\int\PP_y[\tau_D>\varepsilon-\delta]\,\PP_x[W_\delta\in\dd y]$ is
+  continuous in $x$ (Gaussian smoothing). As $\delta\downarrow0$, $g_\delta\downarrow g(x)=\PP_x[\sigma_D>\varepsilon]$, so $g$ is upper semicontinuous. Since
+  $\tau_D\le\sigma_D$:
+  \[
+    \limsup_{x\to a}\PP_x[\tau_D>\varepsilon]\le\limsup_{x\to a}g(x)\le g(a)=0 .
+  \]
+  \textbf{(iii)$\Rightarrow$(i).} $\PP_x[\max_{t\le\varepsilon}|W_t-W_0|<r]$ does not depend on $x$ and tends to $1$ as $\varepsilon\downarrow0$. Then
+  \[
+    \PP_x[|W_{\tau_D}-x|<r]\ge\PP_0\bigl[\max_{t\le\varepsilon}|W_t|<r\bigr]-\PP_x[\tau_D>\varepsilon].
+  \]
+  Let $x\to a$, then $\varepsilon\downarrow0$: $W_{\tau_D}\to a$ in probability under $\PP_x$; continuity of $f$ at $a$ and boundedness give (i). \hfill$\square$
+\end{frame}
+
+\begin{frame}{Proof: (i) $\Rightarrow$ (ii), by contradiction}
+  \begin{enumerate}
+    \item Let $a=0$ be irregular: $\PP_0[\sigma_D=0]=0$. In $d\ge2$, BM never returns to its start, so
+      $\PP_0[W_{\sigma_D}\in B_r]\to\PP_0[W_{\sigma_D}=0]=0$ as $r\downarrow0$. Fix $r$ with $\PP_0[W_{\sigma_D}\in B_r]<\frac14$.
+    \item Let $\tau_n$ be the hitting time of $\{|x|=\delta_n\}$, $\delta_n\downarrow0$. Then $\PP_0[\tau_n<\sigma_D]\to1$ and on that event $W_{\tau_n}\in D$.
+      For large $n$ ($\PP_0[\tau_n<\sigma_D]>\frac12$), strong Markov at $\tau_n$:
+      \[
+        \tfrac14>\PP_0[W_{\sigma_D}\in B_r,\tau_n<\sigma_D]\ge\tfrac12\inf_{x\in D\cap\partial B_{\delta_n}}\PP_x[W_{\tau_D}\in B_r] .
+      \]
+    \item So some $x_n\in D$, $|x_n|=\delta_n$, has $\PP_{x_n}[W_{\tau_D}\in B_r]<\frac12$. Take $f$ continuous, $0\le f\le1$, $f(0)=1$, $f=0$ off $B_r$:
+      $\limsup_n\E_{x_n}f(W_{\tau_D})\le\frac12<f(0)$. (i) fails. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Zaremba's (Poincar\'e's) cone condition (KS Def.~4.2.18, Thm.~4.2.19)}
+  \begin{theorem}
+    If there are $y\ne0$ and $0<\theta<\pi$ such that the cone $a+C(y,\theta)$, $C(y,\theta)=\{x:\angle(x,y)<\theta\}\cup\{0\}$, lies in $\R^d\setminus D$, then $a$ is
+    regular.
+  \end{theorem}
+  \textbf{Proof.} Take $a=0$. The cone is invariant under $x\mapsto x/\sqrt t$, so
+  \[
+    \PP_0[W_t\in C(y,\theta)]=\int_{C(y,\theta)}(2\pi)^{-d/2}e^{-|z|^2/2}\,\dd z=q>0,
+  \]
+  independent of $t$. Hence $\PP_0[\sigma_D\le t]\ge q$ for all $t>0$; let $t\downarrow0$: $\PP_0[\sigma_D=0]\ge q>0$, and Blumenthal's 0--1 law gives $1$. \hfill$\square$
+  \begin{itemize}
+    \item Le Gall Thm.~7.8 uses a truncated exterior cone (Lemma 7.9) and proves (iii) directly; convex domains satisfy it everywhere.
+    \item Only sufficient: in $\R^2$ any boundary point joined to $D^c$ by a simple arc outside $D$ is regular (KS Problem 4.2.16).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Picture: regular and irregular boundary points}
+  \begin{center}
+  \begin{tikzpicture}[scale=1.1]
+    \fill[accent!10] (0,0) ellipse (2.4 and 1.3);
+    \draw[thick] (0,0) ellipse (2.4 and 1.3);
+    \fill[gray!35] (2.4,0) -- (3.4,0.6) -- (3.4,-0.6) -- cycle;
+    \fill[ok] (2.4,0) circle (1.6pt) node[above left,font=\scriptsize] {regular (cone)};
+    \fill[white] (-0.6,0.1) circle (2pt); \draw[warn,thick] (-0.6,0.1) circle (2pt);
+    \node[warn,font=\scriptsize,align=center] at (-0.6,-0.35) {isolated point removed:\\ irregular ($d\ge2$)};
+    \draw[gray] (2.4,0) -- (2.2,0.1) -- (2.3,-0.12) -- (2.55,0.05) -- (2.7,-0.1);
+    \node[font=\scriptsize] at (0.9,0.85) {$D$};
+    \node[font=\scriptsize,gray] at (3.3,0.95) {exterior cone};
+    \draw[->,gray] (3.2,0.85) -- (3.0,0.35);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Lebesgue's thorn ($d=3$, KS Example 4.2.17): a sharp enough cusp pointing into $D$ is irregular, although $\partial D$ is connected.
+    \item In $d=2$ irregular points are ``isolated'': they cannot be joined to $D^c$ by an arc outside $D$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Poisson kernel of the ball (KS Thm.~4.2.23; Le Gall Thm.~7.14)}
+  \begin{theorem}
+    For $d\ge2$, $B_r=\{|x|<r\}$ and $g\in C(\partial B_r)$, the unique solution of the Dirichlet problem is
+    \[
+      u(x)=\int_{\partial B_r}\frac{r^{d-2}(r^2-|x|^2)}{|x-y|^d}\,g(y)\,\sigma_r(\dd y),
+    \]
+    $\sigma_r$ the normalised surface measure. Equivalently (KS Exercise 4.2.24), the exit distribution is
+    $\PP_x[W_{\tau_{B_r}}\in\dd y]=\frac{r^{d-2}(r^2-|x|^2)}{|x-y|^d}\sigma_r(\dd y)$.
+  \end{theorem}
+  \begin{itemize}
+    \item $d=2$, $r=1$: $u(x)=\frac1{2\pi}\int_0^{2\pi}\frac{1-|x|^2}{|x-e^{i\theta}|^2}g(\theta)\,\dd\theta$ --- the reference for walk-on-spheres (Example 2).
+    \item Proof (Le Gall): $y\mapsto K(x,y)$ is harmonic in $x$ (Lemma 7.11), integrates to $1$ (Lemma 7.13), concentrates at $y$ as $x\to y$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Recurrence and transience (Le Gall Prop.~7.16)}
+  \begin{proposition}
+    For $0<\varepsilon<|x|<R$, $U_\rho$ the hitting time of the sphere of radius $\rho$:
+    \[
+      \PP_x(U_\varepsilon<U_R)=\begin{cases}\dfrac{\log R-\log|x|}{\log R-\log\varepsilon},&d=2,\\[2ex]
+      \dfrac{R^{2-d}-|x|^{2-d}}{R^{2-d}-\varepsilon^{2-d}},&d\ge3.\end{cases}
+    \]
+    Hence $\PP_x(U_0<\infty)=0$; $\PP_x(U_\varepsilon<\infty)=1$ in $d=2$ and $=(\varepsilon/|x|)^{d-2}$ in $d\ge3$.
+  \end{proposition}
+  \textbf{Proof.} The right side is radial, harmonic in the annulus (Le Gall Lemma 7.12: radial harmonic functions are
+  $a+b\log\rho$ or $a+b\rho^{2-d}$), and solves the Dirichlet problem with $g=1$ on $|y|=\varepsilon$, $0$ on $|y|=R$; apply Prop.~7.7. Let $\varepsilon\to0$,
+  then $R\to\infty$. \hfill$\square$
+  \begin{itemize}
+    \item $d=2$: neighbourhood-recurrent but points are polar. $d\ge3$: transient.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Kolmogorov
+\section{Kolmogorov equations}
+
+\begin{frame}{The backward equation}
+  \begin{proposition}
+    Let $X$ be a diffusion with generator $\A$ (Lipschitz coefficients, Class 11) and $f\in C^2_c$. If $u(t,x)=\E_xf(X_t)$ is $C^{1,2}$ (e.g.\ under the
+    hypotheses of KS \S5.7), then
+    \[
+      \partial_tu=\A u,\qquad u(0,\cdot)=f .
+    \]
+  \end{proposition}
+  \textbf{Two derivations.}
+  \begin{enumerate}
+    \item Semigroup: $u(t)=Q_tf$ and $\partial_tQ_tf=Q_t\A f=\A Q_tf$ (Class 11, Prop.~6.10--6.11).
+    \item Martingale: for fixed $t$, $s\mapsto u(t-s,X_s)=\E[f(X_t)\mid\F_s]$ is a martingale on $[0,t]$; It\^o gives the drift
+      $(-\partial_tu+\A u)(t-s,X_s)$, which must vanish.
+  \end{enumerate}
+  For the transition density $p(t,x,y)$ (when it exists and is smooth): $\partial_tp=\A_xp$ in the \emph{starting} variable $x$.
+\end{frame}
+
+\begin{frame}{The forward (Fokker--Planck) equation}
+  \begin{proposition}
+    If $X_t$ has a density $p(t,y)$ (from a fixed start or initial law), $C^{1,2}$ in $(t,y)$, and the coefficients are smooth, then
+    \[
+      \partial_tp=\A^*_yp=\tfrac12\sum_{ij}\partial_{y_iy_j}(a_{ij}p)-\sum_i\partial_{y_i}(b_ip).
+    \]
+  \end{proposition}
+  \textbf{Derivation.} For $f\in C^2_c$, Dynkin/It\^o: $\frac{\dd}{\dd t}\E f(X_t)=\E\A f(X_t)$. In densities:
+  \[
+    \int f(y)\,\partial_tp(t,y)\,\dd y=\int(\A f)(y)\,p(t,y)\,\dd y=\int f(y)\,(\A^*p)(t,y)\,\dd y ,
+  \]
+  for all $f\in C^2_c$, hence $\partial_tp=\A^*p$. \hfill$\square$
+  \begin{itemize}
+    \item Stationary densities solve $\A^*\pi=0$; in $d=1$ with zero flux this gives $\pi\propto m$, the speed density of Class 11.
+    \item Exercise 3 (KS Exercise 5.7.12) checks both equations for BM with drift.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Diffusions: Dirichlet and Cauchy problems (KS \S5.7, survey)}
+  \begin{itemize}
+    \item \textbf{Dirichlet (KS \S5.7.A):} if $\A$ is uniformly elliptic in a bounded $D$ (KS Def.~5.7.1) and $u\in C^2(D)\cap C(\bar D)$ solves
+      $\A u-ku=-g$ in $D$, $u=f$ on $\partial D$, then (KS Prop.~5.7.2)
+      \[
+        u(x)=\E_x\Bigl[f(X_{\tau_D})e^{-\int_0^{\tau_D}k(X_s)\dd s}+\int_0^{\tau_D}g(X_t)e^{-\int_0^tk(X_s)\dd s}\dd t\Bigr].
+      \]
+      Ellipticity gives $\E_x\tau_D<\infty$ (KS Lemma 5.7.4).
+    \item \textbf{Cauchy (KS \S5.7.B, Thm.~5.7.6):} a solution of $-\partial_tv+kv=\A_tv+g$, $v(T,\cdot)=f$, with polynomial growth has the Feynman--Kac
+      representation; coefficients with the It\^o conditions guarantee the moment bounds used in the proof.
+    \item Existence of classical solutions needs PDE theory (KS Remark 5.7.8): ellipticity and H\"older continuity.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Feynman-Kac
+\section{Feynman--Kac}
+
+\begin{frame}{Theorem (Feynman 1948, Kac 1949; KS Thm.~4.4.2)}
+  \begin{theorem}
+    Let $v$ solve the Cauchy problem $-\partial_tv+kv=\frac12\Delta v+g$ on $[0,T)\times\R^d$, $v(T,\cdot)=f$ (KS Def.~4.4.1), with $k\ge0$ and
+    \[
+      \max_{0\le t\le T}|v(t,x)|+\max_{0\le t\le T}|g(t,x)|\le Ke^{a|x|^2},\qquad0<a<\frac{1}{2Td}.
+    \]
+    Then for $0\le t\le T$, $x\in\R^d$:
+    \[
+      v(t,x)=\E_x\Bigl[f(W_{T-t})e^{-\int_0^{T-t}k(W_s)\dd s}+\int_0^{T-t}g(t+\theta,W_\theta)e^{-\int_0^\theta k(W_s)\dd s}\dd\theta\Bigr].
+    \]
+    In particular such a solution is unique.
+  \end{theorem}
+  \begin{itemize}
+    \item KS Remark 4.4.3: if $g\ge0$, only $v$ needs the growth bound; this yields a maximum principle for the Cauchy problem.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof (1/3): It\^o on the discounted process}
+  Fix $(t,x)$ and put $Z_\theta=\exp\bigl(-\int_0^\theta k(W_s)\dd s\bigr)$. It\^o's product rule and the PDE:
+  \begin{align*}
+    \dd\bigl[v(t+\theta,W_\theta)Z_\theta\bigr]
+    &=Z_\theta\bigl[(\partial_tv+\tfrac12\Delta v-kv)(t+\theta,W_\theta)\,\dd\theta+\nabla v(t+\theta,W_\theta)\cdot\dd W_\theta\bigr]\\
+    &=Z_\theta\bigl[-g(t+\theta,W_\theta)\,\dd\theta+\nabla v(t+\theta,W_\theta)\cdot\dd W_\theta\bigr].
+  \end{align*}
+  \begin{itemize}
+    \item Localise: $S_n=\inf\{\theta\ge0:|W_\theta|\ge n\sqrt d\}$; on $[0,r\wedge S_n]$, $0<r<T-t$, $\nabla v$ is bounded, so the stochastic integral has mean zero.
+  \end{itemize}
+  Integrating on $[0,r\wedge S_n]$ and taking $\E_x$:
+  \[
+    v(t,x)=\E_x\!\int_0^{r\wedge S_n}\!\!gZ\,\dd\theta+\E_x\bigl[v(t+S_n,W_{S_n})Z_{S_n}\1_{\{S_n\le r\}}\bigr]+\E_x\bigl[v(t+r,W_r)Z_r\1_{\{S_n>r\}}\bigr].
+  \]
+\end{frame}
+
+\begin{frame}{Proof (2/3): the three limits}
+  Let $n\to\infty$ and $r\uparrow T-t$.
+  \begin{enumerate}
+    \item \textbf{Lagrangian term:} dominated by $\int_0^{T-t}|g(t+\theta,W_\theta)|\dd\theta$, integrable because $\E_xe^{a|W_\theta|^2}<\infty$ for
+      $\theta\le T$ when $a<\frac{1}{2Td}$ (Gaussian integral; $Z\le1$ as $k\ge0$). Dominated convergence.
+    \item \textbf{Boundary term} (where $|W_{S_n}|=n\sqrt d$): bounded by
+      \[
+        Ke^{adn^2}\,\PP_x[S_n\le T]\le Ke^{adn^2}\sum_{j=1}^d\PP_x\Bigl[\max_{\theta\le T}|W^{(j)}_\theta|\ge n\Bigr],
+      \]
+      and the reflection principle bounds each probability by $\sim e^{-(n-|x|)^2/2T}$: the product $\to0$ exactly because $ad<\frac1{2T}$.
+    \item \textbf{Interior term:} $v(t+r,W_r)Z_r\1_{\{S_n>r\}}\to f(W_{T-t})Z_{T-t}$ a.s., dominated by $Ke^{a\max_\theta|W_\theta|^2}$, integrable.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof (3/3): what the growth condition buys}
+  \begin{itemize}
+    \item The proof never constructs $v$; it shows any classical solution in the growth class equals the expectation. That is uniqueness.
+    \item The threshold $a<1/(2Td)$ is where $\E_x\max_{\theta\le T}e^{a|W_\theta|^2}<\infty$ fails; compare Tychonoff's class.
+    \item For diffusions (KS Thm.~5.7.6): same proof with $\E\sup_{s\le T}|X_s|^{2m}\le C(1+|x|^{2m})$ (Class 10 moment bounds) and polynomial
+      growth of $v,f,g$.
+    \item \textbf{Existence} is separate (KS Remark 4.4.4): e.g.\ $k$ bounded and locally H\"older, $g$ H\"older in $x$, $f$ continuous, polynomial
+      growth.
+  \end{itemize}
+  \keyidea{Probability gives the formula and uniqueness; analysis gives the regularity that turns the formula into a classical solution.}
+\end{frame}
+
+\begin{frame}{Initial-value form and killing (KS Cor.~4.4.5)}
+  With $u(t,x)=v(T-t,x)$: if $u\in C^{1,2}((0,\infty)\times\R^d)$ solves $\partial_tu+ku=\frac12\Delta u+g$, $u(0,\cdot)=f$, with the growth bound on each strip, then
+  \[
+    u(t,x)=\E_x\Bigl[f(W_t)e^{-\int_0^tk(W_s)\dd s}+\int_0^tg(t-\theta,W_\theta)e^{-\int_0^\theta k(W_s)\dd s}\dd\theta\Bigr].
+  \]
+  \begin{center}
+  \begin{tikzpicture}[xscale=1.6,yscale=0.9]
+    \draw[->] (0,0) -- (5.3,0) node[right] {\small $t$};
+    \draw[->] (0,-1) -- (0,1.5);
+    \draw[accent,thick] (0,0) -- (0.4,0.3) -- (0.8,0.1) -- (1.2,0.6) -- (1.6,0.4) -- (2.0,0.9) -- (2.4,0.7) -- (2.8,1.1);
+    \fill[warn] (2.8,1.1) circle (2.2pt);
+    \node[warn,font=\scriptsize,right] at (2.85,1.15) {killed at rate $k(W_s)$};
+    \draw[accent,dashed] (2.8,1.1) -- (3.3,0.8) -- (3.8,1.0) -- (4.3,0.6) -- (4.8,0.8);
+    \node[font=\scriptsize,align=left] at (3.9,-0.55) {survival given the path: $e^{-\int_0^tk(W_s)\dd s}$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item KS: heat flow with cooling at rate $k$ $\equiv$ BM with annihilation at rate $k$; Le Gall Exercises 6.26, 7.28: generator $\frac12\Delta-v$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Kac's one-dimensional formula (KS Thm.~4.4.9)}
+  \begin{theorem}[Kac 1951]
+    Let $f:\R\to\R$, $k:\R\to[0,\infty)$ be piecewise continuous, $\alpha>0$, and $\int e^{-|y|\sqrt{2\alpha}}|f(x+y)|\dd y<\infty$. Then
+    \[
+      z(x)=\E_x\int_0^\infty f(W_t)\exp\Bigl(-\alpha t-\int_0^tk(W_s)\dd s\Bigr)\dd t
+    \]
+    is piecewise $C^2$ and solves $(\alpha+k)z=\frac12z''+f$ off the discontinuities of $f$ and $k$.
+  \end{theorem}
+  \textbf{Proof idea.} Resolvent $G_\alpha h(x)=\E_x\int_0^\infty e^{-\alpha t}h(W_t)\dd t=\frac{1}{\sqrt{2\alpha}}\int e^{-\sqrt{2\alpha}|y-x|}h(y)\dd y$ satisfies
+  $(G_\alpha h)''=-2h+2\alpha G_\alpha h$ (Class 11, Example 1). Fubini and the Markov property give $G_\alpha(kz)=G_\alpha f-z$ (expand
+  $1-e^{-\int_0^tk}=\int_0^tk(W_s)e^{-\int_s^tk}\dd s$). Apply the resolvent identity with $h=f$ and $h=kz$ and subtract. \hfill$\square$
+  \begin{itemize}
+    \item In $d=1$ the formula \emph{produces} a $C^2$ solution --- contrast KS Remark 4.4.4 in higher dimension.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{L\'evy's arcsine law (KS Prop.~4.4.11): the ODE}
+  Take $k=\beta\1_{(0,\infty)}$, $f=1$: $z(x)=\E_x\int_0^\infty\exp(-\alpha t-\beta\Gamma_+(t))\dd t$ solves
+  \[
+    (\alpha+\beta)z=\tfrac12z''+1\ (x>0),\qquad\alpha z=\tfrac12z''+1\ (x<0),
+  \]
+  with $z$ and $z'$ continuous at $0$. Bounded solutions:
+  \[
+    z(x)=\begin{cases}Ae^{-x\sqrt{2(\alpha+\beta)}}+\frac{1}{\alpha+\beta},&x>0,\\[0.5ex] Be^{x\sqrt{2\alpha}}+\frac1\alpha,&x<0.\end{cases}
+  \]
+  Matching value and slope at $0$:
+  \[
+    A=\frac{\sqrt{\alpha+\beta}-\sqrt\alpha}{(\alpha+\beta)\sqrt\alpha},\qquad
+    z(0)=A+\frac1{\alpha+\beta}=\frac{1}{\sqrt{\alpha(\alpha+\beta)}} .
+  \]
+\end{frame}
+
+\begin{frame}{L\'evy's arcsine law: inverting the Laplace transform}
+  \begin{itemize}
+    \item We have $\int_0^\infty e^{-\alpha t}\E_0e^{-\beta\Gamma_+(t)}\dd t=\frac{1}{\sqrt{\alpha(\alpha+\beta)}}$.
+    \item Candidate: $\Gamma_+(t)/t$ has density $\frac{1}{\pi\sqrt{s(1-s)}}$ on $(0,1)$. Then, with $\theta=st$ and $\int_0^\infty\frac{e^{-\gamma u}}{\sqrt{\pi u}}\dd u=\frac{1}{\sqrt\gamma}$ (KS (4.22)):
+      \[
+        \int_0^\infty e^{-\alpha t}\int_0^t\frac{e^{-\beta\theta}}{\pi\sqrt{\theta(t-\theta)}}\dd\theta\,\dd t
+        =\int_0^\infty\frac{e^{-(\alpha+\beta)\theta}}{\sqrt{\pi\theta}}\dd\theta\int_0^\infty\frac{e^{-\alpha u}}{\sqrt{\pi u}}\dd u
+        =\frac{1}{\sqrt{\alpha+\beta}}\frac1{\sqrt\alpha}.
+      \]
+    \item Uniqueness of Laplace transforms (in $\alpha$, then $\beta$):
+      \[
+        \PP_0[\Gamma_+(t)\le\theta]=\int_0^{\theta}\frac{\dd s}{\pi\sqrt{s(t-s)}}=\frac2\pi\arcsin\sqrt{\theta/t},\qquad0\le\theta\le t .
+      \]
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ worked examples
+\section{Worked examples}
+
+\begin{frame}{Example 1: Feynman--Kac with a quadratic potential --- problem}
+  \textbf{Problem.} Compute $u(t,x)=\E_x\exp\bigl(-\frac12\int_0^tW_s^2\,\dd s\bigr)$, i.e.\ Feynman--Kac with $k(x)=\frac{x^2}2$, $f\equiv1$, $g\equiv0$:
+  \[
+    \partial_tu=\tfrac12\partial_{xx}u-\tfrac{x^2}{2}u,\qquad u(0,\cdot)=1 .
+  \]
+  \textbf{Method.}
+  \begin{enumerate}
+    \item Gaussian ansatz $u=A(t)\exp(-\frac12x^2B(t))$, $A(0)=1$, $B(0)=0$.
+    \item Match powers of $x$; solve two ODEs.
+    \item Uniqueness: $0<u\le1$ is bounded, so KS Cor.~4.4.5 identifies it with the expectation.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 1: steps}
+  \begin{enumerate}
+    \item $\partial_tu=\bigl(\frac{A'}{A}-\frac{x^2}{2}B'\bigr)u$ and $\partial_{xx}u=(x^2B^2-B)u$.
+    \item Substituting: $\frac{A'}{A}-\frac{x^2}2B'=\frac12(x^2B^2-B)-\frac{x^2}2$. Powers of $x$:
+      \[
+        x^0:\ \frac{A'}{A}=-\frac B2,\qquad x^2:\ B'=1-B^2 .
+      \]
+    \item $B(t)=\tanh t$; $\log A=-\frac12\int_0^t\tanh s\,\dd s=-\frac12\log\cosh t$. Hence
+      \[
+        \boxed{u(t,x)=(\cosh t)^{-1/2}\exp\Bigl(-\frac{x^2}{2}\tanh t\Bigr).}
+      \]
+  \end{enumerate}
+  \textbf{Values at $t=1$} (script \texttt{d12/nums.py}): $u(1,0)=0.805018$, $u(1,1)=0.550082$, $u(1,2)=0.175507$.
+\end{frame}
+
+\begin{frame}{Example 1: numerical checks and interpretation}
+  \begin{itemize}
+    \item \textbf{Crank--Nicolson} on $[-8,8]$, $\Delta x=0.02$, $\Delta t=10^{-3}$, $u=0$ at the edges: max error on $[-3,3]$ is $7.6\times10^{-7}$,
+      $1.7\times10^{-6}$, $7.6\times10^{-6}$ at $t=0.25,0.5,1$ (target $<10^{-3}$).
+    \item \textbf{Monte Carlo}, $10^4$ paths, step $10^{-3}$, trapezoid rule: $0.80609\pm0.00172$, $0.54686\pm0.00243$, $0.17479\pm0.00155$ at $x=0,1,2$
+      ($z=0.62,-1.33,-0.46$).
+    \item \textbf{Interpretation.} $u(t,x)$ is the survival probability of BM killed at rate $x^2/2$. As $t\to\infty$, $u\approx\sqrt2\,e^{-t/2}e^{-x^2/2}$: the
+      decay rate $\frac12$ is the ground-state energy of the harmonic oscillator $-\frac12\partial_{xx}+\frac{x^2}2$ and $e^{-x^2/2}$ its ground state.
+    \item In finance language: a discount factor with short rate $x^2/2$ (no pricing here; the structure is what matters).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 2: Dirichlet problem in the disk --- problem}
+  \textbf{Problem.} $D$ the unit disk, boundary data $g(\theta)=e^{\cos\theta}\cos(\sin\theta)=\mathrm{Re}\,e^{e^{i\theta}}$. Find
+  $u(x)=\E_xg(W_{\tau_D})$ and verify it three ways.
+
+  \textbf{Method.}
+  \begin{enumerate}
+    \item Every boundary point satisfies the cone condition: $u$ is the unique solution of the Dirichlet problem.
+    \item Guess the harmonic extension: $\mathrm{Re}\,e^{z}=e^x\cos y$ is harmonic (real part of an entire function) and equals $g$ on $|z|=1$.
+    \item Check with Poisson-kernel quadrature and with walk-on-spheres (WoS) Monte Carlo.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 2: walk-on-spheres}
+  \begin{columns}
+  \begin{column}{0.55\textwidth}
+  \textbf{WoS:} from $x$, jump to a uniform point on the largest circle in $D$ centred at $x$ (radius $=\mathrm{dist}(x,\partial D)$); repeat until the
+  distance is $<\varepsilon$; return $g$ at the nearest boundary point.
+  \begin{itemize}
+    \item Exact in law: by the strong Markov property and rotation invariance, BM's position at the exit of each circle is uniform on it.
+    \item Bias only from the $\varepsilon$-shell: $O(\varepsilon)$ for smooth $g$.
+    \item Steps $O(\log1/\varepsilon)$.
+  \end{itemize}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+  \begin{tikzpicture}[scale=1.5]
+    \draw[thick] (0,0) circle (1);
+    \coordinate (p0) at (0.3,0); \coordinate (p1) at (0.3,0.7); \coordinate (p2) at (0.55,0.75); \coordinate (p3) at (0.62,0.76);
+    \draw[accent!60] (p0) circle (0.7); \draw[accent!60] (p1) circle ({1-sqrt(0.58)});
+    \draw[accent,->,thick] (p0) -- (p1); \draw[accent,->,thick] (p1) -- (p2); \draw[accent,->,thick] (p2) -- (p3);
+    \fill (p0) circle (0.9pt) node[below,font=\scriptsize] {$x$};
+    \fill[warn] (0.633,0.774) circle (1.1pt);
+  \end{tikzpicture}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Example 2: answer and interpretation}
+  \begin{itemize}
+    \item Poisson-kernel quadrature agrees with $e^x\cos y$ to within $3.1\times10^{-14}$ at 5 interior points.
+    \item WoS at $x=(0.5,0)$ ($u=1.648721$), $10^6$ walks:
+  \end{itemize}
+  \begin{center}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    $\varepsilon$ & $0.1$ & $0.05$ & $0.025$ & $0.0125$ & $0.00625$\\
+    \midrule
+    bias & $0.0271$ & $0.0155$ & $0.0064$ & $0.0029$ & $0.0008$\\
+    mean steps & $2.96$ & $3.82$ & $4.74$ & $5.69$ & $6.67$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item SE $\approx8.8\times10^{-4}$. Fitted bias slope on the four $\varepsilon$ with bias $>3$ SE: $1.10$ (target $1\pm0.2$). Steps grow by $\approx0.94$ per halving
+      of $\varepsilon$: logarithmic.
+    \item \textbf{Interpretation.} No time grid at all: the harmonic measure is sampled by a chain of exact sphere exits.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 3 (Le Gall Exercise 7.24): the punctured ball}
+  \textbf{Problem.} $B_1^*=B_1\setminus\{0\}\subset\R^d$, $d\ge2$, $g=0$ on $|x|=1$, $g(0)=1$. Show the Dirichlet problem has no solution.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item If $u$ were a solution, Prop.~7.7(i) would give $u(x)=\E_x g(W_{\tau})$, $\tau$ the exit time of $B_1^*$.
+    \item From $x\ne0$, BM does not hit $0$ in $d\ge2$ (Prop.~7.16: $\PP_x(U_0<\infty)=0$), so it exits through $|y|=1$: $u(x)=0$.
+    \item Then $u(x)\to0\ne1=g(0)$ as $x\to0$: contradiction.
+  \end{enumerate}
+  \textbf{Interpretation.} $0$ is irregular: $\PP_0[\sigma_D=0]=0$. KS \S4.2.B (discussion after Remark 4.2.11): $\E_xf(W_{\tau_D})$ coincides with the solution in the whole
+  ball, which ignores $f(0)$. Harmonic functions do not see polar sets (removable singularity for bounded harmonic functions).
+\end{frame}
+
+\begin{frame}{Example 4 (KS Exercise 5.7.12): Kolmogorov equations for BM with drift}
+  \textbf{Problem.} Write the forward and backward equations (with $k\equiv0$) for $X_t=x+\mu t+W_t$ and verify that its transition density satisfies them.
+
+  \textbf{Steps.} $\A f=\frac12f''+\mu f'$, $\A^*h=\frac12h''-\mu h'$, and
+  \[
+    p(t;x,y)=\frac1{\sqrt{2\pi t}}\exp\Bigl(-\frac{(y-x-\mu t)^2}{2t}\Bigr).
+  \]
+  With $z=y-x-\mu t$: $\partial_tp=p\bigl(-\frac1{2t}+\frac{z^2}{2t^2}+\frac{\mu z}{t}\bigr)$, $\partial_yp=-\frac zt\,p$, $\partial_{yy}p=\bigl(\frac{z^2}{t^2}-\frac1t\bigr)p$, $\partial_xp=\frac zt\,p$.
+  \begin{itemize}
+    \item Forward: $\frac12\partial_{yy}p-\mu\partial_yp=p\bigl(\frac{z^2}{2t^2}-\frac1{2t}+\frac{\mu z}t\bigr)=\partial_tp$. \checkmark
+    \item Backward: $\frac12\partial_{xx}p+\mu\partial_xp=p\bigl(\frac{z^2}{2t^2}-\frac1{2t}+\frac{\mu z}t\bigr)=\partial_tp$. \checkmark
+  \end{itemize}
+  \textbf{Interpretation.} Drift enters with opposite signs in the two variables: transport of the start point vs.\ transport of mass.
+\end{frame}
+
+% ------------------------------------------------------------ code and numerics
+\section{Code and numerical verification}
+
+\begin{frame}[fragile]{Code 1: vectorised walk-on-spheres}
+\begin{lstlisting}[language=Python]
+import numpy as np
+g = lambda th: np.exp(np.cos(th)) * np.cos(np.sin(th))      # boundary data
+def wos(x, y, eps, n, rng):
+    p = np.tile([x, y], (n, 1)).astype(float); alive = np.ones(n, bool)
+    while alive.any():
+        i = np.where(alive)[0]; r = 1 - np.hypot(p[i, 0], p[i, 1])  # dist to circle
+        stop = r <= eps; alive[i[stop]] = False                 # inside eps-shell
+        j, rj = i[~stop], r[~stop]
+        th = rng.uniform(0, 2*np.pi, j.size)                    # exact exit of a disk
+        p[j, 0] += rj*np.cos(th); p[j, 1] += rj*np.sin(th)
+    v = g(np.arctan2(p[:, 1], p[:, 0]))                         # nearest boundary point
+    return v.mean(), v.std() / np.sqrt(n)
+\end{lstlisting}
+  \begin{itemize}
+    \item Check against $e^x\cos y$ and against Poisson-kernel quadrature (\texttt{scipy.integrate.quad} in $\theta$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: Crank--Nicolson reference for Feynman--Kac}
+\begin{lstlisting}[language=Python]
+from scipy.sparse import diags, identity
+from scipy.sparse.linalg import splu
+L, N, M = 8.0, 801, 1000                       # domain [-L,L], grid points, time steps
+xs = np.linspace(-L, L, N); dx = xs[1]-xs[0]; dt = 1.0/M
+lap = diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(N-2, N-2)) / dx**2
+A = 0.5*lap - diags(0.5*xs[1:-1]**2)           # (1/2) d^2/dx^2 - V, Dirichlet 0 at edges
+I = identity(N-2)
+lhs = splu((I - 0.5*dt*A).tocsc()); rhs = (I + 0.5*dt*A).tocsr()
+w = np.ones(N-2)                               # u(0,x) = 1
+for k in range(M):
+    w = lhs.solve(rhs @ w)                     # second order in dt and dx
+fk = lambda t, x: np.cosh(t)**-0.5 * np.exp(-0.5*x**2*np.tanh(t))
+\end{lstlisting}
+  \begin{itemize}
+    \item The truncation $u=0$ at $|x|=8$ is harmless: the true $u$ there is $<10^{-10}$ for $t\le1$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 3: Monte Carlo Feynman--Kac and the arcsine law}
+\begin{lstlisting}[language=Python]
+from scipy import stats
+P, n, h = 10**4, 1000, 1e-3
+W = x + np.cumsum(rng.standard_normal((P, n)) * np.sqrt(h), axis=1)
+Wf = np.hstack([np.full((P, 1), float(x)), W])
+I = h*(0.5*Wf[:, 0]**2 + (Wf[:, 1:-1]**2).sum(1) + 0.5*Wf[:, -1]**2)  # trapezoid
+v = np.exp(-0.5*I)                              # killing weight, int V(W_s) ds
+print(v.mean(), v.std()/np.sqrt(P))             # compare with fk(1, x): 3 SE
+
+A = (np.cumsum(rng.standard_normal((P, 4000)), 1) > 0).mean(1)   # Gamma_+(1)
+F = lambda a: 2/np.pi*np.arcsin(np.sqrt(a))
+print(stats.kstest(A, F).pvalue)                # pass if > 0.01
+\end{lstlisting}
+  \begin{itemize}
+    \item The arcsine KS test uses $10^4$ paths with $4000$ steps (seed 12); discretisation bias must stay below the KS resolution $\approx10^{-2}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results (seed 12)}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Check & Measured & Target\\
+    \midrule
+    Poisson quadrature vs $e^x\cos y$ & max diff $3.1\times10^{-14}$ (5 points) & $<10^{-10}$\\
+    WoS at $(0.5,0)$, $\varepsilon=0.00625$ & $|{\rm err}|=8.2\times10^{-4}$ & $<10^{-2}$\\
+    WoS $\varepsilon$-shell bias slope & $1.10$ & $1\pm0.2$\\
+    Crank--Nicolson vs closed form & $7.6\times10^{-6}$ at $t=1$ & $<10^{-3}$\\
+    Feynman--Kac MC, $x=0,1,2$ & $z=0.62,-1.33,-0.46$ & $|z|\le3$\\
+    Arcsine law, KS test & $p=0.390$ & $>0.01$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Script: \texttt{d12/nums.py} in the course-build scratch folder. Annulus check (Prop.~7.16, $|x|=2$, $\varepsilon=1$, $R=4$):
+      $\PP_x(U_1<U_4)=0.5000$ ($d=2$), $0.3333$ ($d=3$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \begin{itemize}
+    \item \textbf{Two errors, two budgets:} WoS has an $\varepsilon$-bias and a Monte Carlo error; Feynman--Kac MC has time-step bias (in $\int V$ and in the path)
+      and MC error. Report them separately; fit the bias slope only where bias $>3$ SE.
+    \item \textbf{Independent references:} closed forms (Example 1), quadrature (Poisson kernel), and a PDE solver (Crank--Nicolson) --- never check a
+      Monte Carlo estimate against another Monte Carlo estimate with the same bias.
+    \item \textbf{Truncated domains:} a PDE solver on $[-L,L]$ needs boundary values; check sensitivity to $L$.
+    \item \textbf{Irregular points:} near an irregular boundary point WoS and the PDE solver answer different questions (the PDE has no solution).
+    \item \textbf{Exit-time problems with a grid:} discrete monitoring overestimates survival (Class 05 bias); WoS avoids the grid entirely.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfalls (1/4): formula $\ne$ solution}
+  \pitfall{``$u(t,x)=\E_x[\cdots]$, hence $u$ is a $C^{1,2}$ solution of the PDE.''}
+  \begin{itemize}
+    \item Feynman--Kac (KS Thm.~4.4.2) assumes a classical solution exists and proves it equals the expectation. Without existence, the expectation may
+      fail to be $C^{1,2}$ (KS Remark 4.4.4).
+    \item Exceptions where the formula itself is smooth: the heat equation, and Kac's one-dimensional resolvent formula (KS Thm.~4.4.9).
+    \item For the Dirichlet problem, $\E_xg(W_{\tau_D})$ is always harmonic, but attains $g$ only at regular points.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (2/4): growth conditions are not decoration}
+  \pitfall{Dropping the growth condition in uniqueness statements.}
+  \begin{itemize}
+    \item Tychonoff's series is a genuine non-zero solution with zero data; it grows faster than $e^{ax^2}$ for every $a$.
+    \item In Feynman--Kac the constraint $a<1/(2Td)$ is what makes the boundary term vanish; for diffusions, polynomial growth plus moment bounds.
+    \item Positive solutions are an exception (Widder), as are bounded ones.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (3/4): boundary points and dimension}
+  \pitfall{Assuming every boundary point is regular.}
+  \begin{itemize}
+    \item $d=1$: yes. $d=2$: isolated boundary points are irregular. $d\ge3$: cusps (Lebesgue's thorn) can be irregular.
+    \item Check a cone (or arc, in $d=2$) condition at every boundary point before claiming the Dirichlet problem is solvable for all continuous data.
+    \item Regularity uses $\sigma_D$ (strictly positive times), not $\tau_D$ (which is $0$ for starting points on $\partial D$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (4/4): signs and time direction}
+  \pitfall{Mixing the terminal-value form $-\partial_tv+kv=\A v+g$ with the initial-value form $\partial_tu=\A u-ku+g$.}
+  \begin{itemize}
+    \item $u(t,x)=v(T-t,x)$. The terminal form has the expectation over $[t,T]$; the initial form over $[0,t]$ with $g(t-\theta,\cdot)$.
+    \item Backward equation: in the start variable, operator $\A$. Forward: in the end variable, operator $\A^*$ (drift sign flips).
+    \item KS Remark 4.3.5: ``any probabilistic treatment of the heat equation involves a time reversal''.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ exercises
+\section{In-class exercises}
+
+\begin{frame}{Exercise 1 (KS Exercise 4.3.13)}
+  Show that for $\beta>0$ and $\gamma>0$,
+  \[
+    \PP_0\bigl[W_t\ge\beta t+\gamma\ \text{for some }t\ge0\bigr]=e^{-2\beta\gamma}.
+  \]
+  \emph{Hint:} the exponential martingale $\exp(2\beta W_t-2\beta^2t)$, or Class 09, Example 3.
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \begin{itemize}
+    \item $M_t=\exp(2\beta(W_t-\beta t))=\exp(2\beta W_t-\frac12(2\beta)^2t)$ is a positive martingale, and $M_t=e^{2\beta Y_t}$ with $Y_t=W_t-\beta t$.
+    \item $\tau=\inf\{t:Y_t=\gamma\}$. On $[0,\tau]$, $M\le e^{2\beta\gamma}$: bounded. $Y_t\to-\infty$, so $M_t\to0$ on $\{\tau=\infty\}$.
+    \item Optional stopping: $1=\E M_\tau=e^{2\beta\gamma}\PP(\tau<\infty)$, so $\PP(\tau<\infty)=e^{-2\beta\gamma}$.
+    \item Equivalently $\sup_t(W_t-\beta t)\sim\mathrm{Exp}(2\beta)$; compare KS Exercise 3.5.9 and Class 09, Example 3.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 2 (KS Exercise 4.4.6): a Hopf--Cole transform}
+  Let $k:\R^d\to[0,\infty)$ be continuous. Show that the solution of the quasilinear problem
+  \[
+    \partial_tV=\tfrac12\Delta V-\tfrac12\|\nabla V\|^2+k\ \text{ on }(0,\infty)\times\R^d,\qquad V(0,\cdot)=0,
+  \]
+  (in the growth class $-V\le C+a\|x\|^2$ on strips) is
+  \[
+    V(t,x)=-\log\E_x\Bigl[\exp\Bigl(-\int_0^tk(W_s)\,\dd s\Bigr)\Bigr].
+  \]
+  \emph{Hint:} set $u=e^{-V}$.
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  \begin{enumerate}
+    \item With $u=e^{-V}$: $\partial_tu=-u\,\partial_tV$, $\nabla u=-u\nabla V$, $\Delta u=u(\|\nabla V\|^2-\Delta V)$.
+    \item Hence $\partial_tu-\frac12\Delta u=u\bigl(-\partial_tV+\frac12\Delta V-\frac12\|\nabla V\|^2\bigr)=-ku$, i.e.\ $\partial_tu=\frac12\Delta u-ku$, $u(0,\cdot)=1$.
+    \item $0<u\le e^{C+a\|x\|^2}$ is in the Feynman--Kac class (KS Cor.~4.4.5): $u(t,x)=\E_x\exp(-\int_0^tk(W_s)\dd s)$. Take $-\log$. \hfill$\square$
+  \end{enumerate}
+  \textbf{Remark.} The nonlinearity $-\frac12\|\nabla V\|^2$ is removed by the exponential change of variables --- the same algebra as $\Exp(L)$ vs $L$ in Class 09.
+\end{frame}
+
+\begin{frame}{Exercise 3: hitting a ball from outside}
+  BM in $\R^d$ starts at $|x|=2$.
+  \begin{enumerate}
+    \item[(a)] Compute $\PP_x(U_1<U_4)$ for $d=2$ and $d=3$.
+    \item[(b)] Compute $\PP_x(U_1<\infty)$ for $d=2$ and $d=3$.
+    \item[(c)] Why is the answer to (b) in $d=2$ not $\lim$ of a $d=3$-type formula?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \begin{enumerate}
+    \item[(a)] Le Gall Prop.~7.16: $d=2$: $\frac{\log4-\log2}{\log4-\log1}=\frac12$; $d=3$: $\frac{4^{-1}-2^{-1}}{4^{-1}-1}=\frac13$.
+    \item[(b)] $R\to\infty$: $d=2$: $1$ (neighbourhood-recurrent); $d=3$: $(1/2)^{1}=\frac12$.
+    \item[(c)] The radial harmonic functions are $\log\rho$ ($d=2$) and $\rho^{2-d}$ ($d\ge3$); $\log\rho\to\infty$ as $\rho\to\infty$ while $\rho^{2-d}\to0$. The
+      far boundary carries no weight in $d=2$ and finite weight in $d\ge3$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: Fokker--Planck for Ornstein--Uhlenbeck}
+  For $\dd X=-\kappa X\dd t+\sigma\dd W$, $X_0=x$:
+  \begin{enumerate}
+    \item Write the forward equation for the density $p(t,y)$.
+    \item Verify that $N(m_t,v_t)$ with $m_t=xe^{-\kappa t}$, $v_t=\frac{\sigma^2}{2\kappa}(1-e^{-2\kappa t})$ solves it.
+    \item Find its stationary solution.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \begin{enumerate}
+    \item $\partial_tp=\frac{\sigma^2}2\partial_{yy}p+\kappa\,\partial_y(yp)$ (here $\A^*h=\frac{\sigma^2}2h''-\partial_y(-\kappa yh)$).
+    \item For $p=\varphi_{m,v}$: $\partial_tp=p\bigl[m'\frac{y-m}{v}+\frac{v'}{2}\bigl(\frac{(y-m)^2}{v^2}-\frac1v\bigr)\bigr]$. With $m'=-\kappa m$, $v'=\sigma^2-2\kappa v$, the
+      right side $\frac{\sigma^2}{2}p\bigl(\frac{(y-m)^2}{v^2}-\frac1v\bigr)+\kappa p-\kappa y\frac{y-m}{v}p$ matches term by term (collect powers of $(y-m)$, using
+      $y=(y-m)+m$).
+    \item $\partial_tp=0$ with zero flux: $\frac{\sigma^2}{2}p'+\kappa yp=0$, so $p\propto e^{-\kappa y^2/\sigma^2}$: $N(0,\frac{\sigma^2}{2\kappa})$ --- the speed measure of
+      Class 11, Example 3.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ closing
+\section{Wrap-up}
+
+\begin{frame}{Lab 12}
+  \labbox{\texttt{Labs/lab-12-pde-feynman-kac-kolmogorov/}
+  \begin{enumerate}
+    \item[(a)] Walk-on-spheres on the unit disk with $g=\mathrm{Re}\,e^{e^{i\theta}}$ vs Poisson-kernel quadrature (which must match $e^x\cos y$ to $10^{-10}$):
+      error $<10^{-2}$ at 5 points for $\varepsilon=0.00625$; $\varepsilon$-shell bias slope $1\pm0.2$; mean number of steps.
+    \item[(b)] Feynman--Kac with $V=x^2/2$: closed form (checked with sympy), Crank--Nicolson max error $<10^{-3}$, Monte Carlo within 3 SE at
+      $x\in\{0,1,2\}$, $t=1$.
+    \item[(c)] Arcsine law for $\int_0^1\1_{\{W_s>0\}}\dd s$: KS $p>0.01$, with a discretisation-bias check ($10^4$ vs $5\times10^3$ steps).
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{\textbf{P} Karatzas--Shreve \S4.1--4.4 (harmonic functions, Dirichlet, heat, Feynman--Kac)}{PDF pp.~262--303}
+    \reading{\textbf{P} Karatzas--Shreve \S5.7 (connections with PDEs)}{PDF pp.~386--393}
+    \reading{\textbf{S} Le Gall Ch.~7 (\S7.1--7.4)}{PDF pp.~197--220}
+    \reading{\textbf{S} \O ksendal \S8.1--8.2, \S9.1--9.3}{PDF pp.~171--178, 211--241}
+    \reading{\textbf{S} Schilling--Partzsch Ch.~8; Steele Ch.~11, 15}{}
+    \reading{\textbf{S} Arguin \S6.4, 8.3--8.4; Klebaner \S5.8, 6.2}{}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \begin{enumerate}
+    \item Prove that $\E_xf(W_{\tau_D})$ is harmonic in $D$ using the strong Markov property.
+    \item Show the centre of the punctured disk is irregular and identify $\E_xf(W_{\tau_D})$ there.
+    \item Prove the cone criterion for regularity. Where is Blumenthal's 0--1 law used?
+    \item Prove Feynman--Kac for bounded $k\ge0$ and bounded $f$, $g=0$. Which term needs the growth condition in general?
+    \item Derive the Fokker--Planck equation from It\^o's formula. Why does the drift change sign?
+    \item Derive the arcsine law from Kac's formula. Why is the density largest near $0$ and $1$?
+    \item Use annulus exit probabilities to show planar BM is neighbourhood-recurrent but does not hit points.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item Heat equation: $\E_xf(W_t)$ solves it; uniqueness only in Tychonoff's growth class (or for positive solutions).
+    \item Dirichlet problem: $\E_xg(W_{\tau_D})$ is harmonic always and attains continuous data exactly at regular points; cone condition $\Rightarrow$ regular;
+      Poisson kernel for balls.
+    \item Recurrence ($d\le2$) and transience ($d\ge3$) from radial harmonic functions.
+    \item Kolmogorov: backward $\partial_tu=\A u$ in the start variable, forward $\partial_tp=\A^*p$ in the end variable.
+    \item Feynman--Kac: classical solutions of $-\partial_tv+kv=\A v+g$ with controlled growth are expectations of killed/discounted functionals; uniqueness,
+      not existence.
+    \item Kac's one-dimensional formula gives occupation-time laws, e.g.\ the arcsine law.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class: local time and Tanaka's formula}
+  \begin{itemize}
+    \item It\^o's formula for $|x|$: Tanaka's formula $|W_t|=\int_0^t\mathrm{sgn}(W_s)\dd W_s+L^0_t$; local time as the missing second-order term.
+    \item Semimartingale local times $L^a_t$, continuity in $a$, the occupation-times formula $\int_0^tf(X_s)\dd\br{X}_s=\int f(a)L^a_t\,\dd a$.
+    \item It\^o--Tanaka for convex functions; Skorokhod reflection; L\'evy's theorem $(|W|,L)\overset{d}{=}(M-W,M)$.
+    \item Today's arcsine law is an occupation-time statement; local time is its density in space.
+    \item Read ahead: Le Gall Ch.~9; KS \S3.6--3.7.
+  \end{itemize}
+\end{frame}
+
+\end{document}

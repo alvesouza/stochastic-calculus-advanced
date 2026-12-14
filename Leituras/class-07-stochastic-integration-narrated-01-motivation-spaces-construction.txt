@@ -1,0 +1,221 @@
+Class 07, part 1 of 4: the framing slides, the motivation, the spaces H two and L two of M, and the construction of the integral for M in H two.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Before part one, three framing slides: the agenda, where this class sits, and the learning goals.
+
+The agenda has eight items. One: motivation, why a new integral, and why against general martingales. Two: the Hilbert spaces H two and L two of M; elementary processes and their density. Three: the isometry construction for M in H two, with proof. Four: the characterisation, the bracket of H dot M and N equals H dot the bracket of M and N; stopping; and associativity. Five: extension to continuous local martingales and semimartingales. Six: stochastic dominated convergence, and left-point Riemann sums. Seven: the Stratonovich integral and the conversion between the two integrals. Eight: worked examples, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 06, built continuous local martingales, the bracket of M and the bracket of M and N, the Kunita–Watanabe inequality, and continuous semimartingales X equal to M plus V. It also proved that a continuous local martingale of finite variation is constant.
+
+This class builds the integral from zero to t of H s against d X s, for progressive integrands H and continuous semimartingales X.
+
+The next class, class 08, is Itô's formula and its consequences: Lévy's characterisation, the Dambis–Dubins–Schwarz theorem, and the Burkholder–Davis–Gundy inequalities.
+
+The model courses: CMU 21-880, taught by Iyer in 2013, lectures 8 to 10, and lecture 12 for Stratonovich; Karatzas's Columbia course G4153, lecture 22; and Princeton MAT 486, October 6 to 16.
+
+The primary text is Le Gall section 5.1, PDF pages 109 to 124. The reference proofs are in Karatzas and Shreve section 3.2.
+
+The learning goals are six. One: prove that H two is a Hilbert space and that elementary processes are dense in L two of M. Two: construct H dot M as the isometric extension, and prove the bracket characterisation. Three: extend to L two loc of M by localisation, and to semimartingales; and know which moment identities survive. Four: prove the stochastic dominated convergence theorem and the convergence of left-point Riemann sums. Five: compute the Stratonovich integral of W against d W versus the Itô integral of W against d W, and convert Stratonovich to Itô. Six: test the isometry, the martingale property and the Riemann-sum rates by simulation.
+
+Part one: motivation. This part covers the deck's first section, three motivation slides.
+
+Motivation one: Riemann sums depend on the evaluation point.
+
+Let W be a Brownian motion and Pi n a partition of the interval from zero to t. Consider S theta of Pi n, the sum over i of a weighted evaluation times an increment. The weighted evaluation is one minus theta, times W at t i, plus theta times W at t i plus one. The increment is W at t i plus one minus W at t i. Here theta is a number in the closed interval from zero to one.
+
+Three observations. First, for a path that is continuously differentiable, all choices of theta give the same limit, one half W t squared.
+
+Second, for Brownian motion, S one minus S zero is the sum of the squared increments of W, and this tends to t, which is not zero. So the limit depends on theta. This is KS Problem 3.2.29, and it is worked example 1 later in the class.
+
+Third, the reason: Brownian paths have infinite first variation, as class 05 showed. So a Stieltjes integral of W against d W does not exist pathwise.
+
+The key idea of the slide: the Itô integral fixes theta equal to zero, the left point, so that the integrand is decided before the increment; and it defines the integral as a limit in L two, not pathwise.
+
+Motivation two: the continuous martingale transform.
+
+Recall class 02. For a discrete martingale M and a predictable process H, the transform H dot M at time n is the sum, for k from 1 to n, of H k times the increment M k minus M k minus 1. It is again a martingale. When it is square integrable, the expectation of its square at time n equals the expectation of the sum of H k squared times the squared increment M k minus M k minus 1.
+
+Three points follow. First, stochastic integration is the continuous-time limit of this "gains from trading" object.
+
+Second, the natural control on the integrand is the expectation of the integral of H squared against d of the bracket of M. The quadratic variation of class 06 plays the role of d t.
+
+Third, working with a general continuous local martingale M, not just Brownian motion, costs nothing extra once the bracket of M exists. And it is needed for time changes in class 08 and for Girsanov's theorem in unit 09.
+
+Motivation three: the construction in one picture.
+
+The slide is a diagram of six boxes joined by arrows. Top left: the elementary integrands H, the sum of H i times the indicator of the interval from t i, open, to t i plus one, closed. Top right: the elementary integral, the sum of H i times the increment of M between t i and t i plus one, both stopped at t, which lies in H two. A thick arrow labelled "isometry" goes from the top left box to the top right box.
+
+Below the top left box: L two of M, with norm squared of H equal to the expectation of the integral of H squared against d of the bracket of M. An arrow labelled "dense" goes from the elementary integrands down to L two of M.
+
+Below the top right box: H two, with norm squared of X equal to the expectation of the bracket of X at infinity. An arrow goes from the elementary integral down to H two.
+
+A thick coloured arrow labelled "unique extension" goes from L two of M across to H two. That arrow is the construction of the class.
+
+At the bottom, two more boxes reached by dashed arrows. From L two of M, a dashed arrow labelled "localise" goes down to L two loc of M, for M a local martingale. From H two, a dashed arrow labelled "plus Stieltjes" goes down to continuous semimartingales.
+
+Checklist for part one. You should be able to compute S one minus S zero for Brownian motion and explain why the limit of Riemann sums depends on the evaluation point. You should be able to state the discrete martingale transform and its second-moment identity, and say what plays the role of d t in continuous time. And you should be able to redraw the construction diagram: elementary integrands, isometry, density, unique extension, localisation, and the Stieltjes part.
+
+Part two: the spaces. This part covers the deck's second section: the space H two and the proof that it is complete, the space L two of M, elementary processes, the density of elementary processes with its proof, and Karatzas and Shreve's route.
+
+The space H two.
+
+Throughout, the setting is a filtered probability space, Omega, F, the filtration F t, and P, with a complete filtration. This is Le Gall section 5.1. H two is the set of continuous martingales M bounded in L two with M zero equal to zero, where indistinguishable processes are identified.
+
+Three facts about H two. First, equivalently, H two is the set of continuous local martingales M with M zero equal to zero and the expectation of the bracket of M at infinity finite. That is LG Proposition 4.13.
+
+Second, for M in H two, M t equals the conditional expectation of M infinity given F t, where M infinity is the almost sure limit, and it lies in L two. That is LG Theorem 3.21.
+
+Third, the scalar product and the norm. The scalar product of M and N in H two is the expectation of the bracket of M and N at infinity, which equals the expectation of M infinity times N infinity. The norm of M in H two is the square root of the expectation of the bracket of M at infinity, which equals the square root of the expectation of M infinity squared.
+
+The proposition, LG Proposition 5.1: H two, with this scalar product, is a Hilbert space.
+
+KS Proposition 1.5.23 is the same statement for the metric on the space of continuous square-integrable martingales seen in class 03.
+
+The proof that H two is complete. Let M n be a Cauchy sequence in H two. That means the expectation of the square of M n infinity minus M m infinity tends to zero, so M n infinity converges to some Z in L two. Five steps.
+
+Step one, Doob in L two, applied to the martingale M n minus M m. The expectation of the supremum over t of the square of M n t minus M m t is at most four times the expectation of the square of M n infinity minus M m infinity, and that tends to zero.
+
+Step two, a fast subsequence. Choose indices n k such that the sum over k of the square root of the expectation of the supremum over t of the square of M n k t minus M n k plus 1 t is finite. Then the sum over k of the supremum over t of the absolute value of M n k t minus M n k plus 1 t is finite almost surely.
+
+Step three, the uniform limit. M n k converges to a limit M uniformly on the whole half-line, almost surely. Set M equal to zero on the exceptional null set. Then M is continuous, and it is adapted because the filtration is complete.
+
+Step four, the martingale property. Pass to the limit in the identity M n k t equals the conditional expectation of M n k infinity given F t. The result is M t equals the conditional expectation of Z given F t.
+
+Step five. So M is in H two, M infinity equals Z, and the H two norm of M n minus M equals the L two norm of M n infinity minus Z, which tends to zero. That ends the proof.
+
+The key idea of the slide: completeness of the target space is where continuity of the integral's paths comes from. Uniform almost sure limits of continuous martingales are continuous.
+
+The space L two of M.
+
+Let script P be the progressive sigma-field on Omega times the half-line. For M in H two, L two of M is the set of progressive processes H whose squared norm, the expectation of the integral from zero to infinity of H s squared against d of the bracket of M at s, is finite. Two processes H and H prime are identified when H equals H prime almost everywhere for the measure d P times d of the bracket of M.
+
+Three remarks. First, L two of M is the ordinary L two space on Omega times the half-line, with the progressive sigma-field and the measure d P d of the bracket of M. That measure is the finite measure that sends a set A to the expectation of the integral from zero to infinity of the indicator of A at omega and s, against d of the bracket of M at s. Its total mass is the squared H two norm of M.
+
+Second, it is an ordinary L two space, so it is a Hilbert space, with scalar product of H and K equal to the expectation of the integral of H s times K s against d of the bracket of M at s.
+
+Third, for M equal to W on the interval from zero to T, d of the bracket of W at s is d s, and L two of W is the usual space of integrands with the expectation of the integral from zero to T of H s squared d s finite. That is Øksendal's space V of zero and T, Definition 3.1.4, up to the measurability condition.
+
+Elementary processes. The definition, LG Definition 5.2. H is elementary if H s of omega is the sum, for i from zero to p minus 1, of H i of omega times the indicator that s lies in the interval from t i, open, to t i plus one, closed. Here zero equals t zero, less than t one, and so on, less than t p; and each coefficient H i is bounded and F t i measurable. Script E denotes the set of elementary processes.
+
+Two remarks. First, an elementary process is left-continuous and adapted, and therefore progressive. Second, H i is known at the left endpoint t i: the integrand cannot anticipate the increment M t i plus one minus M t i.
+
+The figure on the right of the slide is a step function on four intervals, from t zero to t four. Its heights are 0.8 on the first interval, minus 0.5 on the second, 1.2 on the third and 0.3 on the fourth. Each step has an open circle at its left end and a filled dot at its right end. The third step is labelled "H two in F t two". The caption: open at the left, closed at the right; H s for s in the interval from t i to t i plus one uses only F t i.
+
+Density of elementary processes. The proposition, LG Proposition 5.3: for every M in H two, script E is dense in L two of M.
+
+The proof. In a Hilbert space it suffices to show that if K is in L two of M and K is orthogonal to script E, then K is zero. Five steps.
+
+Step one. Put X t equal to the integral from zero to t of K u against d of the bracket of M at u. By Cauchy–Schwarz, the expectation of the integral from zero to t of the absolute value of K u against d of the bracket of M is at most the L two of M norm of K, times the square root of the expectation of the bracket of M at infinity, and this is finite. So X is a well-defined, continuous, finite-variation process, with X t integrable.
+
+Step two. For s less than t, and F bounded and F s measurable, the process H equal to F times the indicator of the interval from s to t, open at s and closed at t, is elementary. By orthogonality, zero equals the scalar product of H and K in L two of M, which is the expectation of F times the integral from s to t of K u against d of the bracket of M at u, which is the expectation of F times X t minus X s.
+
+Step three. Step two holds for all bounded F s measurable F, so X is a continuous martingale.
+
+Step four. X is also of finite variation. A continuous finite-variation local martingale is constant, LG Theorem 4.8, from class 06. So X is identically equal to X zero, which is zero.
+
+Step five. So, almost surely, the signed measure K u d of the bracket of M at u vanishes on every interval from zero to t. Hence K is zero for d of the bracket of M almost every time, almost surely: K is zero in L two of M. That ends the proof.
+
+The key idea of the slide: the density proof uses the key structural fact of class 06, that finite-variation martingales are constant, instead of an explicit approximation. KS Proposition 3.2.8 proves density constructively, through KS Lemmas 3.2.4 and 3.2.7. That route is longer, but it shows what the approximants look like.
+
+Karatzas and Shreve's route, section 3.2.A. Karatzas and Shreve build the same integral with different bookkeeping, for M a continuous square-integrable martingale, not necessarily bounded in L two. Four points.
+
+First, the space script L, KS Definition 3.2.1: measurable adapted processes X such that the bracket-norm of X at T, squared, equal to the expectation of the integral from zero to T of X t squared against d of the bracket of M at t, is finite for all T. The metric is the sum over n of two to the minus n times the minimum of one and the bracket-norm of X at n. Script L star is the subset of progressively measurable processes.
+
+Second, simple processes, KS Definition 3.2.3: X t equals xi zero times the indicator that t equals zero, plus the sum over i of xi i times the indicator of the interval from t i, open, to t i plus one, closed. The coefficients xi i are uniformly bounded and F t i measurable, and t n increases to infinity.
+
+Third, density is proved constructively. KS Lemma 3.2.4: a bounded adapted X is approximated by X m in the sense that the expectation of the integral of the squared difference against d t tends to zero. KS Proposition 3.2.6: if the bracket of M is absolutely continuous, simple processes are dense in script L. KS Proposition 3.2.8: simple processes are dense in script L star in general, through KS Lemma 3.2.7 with A equal to the bracket of M.
+
+Fourth, Karatzas and Shreve then extend to local martingales and to the class script P star, KS Definitions 3.2.22 and 3.2.23.
+
+The slide's conclusion: Le Gall's orthogonality argument, Proposition 5.3, is shorter; Karatzas and Shreve's tells you what the approximating integrands look like.
+
+Checklist for part two. You should be able to define H two, give its scalar product in two equivalent forms, and prove that it is complete in five steps: Doob, fast subsequence, uniform limit, martingale property, convergence in norm. You should be able to define L two of M as an ordinary L two space for the measure d P times d of the bracket of M on the progressive sigma-field. You should be able to define an elementary process and say why the intervals are open at the left and the coefficients are F t i measurable. And you should be able to prove the density of elementary processes by the orthogonality argument, naming the step where finite-variation martingales being constant is used.
+
+Part three: the integral for M in H two. This part covers the deck's third section: the main theorem; proof step one, the isometry for elementary integrands; proof step two, the extension; the Kunita–Watanabe inequality as a tool; proof step three, the bracket characterisation; proof step four, uniqueness and stopping; the consequences for brackets and moments; and associativity.
+
+The main theorem, LG Theorem 5.4; in Karatzas and Shreve, Definition 3.2.9 and Proposition 3.2.10.
+
+Let M be in H two. For H elementary, H equal to the sum over i of H i times the indicator of the interval from t i to t i plus one, define H dot M at time t as the sum, for i from zero to p minus 1, of H i times the increment M at the minimum of t i plus one and t, minus M at the minimum of t i and t. This defines H dot M in H two.
+
+The map sending H to H dot M extends to an isometry from L two of M into H two.
+
+H dot M is the unique element of H two such that, for every N in H two, the bracket of H dot M and N equals H dot the bracket of M and N. This is equation 5.2.
+
+For a stopping time T: the indicator of the interval from zero to T, times H, integrated against M, equals H dot M stopped at T, which equals H dot M stopped at T in the other sense, H integrated against the stopped martingale M superscript T. This is equation 5.3.
+
+The notation: H dot M at time t is written as the integral from zero to t of H s d M s. In equation 5.2 the right side is a Stieltjes integral against the finite-variation process, the bracket of M and N.
+
+Proof, step one: the elementary integral is an isometry. Fix H elementary, and set M i at time t equal to H i times the increment M at the minimum of t i plus one and t, minus M at the minimum of t i and t. Five items.
+
+Item one, well defined and linear: the definition does not depend on the representation of H, because one can refine the partitions.
+
+Item two, each M i is in H two. For s less than t: if s is at least t i, take H i out of the conditional expectation; if s is less than t i, condition first on F t i. The boundedness of H i keeps it in L two.
+
+Item three, orthogonal pieces. The bracket of M i and M j is zero for i different from j, because the time intervals are disjoint. And the bracket of M i at time t equals H i squared times the increment of the bracket of M between the minimum of t i and t and the minimum of t i plus one and t.
+
+Item four, the sum. The bracket of H dot M at time t is the sum over i of H i squared times those increments of the bracket of M, and this is the integral from zero to t of H s squared against d of the bracket of M at s.
+
+Item five, the isometry. The squared H two norm of H dot M is the expectation of the bracket of H dot M at infinity, which is the expectation of the integral from zero to infinity of H s squared against d of the bracket of M, which is the squared L two of M norm of H.
+
+Proof, step two: extension. Items six to eight.
+
+Item six. By linearity and the isometry, if H is equivalent to H prime in L two of M, then H dot M equals H prime dot M. So the map is well defined on equivalence classes of elementary processes.
+
+Item seven. Script E is dense in L two of M, Proposition 5.3, and H two is complete, Proposition 5.1. A linear isometry from a dense subspace into a complete space extends uniquely to the closure. Concretely, H dot M is defined as the limit in H two of H n dot M, where H n are elementary and H n converges to H in L two of M.
+
+Item eight. Concretely again: the expectation of the supremum over t of the squared absolute difference between H n dot M at t and H dot M at t is at most four times the squared L two of M norm of H n minus H. That is Doob's inequality. So the convergence is uniform in t, in L two, and almost sure along a subsequence.
+
+The pitfall on the slide: the limit is defined up to indistinguishability, as an element of H two, not omega by omega. There is no formula "the integral from zero to t of H s of omega against d M s of omega" for a fixed omega.
+
+A tool from class 06: the Kunita–Watanabe inequality. The proposition, LG Proposition 4.18; KS Proposition 3.2.14. For continuous local martingales M and N, and measurable processes H and K, almost surely, for every t up to and including infinity: the integral from zero to t of the absolute value of H s times the absolute value of K s against the total variation of d of the bracket of M and N, is at most the square root of the integral from zero to t of H s squared against d of the bracket of M, times the square root of the integral from zero to t of K s squared against d of the bracket of N.
+
+Three remarks. First, taking expectations and applying Cauchy–Schwarz, with K equal to one: the expectation of the integral from zero to infinity of the absolute value of H against the total variation of the bracket of M and N is at most the L two of M norm of H times the H two norm of N.
+
+Second, this is what makes H dot the bracket of M and N a well-defined Stieltjes integral for every H in L two of M, and the map sending H to the value at infinity of H dot the bracket of M and N continuous into L one.
+
+Third, the proof idea from class 06. The bracket of M plus lambda N is nonnegative, a nonnegative quadratic in lambda on every interval. So the absolute value of the bracket of M and N is at most the square root of the bracket of M times the square root of the bracket of N, interval by interval. Then approximate H and K by step functions.
+
+Proof, step three: the bracket characterisation, equation 5.2. Fix N in H two. Five items.
+
+Item one, well defined. By Kunita–Watanabe, LG Proposition 4.18 from class 06, the expectation of the integral from zero to infinity of the absolute value of H s against the total variation of d of the bracket of M and N is at most the L two of M norm of H times the H two norm of N, which is finite.
+
+Item two, elementary H. The bracket of M i and N at time t is H i times the increment of the bracket of M and N between the minimum of t i and t and the minimum of t i plus one and t. Summing over i: the bracket of H dot M and N equals H dot the bracket of M and N.
+
+Item three, continuity. The map sending X to the bracket of X and N at infinity is continuous from H two into L one, since by Kunita–Watanabe the expectation of the absolute value of the bracket of X and N at infinity is at most the H two norm of X times the H two norm of N. Likewise, the map sending H to the value at infinity of H dot the bracket of M and N is continuous from L two of M into L one.
+
+Item four, the limit. For H n converging to H in L two of M: the bracket of H dot M and N at infinity is the limit of the bracket of H n dot M and N at infinity, which is the limit of H n dot the bracket of M and N at infinity, which is H dot the bracket of M and N at infinity. All limits are in L one.
+
+Item five, all t: replace N by N stopped at t. That ends the proof of 5.2.
+
+Proof, step four: uniqueness and stopping.
+
+Uniqueness. If X in H two also satisfies 5.2, then the bracket of H dot M minus X with N is zero for all N in H two. Take N equal to H dot M minus X. Then the bracket of N is zero, so N is zero. That is LG Proposition 4.12: a continuous local martingale with zero bracket is constant.
+
+Stopping, equation 5.3. For N in H two, the bracket of H dot M stopped at T, with N, at time t, equals the bracket of H dot M and N at the minimum of t and T. That equals H dot the bracket of M and N at the minimum of t and T. And that equals the indicator of the interval from zero to T, times H, integrated against the bracket of M and N, at time t. So H dot M stopped at T has the characteristic property of the indicator of the interval from zero to T times H, integrated against M.
+
+Similarly, the bracket of H dot M superscript T with N equals H dot the bracket of M and N stopped at T, which equals the indicator of the interval from zero to T times H, integrated against the bracket of M and N. That ends the proof.
+
+The key idea of the slide: once 5.2 is proved, every algebraic property follows by checking it against all N. The bracket is a non-degenerate pairing on H two.
+
+Consequences: brackets and moments. Applying 5.2 twice, with associativity of Stieltjes integrals, LG 5.4 and 5.5, gives two bracket formulas. The bracket of the integral of H against d M, at time t, is the integral from zero to t of H s squared against d of the bracket of M. And the bracket of the integral of H against d M with the integral of K against d N, at time t, is the integral from zero to t of H s times K s against d of the bracket of M and N.
+
+Then four moment identities, LG 5.6 to 5.9, for M and N in H two, H in L two of M, K in L two of N, and t in the closed interval from zero to infinity.
+
+First, the expectation of the integral from zero to t of H against d M is zero.
+
+Second, the expectation of the product of the integral from zero to t of H against d M and the integral from zero to t of K against d N equals the expectation of the integral from zero to t of H s times K s against d of the bracket of M and N.
+
+Third, the expectation of the square of the integral from zero to t of H against d M equals the expectation of the integral from zero to t of H s squared against d of the bracket of M.
+
+Fourth, the conditional expectation of the integral from zero to t of H against d M, given F s, is the integral from zero to s of H against d M.
+
+Le Gall's warning, quoted: "these formulas (and particularly 5.6 and 5.8) may no longer hold for the extensions" to local martingales.
+
+Associativity, LG Proposition 5.5. Let H be in L two of M and K progressive. Then K times H is in L two of M if and only if K is in L two of H dot M, and then K H dot M equals K dot, H dot M. That is: the integral from zero to t of K s against d of the integral from zero to s of H against d M, equals the integral from zero to t of K s times H s against d M s.
+
+The proof. Integrability: the expectation of the integral of K s squared times H s squared against d of the bracket of M equals the expectation of the integral of K s squared against d of the bracket of H dot M, by the bracket formula. The identity: for every N in H two, the bracket of K H dot M with N equals K H dot the bracket of M and N, which equals K dot, H dot the bracket of M and N, which equals K dot the bracket of H dot M and N. The middle equality uses associativity of Stieltjes integrals, and the conclusion follows by uniqueness in 5.2. That ends the proof.
+
+In differential notation: if d Y equals H d M, then K d Y equals K H d M. This is the rule that makes stochastic calculus feel like calculus.
+
+Checklist for part three. You should be able to state Theorem 5.4 with its three conclusions: the isometry, the characterisation 5.2, and the stopping identities 5.3. You should be able to prove the isometry for elementary integrands in five items, and say where the F t i measurability and the boundedness of H i are used. You should be able to explain the extension: density, completeness, and the Doob bound with the constant four. You should be able to prove the bracket characterisation through Kunita–Watanabe and continuity into L one, and deduce uniqueness and both stopping identities. And you should be able to state the two bracket formulas, the four moment identities, and associativity with its proof.

@@ -1,0 +1,149 @@
+Class 11, Markov processes, generators and the martingale problem. Split file 1 of 4: how to listen, motivation, semigroups, generators, semigroup calculus and the strong Markov property, parts one to five.
+
+Class 11. Markov processes, generators and the martingale problem. A narrated study script for Advanced Stochastic Calculus, the measure-theoretic course.
+
+How to listen.
+
+This is the listening version of class 11 of the self-study course Advanced Stochastic Calculus. It carries the same content as the lecture deck and the unit's rules file: transition semigroups, Markov processes, resolvents, Feller semigroups and generators; the semigroup calculus with Kolmogorov's equations in abstract form, the resolvent as the inverse of lambda minus L, the Hille–Yosida theorem as a statement, and the martingale characterisation of the generator; the càdlàg modification and the strong Markov property of Feller processes, with proofs; Dynkin's formula and the characteristic operator; the Stroock–Varadhan martingale problem, its equivalence with weak solutions, and why well-posedness gives the strong Markov property; one-dimensional diffusions through scale and speed; five worked examples; the code and its measured numbers; the pitfalls; four in-class exercises with answers; the lab and the readings.
+
+The script has nineteen parts. Parts one to ten follow the deck, section by section. Part eleven holds the in-class exercises, read as questions with a pause, then answered. Part twelve is the wrap-up. Parts thirteen to nineteen are the support parts: pitfalls in error and correction form, a spoken formula sheet, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines.
+
+All mathematics is spoken in words. Conventions. "Q t" is the transition semigroup at time t, and "Q t f" is the function x maps to the integral of f against the kernel Q t of x. "R lambda" is the resolvent. "L" is the generator of a Feller semigroup, and "D of L" its domain. "Script A" is the second-order differential operator of a diffusion: one half the sum over i and j of a i j times the second partial derivative in i and j, plus the sum over i of b i times the partial in i, where a equals sigma times sigma transposed. "C zero of E" is the space of continuous functions on E vanishing at infinity, with the sup norm. "C two c" is the space of twice continuously differentiable functions with compact support. "E sub x" and "P sub x" are expectation and probability for the process started at x. "Exp of one" means an exponential random variable with mean one.
+
+Two scope notes. The Hille–Yosida theorem is stated, not proved; Le Gall does not prove it either. The Feller boundary classification and the Stroock–Varadhan theorem are survey statements; their sources, Karlin and Taylor and the book of Stroock and Varadhan, are not in the on-disk readings. Numbers come from the deck's script, d11 nums dot py, seed 11.
+
+When the deck and the rules file differ, this script follows the deck and says once what the rules file has instead.
+
+Part one. Where this class sits, the agenda, and the learning goals.
+
+The agenda has eight items. One: motivation, what object determines the law of a diffusion. Two: transition semigroups, Markov processes, resolvents, Feller semigroups and generators. Three: semigroup calculus, meaning the Kolmogorov equations, R lambda equal to the inverse of lambda minus L, Hille–Yosida as a statement, and the martingale characterisation of L. Four: Feller processes, with the càdlàg modification and the strong Markov property, proved. Five: Dynkin's formula and the characteristic operator. Six: the Stroock–Varadhan martingale problem and its equivalence with weak solutions; well-posedness implies strong Markov. Seven: solutions of stochastic differential equations as Feller diffusions; one-dimensional diffusions, with scale, speed, stationary laws and boundaries. Eight: worked examples, code, numerical verification, pitfalls, exercises and the lab.
+
+Where this sits. The previous class, class 10, gave strong and weak solutions, the scale function and Feller's test. This class treats the law of a diffusion as a Markov family, with generator script A, one half the sum of a i j times the second partials plus the sum of b i times the first partials, where a is sigma sigma transposed; and the martingale problem as the law-level formulation of weak solutions. The next class, class 12, makes the generator meet partial differential equations: Kolmogorov's backward and forward equations, Feynman–Kac, and the Dirichlet problem.
+
+The model courses are Carnegie Mellon's 21-880, taught by Iyer in 2013, lectures 21 and 22, on diffusions, Dynkin, generators and recurrence; Columbia's STAT GR6302, taught by Nutz in 2024, "introduction to Markov processes, diffusions", from the catalogue; Oxford's C8.2 synopsis, from search only; and MIT's 18.676, which follows Le Gall chapter 6.
+
+Six learning goals. One: move between kernels, semigroups, resolvents and generators; prove that the time derivative of Q t f equals Q t L f, which equals L Q t f; and prove that R lambda is the inverse of lambda minus L. Two: prove that Feller processes have càdlàg modifications and the strong Markov property. Three: prove Dynkin's formula and use it for exit times and hitting probabilities. Four: formulate the martingale problem and prove its equivalence with weak solutions, Karatzas and Shreve section 5.4.B. Five: explain why well-posedness implies the strong Markov property. Six: compute scale, speed, stationary laws and boundary behaviour for the Ornstein–Uhlenbeck process, called OU from here on, and for the Cox–Ingersoll–Ross process, called CIR; and verify them numerically.
+
+Checklist for part one. You should be able to place the class between weak solutions and partial differential equations, and list the six goals.
+
+Part two. Motivation.
+
+Motivation one: one operator for a whole family of laws. For d X equals b of X d t plus sigma of X d B, Itô's formula gives, for f in C two c: f of X t minus f of X zero minus the integral from zero to t of script A f of X s d s equals the integral from zero to t of the gradient of f at X s, transposed, times sigma of X s, d B s. And script A f is one half the sum over i and j of a i j times the second partial of f in i and j, plus the sum over i of b i times the partial of f in i.
+
+The right side is a martingale. Only a, equal to sigma sigma transposed, and b enter script A: different sigmas with the same a give the same law.
+
+Conversely: if a law on path space makes all these processes martingales, is it the law of a solution? Is it unique? Is the process Markov?
+
+The key idea: the generator is the infinitesimal description of the law; martingales are how it is read off a path.
+
+Motivation two: questions you can answer without solving anything. Three of them.
+
+The expected exit time of d-dimensional Brownian motion from the ball of radius R centred at zero, started at a: apply Dynkin with f of x equal to the squared norm of x, for which script A f equals d. The answer is R squared minus the squared norm of a, over d. That is Øksendal Example 7.4.2.
+
+The probability that OU started at x leaves the interval from a to b through a: the scale function s, with script A s equal to zero, gives s of b minus s of x, over s of b minus s of a.
+
+The stationary law of CIR: the speed measure, which is a Gamma law, read off b and sigma.
+
+All three are "solve script A u equals g with boundary data": the bridge to partial differential equations, class 12.
+
+Motivation three: Markov versus strong Markov. A standard counterexample, a process on the real line. From any x different from zero, move right at unit speed. From zero, wait an exponential time with mean one, then move right at unit speed.
+
+Started at x negative, the path crosses zero without stopping. At fixed times it is a Markov process, because it is at zero with probability zero. But at the stopping time T, the first time X equals zero, the future, which has no waiting, is not the law P zero, which waits. The strong Markov property fails.
+
+The figure: on a time axis, one path starts below zero and climbs at slope one through zero without pausing, labelled "from x negative". Another path starts at zero, stays flat for a while, then climbs, labelled "from zero: wait".
+
+The semigroup is not Feller: Q t f of x jumps at x equal to zero. Today's theorem: Feller implies strong Markov.
+
+Checklist for part two. You should be able to derive the martingale from Itô's formula and say why only a enters; quote the three questions answered without solving anything; and describe the Markov but not strong Markov counterexample.
+
+Part three. The formal setup.
+
+Transition semigroups, Le Gall Definition 6.1. A collection Q t, for t at least zero, of transition kernels on a measurable space E is a transition semigroup if three conditions hold. One: Q zero of x is the point mass at x. Two: Q t plus s equals Q t composed with Q s; that is, the integral of Q t of x and d y times Q s of y and A equals Q t plus s of x and A. This is Chapman–Kolmogorov. Three: the map from t and x to Q t of x and A is measurable for every set A.
+
+Two remarks. Q t acts on bounded measurable functions f by Q t f of x equals the integral of f against Q t of x and d y, and it is a contraction in the sup norm. Example: for Brownian motion, Q t f of x is the integral of two pi t to the minus d over two, times e to the minus the squared norm of y minus x over two t, times f of y, d y.
+
+Markov processes, Le Gall Definition 6.2 and Theorem 6.3. An adapted process X is Markov with semigroup Q t with respect to F t if, for all s and t at least zero and all bounded measurable f, the conditional expectation of f of X at s plus t given F s equals Q t f of X s.
+
+Two remarks. The finite-dimensional laws are determined by the semigroup and the law of X zero: the expectation of the product f one of X at t one up to f p of X at t p is the integral of the initial law mu of d x zero, then of Q t one of x zero and d x one times f one of x one, and so on. And existence, Theorem 6.3 and Corollary 6.4: on a Polish space E, for any initial law, there is a Markov process with the given semigroup, by Kolmogorov's extension on the product space E to the power of the half-line. There is no path regularity yet.
+
+The resolvent, Le Gall Definition 6.5. For lambda positive, R lambda f of x is the integral from zero to infinity of e to the minus lambda t times Q t f of x, d t, for f bounded measurable. Three properties. One: the norm of R lambda f is at most one over lambda times the norm of f. Two: if f is between zero and one, then lambda R lambda f is between zero and one. Three, the resolvent equation: R lambda minus R mu plus lambda minus mu times R lambda R mu equals zero.
+
+Proof of the resolvent equation, for lambda different from mu. By Chapman–Kolmogorov and Fubini, R lambda R mu f is the double integral over s and t of e to the minus lambda s times e to the minus mu t times Q s plus t f. Change variables to r equal to s plus t: this is the integral over r of Q r f times e to the minus mu r times the integral from zero to r of e to the minus lambda minus mu times s, d s. The inner integral is one minus e to the minus lambda minus mu times r, over lambda minus mu. So R lambda R mu f equals the integral of Q r f times e to the minus mu r minus e to the minus lambda r, over lambda minus mu, d r. That last integral is R mu f minus R lambda f, over lambda minus mu. Rearranging gives the resolvent equation. End of proof.
+
+Feller semigroups, Le Gall Definition 6.7. Let E be metrizable, locally compact and countable at infinity; C zero of E, the continuous functions vanishing at infinity, is a Banach space under the sup norm. Definition: Q t is Feller if, first, Q t f is in C zero of E for every f in C zero of E, and second, the sup norm of Q t f minus f tends to zero as t decreases to zero, for every f in C zero of E. A Markov process is a Feller process if its semigroup is Feller.
+
+Four remarks. The second condition can be weakened to pointwise convergence, by a result of Revuz and Yor cited in Le Gall. The second condition plus the contraction property give uniform continuity of t maps to Q t f in C zero: the norm of Q s plus t f minus Q s f equals the norm of Q s applied to Q t f minus f, which is at most the norm of Q t f minus f. R lambda f is in C zero of E whenever f is, by dominated convergence. And Proposition 6.8: the range script R, R lambda applied to C zero of E, does not depend on lambda, and it is dense, since lambda R lambda f tends to f as lambda tends to infinity.
+
+The rules file adds, in its definition of a Feller semigroup, the positivity condition that Q t f lies between zero and one whenever f does; for kernels this is automatic.
+
+The generator, Le Gall Definition 6.9. D of L is the set of f in C zero of E such that Q t f minus f, over t, converges in C zero of E as t decreases to zero; and L f is that limit.
+
+Three remarks. The convergence is uniform on E; this is what makes D of L small, and L closed. The domain is part of the generator: two operators with the same formula but different domains generate different semigroups, for example Brownian motion killed at zero versus reflected at zero. And in general D of L is hard to identify; Theorem 6.14 below identifies elements through martingales.
+
+Examples of generators. The deck's table lists six processes, with the generator applied to f and the source. Brownian motion in d dimensions: one half the Laplacian of f, Le Gall section 6.2. OU, d X equals minus kappa X d t plus sigma d B: minus kappa x f prime plus one half sigma squared f second, Øksendal Exercise 7.1 part a. A stochastic differential equation with Lipschitz b and sigma: one half the sum of sigma sigma transposed i j times the second partials plus the sum of b i times the first partials, for f in C two c, Le Gall Theorem 8.7. The Poisson process of rate lambda: lambda times f of x plus one minus f of x. A jump process on a finite space: q of x times the sum over y different from x of Pi of x and y times f of y minus f of x, Le Gall Proposition 6.19. A Lévy process: an integro-differential operator, class 14, Le Gall section 6.5.2 and Applebaum section 3.3.
+
+The remark: local operators, with no jumps, go with continuous paths; nonlocal terms go with jumps.
+
+Checklist for part three. You should be able to define a transition semigroup, a Markov process, the resolvent with its three properties, proving the resolvent equation; define a Feller semigroup and its generator, and say why the domain matters; and list the example generators.
+
+Part four. Semigroup calculus.
+
+Kolmogorov's equations in semigroup form, Le Gall Propositions 6.10 and 6.11. If f is in D of L and s is at least zero, then Q s f is in D of L and L applied to Q s f equals Q s applied to L f. Moreover, Q t f equals f plus the integral from zero to t of Q s L f d s, which also equals f plus the integral from zero to t of L Q s f d s, for t at least zero.
+
+Proof, two steps. Step one: Q t applied to Q s f, minus Q s f, over t, equals Q s applied to Q t f minus f over t, which converges to Q s L f because Q s is a contraction. This is the first claim. Step two: one over epsilon times Q t plus epsilon f minus Q t f equals Q t applied to one over epsilon times Q epsilon f minus f, which converges to Q t L f, uniformly in t. So t maps to Q t f of x has right derivative Q t L f of x, which is continuous in t; hence the map is continuously differentiable, and integrating gives the formula. End of proof.
+
+The remark: the time derivative of u equals L u, with u of t equal to Q t f. This is the backward equation, class 12, in abstract form.
+
+The resolvent is the inverse of lambda minus L, Le Gall Proposition 6.12. Let lambda be positive. Part one: for g in C zero of E, R lambda g is in D of L and lambda minus L applied to R lambda g equals g. Part two: for f in D of L, R lambda applied to lambda minus L applied to f equals f. Hence D of L equals the range script R, and R lambda is the inverse of lambda minus L.
+
+Proof of part one. First, Q epsilon R lambda g equals e to the lambda epsilon times the integral from epsilon to infinity of e to the minus lambda s Q s g d s; this follows by writing Q epsilon R lambda g as the integral of e to the minus lambda t Q t plus epsilon g and shifting time. So Q epsilon R lambda g minus R lambda g, over epsilon, equals e to the lambda epsilon minus one, over epsilon, times the integral from epsilon to infinity of e to the minus lambda s Q s g d s, minus one over epsilon times the integral from zero to epsilon of e to the minus lambda s Q s g d s. As epsilon decreases to zero, the first term tends to lambda R lambda g, and the second, by uniform continuity of t maps to Q t g, tends to g. So L R lambda g equals lambda R lambda g minus g.
+
+Proof of part two. For f in D of L, by the previous proposition and Fubini, R lambda f equals the integral from zero to infinity of e to the minus lambda t times f plus the integral from zero to t of Q s L f d s, d t. The first piece gives f over lambda. In the second, swap the integrals: the integral over t from s to infinity of e to the minus lambda t is e to the minus lambda s over lambda. So R lambda f equals f over lambda plus one over lambda times R lambda L f. Multiply by lambda and rearrange: R lambda applied to lambda minus L applied to f equals f. End of proof.
+
+Corollary, Le Gall 6.13: a Feller semigroup is determined by its generator, the pair L and D of L. Proof: R lambda f is the unique h in D of L with lambda minus L applied to h equal to f. Knowing lambda maps to R lambda f of x for all positive lambda determines the continuous function t maps to Q t f of x, by uniqueness of Laplace transforms. End of proof.
+
+Hille–Yosida, statement, in Feller form. A linear operator L on C zero of E is the generator of a Feller semigroup if and only if three conditions hold. One: D of L is dense in C zero of E. Two: L satisfies the positive maximum principle: if f is in D of L and f of x zero equals the supremum of f, which is at least zero, then L f of x zero is at most zero. Three: lambda minus L has dense range, indeed is onto, for some positive lambda.
+
+Three remarks. It is not proved here, and Le Gall does not prove it either; the rules file lists it as a statement. The check for one half f second, on the set of twice differentiable f with f and f second in C zero of the reals: at a nonnegative maximum, f second of x zero is at most zero; and ontoness of lambda minus one half the second derivative is the explicit resolvent of Example 1. And the positive maximum principle is the abstract form of "script A has no zero-order term of the wrong sign, and a is nonnegative".
+
+The martingale characterisation of the generator, Le Gall Theorem 6.14. Let X x be càdlàg Markov processes with Feller semigroup Q t, with X x at zero equal to x. For h and g in C zero of E, the following are equivalent. One: h is in D of L and L h equals g. Two: for every x, h of X x at t minus the integral from zero to t of g of X x at s d s is an F t martingale.
+
+Proof that one implies two. By the Markov property and Proposition 6.11: the conditional expectation of h of X at t plus s given F t equals Q s h of X t, which equals h of X t plus the integral from zero to s of Q r g of X t d r. And the conditional expectation of the integral from t to t plus s of g of X r d r, given F t, equals the integral from zero to s of Q r g of X t d r. Subtract: the conditional expectation of the increment of the process in two, between t and t plus s, is zero.
+
+Proof that two implies one. Taking expectations, Q t h minus h equals the integral from zero to t of Q r g d r. So one over t times Q t h minus h equals one over t times the integral from zero to t of Q r g d r, which tends to g in C zero, by uniform continuity. End of proof.
+
+Checklist for part four. You should be able to prove Kolmogorov's equations in semigroup form; prove both halves of the resolvent proposition and the corollary that the generator determines the semigroup; state Hille–Yosida with its three conditions and check them for one half the second derivative; and prove the martingale characterisation of the generator in both directions.
+
+Part five. Regularity and the strong Markov property.
+
+The resolvent supermartingales, Le Gall Lemma 6.6. If X is Markov with semigroup Q t, h is nonnegative, bounded and measurable, and lambda is positive, then e to the minus lambda t times R lambda h of X t is an F t supermartingale.
+
+Proof. Q s R lambda h equals the integral from zero to infinity of e to the minus lambda t Q s plus t h d t. So e to the minus lambda s times Q s R lambda h equals the integral from s to infinity of e to the minus lambda t Q t h d t, which is at most R lambda h, because h is nonnegative. Then the conditional expectation of e to the minus lambda times t plus s times R lambda h of X at t plus s, given F t, equals e to the minus lambda times t plus s times Q s R lambda h of X t, which is at most e to the minus lambda t times R lambda h of X t. End of proof.
+
+The remark: supermartingales have regular paths along countable dense sets, by the upcrossing argument of class 03. The lemma transports this regularity to X through enough functions R lambda h.
+
+The càdlàg modification, Le Gall Theorem 6.15. Let X be Markov with Feller semigroup Q t with respect to F t, and let F tilde t be F t plus joined with the null sets. Then X has a càdlàg modification X tilde, adapted to F tilde t, which is Markov with semigroup Q t with respect to F tilde t.
+
+Proof, step one: limits along a dense set. Three sub-steps. First, choose a sequence f n of nonnegative functions in C zero that separates the points of E delta, which is E with a cemetery point delta added at infinity. Then the family script H of all R p f n, for integers p at least one and n at least zero, is countable and still separates points, because p R p f tends to f in norm. Second, for h in script H, e to the minus p t h of X t is a supermartingale, by Lemma 6.6; so outside a null set N h, limits along a countable dense set D, from the right and from the left, exist at every t. Third, off the union N of all N h, the limit of X s as s decreases strictly to t within D exists in E delta, because two different accumulation points would be separated by some h. Define X tilde t as this limit; it is càdlàg in E delta.
+
+Step two: X tilde is a modification. For f and g in C zero, and t n in D decreasing to t: the expectation of f of X t times g of X tilde t equals the limit of the expectation of f of X t times g of X at t n, which equals the limit of the expectation of f of X t times Q t n minus t g of X t, which equals the expectation of f of X t times g of X t. The last step uses the Feller property: Q t n minus t g tends to g uniformly. So the pair X t and X tilde t has the same law as the pair X t and X t, and hence X t equals X tilde t almost surely.
+
+The Markov property with respect to F tilde t. For A in F s plus and s n in D decreasing to s: the expectation of the indicator of A times f of X at s plus t equals the expectation of the indicator of A times Q s plus t minus s n f of X at s n, which tends to the expectation of the indicator of A times Q t f of X tilde s, by Feller continuity.
+
+Step three: no explosion to delta. Take h equal to R one g with g strictly positive. Then Y t equal to e to the minus t times h of X tilde t is a nonnegative càdlàg supermartingale, and h of delta is zero. Let T be the limit of T n, where T n is the first time Y drops below one over n. Optional stopping gives the expectation of Y at T plus q, on the event T finite, at most one over n, for all n. So Y is identically zero after T. That is impossible on the event T finite, since Y at integer times is positive almost surely. Hence the probability that T is finite is zero. End of proof.
+
+Picture: how Feller regularity is proved. The diagram is a chain of boxes. "Feller semigroup" leads to "resolvent R p f n in C zero", which leads to "e to the minus p t R p f n of X t is a supermartingale", which leads to "upcrossings: limits along D". From there, through the separating family script H, an arrow leads down to "càdlàg modification". That box, together with a box "Q t phi continuous, Feller", leads to "strong Markov, Theorem 6.17".
+
+The remark: Feller is used twice, to define a separating family in C zero, and to pass to the limit in Q t phi of X at the dyadic approximations of T, converging to Q t phi of X T.
+
+The strong Markov property, Le Gall Theorem 6.17. Let Y be càdlàg Markov with Feller semigroup Q t, T a stopping time of F t plus, and Phi a nonnegative measurable functional on the space of càdlàg paths. Then the conditional expectation of the indicator of T finite times Phi of the shifted path, Y at T plus t for t at least zero, given F T, equals the indicator of T finite times E sub Y T of Phi.
+
+Proof. By induction on cylinder functionals, it suffices to show, for A in F T and phi in C zero: the expectation of the indicator of A and T finite times phi of Y at T plus t equals the expectation of the indicator of A and T finite times Q t phi of Y T. Let the dyadic approximation of T at level n be the smallest i times two to the minus n strictly greater than T. Then approximate T by these.
+
+The dyadic approximation, as a chain of five equalities. One: the left side is the limit over n of the same expectation with the approximation in place of T. Two: split according to which dyadic interval contains T: the sum over i of the expectation of the indicator of A n i times phi of Y at i two to the minus n plus t, where A n i is A intersected with the event that T lies between i minus one times two to the minus n, inclusive, and i times two to the minus n, exclusive. Three: replace phi of Y at i two to the minus n plus t by Q t phi of Y at i two to the minus n. Four: recombine into the expectation of the indicator of A and T finite times Q t phi of Y at the approximation. Five: the limit is the expectation of the indicator of A and T finite times Q t phi of Y T.
+
+Three remarks. The first and last equalities use right-continuity of paths and, in the last, continuity of Q t phi, which is the Feller property. The third uses the simple Markov property at the fixed time i two to the minus n, since A n i belongs to F at i two to the minus n. And the counterexample of Motivation 3 fails exactly at the last step.
+
+The rules file states the same results: a Feller process has a càdlàg modification via the supermartingales e to the minus lambda t R lambda f of X t, and with the augmented filtration it is strong Markov.
+
+Checklist for part five. You should be able to prove the resolvent supermartingale lemma; prove the càdlàg modification in three steps, naming where the Feller property enters; prove the strong Markov property by dyadic approximation; and say where Motivation 3's counterexample breaks.

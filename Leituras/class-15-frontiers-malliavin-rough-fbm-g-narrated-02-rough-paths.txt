@@ -1,0 +1,115 @@
+Class 15, Frontiers: Malliavin calculus, rough paths, fractional Brownian motion, and G-expectation. Split file 2 of 5: rough paths, parts five and six.
+
+Part five. Half-unit b: rough paths, from Young integration to the sewing lemma.
+
+Hölder regularity and Young integration, Friz and Hairer, section 4.1.
+
+A path X is in C alpha if its alpha-Hölder seminorm is finite: the supremum over s different from t of the modulus of X s t, over the modulus of t minus s to the power alpha. Here X s t is X t minus X s. The p-variation of X is the supremum over partitions of the sum, over the intervals u to v of the partition, of the modulus of X u v to the power p.
+
+Young's theorem, from 1936. If Y is in C beta and X is in C alpha with alpha plus beta greater than one, then the Riemann sums, the sum over the intervals s to t of a partition of Y s times X s t, converge. And, as equation 4.3 of Friz and Hairer, the modulus of the integral from s to t of Y r d X r minus Y s times X s t is at most a constant C times the beta-Hölder seminorm of Y, times the alpha-Hölder seminorm of X, times the modulus of t minus s to the power alpha plus beta.
+
+The condition is sharp. There are smooth paths X n and Y n tending to zero in C one half for which the integral of Y n d X n does not tend to zero. That is in Friz and Hairer, section 4.1.
+
+Brownian paths are alpha-Hölder only for alpha less than one half. So the integral of B d B is out of Young's reach: alpha plus alpha is less than one. Fractional Brownian motion with H greater than one half is in reach, as half-unit c will show.
+
+Rough paths and Chen's relation, Friz and Hairer, Definition 2.1.
+
+Definition. Let alpha be in the interval from one third, open, to one half, closed. An alpha-Hölder rough path over a vector space V is a pair, bold X equal to X and blackboard X, where X maps the interval from zero to T into V, and blackboard X maps the square of that interval into V tensor V. Two bounds hold: the alpha-Hölder seminorm of X is finite, and the two-alpha seminorm of blackboard X, the supremum over s different from t of the modulus of blackboard X s t over the modulus of t minus s to the power two alpha, is finite. And Chen's relation holds: blackboard X s t minus blackboard X s u minus blackboard X u t equals X s u tensor X u t, for all s, u and t.
+
+Three remarks. First, think of blackboard X s t as the integral from s to t of X s r tensor d X r. That is a definition, not a computation. For smooth X, Chen's relation holds; that is Friz and Hairer, Exercise 2.6, and it is in-class Exercise 3.
+
+Second, blackboard X is determined by X only up to adding F t minus F s, with F in C two alpha; Friz and Hairer, section 2.1. For alpha at most one half this is genuine extra information: adding such a term preserves Chen's relation and the bound, so a single path carries many rough paths.
+
+Third, the antisymmetric part of blackboard X is the signed area, the Lévy area. The symmetric part of a geometric rough path is one half of X s t tensor X s t. The rules file says the same in the form: a rough path is geometric if and only if the symmetric part of blackboard X s t is one half of X s t tensored with itself.
+
+The picture: the area between a path and its chord. The figure shows a curve in the plane running from a point labelled X s to a point labelled X t, with a wiggle: it rises, dips, and rises again. A dashed straight segment, the chord, joins the two endpoints. The region between the curve and the chord is shaded. Next to it, the formula: A s t equals one half of the integral from s to t of X one s r d X two r minus X two s r d X one r, where the numbers one and two label the coordinates. And that equals the entry in row one, column two, of the antisymmetric part of blackboard X s t: the signed area, counted with multiplicity.
+
+Two points follow from the picture. First, two paths can be uniformly close yet sweep very different areas; that is Example 2. The area is not a continuous function of the path in the supremum norm. Second, a second-order Taylor step for the equation d Y equals f of Y d X reads: Y s t is approximately f of Y s times X s t, plus D f of Y s times f of Y s times blackboard X s t. The area enters at second order.
+
+The sewing lemma, Friz and Hairer, Lemma 4.2.
+
+The setup. Let capital Xi be defined on pairs s at most t, with capital Xi t t equal to zero. Define the increment operator, written with the Greek letter delta: delta capital Xi s u t equals capital Xi s t minus capital Xi s u minus capital Xi u t. Its beta seminorm is the supremum over s less than u less than t of the modulus of delta capital Xi s u t over the modulus of t minus s to the power beta. If capital Xi were the increment of a path, delta capital Xi would be zero; so delta capital Xi measures how far capital Xi is from being additive.
+
+The lemma. Let alpha be greater than zero and at most one, and let beta be greater than one. There is a unique continuous linear map, script I, from the space of capital Xi with finite alpha seminorm and finite beta seminorm of delta capital Xi, into the space of alpha-Hölder paths on the interval from zero to T with values in a Banach space, here called W, such that script I capital Xi at time zero is zero and the modulus of script I capital Xi s t minus capital Xi s t is at most C times the beta seminorm of delta capital Xi times the modulus of t minus s to the power beta. The constant C depends only on beta. Moreover, script I capital Xi s t is the limit, as the mesh of the partition tends to zero, of the sum over the intervals u to v of the partition of capital Xi u v. In this lemma W is a vector space, not the Brownian motion.
+
+Two readings. First, capital Xi is a local approximation of increments, and script I capital Xi is the unique additive object within order of the modulus of t minus s to the power beta of it, with beta greater than one. Second, Young's integral is the special case capital Xi s t equal to Y s times X s t. Then delta capital Xi s u t equals minus Y s u times X u t, so the exponent beta is alpha plus beta Y, the Hölder exponent of Y, and Young's condition is exactly that this exceeds one.
+
+Proof of the sewing lemma, part one of two: uniqueness and dyadic sums.
+
+Uniqueness. Suppose F and F tilde both satisfy the bound. Then G, the difference of F and F tilde, is additive, and the modulus of G s t is at most a constant times the modulus of t minus s to the power beta, with beta greater than one. Cut the interval from s to t into n equal pieces and use additivity: the modulus of G s t is at most a constant times n times the modulus of t minus s over n, to the power beta. That is a constant times n to the power one minus beta, which tends to zero. So G is zero.
+
+Existence along dyadic partitions. Fix the interval from s to t. Let script P zero be the single interval from s to t, and let script P n plus one split every interval u to v of script P n at its midpoint m. Let I n s t be the sum over the intervals of script P n of capital Xi u v.
+
+Passing from level n to level n plus one replaces each capital Xi u v by capital Xi u m plus capital Xi m v. So I n plus one s t minus I n s t equals minus the sum over the intervals of script P n of delta capital Xi u m v. There are two to the n intervals, each of length two to the minus n times the modulus of t minus s. So the modulus of that difference is at most two to the n, times the beta seminorm of delta capital Xi, times two to the minus n times the modulus of t minus s, to the power beta.
+
+The right side is two to the power n times one minus beta, times the beta seminorm of delta capital Xi, times the modulus of t minus s to the power beta. Since beta is greater than one, this is a geometric sequence with ratio less than one, so it is summable in n.
+
+Proof of the sewing lemma, part two of two: the bound and general partitions.
+
+Step one. Summing the geometric series: the modulus of script I capital Xi s t minus capital Xi s t is at most the sum over n at least zero of the modulus of I n plus one minus I n, which is at most the beta seminorm of delta capital Xi over one minus two to the power one minus beta, times the modulus of t minus s to the power beta.
+
+Step two. Any partition, by Young's argument. Take a partition of the interval from s to t with r intervals, r at least two. Some interior point u has neighbours u minus and u plus with the modulus of u plus minus u minus at most two over r minus one, times the modulus of t minus s. The reason is a counting one: the r minus one lengths of pairs of adjacent intervals add up to at most twice the length of the whole interval, so the smallest of them is at most that total over r minus one. Removing the point u changes the sum by the modulus of delta capital Xi u minus, u, u plus, which is at most the beta seminorm of delta capital Xi times two times the modulus of t minus s over r minus one, to the power beta. Iterate, removing one point at a time, down to a single interval. The changes add up to a series in one over r minus one to the power beta, which converges since beta is greater than one. The result: the modulus of the sum over the partition of capital Xi minus capital Xi s t is at most two to the beta times zeta of beta times the beta seminorm of delta capital Xi times the modulus of t minus s to the power beta. Here zeta is the Riemann zeta function.
+
+Step three. Apply this maximal inequality on each piece of a coarser partition. That shows the Riemann sums are Cauchy as the mesh tends to zero. The limit is additive and satisfies the bound. End of proof.
+
+Checklist for part five. You should be able to state Young's theorem with its local bound and say why Brownian motion falls outside it; define a rough path with its two seminorms and Chen's relation; say why the second-order process is extra data and what its antisymmetric part is; describe the area picture; state the sewing lemma; and prove it: uniqueness by cutting into n pieces, the dyadic telescoping bound with ratio two to the power one minus beta, the geometric-series bound, and Young's point-removal argument for general partitions.
+
+Part six. Half-unit b continued: controlled paths, the rough integral, Brownian rough paths, and rough differential equations.
+
+Controlled rough paths, Friz and Hairer, Definition 4.6.
+
+Definition. A path Y in C alpha, with values in a space W bar, is controlled by X if there is a path Y prime in C alpha, with values in the linear maps from V to W bar, such that Y s t equals Y prime s times X s t plus a remainder R Y s t, where the two-alpha seminorm of the remainder is finite. Y prime is called a Gubinelli derivative. The space of such pairs, written script D two alpha X, is a Banach space with the norm: the alpha seminorm of Y prime plus the two-alpha seminorm of R Y.
+
+Three remarks. First, the prototype: Y equal to F of X, with Y prime equal to D F of X, for F twice continuously differentiable and bounded with bounded derivatives. By Taylor's theorem, the remainder is of order the modulus of t minus s to the power two alpha. Second, solutions of stochastic differential equations are controlled by B, with Y prime equal to sigma of Y. Third, Y prime need not be unique if X is smooth; it is unique if X is "truly rough", Friz and Hairer, chapter 6, for example for Brownian paths.
+
+Gubinelli's rough integral, Friz and Hairer, Theorem 4.10.
+
+Theorem. Let bold X, the pair of X and blackboard X, be an alpha-Hölder rough path over V, with alpha greater than one third, and let the pair Y and Y prime be controlled by X, with Y taking values in the linear maps from V to W. Then the integral from zero to one of Y d bold X, defined as the limit, as the mesh tends to zero, of the sum over the intervals s to t of the partition of Y s times X s t plus Y prime s times blackboard X s t, exists. Moreover, the modulus of the integral from s to t of Y r d bold X r, minus Y s X s t, minus Y prime s blackboard X s t, is at most C times the sum of two products, the alpha seminorm of X times the two-alpha seminorm of R Y, plus the two-alpha seminorm of blackboard X times the alpha seminorm of Y prime, all times the modulus of t minus s to the power three alpha. And the map that sends the pair Y, Y prime to the pair made of the running integral of Y d bold X and Y, is continuous and linear from script D two alpha X into itself.
+
+Two remarks. Lyons' theorem, Friz and Hairer, Theorem 4.4, is the special case Y equal to F of X, Y prime equal to D F of X. And the compensated Riemann sum adds the term Y prime s times blackboard X s t: the area correction.
+
+Proof of Gubinelli's theorem. Apply the sewing lemma to capital Xi s t equal to Y s X s t plus Y prime s blackboard X s t. Take s less than u less than t, and compute delta capital Xi s u t in four lines.
+
+Line one, by definition: delta capital Xi s u t equals Y s X s t, plus Y prime s blackboard X s t, minus Y s X s u, minus Y prime s blackboard X s u, minus Y u X u t, minus Y prime u blackboard X u t.
+
+Line two. Use that X s t minus X s u is X u t, so the first-order terms combine to Y s X u t minus Y u X u t, which is minus Y s u times X u t. The result: minus Y s u X u t, plus Y prime s times the difference blackboard X s t minus blackboard X s u, minus Y prime u blackboard X u t.
+
+Line three, by Chen's relation: blackboard X s t minus blackboard X s u equals X s u tensor X u t plus blackboard X u t. So the expression is minus Y s u X u t, plus Y prime s times X s u tensor X u t, plus Y prime s blackboard X u t, minus Y prime u blackboard X u t.
+
+Line four. Since Y s u equals Y prime s X s u plus R Y s u, the first two terms combine to minus R Y s u times X u t. The last two combine to minus Y prime s u times blackboard X u t. So delta capital Xi s u t equals minus R Y s u X u t minus Y prime s u blackboard X u t.
+
+Hence the modulus of delta capital Xi s u t is at most the two-alpha seminorm of R Y times the alpha seminorm of X, plus the alpha seminorm of Y prime times the two-alpha seminorm of blackboard X, all times the modulus of t minus s to the power three alpha. The sewing exponent is beta equal to three alpha, and three alpha is greater than one if and only if alpha is greater than one third. The sewing lemma then gives existence, the bound, and continuity. End of proof.
+
+The key idea of this slide: Chen's relation is exactly what makes the compensated sum almost additive.
+
+Brownian motion as a rough path, Friz and Hairer, sections 3.2 and 3.3.
+
+The Itô lift, equation 3.4 of Friz and Hairer: blackboard B Itô s t is the Itô integral from s to t of B s r tensor d B r. Proposition 3.4: almost surely, the pair B and blackboard B Itô is an alpha-Hölder rough path for every alpha strictly between one third and one half. It is not geometric: the symmetric part of blackboard B Itô s t is one half of B s t tensor B s t, minus one half of the identity times t minus s.
+
+The Stratonovich lift, equation 3.5 of Friz and Hairer: blackboard B Stratonovich s t equals blackboard B Itô s t plus one half of the identity times t minus s. It is geometric, by Proposition 3.5. The two lifts have the same antisymmetric part: Lévy's area.
+
+Consistency, Friz and Hairer, Proposition 5.1 and Corollary 5.2: for an adapted controlled pair Y and Y prime, the rough integral against blackboard B Itô equals the Itô integral almost surely, and against blackboard B Stratonovich it equals the Stratonovich integral.
+
+The proof idea of Proposition 3.4: the Kolmogorov criterion for rough paths, Friz and Hairer, Theorem 3.1, combined with Brownian scaling, under which blackboard B s t has the same law as t minus s times blackboard B zero one, and the moments of the second chaos.
+
+Rough differential equations and Wong–Zakai.
+
+Theorem, Friz and Hairer, Theorem 9.1. Let f be three times continuously differentiable and bounded with bounded derivatives, from e-dimensional space into the linear maps from d-dimensional to e-dimensional space, and let f zero be Lipschitz. Almost surely, the rough differential equation d Y equals f zero of Y d t plus f of Y d blackboard B Itô has a unique solution, and it is the strong solution of the Itô stochastic differential equation. With blackboard B Stratonovich one gets the Stratonovich equation.
+
+Theorem, Wong–Zakai, also due to Clark and to Stroock and Varadhan; Friz and Hairer, Theorem 9.3. Let B n be the dyadic piecewise-linear interpolations of B, and let Y n solve the ordinary differential equations d Y n equals f zero of Y n d t plus f of Y n d B n. Then almost surely the alpha-Hölder distance on the interval from zero to T between Y and Y n tends to zero, where Y solves the Stratonovich equation.
+
+The proof. The pair made of B n and the integral of B n tensor d B n converges to blackboard B Stratonovich in the rough path metric; that is Friz and Hairer, Proposition 3.6. And the Itô–Lyons map is continuous; that is Friz and Hairer, Theorem 8.5. The rules file cites the Wong–Zakai statement as Friz and Hairer section 9.2 and adds that the Itô–Lyons map is locally Lipschitz in the rough-path metric.
+
+The moral. The Itô solution map is not continuous in B alone; it is continuous in the pair B and blackboard B.
+
+Davie's formulation and Milstein with area.
+
+Friz and Hairer, equation 8.13 and Proposition 8.8: Y solves d Y equals f of Y d bold X if and only if Y s t equals f of Y s X s t, plus D f of Y s times f of Y s times blackboard X s t, plus a remainder that is little o of the modulus of t minus s.
+
+Dropping the remainder and iterating on a grid is a Milstein step. Dropping blackboard X too is the Euler step. The rules file calls this Davie's scheme, Friz and Hairer section 8.7: Y at step k plus one equals Y k plus f of Y k times the increment of X over the step, plus D f of Y k times f of Y k times blackboard X over the step.
+
+In dimension d at least two, the step needs blackboard X s t, including the area A s t, unless the vector fields commute. If they commute, only the symmetric part, one half of X tensor X, enters.
+
+Kloeden and Platen, section 10.3, equations 3.16 to 3.18. Take X one equal to W one, and X two equal to the integral of X one d W two: the Clark–Cameron example. Milstein with one half of delta W one times delta W two in place of the double Itô integral I one two has strong order only 0.5. With the double Itô integral it has order 1.0. This is measured in Example 5.
+
+Checklist for part six. You should be able to define a controlled path and its Gubinelli derivative and give the prototype F of X; state Gubinelli's theorem with the three-alpha bound; prove it by computing delta capital Xi in four lines, using Chen's relation at line three, and conclude that alpha must exceed one third; state the Itô and Stratonovich lifts, their difference, and which is geometric; state Friz and Hairer's Theorem 9.1 and the Wong–Zakai theorem with its two-line proof; and write Davie's expansion and say when the area can be dropped.

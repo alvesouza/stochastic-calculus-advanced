@@ -1,0 +1,81 @@
+Class 12, Brownian motion and partial differential equations: the Dirichlet problem, Kolmogorov's equations and Feynman–Kac. Split file 2 of 4: Kolmogorov's equations, Feynman–Kac, Kac's formula and the arcsine law, parts six and seven.
+
+Part six. Kolmogorov's equations.
+
+The backward equation. Proposition: let X be a diffusion with generator script A, with Lipschitz coefficients as in class 11, and f in C two with compact support. If u of t and x, the expectation from x of f of X t, is C one two, for example under the hypotheses of Karatzas and Shreve section 5.7, then the time derivative of u equals script A u, with u at time zero equal to f.
+
+Two derivations. First, the semigroup: u of t is Q t f, and the time derivative of Q t f equals Q t script A f, which equals script A Q t f, by class 11, Propositions 6.10 and 6.11. Second, the martingale: for fixed t, the process s maps to u of t minus s and X s, which is the conditional expectation of f of X t given F s, is a martingale on zero to t. Itô gives its drift, minus the time derivative of u plus script A u, evaluated at t minus s and X s, and that drift must vanish.
+
+For the transition density p of t, x and y, when it exists and is smooth: the time derivative of p equals script A acting in x, the starting variable.
+
+The forward, or Fokker–Planck, equation. Proposition: if X t has a density p of t and y, from a fixed start or initial law, which is C one two in t and y, and the coefficients are smooth, then the time derivative of p equals script A star acting in y: one half the sum over i and j of the second partial in y i and y j of a i j times p, minus the sum over i of the partial in y i of b i times p.
+
+Derivation. For f in C two with compact support, Dynkin or Itô gives: the time derivative of the expectation of f of X t equals the expectation of script A f of X t. In densities: the integral of f of y times the time derivative of p of t and y equals the integral of script A f of y times p of t and y, which by integration by parts equals the integral of f of y times script A star p at t and y. This holds for all such f, hence the time derivative of p equals script A star p. End of derivation.
+
+Two remarks. Stationary densities solve script A star pi equal to zero; in one dimension, with zero flux, this gives pi proportional to m, the speed density of class 11. And Exercise 3 of the deck's worked examples, Karatzas and Shreve Exercise 5.7.12, checks both equations for Brownian motion with drift.
+
+Diffusions: the Dirichlet and Cauchy problems, Karatzas and Shreve section 5.7, survey. Three points.
+
+The Dirichlet problem, section 5.7.A. If script A is uniformly elliptic in a bounded D, Definition 5.7.1, and u in C two of D, continuous on the closure, solves script A u minus k u equals minus g in D with u equal to f on the boundary, then by Proposition 5.7.2, u of x equals the expectation from x of: f of X at tau D times the exponential of minus the integral from zero to tau D of k of X s d s, plus the integral from zero to tau D of g of X t times the exponential of minus the integral from zero to t of k of X s d s, d t. Ellipticity gives a finite expected exit time, Lemma 5.7.4.
+
+The Cauchy problem, section 5.7.B, Theorem 5.7.6: a solution of minus the time derivative of v plus k v equal to script A t v plus g, with v at T equal to f, of polynomial growth, has the Feynman–Kac representation; coefficients satisfying the Itô conditions guarantee the moment bounds used in the proof.
+
+Existence of classical solutions needs partial differential equation theory, Karatzas and Shreve Remark 5.7.8: ellipticity and Hölder continuity.
+
+Checklist for part six. You should be able to derive the backward equation in two ways, derive the forward equation by duality, give the stationary equation, and state the diffusion versions of the Dirichlet and Cauchy representations.
+
+Part seven. Feynman–Kac.
+
+The theorem, Feynman 1948 and Kac 1949, Karatzas and Shreve Theorem 4.4.2. Let v solve the Cauchy problem minus the time derivative of v plus k v equals one half the Laplacian of v plus g, on zero to T times d-space, with v at T equal to f, as in Definition 4.4.1, with k nonnegative and with the growth bound: the maximum over t of the absolute value of v of t and x, plus the maximum over t of the absolute value of g of t and x, is at most K e to the a times the squared norm of x, where a is between zero and one over two T d. Then for t between zero and T and x in d-space, v of t and x equals the expectation from x of: f of W at T minus t, times the exponential of minus the integral from zero to T minus t of k of W s d s; plus the integral from zero to T minus t of g of t plus theta and W theta, times the exponential of minus the integral from zero to theta of k of W s d s, d theta. In particular such a solution is unique.
+
+The remark, Karatzas and Shreve Remark 4.4.3: if g is nonnegative, only v needs the growth bound; this yields a maximum principle for the Cauchy problem.
+
+Proof, one of three: Itô on the discounted process. Fix t and x, and put Z theta equal to the exponential of minus the integral from zero to theta of k of W s d s. Itô's product rule and the equation give: d of v of t plus theta and W theta, times Z theta, equals Z theta times the bracket: the time derivative of v plus one half the Laplacian of v minus k v, at t plus theta and W theta, d theta, plus the gradient of v at t plus theta and W theta dotted with d W theta. By the equation, the d theta coefficient is minus g of t plus theta and W theta. So the differential is Z theta times minus g d theta plus the gradient term.
+
+Localise: let S n be the first theta at which the norm of W theta reaches n root d. On the interval from zero to r minimum S n, with r between zero and T minus t, the gradient of v is bounded, so the stochastic integral has mean zero. Integrate over that interval and take expectations. v of t and x equals three terms: the expectation of the integral from zero to r minimum S n of g times Z d theta; plus the expectation of v at t plus S n and W at S n, times Z at S n, on the event S n at most r; plus the expectation of v at t plus r and W r, times Z r, on the event S n greater than r.
+
+Proof, two of three: the three limits. Let n tend to infinity and r increase to T minus t.
+
+The Lagrangian term is dominated by the integral from zero to T minus t of the absolute value of g at t plus theta and W theta. That is integrable, because the expectation from x of e to the a times the squared norm of W theta is finite for theta at most T when a is less than one over two T d; this is a Gaussian integral; and Z is at most one because k is nonnegative. Dominated convergence applies.
+
+The boundary term, where the norm of W at S n equals n root d, is bounded by K e to the a d n squared times P sub x of S n at most T, which is at most K e to the a d n squared times the sum over j from one to d of the probability that the maximum over theta up to T of the absolute value of the j-th coordinate is at least n. The reflection principle bounds each probability by roughly e to the minus n minus the norm of x, squared, over two T. So the product tends to zero, exactly because a d is less than one over two T.
+
+The interior term: v at t plus r and W r, times Z r, times the indicator of S n greater than r, tends to f of W at T minus t times Z at T minus t almost surely, and it is dominated by K times e to the a times the maximum over theta of the squared norm of W theta, which is integrable.
+
+Proof, three of three: what the growth condition buys. Four points. The proof never constructs v; it shows that any classical solution in the growth class equals the expectation. That is uniqueness. The threshold, a less than one over two T d, is where the expectation of the maximum over theta up to T of e to the a times the squared norm of W theta stops being finite; compare Tychonoff's class. For diffusions, Karatzas and Shreve Theorem 5.7.6: the same proof, with the moment bound, the expectation of the supremum up to T of the norm of X s to the two m at most C times one plus the norm of x to the two m, from class 10, and polynomial growth of v, f and g. Existence is separate, Karatzas and Shreve Remark 4.4.4: for example, k bounded and locally Hölder, g Hölder in x, f continuous, and polynomial growth.
+
+The key idea: probability gives the formula and uniqueness; analysis gives the regularity that turns the formula into a classical solution.
+
+The rules file states Feynman–Kac directly for a diffusion with generator script A, with u, f and g of polynomial growth, and the proof by stopping at the exit from a ball minimum T minus epsilon; the deck's Brownian version with Gaussian growth is the same argument.
+
+The initial-value form and killing, Karatzas and Shreve Corollary 4.4.5. With u of t and x equal to v of T minus t and x: if u in C one two on the positive half-line times d-space solves the time derivative of u plus k u equals one half the Laplacian of u plus g, with u at time zero equal to f, and the growth bound on each strip, then u of t and x equals the expectation from x of: f of W t times the exponential of minus the integral from zero to t of k of W s d s, plus the integral from zero to t of g of t minus theta and W theta, times the exponential of minus the integral from zero to theta of k of W s d s, d theta.
+
+The figure: a Brownian path rises and, at a marked point, is "killed at rate k of W s"; it continues dashed beyond. The caption: the survival probability given the path is e to the minus the integral from zero to t of k of W s d s.
+
+The remark: in Karatzas and Shreve's words, heat flow with cooling at rate k is the same as Brownian motion with annihilation at rate k; and Le Gall Exercises 6.26 and 7.28 give the generator one half the Laplacian minus v, for a killing rate v.
+
+Kac's one-dimensional formula, Karatzas and Shreve Theorem 4.4.9, Kac 1951. Let f from the reals to the reals and k from the reals to the nonnegative reals be piecewise continuous, alpha positive, and the integral of e to the minus the absolute value of y times root two alpha, times the absolute value of f of x plus y, finite. Then z of x, the expectation from x of the integral from zero to infinity of f of W t times the exponential of minus alpha t minus the integral from zero to t of k of W s d s, d t, is piecewise twice continuously differentiable and solves alpha plus k times z equals one half z second plus f, off the discontinuities of f and k.
+
+The idea of the proof. The resolvent G alpha h of x, the expectation from x of the integral from zero to infinity of e to the minus alpha t h of W t d t, equals one over root two alpha times the integral of e to the minus root two alpha times the absolute value of y minus x, times h of y, d y. It satisfies: the second derivative of G alpha h equals minus two h plus two alpha G alpha h, as in class 11, Example 1. Fubini and the Markov property give G alpha of k z equals G alpha f minus z; to see it, expand one minus e to the minus the integral from zero to t of k, as the integral from zero to t of k of W s times e to the minus the integral from s to t of k, d s. Apply the resolvent identity with h equal to f and with h equal to k z, and subtract. End of proof idea.
+
+The remark: in dimension one the formula produces a twice differentiable solution; contrast Karatzas and Shreve Remark 4.4.4 in higher dimension.
+
+Lévy's arcsine law, Karatzas and Shreve Proposition 4.4.11: the ordinary differential equation. Take k equal to beta times the indicator of the positive half-line, and f equal to one. Then z of x, the expectation from x of the integral from zero to infinity of the exponential of minus alpha t minus beta Gamma plus of t, d t, solves: alpha plus beta times z equals one half z second plus one, for x positive; and alpha z equals one half z second plus one, for x negative; with z and z prime continuous at zero.
+
+The bounded solutions: z of x equals A e to the minus x times root of two times alpha plus beta, plus one over alpha plus beta, for x positive; and B e to the x root two alpha, plus one over alpha, for x negative.
+
+Matching value and slope at zero gives A equal to root of alpha plus beta minus root alpha, over alpha plus beta times root alpha. And z of zero, equal to A plus one over alpha plus beta, simplifies to one over the square root of alpha times alpha plus beta.
+
+To check: matching the slopes gives B root two alpha equal to minus A root two times alpha plus beta; matching the values gives A plus one over alpha plus beta equal to B plus one over alpha. Eliminate B and solve for A; adding one over alpha plus beta gives the stated z of zero.
+
+Lévy's arcsine law: inverting the Laplace transform. Three steps.
+
+Step one. We have: the integral from zero to infinity of e to the minus alpha t times the expectation from zero of e to the minus beta Gamma plus of t, d t, equals one over the square root of alpha times alpha plus beta.
+
+Step two, the candidate: Gamma plus of t over t has density one over pi times the square root of s times one minus s on zero to one. Then, with theta equal to s t, and with the identity, the integral from zero to infinity of e to the minus gamma u over the square root of pi u, d u, equals one over root gamma, Karatzas and Shreve equation 4.22: the double integral, over t of e to the minus alpha t, and over theta from zero to t of e to the minus beta theta over pi times the square root of theta times t minus theta, factorises, after substituting u equal to t minus theta, into the integral of e to the minus alpha plus beta times theta over root of pi theta, times the integral of e to the minus alpha u over root of pi u. That is one over root of alpha plus beta, times one over root alpha. It matches.
+
+Step three. By uniqueness of Laplace transforms, in alpha and then in beta: P sub zero of Gamma plus of t at most theta equals the integral from zero to theta of d s over pi times the square root of s times t minus s, which is two over pi times the arcsine of the square root of theta over t, for theta between zero and t.
+
+The rules file writes the one-dimensional equation as alpha plus beta k, times z, equals one half z second plus one, with k the indicator; the same thing.
+
+Checklist for part seven. You should be able to state Feynman–Kac with its growth bound; prove it through Itô on the discounted process, localisation, and the three limits, saying exactly where a less than one over two T d is used; state the initial-value form; state Kac's formula and its proof idea; and derive the arcsine law from the ordinary differential equation and the Laplace inversion.

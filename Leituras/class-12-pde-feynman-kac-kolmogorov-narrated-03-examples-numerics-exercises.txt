@@ -1,0 +1,145 @@
+Class 12, Brownian motion and partial differential equations: the Dirichlet problem, Kolmogorov's equations and Feynman–Kac. Split file 3 of 4: worked examples, code, numerical verification, pitfalls and in-class exercises, parts eight to ten.
+
+Part eight. Worked examples.
+
+Example 1: Feynman–Kac with a quadratic potential. The problem: compute u of t and x, the expectation from x of the exponential of minus one half the integral from zero to t of W s squared d s. This is Feynman–Kac with k of x equal to x squared over two, f identically one, and g identically zero: the time derivative of u equals one half the second derivative of u in x, minus x squared over two times u, with u at time zero equal to one.
+
+The method, three steps. One: a Gaussian ansatz, u equals A of t times the exponential of minus one half x squared B of t, with A of zero equal to one and B of zero equal to zero. Two: match powers of x and solve two ordinary differential equations. Three: uniqueness: u is between zero and one, hence bounded, so Karatzas and Shreve Corollary 4.4.5 identifies it with the expectation.
+
+Example 1, steps. Step one: the time derivative of u is A prime over A minus x squared over two times B prime, all times u; and the second derivative of u in x is x squared B squared minus B, times u.
+
+Step two: substitute. A prime over A minus x squared over two B prime equals one half of x squared B squared minus B, minus x squared over two. Matching the power x to the zero: A prime over A equals minus B over two. Matching x squared: B prime equals one minus B squared.
+
+Step three: B of t is the hyperbolic tangent of t. Then log A equals minus one half the integral from zero to t of tanh s d s, which is minus one half log cosh t. Hence, boxed: u of t and x equals cosh t to the minus one half, times the exponential of minus x squared over two times tanh t.
+
+Values at t equal to one, from the deck's script: u of one and zero is 0.805018; u of one and one is 0.550082; u of one and two is 0.175507.
+
+Example 1, numerical checks and interpretation. Four points.
+
+Crank–Nicolson on the interval from minus 8 to 8, with delta x equal to 0.02 and delta t equal to ten to the minus three, and u equal to zero at the edges: the maximum error on minus 3 to 3 is 7.6 times ten to the minus seven, 1.7 times ten to the minus six, and 7.6 times ten to the minus six, at t equal to 0.25, 0.5 and 1. The target is below ten to the minus three.
+
+Monte Carlo with ten thousand paths, step ten to the minus three, and the trapezoid rule for the time integral: 0.80609 plus or minus 0.00172, 0.54686 plus or minus 0.00243, and 0.17479 plus or minus 0.00155, at x equal to 0, 1 and 2. The z-scores are 0.62, minus 1.33 and minus 0.46.
+
+The interpretation. u of t and x is the survival probability of Brownian motion killed at rate x squared over two. As t tends to infinity, u is approximately root two times e to the minus t over two times e to the minus x squared over two. The decay rate one half is the ground-state energy of the harmonic oscillator, minus one half the second derivative plus x squared over two, and e to the minus x squared over two is its ground state.
+
+In finance language: a discount factor with short rate x squared over two. There is no pricing here; the structure is what matters.
+
+Example 2: the Dirichlet problem in the disk. The problem: D is the unit disk, and the boundary data is g of theta equal to e to the cosine theta times the cosine of sine theta, which is the real part of e to the e to the i theta. Find u of x, the expectation from x of g of W at tau D, and verify it three ways.
+
+The method. One: every boundary point satisfies the cone condition, so u is the unique solution of the Dirichlet problem. Two: guess the harmonic extension. The real part of e to the z, which is e to the x times cosine y, is harmonic, being the real part of an entire function, and equals g on the unit circle. Three: check with Poisson-kernel quadrature and with walk-on-spheres Monte Carlo.
+
+Example 2: walk-on-spheres. From x, jump to a uniform point on the largest circle inside D centred at x, whose radius is the distance from x to the boundary. Repeat until the distance is less than epsilon. Return g at the nearest boundary point.
+
+Three facts. It is exact in law: by the strong Markov property and rotation invariance, Brownian motion's position at the exit of each circle is uniform on it. The bias comes only from the epsilon-shell, and is of order epsilon for smooth g. And the number of steps is of order log of one over epsilon.
+
+The figure: the unit circle, a starting point x, a large circle around x touching the boundary, an arrow to a point on it, a smaller circle around that point, and two more ever shorter arrows approaching the boundary, ending at a marked point next to the unit circle.
+
+Example 2: answer and interpretation. Poisson-kernel quadrature agrees with e to the x cosine y to within 3.1 times ten to the minus fourteen, at five interior points.
+
+Walk-on-spheres at x equal to the point 0.5 comma 0, where u equals 1.648721, with one million walks. The table gives the bias and the mean number of steps for five values of epsilon. Epsilon 0.1: bias 0.0271, mean steps 2.96. Epsilon 0.05: bias 0.0155, steps 3.82. Epsilon 0.025: bias 0.0064, steps 4.74. Epsilon 0.0125: bias 0.0029, steps 5.69. Epsilon 0.00625: bias 0.0008, steps 6.67.
+
+The standard error is about 8.8 times ten to the minus four. The fitted bias slope on the four epsilons whose bias exceeds three standard errors is 1.10, against the target one plus or minus 0.2. Steps grow by about 0.94 per halving of epsilon: logarithmic.
+
+The interpretation: there is no time grid at all; the harmonic measure is sampled by a chain of exact sphere exits.
+
+Example 3, Le Gall Exercise 7.24: the punctured ball. The problem: B one star is the unit ball minus the origin in d dimensions, d at least two; g is zero on the unit sphere and g of zero is one. Show the Dirichlet problem has no solution.
+
+Steps. One: if u were a solution, Proposition 7.7 part one would give u of x equal to the expectation from x of g of W at tau, with tau the exit time of B one star. Two: from x different from zero, Brownian motion does not hit zero in dimension two or more, by Proposition 7.16, P sub x of U zero finite equal to zero; so it exits through the unit sphere, and u of x is zero. Three: then u of x tends to zero, not to one, which is g of zero, as x tends to zero: a contradiction.
+
+The interpretation. Zero is irregular: P sub zero of sigma D equal to zero is zero. Karatzas and Shreve, section 4.2.B, in the discussion after Remark 4.2.11: the expectation from x of f of W at tau D coincides with the solution in the whole ball, which ignores f of zero. Harmonic functions do not see polar sets; this is the removable singularity for bounded harmonic functions.
+
+Example 4, Karatzas and Shreve Exercise 5.7.12: Kolmogorov's equations for Brownian motion with drift. The problem: write the forward and backward equations, with k equal to zero, for X t equal to x plus mu t plus W t, and verify that its transition density satisfies them.
+
+Steps. script A f equals one half f second plus mu f prime; script A star h equals one half h second minus mu h prime. The density p of t, x and y equals one over root two pi t times the exponential of minus y minus x minus mu t, squared, over two t.
+
+Let z equal y minus x minus mu t. Then: the time derivative of p equals p times minus one over two t, plus z squared over two t squared, plus mu z over t. The partial of p in y is minus z over t times p. The second partial in y is z squared over t squared minus one over t, times p. The partial in x is z over t times p.
+
+Forward: one half the second partial in y minus mu times the partial in y equals p times z squared over two t squared minus one over two t plus mu z over t, which is the time derivative of p. It checks.
+
+Backward: one half the second partial in x plus mu times the partial in x gives the same expression, so it equals the time derivative of p. It checks.
+
+The interpretation: drift enters with opposite signs in the two variables: transport of the starting point versus transport of mass.
+
+Checklist for part eight. You should be able to solve the quadratic-potential Feynman–Kac problem by the Gaussian ansatz and quote its values; explain walk-on-spheres, why it is exact in law, and its bias and step counts; show the punctured-ball problem has no solution; and verify both Kolmogorov equations for Brownian motion with drift.
+
+Part nine. Code, numerical verification and pitfalls.
+
+Code 1: vectorised walk-on-spheres. In order. Define the boundary data g of theta as e to the cosine theta times the cosine of sine theta. Start n copies of the point. While any walk is alive: for each alive walk compute its distance to the unit circle, one minus its norm; stop the walks within the epsilon-shell; for the others draw a uniform angle and move each by its distance in that direction, an exact exit of a disk. When all have stopped, evaluate g at the angle of each final point, the nearest boundary point, and return the mean and the standard error. Check against e to the x cosine y and against Poisson-kernel quadrature in theta.
+
+Code 2: a Crank–Nicolson reference for Feynman–Kac. In order. Take the domain minus 8 to 8, 801 grid points and 1000 time steps up to t equal to one. Build the sparse second-difference matrix on the interior points, divided by delta x squared; form the operator one half of it minus the diagonal of x squared over two, with zero values at the edges. Factor the left matrix, identity minus one half delta t times the operator, once, and keep the right matrix, identity plus one half delta t times the operator. Start from u identically one and, at each step, solve the factored system against the right matrix applied to the current vector. The scheme is second order in delta t and delta x. Compare with the closed form, cosh t to the minus one half times e to the minus one half x squared tanh t.
+
+The note: the truncation u equal to zero at the absolute value of x equal to 8 is harmless, because the true u there is below ten to the minus ten for t at most one.
+
+Code 3: Monte Carlo Feynman–Kac and the arcsine law. In order. For ten thousand paths of a thousand steps of size ten to the minus three, started at x, build W by cumulative sums of scaled normals; prepend the starting value; compute the time integral of W squared by the trapezoid rule, with half weights at the two ends; the killing weight is e to the minus one half of that integral. Report the mean and standard error and compare with the closed form within three standard errors. For the arcsine law, simulate ten thousand random walks of four thousand steps, record the fraction of steps with a positive value, and run a Kolmogorov–Smirnov test against the distribution function two over pi times the arcsine of the square root of a; pass if p exceeds 0.01.
+
+The note: the arcsine test uses ten thousand paths with four thousand steps, seed 12; the discretisation bias must stay below the Kolmogorov–Smirnov resolution, about ten to the minus two.
+
+Numerical verification: results, seed 12. Six checks.
+
+Poisson quadrature against e to the x cosine y: maximum difference 3.1 times ten to the minus fourteen at five points; target below ten to the minus ten.
+
+Walk-on-spheres at the point 0.5 comma 0 with epsilon 0.00625: absolute error 8.2 times ten to the minus four; target below ten to the minus two.
+
+The walk-on-spheres epsilon-shell bias slope: 1.10; target one plus or minus 0.2.
+
+Crank–Nicolson against the closed form: 7.6 times ten to the minus six at t equal to one; target below ten to the minus three.
+
+Feynman–Kac Monte Carlo at x equal to 0, 1 and 2: z-scores 0.62, minus 1.33 and minus 0.46; target absolute value at most 3.
+
+The arcsine law, Kolmogorov–Smirnov test: p equal to 0.390; target above 0.01.
+
+And the annulus check, Proposition 7.16, with the norm of x equal to 2, epsilon equal to 1, and R equal to 4: P sub x of U one before U four is 0.5000 in dimension two, and 0.3333 in dimension three.
+
+Numerical verification: threats. Five of them.
+
+Two errors, two budgets: walk-on-spheres has an epsilon-bias and a Monte Carlo error; Feynman–Kac Monte Carlo has a time-step bias, in the integral of V and in the path, and a Monte Carlo error. Report them separately, and fit the bias slope only where the bias exceeds three standard errors.
+
+Independent references: closed forms, as in Example 1; quadrature, as with the Poisson kernel; and a partial differential equation solver, Crank–Nicolson. Never check a Monte Carlo estimate against another Monte Carlo estimate with the same bias.
+
+Truncated domains: a solver on minus L to L needs boundary values; check sensitivity to L.
+
+Irregular points: near an irregular boundary point, walk-on-spheres and the solver answer different questions, since the partial differential equation has no solution.
+
+Exit-time problems on a grid: discrete monitoring overestimates survival, the class 05 bias; walk-on-spheres avoids the grid entirely.
+
+Now the deck's four pitfalls.
+
+Pitfall one: formula is not solution. The error is "u of t and x equals an expectation, hence u is a C one two solution of the equation". Feynman–Kac, Karatzas and Shreve Theorem 4.4.2, assumes a classical solution exists and proves it equals the expectation. Without existence, the expectation may fail to be C one two, Karatzas and Shreve Remark 4.4.4. The exceptions where the formula itself is smooth: the heat equation, and Kac's one-dimensional resolvent formula, Theorem 4.4.9. For the Dirichlet problem, the expectation of g at the exit is always harmonic, but attains g only at regular points.
+
+Pitfall two: growth conditions are not decoration. The error is dropping the growth condition in uniqueness statements. Tychonoff's series is a genuine non-zero solution with zero data, growing faster than e to the a x squared for every a. In Feynman–Kac the constraint a less than one over two T d is what makes the boundary term vanish; for diffusions, polynomial growth plus moment bounds. Positive solutions are an exception, by Widder, as are bounded ones.
+
+Pitfall three: boundary points and dimension. The error is assuming every boundary point is regular. In dimension one, yes. In dimension two, isolated boundary points are irregular. In dimension three or more, cusps, such as Lebesgue's thorn, can be irregular. Check a cone condition, or an arc condition in the plane, at every boundary point before claiming the Dirichlet problem is solvable for all continuous data. And regularity uses sigma D, with strictly positive times, not tau D, which is zero for starting points on the boundary.
+
+Pitfall four: signs and time direction. The error is mixing the terminal-value form, minus the time derivative of v plus k v equals script A v plus g, with the initial-value form, the time derivative of u equals script A u minus k u plus g. They are related by u of t and x equal to v of T minus t and x. The terminal form takes the expectation over t to T; the initial form over zero to t, with g evaluated at t minus theta. The backward equation acts in the start variable with operator script A; the forward equation acts in the end variable with script A star, and the drift sign flips. Karatzas and Shreve Remark 4.3.5: "any probabilistic treatment of the heat equation involves a time reversal".
+
+The rules file adds one more: walk-on-spheres stopped in an epsilon-shell introduces an order epsilon bias for smooth data; report it separately from the Monte Carlo error.
+
+Checklist for part nine. You should be able to describe the three routines and their traps, quote the six checks and the annulus numbers, list the five threats, and state the four pitfalls.
+
+Part ten. In-class exercises. Each is read as a question; pause and try it, then hear the answer.
+
+Exercise 1, Karatzas and Shreve Exercise 4.3.13. Show that for beta positive and gamma positive, the probability from zero that W t is at least beta t plus gamma for some t at least zero equals e to the minus two beta gamma. The hint: the exponential martingale e to the two beta W t minus two beta squared t, or class 09, Example 3.
+
+Pause here and try it.
+
+The answer. M t equal to the exponential of two beta times W t minus beta t, which is the exponential of two beta W t minus one half times two beta squared times t, is a positive martingale, and M t equals e to the two beta Y t with Y t equal to W t minus beta t. Let tau be the first time Y equals gamma. On the interval up to tau, M is at most e to the two beta gamma: bounded. And Y t tends to minus infinity, so M t tends to zero on the event tau infinite. Optional stopping: one equals the expectation of M at tau, which equals e to the two beta gamma times the probability that tau is finite. So that probability is e to the minus two beta gamma. Equivalently, the supremum over t of W t minus beta t is exponential with rate two beta; compare Karatzas and Shreve Exercise 3.5.9 and class 09, Example 3.
+
+Exercise 2, Karatzas and Shreve Exercise 4.4.6: a Hopf–Cole transform. Let k, from d-space to the nonnegative reals, be continuous. Show that the solution of the quasilinear problem, the time derivative of V equals one half the Laplacian of V minus one half the squared norm of the gradient of V plus k, on the positive half-line times d-space, with V at time zero equal to zero, in the growth class where minus V is at most C plus a times the squared norm of x on strips, is V of t and x equal to minus the logarithm of the expectation from x of the exponential of minus the integral from zero to t of k of W s d s. The hint: set u equal to e to the minus V.
+
+Pause here and try it.
+
+The answer, three steps. One: with u equal to e to the minus V, the time derivative of u is minus u times the time derivative of V; the gradient of u is minus u times the gradient of V; and the Laplacian of u is u times the squared norm of the gradient of V minus the Laplacian of V. Two: hence the time derivative of u minus one half the Laplacian of u equals u times minus the time derivative of V plus one half the Laplacian of V minus one half the squared norm of the gradient of V, which by the equation is minus k u. So the time derivative of u equals one half the Laplacian of u minus k u, with u at time zero equal to one. Three: u is positive and at most e to the C plus a times the squared norm of x, so it is in the Feynman–Kac class, Karatzas and Shreve Corollary 4.4.5: u of t and x equals the expectation from x of the exponential of minus the integral of k of W s. Take minus the logarithm. The remark: the nonlinearity, minus one half the squared gradient, is removed by the exponential change of variables; the same algebra as script E of L versus L in class 09.
+
+Exercise 3: hitting a ball from outside. Brownian motion in d dimensions starts at a point of norm 2. Part a: compute P sub x of U one before U four, for d equal to 2 and 3. Part b: compute P sub x of U one finite, for d equal to 2 and 3. Part c: why is the answer to part b in dimension two not a limit of a dimension-three-type formula?
+
+Pause here and try it.
+
+The answer. Part a, by Le Gall Proposition 7.16: in dimension two, log 4 minus log 2, over log 4 minus log 1, which is one half; in dimension three, four to the minus one minus two to the minus one, over four to the minus one minus one, which is minus one quarter over minus three quarters, one third. Part b, letting R tend to infinity: in dimension two, one, neighbourhood-recurrent; in dimension three, one half to the power one, one half. Part c: the radial harmonic functions are log rho in dimension two and rho to the two minus d in dimension three or more; log rho tends to infinity as rho tends to infinity, while rho to the two minus d tends to zero. So the far boundary carries no weight in dimension two, and finite weight in dimension three or more.
+
+Exercise 4: Fokker–Planck for Ornstein–Uhlenbeck. For d X equals minus kappa X d t plus sigma d W, with X zero equal to x. Part one: write the forward equation for the density p of t and y. Part two: verify that the normal law with mean m t equal to x e to the minus kappa t and variance v t equal to sigma squared over two kappa times one minus e to the minus two kappa t solves it. Part three: find its stationary solution.
+
+Pause here and try it.
+
+The answer. Part one: the time derivative of p equals sigma squared over two times the second partial of p in y, plus kappa times the partial in y of y times p. Here script A star h equals sigma squared over two h second, minus the derivative in y of minus kappa y h. Part two: for p the normal density with mean m and variance v, the time derivative of p equals p times the bracket: m prime times y minus m over v, plus v prime over two times y minus m squared over v squared minus one over v. With m prime equal to minus kappa m and v prime equal to sigma squared minus two kappa v, the right side, sigma squared over two times p times y minus m squared over v squared minus one over v, plus kappa p, minus kappa y times y minus m over v times p, matches term by term: collect powers of y minus m, using y equal to y minus m plus m. Part three: setting the time derivative to zero with zero flux, sigma squared over two times p prime plus kappa y p equals zero, so p is proportional to e to the minus kappa y squared over sigma squared: the normal law with mean zero and variance sigma squared over two kappa, the speed measure of class 11, Example 3.
+
+Checklist for part ten. You should be able to solve all four exercises without notes.

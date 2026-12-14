@@ -1,0 +1,101 @@
+Class 14, Lévy processes, Poisson random measures and stochastic differential equations with jumps, split file 4: part nine, the worked examples.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part nine. Worked examples.
+
+Example one, Applebaum Example 1.3.22: the gamma process. The problem and the method.
+
+The problem. T t has density f of x equal to b to the a t over Gamma of a t, times x to the a t minus one, times e to the minus b x, for x positive. Here capital Gamma is the gamma function. Show that T is a subordinator, find its Laplace exponent and its Lévy measure, and classify its paths.
+
+The method, in three steps. One: the Laplace transform of the gamma density. Two: write the exponent in Bernstein form, psi of u equals the integral from zero to infinity of one minus e to the minus u y, against lambda of d y; Applebaum Theorem 1.3.23. Three: read activity and variation off lambda.
+
+Example one: steps and answer.
+
+Step one. The integral from zero to infinity of e to the minus u x times the density, d x, equals one plus u over b, to the power minus a t, which is the exponential of minus t a times the logarithm of one plus u over b. So psi of u is a times the logarithm of one plus u over b. And the convolution of a gamma law with shape a t and rate b with a gamma law with shape a s and rate b is a gamma law with shape a times t plus s and rate b. So the laws form a convolution semigroup.
+
+Step two, Frullani's integral. The logarithm of one plus u over b equals the integral from zero to infinity of one minus e to the minus u y, times e to the minus b y over y, d y. Hence psi of u equals the integral from zero to infinity of one minus e to the minus u y, times a y to the minus one e to the minus b y, d y. So the Lévy measure is lambda of d y equal to a y to the minus one e to the minus b y, d y, and the drift b T is zero.
+
+Step three, a numerical check, with a equal to 2, b equal to 3, and u equal to 1.5, in the script d14 nums. a times the logarithm of one plus u over b is 0.810930, and quadrature of the integral gives 0.810930.
+
+The interpretation. Lambda of the half-line from zero to infinity is infinite: infinite activity. But the integral from zero to one of y lambda of d y is finite: finite variation. The gamma process moves only by jumps, infinitely many of them, and it is the clock of the variance gamma process.
+
+The rules file's self-check question one asks for the Lévy–Khintchine exponent of a compound Poisson process and of the gamma process; this example is the second half.
+
+Example two, Applebaum Examples 1.3.31 and 1.3.32: variance gamma and normal inverse Gaussian by subordination.
+
+The problem. Derive the variance gamma characteristic function from Proposition 1.3.27, and check both variance gamma and normal inverse Gaussian against exact simulation.
+
+Step one. The gamma clock with the expectation of G t equal to t and variance kappa t has shape t over kappa and scale kappa, so psi G of s equals one over kappa times the logarithm of one plus kappa s.
+
+Step two. Eta X of u equals i theta u minus one half sigma squared u squared. So eta Z of u, equal to minus psi G of minus eta X of u, equals minus one over kappa times the logarithm of one minus i theta kappa u plus one half sigma squared kappa u squared.
+
+Step three. Moments from the exponent: the expectation of Z t is theta t, and the variance of Z t is sigma squared plus theta squared kappa, times t.
+
+Example two: numbers and interpretation. The lab parameters: sigma equal to 0.2, kappa equal to 0.3, theta equal to minus 0.1, and t equal to one. For the normal inverse Gaussian: alpha equal to 15, beta equal to minus 3, delta equal to 0.5, and mu equal to zero. The script is d14 nums, with seed 14.
+
+The deck's table has three checks, each for variance gamma and then normal inverse Gaussian.
+
+Check one, the sample mean, with the exact mean in parentheses. Variance gamma: minus 0.1001, exact minus 0.1000. Normal inverse Gaussian: minus 0.10209, exact minus 0.10206.
+
+Check two, the empirical characteristic function at 20 values of u between 1 and 20, real and imaginary parts: for variance gamma, 0 of 40 comparisons outside three standard errors; for normal inverse Gaussian, also 0 of 40.
+
+Check three, the maximum over u of the absolute difference between the empirical and the exact characteristic function: 3.7 times ten to the minus three for variance gamma, and 2.0 times ten to the minus three for normal inverse Gaussian.
+
+Two notes. The variance gamma mean uses ten to the six draws; the characteristic-function columns use 2.5 times ten to the five draws. The variance gamma variance: sample 0.0430, exact sigma squared plus theta squared kappa, times t, equal to 0.0430.
+
+The interpretation. Subordination gives exact samples of infinite-activity processes without ever listing a jump: the jumps of Z are Brownian increments over the jumps of the clock; Applebaum Theorem 1.3.33.
+
+Example three, Chin–Olafsson–Nel section 5.2.2, Problem 2: a pure-jump model.
+
+The problem. N is a Poisson process with intensity lambda, and d S t over S before t equals J t minus one, d N t, with independent identically distributed jump factors J i whose logarithm is normal with mean mu J and variance sigma J squared, independent of N. Show that S T equals S t times the product, for i from one to N T minus N t, of J i, and compute the conditional expectation of S T given S t. The source is Chin–Olafsson–Nel, book page 282, with the solution given. Chin–Olafsson–Nel assume J i lies between zero and two, to expand the logarithm in a series; that is not needed below.
+
+The method. Itô's formula for a pure Poisson integral, Applebaum Lemma 4.4.5, applied to f equal to the logarithm: no differentiability, only bookkeeping.
+
+Example three: steps.
+
+Step one. S is a Lévy-type integral with K of s and y equal to S before s times J minus one. At a jump, S s equals S before s times J. Lemma 4.4.5 with f equal to the logarithm: the logarithm of S T minus the logarithm of S t equals the sum over s between t, excluded, and T of the logarithm of S s minus the logarithm of S before s, which equals the sum, for i from N t plus one to N T, of the logarithm of J i. So S T equals S t times the product, for i from N t plus one to N T, of J i. There is no need for J i to be at most two.
+
+Step two. Given that N T minus N t equals n, the logarithm of S T over S t is normal with mean n mu J and variance n sigma J squared. So the conditional expectation of S T given S t and n is S t times e to the n times the quantity mu J plus sigma J squared over two.
+
+Step three. Mix over n, which is Poisson with mean lambda times T minus t, using the probability generating function: the conditional expectation of S T given S t equals S t times the exponential of lambda times T minus t, times the quantity e to the mu J plus one half sigma J squared, minus one.
+
+Example three: answer and interpretation.
+
+The numbers. Lambda equal to 1, mu J equal to minus 0.1, sigma J equal to 0.15, and T minus t equal to 1. The factor is the exponential of e to the minus 0.08875, minus one, which is 0.918581.
+
+A cross-check with the Doléans-Dade exponential. S equals S zero times the stochastic exponential of Y, with Y t the sum, for i up to N t, of J i minus one, a compound Poisson process. So, by Applebaum Exercise 5.1.5, S t equals S zero times the product, for i up to N t, of J i.
+
+The martingale condition, of the type of Applebaum Corollary 5.2.2. With kappa equal to the expectation of J minus one, e to the minus lambda kappa t times S t is a martingale. To make S itself a martingale, add the drift minus lambda kappa: d S t over S before t equals minus lambda kappa d t plus J t minus one, d N t.
+
+The interpretation. With finite activity, every jump formula is an exact finite product; compensation enters only through the drift.
+
+Example four: the Doléans-Dade exponential of a compensated Poisson process.
+
+The problem. Let N be Poisson with rate lambda and Y t equal to N t minus lambda t. Compute the stochastic exponential of Y and check that it is a martingale.
+
+Step one. The square bracket of Y c is zero, and the jumps Delta Y equal one, at the jump times of N. The product formula: the stochastic exponential of Y at t equals e to the Y t times the product over s up to t of one plus one, times e to the minus one. That is e to the N t minus lambda t, times two to the N t, times e to the minus N t, which equals two to the N t times e to the minus lambda t.
+
+Step two, the martingale property. The expectation of two to the N t is e to the lambda t times two minus one, which is e to the lambda t. So the expectation of the stochastic exponential at t is one. Its increments are independent, so it is a martingale.
+
+Step three, check the equation, d of the exponential equals the exponential before t, d Y. At a jump, the exponential doubles: its jump equals its value before t, times one. Between jumps, d of the exponential equals minus lambda times the exponential d t, which equals the exponential times d Y.
+
+Step four, Monte Carlo, with lambda equal to 2, t equal to 1, and ten to the six draws: 0.9970, with standard error 0.0024.
+
+The interpretation. The stochastic exponential of theta Y, which is one plus theta to the N t times e to the minus lambda theta t, is the density that changes the Poisson rate from lambda to lambda times one plus theta. That is Girsanov for jumps.
+
+The rules file's self-check question six asks exactly this: show the Doléans-Dade exponential of N t minus lambda t is two to the N t times e to the minus lambda t, using the product formula with Delta Y equal to one.
+
+Example five, Applebaum Corollary 5.2.2 and Exercise 5.2.7: when is e to the X t a martingale?
+
+The problem. X is a Lévy process with triplet b, sigma squared, nu, and the integral over the set where the absolute value of y is at least one of e to the y, nu of d y, is finite. Find the condition for e to the X to be a martingale, and apply it to variance gamma.
+
+Step one. Corollary 5.2.2 with G equal to b, F equal to sigma, and H and K equal to y: b, plus one half sigma squared, plus the integral over the absolute value of y less than one of e to the y minus one minus y, against nu of d y, plus the integral over the absolute value of y at least one of e to the y minus one, against nu of d y, equals zero. That is, kappa of one, which equals eta of minus i, which equals the logarithm of the expectation of e to the X one, is zero. In general, e to the X t minus t kappa of one is a martingale.
+
+Step two, variance gamma. Setting u equal to minus i in the characteristic function, the expectation of e to the X one equals one minus theta kappa minus one half sigma squared kappa, to the power minus one over kappa. Here the kappa inside is the variance rate of the clock. With the lab parameters, this is 0.923989; Monte Carlo on ten to the six draws gives 0.923960. So kappa of one, the logarithm of 0.923989, is negative, and e to the X t divided by 0.923989 to the power t is the martingale.
+
+The interpretation. The correction is minus t kappa of one, not minus one half sigma squared t: every jump contributes through e to the y minus one minus y.
+
+The rules file's self-check question five asks the same: apply the jump Itô formula to e to the X t and find the martingale condition.
+
+Checklist for part nine. You should be able to derive the gamma Laplace exponent and Lévy measure by Frullani and classify its paths; derive the variance gamma exponent and its mean and variance and recite the simulation checks; solve the pure-jump model by bookkeeping and mix over the Poisson count, and give 0.918581; compute the stochastic exponential of a compensated Poisson process and its Monte Carlo check; and state the martingale condition for e to the X with the variance gamma number 0.923989.

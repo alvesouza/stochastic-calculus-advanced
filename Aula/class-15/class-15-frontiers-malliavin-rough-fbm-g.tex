@@ -1,0 +1,1238 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 15 --- Frontiers: Malliavin Calculus, Rough Paths, Fractional BM, $G$-Expectation}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\X}{\mathbb{X}}
+\newcommand{\Bb}{\mathbb{B}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\Hs}{\mathcal{H}}
+\newcommand{\hE}{\hat{\mathbb{E}}}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: three things classical It\^o calculus cannot do
+    \item \textbf{(a) Malliavin calculus}: derivative, chaos, Skorokhod integral, Clark--Ocone (with the proof
+      deferred from Class 09), integration by parts and sensitivity weights
+    \item \textbf{(b) Rough paths}: Young integration, the sewing lemma, rough paths and Chen's relation,
+      controlled paths, It\^o vs Stratonovich lifts, Wong--Zakai, Davie/Milstein
+    \item \textbf{(c) Fractional Brownian motion}: covariance, memory, self-similarity, $p$-variation, why it
+      is not a semimartingale, integration, arbitrage
+    \item \textbf{(d) $G$-expectation}: sublinear expectations, $G$-normal law, $G$-heat equation, robust CLT,
+      $G$-Brownian motion
+    \item Worked examples, code, numerical verification, pitfalls, exercises, lab (pick two of (a)--(d))
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 14):} L\'evy processes and jump SDEs --- the end of the semimartingale core.
+    \item \textbf{Earlier hooks:} Class 09 stated Clark--Ocone without proof; Class 07 met Stratonovich vs
+      It\^o; Class 10 measured that Milstein reaches strong order $1$ only with commutative noise.
+    \item \textbf{This class:} an optional menu of four half-units. All four are covered here; the lab asks
+      for two.
+    \item \textbf{Next (Class 16):} arbitrage and the fundamental theorem of asset pricing --- the theorem that
+      explains why fBm with pathwise integrals is a bad price model (Example 3 today).
+    \item \textbf{Model course:} none with a public schedule (syllabus \S3, Unit 15). Karatzas G7260/G8263 list
+      Clark--Ocone; the rest is book-driven (BHOZ, Friz--Hairer, Peng).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Define the Malliavin derivative and the Skorokhod integral, prove the Gaussian integration-by-parts
+      lemma and the Clark--Ocone formula, and derive a sensitivity weight.
+    \item State and prove the sewing lemma and use it to build Young and rough integrals; explain why the
+      second-order object $\X$ (the area) must be given as data.
+    \item Distinguish the It\^o and Stratonovich lifts of BM and state Wong--Zakai.
+    \item Prove that fBm with $H\ne\frac12$ has $p$-variation index $1/H$ and is not a semimartingale.
+    \item Define sublinear expectations and the $G$-normal law; compute $G$-expectations from the $G$-heat
+      equation.
+    \item Implement and verify: Malliavin weights, Davies--Harte fBm, Hurst estimation, Lévy-area effects, a
+      $G$-heat solver.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: formulas for the integrand, derivatives of expectations}
+  \begin{itemize}
+    \item Class 09: every $F\in L^2(\F_T)$ is $\E F+\int_0^Th_t\,\dd W_t$, but the proof gave no formula for $h$.
+      Clark--Ocone: $h_t=\E[D_tF\mid\F_t]$, with $D$ a derivative \emph{on Wiener space}.
+    \item Sensitivities: $\partial_x\E[f(X^x_T)]$ with $f$ an indicator. Differentiating inside fails ($f'=\delta$);
+      finite differences are biased and noisy.
+    \item Malliavin integration by parts moves the derivative from $f$ onto a \emph{weight}:
+      \[
+        \partial_x\E\bigl[f(X^x_T)\bigr]=\E\bigl[f(X^x_T)\,\pi\bigr]
+      \]
+      with an explicit random variable $\pi$ (Example 1).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 2: the solution map is not continuous in the driver}
+  \begin{itemize}
+    \item ODE $\dd Y=f(Y)\,\dd X$ for smooth $X$ defines $Y=\Phi(X)$. Is $\Phi$ continuous in the uniform
+      topology? \textbf{No.}
+    \item Friz--Hairer Exercise 2.17: $X^n_t=n^{-1}e^{2\pi\mathrm in^2t}\in\mathbb C\cong\R^2$ satisfies
+      $\sup_t|X^n_t|=1/n\to0$, but the area it sweeps on $[s,t]$ tends to $\pi(t-s)$. ODEs driven by $X^n$ feel
+      that area (Example 2).
+    \item Brownian version (Wong--Zakai): piecewise-linear approximations of $B$ give ODE solutions that converge to
+      the \emph{Stratonovich} SDE, not the It\^o one --- the extra term is a ``hidden area''.
+  \end{itemize}
+  \keyidea{A path alone does not determine the integral against it once the path is rougher than
+  $\frac12$-H\"older. One must specify the iterated integral $\X_{s,t}=\int_s^tX_{s,r}\otimes\dd X_r$.}
+\end{frame}
+
+\begin{frame}{Motivation 3: beyond semimartingales and beyond one probability}
+  \begin{itemize}
+    \item \textbf{Memory.} Hurst's Nile data (BHOZ \S1.1): normalised range growing like $n^H$ with $H\approx0.7$,
+      incompatible with independent increments. fBm has correlated increments and is \emph{not} a semimartingale
+      for $H\neq\frac12$: It\^o calculus does not apply.
+    \item \textbf{Model uncertainty.} If the volatility is only known to lie in $[\underline\sigma,\overline\sigma]$, the
+      relevant ``expectation'' is a supremum over a family of (mutually singular) laws. Peng's $G$-expectation
+      makes that a calculus, with its own normal law and CLT.
+  \end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[font=\small,box/.style={draw,rounded corners,align=center,minimum width=2.6cm,minimum height=0.8cm}]
+    \node[box,fill=accent!10] (c) at (0,0) {It\^o calculus\\(Classes 06--14)};
+    \node[box,fill=ok!10] (a) at (-5,0.9) {(a) Malliavin\\ derivative on $\Omega$};
+    \node[box,fill=ok!10] (b) at (-5,-0.9) {(b) rough paths\\ pathwise integrals};
+    \node[box,fill=warn!10] (f) at (5,0.9) {(c) fBm\\ non-semimartingale};
+    \node[box,fill=warn!10] (g) at (5,-0.9) {(d) $G$-expectation\\ many laws at once};
+    \foreach \n in {a,b,f,g} \draw[->,thick] (c) -- (\n);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------ (a) Malliavin
+\section{(a) Malliavin calculus}
+
+\begin{frame}{Setup: the isonormal Gaussian process}
+  \begin{itemize}
+    \item $W$ a BM on $[0,T]$, $(\F_t)$ its completed filtration, $\Hs=L^2([0,T])$.
+    \item For $h\in\Hs$: $W(h)=\int_0^Th(t)\,\dd W_t$ (Wiener integral). Then $W(h)\sim N(0,\|h\|^2)$ and
+      $\E[W(h)W(g)]=\br{h,g}$: $h\mapsto W(h)$ is a linear isometry $\Hs\to L^2(\Omega)$ (BHOZ (A.4)).
+    \item \textbf{Smooth cylindrical variables} $\mathcal S$:
+      \[
+        F=f\bigl(W(h_1),\dots,W(h_n)\bigr),\qquad f\in C^\infty_p(\R^n)
+      \]
+      ($f$ and all derivatives of polynomial growth), $h_i\in\Hs$.
+    \item $\mathcal S$ is dense in $L^2(\Omega,\F_T,\PP)$ (it contains the trigonometric exponentials of
+      Le Gall Lemma 5.19, Class 09).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Malliavin derivative on $\mathcal S$}
+  \begin{definition}
+    For $F=f(W(h_1),\dots,W(h_n))\in\mathcal S$, the Malliavin derivative is the $\Hs$-valued random variable
+    \[
+      D_tF=\sum_{i=1}^n\partial_if\bigl(W(h_1),\dots,W(h_n)\bigr)\,h_i(t),\qquad t\in[0,T].
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item \textbf{Directional derivative} (BHOZ Def.~A.3.1): $\br{DF,g}=\lim_{\varepsilon\to0}\varepsilon^{-1}
+      [F(\omega+\varepsilon\textstyle\int_0^\cdot g)-F(\omega)]$ --- a derivative in the Cameron--Martin directions of
+      Class 09, \emph{not} in $t$.
+    \item Examples: $D_tW(h)=h(t)$ (BHOZ Example A.3.2); $D_tW_s=\1_{[0,s]}(t)$;
+      $D_tW_T^2=2W_T\1_{[0,T]}(t)$; $D_tf(W_s)=f'(W_s)\1_{\{t\le s\}}$.
+    \item Chain rule: $D\varphi(F_1,\dots,F_m)=\sum_k\partial_k\varphi(F)\,DF_k$ (BHOZ Thm.~A.3.3 for Lipschitz $\varphi$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The basic integration-by-parts lemma}
+  \begin{lemma}
+    For $F\in\mathcal S$ and $h\in\Hs$: \qquad $\E\bigl[\br{DF,h}\bigr]=\E\bigl[F\,W(h)\bigr]$.
+  \end{lemma}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Both sides are linear in $h$; assume $\|h\|=1$. Write $F=f(W(e_1),\dots,W(e_n))$ with
+      $e_1=h$ and $(e_i)$ orthonormal (Gram--Schmidt and a change of $f$).
+    \item Then $\br{DF,h}=\partial_1f(\xi)$ with $\xi=(W(e_1),\dots,W(e_n))\sim N(0,I_n)$, density
+      $\phi_n(x)=(2\pi)^{-n/2}e^{-|x|^2/2}$.
+    \item Gaussian integration by parts in $x_1$, using $\partial_1\phi_n=-x_1\phi_n$:
+      \[
+        \E[\partial_1f(\xi)]=\int\partial_1f\,\phi_n\,\dd x=\int f(x)\,x_1\,\phi_n(x)\,\dd x=\E[F\,W(e_1)].
+      \]
+      Boundary terms vanish by polynomial growth. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Consequences: product rule, closability, $\D^{1,2}$}
+  \begin{itemize}
+    \item Apply the lemma to $FG$ and use $D(FG)=F\,DG+G\,DF$:
+      \[
+        \E\bigl[G\br{DF,h}\bigr]=\E\bigl[-F\br{DG,h}+FG\,W(h)\bigr].
+      \]
+    \item \textbf{Closability.} If $F_n\in\mathcal S$, $F_n\to0$ in $L^2$ and $DF_n\to\eta$ in $L^2(\Omega;\Hs)$, then
+      for all $G\in\mathcal S$, $\E[G\br{\eta,h}]=\lim\E[-F_n\br{DG,h}+F_nG\,W(h)]=0$; density of $\mathcal S$ gives
+      $\eta=0$.
+    \item So $D$ extends to the closure $\D^{1,2}$ of $\mathcal S$ under
+      \[
+        \|F\|_{1,2}^2=\E[F^2]+\E\int_0^T(D_tF)^2\,\dd t .
+      \]
+    \item $\D^{1,2}$ is the domain in Clark--Ocone (Class 09 statement). Indicators $\1_A$ with $0<\PP(A)<1$ are
+      \emph{not} in $\D^{1,2}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Wiener chaos (BHOZ Thm.~A.1.2)}
+  \begin{theorem}[Wiener--It\^o chaos expansion]
+    Every $F\in L^2(\PP)$ has a unique expansion
+    \[
+      F=\sum_{n=0}^\infty I_n(f_n)\quad\text{in }L^2(\PP),\qquad
+      \E[F^2]=\sum_{n=0}^\infty n!\,\|f_n\|^2_{L^2([0,T]^n)},
+    \]
+    with $f_n$ symmetric, $I_0(f_0)=\E F$ and
+    $I_n(f_n)=n!\int_0^T\int_0^{t_n}\!\!\cdots\int_0^{t_2}f_n(t_1,\dots,t_n)\,\dd W_{t_1}\cdots\dd W_{t_n}$.
+  \end{theorem}
+  \begin{itemize}
+    \item Hermite polynomials (BHOZ (A.5)): $h_0=1$, $h_1=x$, $h_2=x^2-1$, $h_3=x^3-3x$; generating function
+      $e^{tx-t^2/2}=\sum_nt^nh_n(x)/n!$.
+    \item For $\|e\|=1$: $I_n(e^{\otimes n})=h_n(W(e))$. Hence
+      $\Exp(W(g))_T=e^{W(g)-\frac12\|g\|^2}=\sum_n I_n(g^{\otimes n})/n!$.
+    \item Proof idea: iterate the representation theorem of Class 09 on the integrand $h$; orthogonality of
+      different chaoses follows from the It\^o isometry.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{$D$ and $\delta$ in chaos coordinates}
+  \begin{proposition}
+    If $F=\sum_nI_n(f_n)$, then $F\in\D^{1,2}$ iff $\sum_n n\,n!\,\|f_n\|^2<\infty$, and
+    \[
+      D_tF=\sum_{n\ge1}n\,I_{n-1}\bigl(f_n(\cdot,t)\bigr).
+    \]
+  \end{proposition}
+  \begin{itemize}
+    \item Check on one chaos: $D_th_n(W(e))=h_n'(W(e))e(t)=n\,h_{n-1}(W(e))e(t)=n\,I_{n-1}(e^{\otimes(n-1)})e(t)$.
+      BHOZ Thm.~A.3.5 states the same in the Hermite basis.
+    \item $\E\int_0^T(D_tF)^2\dd t=\sum_nn^2(n-1)!\,\|f_n\|^2=\sum_nn\,n!\,\|f_n\|^2$: $D$ acts like the number operator.
+    \item Example: $F=W_T^3=I_3(\1^{\otimes3})+3T\,I_1(\1)$ (since $h_3(x)=x^3-3x$ with $W_T=\sqrt T\,\xi$);
+      $D_tF=3I_2(\1^{\otimes2})+3T=3(W_T^2-T)+3T=3W_T^2$. Consistent.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Skorokhod integral $\delta=D^*$}
+  \begin{definition}
+    $u\in L^2(\Omega;\Hs)$ is in $\mathrm{Dom}\,\delta$ if $|\E\br{DF,u}|\le c_u\|F\|_2$ for all $F\in\mathcal S$; then
+    $\delta(u)\in L^2(\Omega)$ is defined by the duality
+    \[
+      \E\bigl[F\,\delta(u)\bigr]=\E\Bigl[\int_0^TD_tF\,u_t\,\dd t\Bigr]\qquad\forall F\in\D^{1,2}.
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item The basic lemma says $\delta(h)=W(h)$ for deterministic $h$.
+    \item Product formula: for $F\in\D^{1,2}$, $h\in\Hs$ (and $Fh\in\mathrm{Dom}\,\delta$),
+      \[
+        \delta(Fh)=F\,W(h)-\br{DF,h} .
+      \]
+      Proof: $\E[G\delta(Fh)]=\E\br{D G,Fh}=\E[\br{D(FG),h}-G\br{DF,h}]=\E[G(FW(h)-\br{DF,h})]$.
+    \item BHOZ writes $\delta(u)=\int u_t\,\delta B_t$; duality is BHOZ Cor.~A.3.10.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{$\delta$ extends the It\^o integral}
+  \begin{proposition}
+    If $u\in L^2(\Omega\times[0,T])$ is adapted, then $u\in\mathrm{Dom}\,\delta$ and $\delta(u)=\int_0^Tu_t\,\dd W_t$.
+  \end{proposition}
+  \textbf{Proof for simple adapted $u=\sum_jF_j\1_{(t_j,t_{j+1}]}$, $F_j\in\mathcal S$ $\F_{t_j}$-measurable.}
+  By the product formula, $\delta(F_j\1_{(t_j,t_{j+1}]})=F_j(W_{t_{j+1}}-W_{t_j})-\int_{t_j}^{t_{j+1}}D_tF_j\,\dd t$, and
+  $D_tF_j=0$ for $t>t_j$ (adaptedness). So $\delta(u)=\sum_jF_j\Delta_jW$. General case: closedness of $\delta$ and
+  the It\^o isometry. \hfill$\square$
+  \begin{block}{It\^o--Skorohod isometry (BHOZ Thm.~A.3.11)}
+    \[
+      \E[\delta(u)^2]=\E\int_0^Tu_t^2\,\dd t+\E\int_0^T\!\!\int_0^TD_tu_s\,D_su_t\,\dd s\,\dd t .
+    \]
+    For adapted $u$, $D_tu_s=0$ when $t>s$, so the product vanishes a.e.: the It\^o isometry.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Picture: the three operators}
+  \begin{center}
+  \begin{tikzpicture}[font=\small,box/.style={draw,rounded corners,align=center,minimum width=3.2cm,minimum height=0.9cm}]
+    \node[box,fill=accent!10] (L) at (0,0) {$L^2(\Omega)\supset\D^{1,2}$};
+    \node[box,fill=ok!10] (H) at (7,0) {$L^2(\Omega;\Hs)\supset\mathrm{Dom}\,\delta$};
+    \node[box,fill=warn!10] (A) at (7,-2.2) {adapted $L^2$ processes};
+    \draw[->,thick] (L) to[bend left=18] node[above] {$D$ (gradient)} (H);
+    \draw[->,thick] (H) to[bend left=18] node[below] {$\delta=D^*$ (divergence)} (L);
+    \draw[->,thick] (A) -- node[right] {$\subset$} (H);
+    \draw[->,thick,dashed] (A) -| node[pos=0.25,below] {It\^o integral $=\delta|_{\text{adapted}}$} (L);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Clark--Ocone closes the loop: the predictable projection $\E[D_\cdot F\mid\F_\cdot]$ maps $DF$ to an adapted
+      process, and $F=\E F+\delta\bigl(\E[D_\cdot F\mid\F_\cdot]\bigr)$ with $\delta$ = It\^o's integral there.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Clark--Ocone theorem}
+  \begin{theorem}[Clark--Ocone]
+    For $F\in\D^{1,2}$,
+    \[
+      F=\E F+\int_0^T\E\bigl[D_tF\mid\F_t\bigr]\,\dd W_t .
+    \]
+  \end{theorem}
+  \begin{itemize}
+    \item The integrand is defined $\dd t\otimes\dd\PP$-a.e.\ as the predictable projection of $DF$.
+    \item BHOZ \S3.10 proves a fractional version (Thm.~3.10.8, ``fractional Clark--Haussmann--Ocone''); \O ksendal
+      mentions the formula before his Thm.~4.3.4. The proof below is the standard chaos proof.
+    \item Plan: (1) write each chaos as an It\^o integral; (2) compute $\E[D_tF\mid\F_t]$ chaos by chaos;
+      (3) compare and sum.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Clark--Ocone (1/3): each chaos is an It\^o integral}
+  For symmetric $f_n$, splitting the simplex by the largest time $t=t_n$:
+  \[
+    I_n(f_n)=n!\int_0^T\Bigl(\int_{0<t_1<\dots<t_{n-1}<t}f_n(t_1,\dots,t_{n-1},t)\,\dd W_{t_1}\cdots\dd W_{t_{n-1}}\Bigr)\dd W_t .
+  \]
+  The inner iterated integral equals $\frac{1}{(n-1)!}I_{n-1}\bigl(f_n(\cdot,t)\1_{[0,t]^{n-1}}\bigr)$, so
+  \[
+    I_n(f_n)=\int_0^Tn\,I_{n-1}\bigl(f_n(\cdot,t)\1_{[0,t]^{n-1}}(\cdot)\bigr)\,\dd W_t .
+  \]
+  \begin{itemize}
+    \item The integrand is $\F_t$-measurable: it only involves $W$ on $[0,t]$.
+    \item Check $n=2$, $f_2=\1^{\otimes2}$: $I_2=2\int_0^TW_t\,\dd W_t=W_T^2-T$. \checkmark
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Clark--Ocone (2/3): conditional expectation of a chaos}
+  \begin{lemma}
+    $\E\bigl[I_m(g)\mid\F_t\bigr]=I_m\bigl(g\,\1_{[0,t]^m}\bigr)$ for symmetric $g\in L^2([0,T]^m)$.
+  \end{lemma}
+  \textbf{Proof.} For $g=e^{\otimes m}$: by the generating function, $\Exp(\lambda W(e))_T=\sum_m\lambda^mI_m(e^{\otimes m})/m!$
+  and $\E[\Exp(\lambda W(e))_T\mid\F_t]=\Exp(\lambda W(e\1_{[0,t]}))_T$; identify powers of $\lambda$. Linear
+  combinations of such $g$ are dense, and both sides are $L^2$-continuous in $g$. \hfill$\square$
+
+  \medskip
+  Apply it to $D_tF=\sum_nn\,I_{n-1}(f_n(\cdot,t))$:
+  \[
+    \E[D_tF\mid\F_t]=\sum_{n\ge1}n\,I_{n-1}\bigl(f_n(\cdot,t)\1_{[0,t]^{n-1}}\bigr).
+  \]
+\end{frame}
+
+\begin{frame}{Proof of Clark--Ocone (3/3): sum the chaoses}
+  \begin{enumerate}
+    \item By (1/3), the $n$-th term of $\E[D_tF\mid\F_t]$ is exactly the It\^o integrand of $I_n(f_n)$.
+    \item Partial sums: $\sum_{n=0}^NI_n(f_n)=\E F+\int_0^T\sum_{n=1}^Nn\,I_{n-1}(f_n(\cdot,t)\1_{[0,t]^{n-1}})\,\dd W_t$.
+    \item As $N\to\infty$: the left side converges to $F$ in $L^2$. On the right, the integrands converge in
+      $L^2(\Omega\times[0,T])$ because $\E\int(D_tF)^2\dd t<\infty$ ($F\in\D^{1,2}$) and conditional expectation is an
+      $L^2$-contraction; the It\^o isometry transfers the convergence.
+    \item Hence $F=\E F+\int_0^T\E[D_tF\mid\F_t]\,\dd W_t$. \hfill$\square$
+  \end{enumerate}
+  \keyidea{Clark--Ocone is the chaos expansion read along the time of the last integration.}
+\end{frame}
+
+\begin{frame}{Sensitivity by integration by parts}
+  \begin{proposition}
+    Let $X^x_T=x\exp(-\frac12\sigma^2T+\sigma W_T)$, $x,\sigma,T>0$. For every bounded measurable $f$,
+    \[
+      \frac{\partial}{\partial x}\E\bigl[f(X^x_T)\bigr]=\E\Bigl[f(X^x_T)\,\frac{W_T}{x\sigma T}\Bigr].
+    \]
+  \end{proposition}
+  \textbf{Proof for $f\in C^1_b$.}
+  \begin{enumerate}
+    \item $\partial_x\E f(X_T)=\E[f'(X_T)X_T/x]$ (differentiate inside; $f'$ bounded).
+    \item $D_tX_T=\sigma X_T\1_{[0,T]}(t)$, so $D_tf(X_T)=f'(X_T)\sigma X_T$ and
+      $f'(X_T)X_T=\frac1{\sigma T}\int_0^TD_tf(X_T)\,\dd t=\frac1{\sigma T}\br{Df(X_T),\1_{[0,T]}}$.
+    \item Basic lemma with $h=\1_{[0,T]}$: $\E\br{Df(X_T),h}=\E[f(X_T)W(h)]=\E[f(X_T)W_T]$.
+  \end{enumerate}
+  \textbf{Extension.} The right side is continuous in $f$ under bounded a.e.\ convergence (the law of $X_T$ has a
+  density), and so is $\partial_x\E f(X^x_T)=\int f(y)\partial_xp(x,y)\dd y$. \hfill$\square$
+\end{frame}
+
+% ------------------------------------------------------------ (b) rough paths
+\section{(b) Rough paths}
+
+\begin{frame}{H\"older regularity and Young integration (FH \S4.1)}
+  \begin{itemize}
+    \item $X\in C^\alpha$: $\|X\|_\alpha=\sup_{s\ne t}|X_{s,t}|/|t-s|^\alpha<\infty$, with $X_{s,t}=X_t-X_s$.
+      $p$-variation: $\sup_{\mathcal P}\sum_{[u,v]\in\mathcal P}|X_{u,v}|^p$.
+    \item \textbf{Young (1936):} if $Y\in C^\beta$, $X\in C^\alpha$, $\alpha+\beta>1$, the Riemann sums
+      $\sum_{[s,t]\in\mathcal P}Y_sX_{s,t}$ converge and (FH (4.3))
+      \[
+        \Bigl|\int_s^tY_r\,\dd X_r-Y_sX_{s,t}\Bigr|\le C\|Y\|_\beta\|X\|_\alpha|t-s|^{\alpha+\beta}.
+      \]
+    \item Sharp: there are smooth $X^n,Y^n\to0$ in $C^{1/2}$ with $\int Y^n\dd X^n\not\to0$ (FH \S4.1).
+    \item Brownian paths are $\alpha$-H\"older only for $\alpha<\frac12$: $\int B\,\dd B$ is out of Young's reach
+      ($\alpha+\alpha<1$). fBm with $H>\frac12$ is in reach (part (c)).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Rough paths and Chen's relation (FH Def.~2.1)}
+  \begin{definition}
+    For $\alpha\in(\frac13,\frac12]$, an $\alpha$-H\"older rough path over $V$ is a pair $\mathbf X=(X,\X)$, $X:[0,T]\to V$,
+    $\X:[0,T]^2\to V\otimes V$, with
+    \[
+      \|X\|_\alpha<\infty,\qquad\|\X\|_{2\alpha}=\sup_{s\ne t}\frac{|\X_{s,t}|}{|t-s|^{2\alpha}}<\infty,
+    \]
+    and \textbf{Chen's relation} $\X_{s,t}-\X_{s,u}-\X_{u,t}=X_{s,u}\otimes X_{u,t}$ for all $s,u,t$.
+  \end{definition}
+  \begin{itemize}
+    \item Think $\X_{s,t}=\int_s^tX_{s,r}\otimes\dd X_r$ (definition, not a computation). For smooth $X$, Chen holds
+      (FH Exercise 2.6).
+    \item $\X$ is determined by $X$ only up to adding $F_t-F_s$ with $F\in C^{2\alpha}$ (FH \S2.1): for $\alpha\le\frac12$ this
+      is genuine extra information.
+    \item Antisymmetric part of $\X$ = \emph{signed area} (L\'evy area); symmetric part of a \emph{geometric} rough path is
+      $\frac12X_{s,t}\otimes X_{s,t}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Picture: the area between a path and its chord}
+  \begin{center}
+  \begin{tikzpicture}[scale=1.25]
+    \fill[accent!15] (0,0) .. controls (0.6,1.6) and (1.6,-0.6) .. (2.2,0.9) .. controls (2.6,1.9) and (3.4,1.4) .. (4,1.2) -- cycle;
+    \draw[thick,accent] (0,0) .. controls (0.6,1.6) and (1.6,-0.6) .. (2.2,0.9) .. controls (2.6,1.9) and (3.4,1.4) .. (4,1.2);
+    \draw[dashed] (0,0) -- (4,1.2);
+    \fill (0,0) circle (1.5pt) node[below left] {$X_s$};
+    \fill (4,1.2) circle (1.5pt) node[right] {$X_t$};
+    \node[accent] at (2.6,2.0) {\small path $(X_r)_{s\le r\le t}$};
+    \node at (1.9,-0.35) {\small chord};
+    \node[font=\small,align=left] at (8.0,0.8) {$A_{s,t}=\frac12\int_s^t\bigl(X^1_{s,r}\,\dd X^2_r-X^2_{s,r}\,\dd X^1_r\bigr)$\\[3pt]
+      $=\mathrm{Anti}(\X_{s,t})_{12}$ \ (signed area,\\ with multiplicity)};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Two paths can be uniformly close yet sweep very different areas (Example 2): the area is not a continuous
+      function of the path in sup-norm.
+    \item A second-order Taylor step for $\dd Y=f(Y)\dd X$ reads
+      $Y_{s,t}\approx f(Y_s)X_{s,t}+Df(Y_s)f(Y_s)\X_{s,t}$ --- the area enters.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The sewing lemma (FH Lemma 4.2)}
+  For $\Xi$ defined on $\{s\le t\}$ with $\Xi_{t,t}=0$, set $\delta\Xi_{s,u,t}=\Xi_{s,t}-\Xi_{s,u}-\Xi_{u,t}$ and
+  $\|\delta\Xi\|_\beta=\sup_{s<u<t}|\delta\Xi_{s,u,t}|/|t-s|^\beta$.
+  \begin{lemma}[Sewing]
+    Let $0<\alpha\le1<\beta$. There is a unique continuous linear map $\mathcal I$ from
+    $\{\Xi:\|\Xi\|_\alpha+\|\delta\Xi\|_\beta<\infty\}$ to $C^\alpha([0,T],W)$ with $(\mathcal I\Xi)_0=0$ and
+    \[
+      \bigl|(\mathcal I\Xi)_{s,t}-\Xi_{s,t}\bigr|\le C\,\|\delta\Xi\|_\beta\,|t-s|^\beta ,
+    \]
+    $C$ depending only on $\beta$. Moreover $(\mathcal I\Xi)_{s,t}=\lim_{|\mathcal P|\to0}\sum_{[u,v]\in\mathcal P}\Xi_{u,v}$.
+  \end{lemma}
+  \begin{itemize}
+    \item $\Xi$ is a ``local approximation'' of increments; $\mathcal I\Xi$ is the unique additive object within
+      $O(|t-s|^\beta)$, $\beta>1$, of it.
+    \item Young: $\Xi_{s,t}=Y_sX_{s,t}$ gives $\delta\Xi_{s,u,t}=-Y_{s,u}X_{u,t}$, so $\beta=\alpha+\beta_Y>1$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the sewing lemma (1/2): uniqueness and dyadic sums}
+  \textbf{Uniqueness.} If $F,\tilde F$ both satisfy the bound, $G=F-\tilde F$ is additive with $|G_{s,t}|\lesssim|t-s|^\beta$,
+  $\beta>1$. Summing over $n$ equal pieces: $|G_{s,t}|\lesssim n\cdot(|t-s|/n)^\beta\to0$. So $G=0$.
+
+  \textbf{Existence along dyadic partitions.} Fix $[s,t]$, $\mathcal P_0=\{[s,t]\}$, and let $\mathcal P_{n+1}$ split every
+  $[u,v]\in\mathcal P_n$ at its midpoint $m$. With $I^n_{s,t}=\sum_{[u,v]\in\mathcal P_n}\Xi_{u,v}$:
+  \[
+    I^{n+1}_{s,t}-I^n_{s,t}=-\sum_{[u,v]\in\mathcal P_n}\delta\Xi_{u,m,v},\qquad
+    |I^{n+1}_{s,t}-I^n_{s,t}|\le2^n\|\delta\Xi\|_\beta\bigl(2^{-n}|t-s|\bigr)^\beta .
+  \]
+  The right side is $2^{n(1-\beta)}\|\delta\Xi\|_\beta|t-s|^\beta$, summable since $\beta>1$.
+\end{frame}
+
+\begin{frame}{Proof of the sewing lemma (2/2): the bound and general partitions}
+  \begin{enumerate}
+    \item Summing the geometric series:
+      \[
+        |(\mathcal I\Xi)_{s,t}-\Xi_{s,t}|\le\sum_{n\ge0}|I^{n+1}_{s,t}-I^n_{s,t}|\le\frac{\|\delta\Xi\|_\beta}{1-2^{1-\beta}}\,|t-s|^\beta .
+      \]
+    \item \textbf{Any partition (Young's argument).} For a partition of $[s,t]$ with $r\ge2$ intervals, some point $u$
+      has neighbours with $|u_+-u_-|\le\frac{2}{r-1}|t-s|$. Removing $u$ changes the sum by
+      $|\delta\Xi_{u_-,u,u_+}|\le\|\delta\Xi\|_\beta(\frac{2|t-s|}{r-1})^\beta$. Iterating down to one interval:
+      \[
+        \Bigl|\sum_{\mathcal P}\Xi-\Xi_{s,t}\Bigr|\le2^\beta\zeta(\beta)\,\|\delta\Xi\|_\beta\,|t-s|^\beta .
+      \]
+    \item Applying this maximal inequality on each piece of a coarser partition shows the sums are Cauchy as
+      $|\mathcal P|\to0$; the limit is additive and satisfies the bound. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Controlled rough paths (FH Def.~4.6)}
+  \begin{definition}
+    $Y\in C^\alpha([0,T],\bar W)$ is \emph{controlled} by $X$ if there is $Y'\in C^\alpha([0,T],L(V,\bar W))$ with
+    \[
+      Y_{s,t}=Y'_sX_{s,t}+R^Y_{s,t},\qquad\|R^Y\|_{2\alpha}<\infty .
+    \]
+    $Y'$ is a \emph{Gubinelli derivative}; the space $\mathcal D^{2\alpha}_X$ is a Banach space with
+    $\|Y,Y'\|_{X,2\alpha}=\|Y'\|_\alpha+\|R^Y\|_{2\alpha}$.
+  \end{definition}
+  \begin{itemize}
+    \item Prototype: $Y=F(X)$, $Y'=DF(X)$ for $F\in C^2_b$ (Taylor: $R^Y=O(|t-s|^{2\alpha})$).
+    \item SDE solutions are controlled by $B$ with $Y'=\sigma(Y)$.
+    \item $Y'$ need not be unique if $X$ is smooth; it is unique if $X$ is ``truly rough'' (FH Ch.~6, e.g.\ Brownian
+      paths).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Gubinelli's rough integral (FH Thm.~4.10)}
+  \begin{theorem}
+    Let $\mathbf X=(X,\X)\in\mathcal C^\alpha([0,T],V)$, $\alpha>\frac13$, and $(Y,Y')\in\mathcal D^{2\alpha}_X([0,T],L(V,W))$. Then
+    \[
+      \int_0^1Y\,\dd\mathbf X=\lim_{|\mathcal P|\to0}\sum_{[s,t]\in\mathcal P}\bigl(Y_sX_{s,t}+Y'_s\X_{s,t}\bigr)
+    \]
+    exists, and
+    \[
+      \Bigl|\int_s^tY_r\,\dd\mathbf X_r-Y_sX_{s,t}-Y'_s\X_{s,t}\Bigr|
+      \le C\bigl(\|X\|_\alpha\|R^Y\|_{2\alpha}+\|\X\|_{2\alpha}\|Y'\|_\alpha\bigr)|t-s|^{3\alpha}.
+    \]
+    The map $(Y,Y')\mapsto(\int_0^\cdot Y\dd\mathbf X,\,Y)$ is continuous linear $\mathcal D^{2\alpha}_X\to\mathcal D^{2\alpha}_X$.
+  \end{theorem}
+  \begin{itemize}
+    \item Lyons' theorem (FH Thm.~4.4) is the case $Y=F(X)$, $Y'=DF(X)$.
+    \item The compensated Riemann sum adds $Y'_s\X_{s,t}$: the \emph{area} correction.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of Gubinelli's theorem}
+  Apply sewing to $\Xi_{s,t}=Y_sX_{s,t}+Y'_s\X_{s,t}$. For $s<u<t$:
+  \begin{align*}
+    \delta\Xi_{s,u,t}
+    &=Y_sX_{s,t}+Y'_s\X_{s,t}-Y_sX_{s,u}-Y'_s\X_{s,u}-Y_uX_{u,t}-Y'_u\X_{u,t}\\
+    &=-Y_{s,u}X_{u,t}+Y'_s\bigl(\X_{s,t}-\X_{s,u}\bigr)-Y'_u\X_{u,t}\\
+    &=-Y_{s,u}X_{u,t}+Y'_s\bigl(X_{s,u}\otimes X_{u,t}\bigr)+Y'_s\X_{u,t}-Y'_u\X_{u,t}\quad\text{(Chen)}\\
+    &=-R^Y_{s,u}X_{u,t}-Y'_{s,u}\X_{u,t}.
+  \end{align*}
+  \begin{itemize}
+    \item Hence $|\delta\Xi_{s,u,t}|\le(\|R^Y\|_{2\alpha}\|X\|_\alpha+\|Y'\|_\alpha\|\X\|_{2\alpha})|t-s|^{3\alpha}$, and
+      $\beta=3\alpha>1$ iff $\alpha>\frac13$.
+    \item Sewing gives existence, the bound, and continuity. \hfill$\square$
+  \end{itemize}
+  \keyidea{Chen's relation is exactly what makes the compensated sum almost additive.}
+\end{frame}
+
+\begin{frame}{Brownian motion as a rough path (FH \S3.2--3.3)}
+  \begin{itemize}
+    \item \textbf{It\^o lift} (FH (3.4)): $\Bb^{\mathrm{It\hat o}}_{s,t}=\int_s^tB_{s,r}\otimes\dd B_r$ (It\^o).
+      Prop.~3.4: a.s.\ $(B,\Bb^{\mathrm{It\hat o}})\in\mathcal C^\alpha$ for every $\alpha\in(\frac13,\frac12)$. Not geometric:
+      $\mathrm{Sym}\,\Bb^{\mathrm{It\hat o}}_{s,t}=\frac12B_{s,t}\otimes B_{s,t}-\frac12I(t-s)$.
+    \item \textbf{Stratonovich lift} (FH (3.5)):
+      \[
+        \Bb^{\mathrm{Strat}}_{s,t}=\Bb^{\mathrm{It\hat o}}_{s,t}+\tfrac12I(t-s),
+      \]
+      geometric (Prop.~3.5). The two lifts have the \emph{same} antisymmetric part: L\'evy's area.
+    \item \textbf{Consistency} (FH Prop.~5.1, Cor.~5.2): for adapted controlled $(Y,Y')$, the rough integral against
+      $\Bb^{\mathrm{It\hat o}}$ equals the It\^o integral a.s.; against $\Bb^{\mathrm{Strat}}$ it equals the Stratonovich
+      integral.
+    \item Proof idea of Prop.~3.4: Kolmogorov criterion for rough paths (FH Thm.~3.1) with Brownian scaling,
+      $\Bb_{s,t}\overset{d}{=}(t-s)\Bb_{0,1}$, and moments of the second chaos.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Rough differential equations and Wong--Zakai}
+  \begin{theorem}[FH Thm.~9.1]
+    Let $f\in C^3_b(\R^e,L(\R^d,\R^e))$, $f_0$ Lipschitz. A.s.\ the RDE $\dd Y=f_0(Y)\dd t+f(Y)\,\dd\Bb^{\mathrm{It\hat o}}$ has a
+    unique solution, and it is the strong solution of the It\^o SDE. With $\Bb^{\mathrm{Strat}}$ one gets the
+    Stratonovich SDE.
+  \end{theorem}
+  \begin{theorem}[Wong--Zakai, Clark, Stroock--Varadhan; FH Thm.~9.3]
+    With $B^n$ the dyadic piecewise-linear interpolations of $B$ and $Y^n$ the ODE solutions of
+    $\dd Y^n=f_0(Y^n)\dd t+f(Y^n)\dd B^n$, a.s.\ $\|Y-Y^n\|_{\alpha;[0,T]}\to0$, where $Y$ solves the
+    \emph{Stratonovich} SDE.
+  \end{theorem}
+  \begin{itemize}
+    \item Proof: $(B^n,\int B^n\otimes\dd B^n)\to\Bb^{\mathrm{Strat}}$ in rough path metric (FH Prop.~3.6) and the
+      It\^o--Lyons map is continuous (FH Thm.~8.5).
+    \item The It\^o solution map is \emph{not} continuous in $B$ alone: it is continuous in $(B,\Bb)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Davie's formulation and Milstein with area}
+  \begin{itemize}
+    \item FH (8.13): $Y$ solves $\dd Y=f(Y)\,\dd\mathbf X$ iff (FH Prop.~8.8)
+      \[
+        Y_{s,t}=f(Y_s)X_{s,t}+Df(Y_s)f(Y_s)\,\X_{s,t}+o(|t-s|).
+      \]
+      Dropping the remainder and iterating on a grid is a \textbf{Milstein} step; dropping $\X$ too is Euler.
+    \item In $d\ge2$ the step needs $\X_{s,t}$, including the area $A_{s,t}$, unless the vector fields commute
+      (then only $\mathrm{Sym}\,\X=\frac12X\otimes X$ enters).
+    \item Kloeden--Platen \S10.3, (3.16)--(3.18): for $X^1=W^1$, $X^2=\int X^1\dd W^2$ (Clark--Cameron), Milstein with
+      $\frac12\Delta W^1\Delta W^2$ in place of $I_{(1,2)}$ has strong order only $0.5$; with the double It\^o integral
+      it has order $1.0$. Measured in Example 5.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ (c) fBm
+\section{(c) Fractional Brownian motion}
+
+\begin{frame}{Definition and first properties (BHOZ \S1.1--1.2)}
+  \begin{definition}[BHOZ Def.~1.1.1]
+    For $H\in(0,1)$, fBm $B^{(H)}$ is a continuous centred Gaussian process with
+    \[
+      \E\bigl[B^{(H)}_tB^{(H)}_s\bigr]=\tfrac12\bigl(t^{2H}+s^{2H}-|t-s|^{2H}\bigr).
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item $B^{(H)}_0=0$, stationary increments, $\E(B^{(H)}_t)^2=t^{2H}$; $H=\frac12$ is BM.
+    \item Mandelbrot--Van Ness (BHOZ (1.1)): $B^{(H)}_t=\frac{1}{\Gamma(H+\frac12)}\int_\R\bigl[(t-s)_+^{H-1/2}-(-s)_+^{H-1/2}\bigr]\dd B_s$
+      (up to normalisation): a moving average of BM over the whole past.
+    \item On $[0,t]$: $B^{(H)}_t=\int_0^tK_H(t,s)\,\dd B_s$ with an explicit kernel (BHOZ (1.2)--(1.3)); the filtrations of
+      $B^{(H)}$ and $B$ coincide.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Correlated increments and long memory (BHOZ \S1.3--1.4)}
+  \begin{itemize}
+    \item Increments at lag $n$ (step $h$):
+      $\rho_H(n)=\frac12h^{2H}\bigl[(n+1)^{2H}+(n-1)^{2H}-2n^{2H}\bigr]$.
+    \item $\rho_H(1)\propto2^{2H-1}-1$: positive for $H>\frac12$ (persistence), negative for $H<\frac12$ (anti-persistence).
+    \item $\rho_H(n)\sim H(2H-1)n^{2H-2}$ as $n\to\infty$; for $H>\frac12$, $\sum_n\rho_H(n)=\infty$ (long-range dependence,
+      BHOZ Def.~1.4.1); for $H<\frac12$, $\sum_n|\rho_H(n)|<\infty$.
+  \end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[xscale=0.9,yscale=2.4]
+    \draw[->] (0,0) -- (9.3,0) node[right] {\small lag $n$};
+    \draw[->] (0,-0.35) -- (0,0.5);
+    \foreach \n/\a/\b in {1/0.3195/-0.2421,2/0.1888/-0.0491,3/0.1462/-0.0266,4/0.1225/-0.0175,5/0.1070/-0.0128,6/0.0958/-0.0098,7/0.0873/-0.0079,8/0.0805/-0.0066}{
+      \fill[ok] (\n-0.15,0) rectangle (\n+0.05,\a);
+      \fill[warn] (\n+0.05,0) rectangle (\n+0.25,\b);}
+    \node[ok,font=\small] at (6.5,0.38) {$H=0.7$};
+    \node[warn,font=\small] at (6.5,-0.25) {$H=0.3$};
+  \end{tikzpicture}
+  \end{center}
+  {\scriptsize Bars: $\rho_H(n)$ with $h=1$, computed from the formula (script \texttt{d15/nums.py} checks lag 1 by simulation).}
+\end{frame}
+
+\begin{frame}{Self-similarity and H\"older regularity (BHOZ \S1.5--1.7)}
+  \begin{itemize}
+    \item \textbf{Self-similarity} (BHOZ Def.~1.5.2): $(B^{(H)}_{at})_t\overset{d}{=}(a^HB^{(H)}_t)_t$ --- the covariance is
+      homogeneous of degree $2H$.
+    \item \textbf{H\"older} (BHOZ Thm.~1.6.1): $B^{(H)}$ has a version that is $\gamma$-H\"older for every $\gamma<H$.
+      Proof: $\E|B^{(H)}_t-B^{(H)}_s|^p=\E|B^{(H)}_1|^p|t-s|^{pH}$; Kolmogorov--\v{C}entsov with $p$ large gives any
+      $\gamma<H-\frac1p$. Not better than $H$ (law of the iterated logarithm at $0$).
+    \item \textbf{Nowhere differentiable} (BHOZ Prop.~1.7.1): the difference quotient over $[t_0,t]$ has the law of
+      $(t-t_0)^{H-1}B^{(H)}_1$, which blows up.
+    \item Rough path regime: $H>\frac13$ (via $\alpha$-H\"older lifts); FH \S2.1 and \S10.3 mention canonical lifts for
+      $H>\frac14$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{$p$-variation index of fBm (BHOZ \S1.8)}
+  \begin{theorem}
+    For $H\in(0,1)$, the $p$-variation index $I(B^{(H)},[0,T])=\inf\{p:V_p<\infty\}$ equals $1/H$. Along uniform partitions,
+    $V_{n,p}=\sum_{i=1}^n|B^{(H)}_{i/n}-B^{(H)}_{(i-1)/n}|^p\to0$ if $pH>1$ and $\to\infty$ if $pH<1$, in probability.
+  \end{theorem}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Self-similarity: $Y_{n,p}=n^{pH-1}V_{n,p}$ has the law of $\tilde Y_{n,p}=\frac1n\sum_{i=1}^n|B^{(H)}_i-B^{(H)}_{i-1}|^p$.
+    \item The increment sequence is stationary Gaussian with $\rho_H(n)\to0$, hence ergodic: $\tilde Y_{n,p}\to\E|B^{(H)}_1|^p$
+      a.s.\ and in $L^1$, so $Y_{n,p}$ converges in probability to the same constant.
+    \item Then $V_{n,p}=n^{1-pH}Y_{n,p}$ tends to $0$ or $\infty$ according to the sign of $1-pH$. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Consequence: fBm is not a semimartingale for $H\ne\frac12$}
+  \begin{itemize}
+    \item A continuous semimartingale $M+A$ has finite quadratic variation along refining partitions and, if $M\ne0$,
+      $p$-variation index $2$; if $M=0$ it has finite variation, index $\le1$. So $I\in[0,1]\cup\{2\}$ (BHOZ \S1.8).
+    \item $I(B^{(H)})=1/H\notin[0,1]\cup\{2\}$ unless $H=\frac12$.
+    \item Concretely, with $p=2$: realised quadratic variation on $n$ steps $\approx n^{1-2H}$:
+      $\to0$ for $H>\frac12$ (so a ``martingale part'' would vanish and $B^{(H)}$ would have finite variation, which it
+      does not), $\to\infty$ for $H<\frac12$.
+  \end{itemize}
+  \pitfall{No It\^o integral $\int u\,\dd B^{(H)}$ in the semimartingale sense. Integrals must be built otherwise:
+  Wiener integrals, Young/pathwise ($H>\frac12$), divergence (Skorokhod, BHOZ \S2.2), rough paths.}
+\end{frame}
+
+\begin{frame}{Integration against fBm}
+  \begin{itemize}
+    \item \textbf{Wiener integrals} (BHOZ \S2.1): for deterministic $f$, $\int f\,\dd B^{(H)}$ is the Gaussian linear extension of
+      $\1_{[0,t]}\mapsto B^{(H)}_t$; for $H>\frac12$,
+      $\E\bigl[(\int f\dd B^{(H)})^2\bigr]=\alpha_H\iint f(u)f(v)|u-v|^{2H-2}\dd u\,\dd v$, $\alpha_H=H(2H-1)$, from BHOZ's form $R_H(t,s)=\alpha_H\int_0^t\!\int_0^s|r-u|^{2H-2}\dd u\,\dd r$.
+    \item \textbf{Pathwise (Young) integrals, $H>\frac12$:} paths are $\gamma$-H\"older with $\gamma>\frac12$, so $\int Y\,\dd B^{(H)}$ is a
+      Young integral for $Y\in C^{\beta}$, $\beta+\gamma>1$; the chain rule is first order:
+      $\dd F(B^{(H)}_t)=F'(B^{(H)}_t)\,\dd B^{(H)}_t$.
+    \item \textbf{Divergence / WIS integrals} (BHOZ \S2.2, Ch.~3--4): Skorokhod-type integrals with zero mean; they
+      differ from pathwise integrals by a trace term (BHOZ \S5.4--5.6).
+    \item \textbf{Rough paths:} for $\frac13<H\le\frac12$, Gaussian rough path lifts (FH Ch.~10).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ (d) G-expectation
+\section{(d) $G$-expectation}
+
+\begin{frame}{Sublinear expectations (Peng Def.~1.1.1, Thm.~1.2.1)}
+  \begin{definition}
+    On a linear space $\Hs$ of functions on $\Omega$ (containing constants, closed under $|\cdot|$), $\hE:\Hs\to\R$ is a
+    \emph{sublinear expectation} if it is (i) monotone, (ii) constant preserving, (iii) sub-additive
+    $\hE[X+Y]\le\hE[X]+\hE[Y]$, (iv) positively homogeneous $\hE[\lambda X]=\lambda\hE[X]$, $\lambda\ge0$.
+  \end{definition}
+  \begin{theorem}[representation, Peng Thm.~1.2.1]
+    There is a family $\{E_\theta\}_{\theta\in\Theta}$ of linear expectations with
+    $\hE[X]=\max_{\theta\in\Theta}E_\theta[X]$, the max attained for each $X$.
+  \end{theorem}
+  \begin{itemize}
+    \item Proof idea: Hahn--Banach --- every $X$ has a linear functional dominated by $\hE$ and equal to it at $X$.
+    \item Interpretation: the upper expectation over a set of models; $-\hE[-X]\le\hE[X]$ is the lower one.
+      Coherent risk measures are the same object (Peng \S1.6).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The $G$-normal distribution and the $G$-heat equation}
+  \begin{definition}[Peng Def.~2.2.4]
+    $X$ is (centred) $G$-normal if $aX+b\bar X\overset{d}{=}\sqrt{a^2+b^2}\,X$ for $a,b\ge0$, where $\bar X$ is an
+    independent copy of $X$.
+  \end{definition}
+  \begin{itemize}
+    \item $d=1$: $X\sim N(0,[\underline\sigma^2,\overline\sigma^2])$ with $\overline\sigma^2=\hE[X^2]$, $\underline\sigma^2=-\hE[-X^2]$.
+    \item The law is characterised by $u(t,x)=\hE[\varphi(x+\sqrt tX)]$, the viscosity solution of the
+      \textbf{$G$-heat equation} (Peng (2.2.14), Barenblatt equation):
+      \[
+        \partial_tu-\tfrac12\bigl(\overline\sigma^2(\partial_{xx}u)^+-\underline\sigma^2(\partial_{xx}u)^-\bigr)=0,\qquad u(0,\cdot)=\varphi .
+      \]
+    \item Mechanism (Peng Prop.~2.2.10): $u(t+s,x)=\hE[u(t,x+\sqrt sX)]$ --- a nonlinear semigroup; Taylor in $s$ gives
+      $\partial_tu=G(\partial_{xx}u)$ with $G(a)=\frac12\hE[aX^2]$.
+    \item Volatility is chosen \emph{adversarially, pointwise}: $\overline\sigma$ where $u$ is convex, $\underline\sigma$ where concave.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Convex payoffs (Peng Prop.~2.2.15)}
+  \begin{proposition}
+    Let $X\sim N(0,[\underline\sigma^2,\overline\sigma^2])$. For convex $\varphi\in C_{l.Lip}(\R)$:
+    \[
+      \hE[\varphi(X)]=\frac{1}{\sqrt{2\pi\overline\sigma^2}}\int_\R\varphi(y)\exp\Bigl(-\frac{y^2}{2\overline\sigma^2}\Bigr)\dd y ;
+    \]
+    for concave $\varphi$ the same with $\underline\sigma^2$.
+  \end{proposition}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $u(t,x)=\int\varphi(x+y)\,(2\pi\overline\sigma^2t)^{-1/2}e^{-y^2/(2\overline\sigma^2t)}\dd y$ solves
+      $\partial_tu=\frac12\overline\sigma^2\partial_{xx}u$.
+    \item Convexity is preserved by Gaussian convolution: $\partial_{xx}u\ge0$, so $(\partial_{xx}u)^-=0$ and $u$ also solves the
+      $G$-heat equation.
+    \item Uniqueness of viscosity solutions: $u(t,x)=\hE[\varphi(x+\sqrt tX)]$; take $t=1,x=0$. \hfill$\square$
+  \end{enumerate}
+  Non-convex, non-concave $\varphi$: the answer is in neither classical family (Example 4).
+\end{frame}
+
+\begin{frame}{Robust CLT and $G$-Brownian motion}
+  \begin{theorem}[CLT with zero mean, Peng Thm.~2.4.4]
+    Let $(X_i)$ be identically distributed under $\hE$, $X_{i+1}$ independent of $(X_1,\dots,X_i)$,
+    $\hE[X_1]=\hE[-X_1]=0$, and $\lim_{\lambda\to\infty}\hE[(|X_1|^2-\lambda)^+]=0$. Then for $\varphi$ continuous with linear
+    growth, $\hE\bigl[\varphi\bigl(\frac{X_1+\dots+X_n}{\sqrt n}\bigr)\bigr]\to\hE[\varphi(X)]$, $X$ $G$-normal with
+    $G(A)=\hE[\frac12\br{AX_1,X_1}]$.
+  \end{theorem}
+  \begin{itemize}
+    \item \textbf{$G$-BM} (Peng Def.~3.1.2): $B_0=0$; $B_{t+s}-B_t\overset{d}{=}B_s$ and independent of the past; $\hE|B_t|^3=o(t)$.
+      Symmetric $G$-BM: $u(t,x)=\hE[\varphi(x+B_t)]$ solves the $G$-heat equation, $B_t\overset{d}{=}\sqrt tB_1$ (Thm.~3.1.3).
+    \item Quadratic variation is \emph{uncertain}: $\br{B}_t\sim N([\underline\sigma^2t,\overline\sigma^2t]\times\{0\})$ (maximal
+      distribution, Peng Thm.~3.5.4). Two constant-volatility scenarios $\sigma_1\ne\sigma_2$ already give singular laws
+      ($\br{B}_t=\sigma_i^2t$ a.s.): no single dominating probability exists.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ worked examples
+\section{Worked examples}
+
+\begin{frame}{Example 1 (a): a digital sensitivity by Malliavin weight --- problem}
+  \textbf{Problem.} $X^x_T=x\exp(-\frac12\sigma^2T+\sigma W_T)$ with $x=K=100$, $\sigma=0.2$, $T=1$. Compute
+  $\Delta=\partial_x\PP(X^x_T>K)$ three ways and compare with the exact value.
+  \begin{itemize}
+    \item \textbf{Exact:} $\PP(X^x_T>K)=\Phi(d_2)$, $d_2=\frac{\log(x/K)-\sigma^2T/2}{\sigma\sqrt T}$, so
+      $\Delta=\dfrac{\varphi(d_2)}{x\sigma\sqrt T}$.
+    \item \textbf{Malliavin weight} (proposition above): $\Delta=\E\bigl[\1_{\{X_T>K\}}\,W_T/(x\sigma T)\bigr]$.
+    \item \textbf{Finite difference}, common random numbers, bump $h$:
+      $\frac{1}{2h}\E[\1_{\{X^{x+h}_T>K\}}-\1_{\{X^{x-h}_T>K\}}]$.
+    \item \textbf{Pathwise on a smoothed payoff}: $\1_{\{y>K\}}\approx\Phi((y-K)/\varepsilon)$, then
+      $\partial_x=\varphi((X_T-K)/\varepsilon)\,\varepsilon^{-1}X_T/x$.
+  \end{itemize}
+  (Same setting as lab (a), \texttt{Labs/lab-15-frontiers-malliavin-rough-fbm-g/}.)
+\end{frame}
+
+\begin{frame}{Example 1: steps and numbers}
+  \textbf{Why the weight is $W_T/(x\sigma T)$.} $D_tX_T=\sigma X_T$ on $[0,T]$ (chain rule on $\exp$), so
+  $f'(X_T)X_T/x=\frac{1}{x\sigma T}\int_0^TD_tf(X_T)\,\dd t$; the basic lemma with $h=\1_{[0,T]}$ turns
+  $\E\br{Df(X_T),h}$ into $\E[f(X_T)W_T]$. No derivative of $f$ survives.
+
+  \medskip
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    Estimator ($n=10^6$, seed 15) & estimate & SE & $z$ vs exact\\
+    \midrule
+    Exact $\varphi(d_2)/(x\sigma\sqrt T)$ & $0.019848$ & --- & ---\\
+    Malliavin weight & $0.019880$ & $0.000029$ & $1.12$\\
+    Finite difference, $h=1$ & $0.019711$ & $0.000097$ & $-1.40$\\
+    Pathwise, smoothed $\varepsilon=1$ & $0.019745$ & $0.000072$ & $-1.42$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  {\scriptsize Script \texttt{d15/nums.py} in the course-build scratch folder.}
+\end{frame}
+
+\begin{frame}{Example 1: interpretation}
+  \begin{itemize}
+    \item All three agree within $3$ SE here; the Malliavin estimator has the smallest SE ($3\times$ smaller than
+      FD at $h=1$) and \emph{no} tuning parameter.
+    \item FD and smoothing trade bias (large $h$, $\varepsilon$) against variance (small $h$, $\varepsilon$); the weight
+      has neither bias nor a bandwidth.
+    \item The weight's variance grows like $1/(x^2\sigma^2T)$ as $T\downarrow0$ and it ignores where $f$ jumps: for smooth
+      payoffs pathwise derivatives usually win. The weight is the right tool when $f$ is discontinuous.
+    \item This is Clark--Ocone's twin: both come from the duality $\E[F\delta(u)]=\E\br{DF,u}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 2 (b): FH Exercise 2.17, the pure-area rough path --- problem}
+  \textbf{Problem (Friz--Hairer Exercise 2.17, solution in the book).} Identify $\R^2\cong\mathbb C$ and set
+  \[
+    X^n_t=n^{-1}\exp(2\pi\mathrm i\,n^2t),\qquad t\in[0,1],\qquad \X^n_{s,t}=\int_s^tX^n_{s,r}\otimes\dd X^n_r .
+  \]
+  (a) Show $X^n_{s,t}\to0$ and identify the limit of $\X^n_{s,t}$. (b) Uniform bounds
+  $\sup_n\|X^n\|_{1/2}<\infty$, $\sup_n\|\X^n\|_1<\infty$. (c) Convergence in $\alpha$-H\"older rough path metric,
+  $\frac13<\alpha<\frac12$.
+
+  \textbf{Method.} $\X^n=\frac12X^n\otimes X^n+$ antisymmetric part; the antisymmetric part is the signed area $A^n_{s,t}$
+  between the curve and its chord (Stokes on $\frac12(x\,\dd y-y\,\dd x)$).
+\end{frame}
+
+\begin{frame}{Example 2: steps and numbers}
+  \begin{enumerate}
+    \item $|X^n_{s,t}|\le2/n\to0$ uniformly, so $\frac12X^n\otimes X^n=O(1/n^2)$.
+    \item On $[s,t]$ the curve makes $n^2(t-s)$ turns of radius $1/n$, each of area $\pi/n^2$; the last incomplete turn
+      adds less than $\pi/n^2$. So $A^n_{s,t}=\pi(t-s)+C_{s,t}/n^2$, $|C_{s,t}|\le\pi$.
+    \item Uniform H\"older bound: $|X^n_{s,t}|\le\min(2\pi n|t-s|,\,2/n)\le C|t-s|^{1/2}$ (since $a\wedge b\le\sqrt{ab}$).
+  \end{enumerate}
+  \begin{center}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    $n$ & 1 & 2 & 3 & 5 & 7 & 11\\
+    \midrule
+    $\sup|X^n|$ & 1 & 0.5 & 0.333 & 0.2 & 0.143 & 0.091\\
+    area on $[0,0.37]$ & 0.7979 & 1.1467 & 1.1137 & 1.1424 & 1.1550 & 1.1665\\
+    $|$area$-0.37\pi|$ & 0.364 & 0.016 & 0.049 & 0.020 & 0.0074 & 0.0041\\
+    bound $\pi/n^2$ & 3.142 & 0.785 & 0.349 & 0.126 & 0.064 & 0.026\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  {\scriptsize $0.37\pi=1.16239$; areas by Riemann sums on $4\times10^5$ points (\texttt{d15/nums.py}).}
+\end{frame}
+
+\begin{frame}{Example 2: interpretation for differential equations}
+  \begin{itemize}
+    \item Limit rough path: $(X,\X)=(0,\ \pi(t-s)J)$, $J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ --- zero path, non-zero area.
+    \item Take the linear ODE $\dd Y^1=\dd X^{n,1}$, $\dd Y^2=\dd X^{n,2}$,
+      $\dd Y^3=\frac12(Y^1\dd X^{n,2}-Y^2\dd X^{n,1})$ (with $Y^{1,2}=X^n-X^n_0$). Then $Y^3_t\to\pi t$, although
+      $X^n\to0$ uniformly and the ODE driven by $X\equiv0$ gives $Y\equiv0$.
+    \item So the solution map $X\mapsto Y$ is not continuous in sup-norm, but it \emph{is} continuous in $(X,\X)$ (It\^o--Lyons,
+      FH Thm.~8.5): the area is the missing coordinate.
+    \item Wong--Zakai is the probabilistic version: piecewise-linear $B^n$ have zero area on each piece, but their
+      iterated integrals converge to the Stratonovich lift, which carries the L\'evy area of $B$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 3 (c): arbitrage with pathwise fBm (BHOZ Thm.~7.1.3) --- problem}
+  \textbf{Model (BHOZ \S7.1, $\frac12<H<1$).} Bank $\dd S_0=rS_0\,\dd t$, $S_0(0)=1$; stock
+  $\dd S_1=\mu S_1\dd t+\sigma S_1\,\dd^-B^{(H)}$ with pathwise (Young/forward) integrals, solution
+  $S_1(t)=x\exp(\sigma B^{(H)}_t+\mu t)$. Take $\mu=r$, $\sigma=x=1$ (BHOZ (7.6)).
+
+  \textbf{Strategy (BHOZ (7.7)).} $\theta_0(t)=1-e^{2B^{(H)}_t}$, $\theta_1(t)=2\bigl(e^{B^{(H)}_t}-1\bigr)$.
+
+  \textbf{Claim.} Wealth $V=\theta_0S_0+\theta_1S_1$ is pathwise self-financing, $V(0)=0$, $V(T)\ge0$, $\PP(V(T)>0)>0$:
+  an arbitrage (BHOZ Def.~7.1.1).
+\end{frame}
+
+\begin{frame}{Example 3: steps and interpretation}
+  \begin{enumerate}
+    \item Wealth: $V(t)=(1-e^{2B_t})e^{rt}+2(e^{B_t}-1)e^{B_t+rt}=e^{rt}\bigl(e^{B_t}-1\bigr)^2\ge0$, $=0$ at $t=0$ ($B=B^{(H)}$).
+    \item Self-financing: first-order chain rule (valid pathwise for $H>\frac12$),
+      $\dd\bigl[e^{rt}(e^{B_t}-1)^2\bigr]=re^{rt}(e^{B_t}-1)^2\dd t+2e^{rt}(e^{B_t}-1)e^{B_t}\,\dd^-B_t$,
+      which equals $\theta_0\dd S_0+\theta_1\dd^-S_1$ after substituting $\dd^-S_1=S_1(r\,\dd t+\dd^-B)$.
+    \item $V(T)>0$ unless $B^{(H)}_T=0$, a null event. \hfill$\square$
+  \end{enumerate}
+  \begin{itemize}
+    \item \textbf{Why it works:} no $\frac12f''\dd\br{B}$ term ($\br{B^{(H)}}=0$ for $H>\frac12$). With BM, It\^o's formula adds
+      $e^{rt}(2e^{2B}-e^{B})\dd t$ and the trick fails.
+    \item General reason (BHOZ Remark 7.1.2): no arbitrage with simple strategies forces the price to be a semimartingale
+      (Delbaen--Schachermayer); fBm is not one. Class 16 develops this theorem.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 4 (d): $G$-normal expectations (Peng Prop.~2.2.15, Exercise 2.5.5) --- problem}
+  \textbf{Problem.} $X\sim N(0,[\underline\sigma^2,\overline\sigma^2])$ with $\underline\sigma^2=0.25$, $\overline\sigma^2=1$. Compute
+  $\hE[\varphi(X)]$ for $\varphi(x)=x^2,\ |x|,\ -|x|,\ x^3$. Peng Exercise 2.5.5 asks to prove $\hE[X^3]>0$ (for
+  $\underline\sigma^2<\overline\sigma^2$) --- compare with the classical value $0$.
+
+  \textbf{Method.} $\hE[\varphi(X)]=u(1,0)$ for the $G$-heat equation (Peng (2.2.14)). Explicit finite differences on
+  $[-10,10]$, $\Delta t=0.4\,\Delta x^2/\overline\sigma^2$, the volatility chosen pointwise by the sign of the discrete $u_{xx}$;
+  error estimated by halving $\Delta x$ ($0.04\to0.02$).
+  \begin{itemize}
+    \item Predictions: convex ($x^2$, $|x|$) $\Rightarrow$ $\overline\sigma$-normal value; concave ($-|x|$) $\Rightarrow$
+      $\underline\sigma$-normal value; $x^3$ neither.
+    \item $\hE[X^3]\ge0$ is immediate: $-X\overset{d}{=}X$ (Peng Prop.~2.2.6 with $A=-1$), so
+      $\hE[X^3]=\hE[-X^3]$, and $0=\hE[X^3-X^3]\le\hE[X^3]+\hE[-X^3]=2\hE[X^3]$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 4: numbers and interpretation}
+  \begin{center}
+  \begin{tabular}{lcccc}
+    \toprule
+    $\varphi$ & $G$-heat $u(1,0)$ & grid change & $N(0,\underline\sigma^2)$ & $N(0,\overline\sigma^2)$\\
+    \midrule
+    $x^2$ & $1.00000$ & $9.5\times10^{-14}$ & $0.25000$ & $1.00000$\\
+    $|x|$ & $0.79786$ & $7.2\times10^{-5}$ & $0.39894$ & $0.79788$\\
+    $-|x|$ & $-0.39887$ & $2.2\times10^{-4}$ & $-0.39894$ & $-0.79788$\\
+    $x^3$ & $0.49934$ & $1.0\times10^{-4}$ & $0$ & $0$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Convex/concave rows match Prop.~2.2.15 within the grid error.
+    \item $\hE[X^3]\approx0.499$ exceeds both classical values by $\sim5000\times$ the grid change: the sup over scenarios
+      uses $\overline\sigma$ where $u$ is convex ($x>0$ region) and $\underline\sigma$ where it is concave --- a volatility that
+      \emph{depends on the state}, which no constant-$\sigma$ normal reproduces.
+    \item Same pattern as lab (d) target ``non-convex: strictly above both''.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 5 (b): the Clark--Cameron example (Kloeden--Platen \S10.3)}
+  \textbf{Problem.} $X^1=W^1$, $X^2_t=\int_0^tX^1\,\dd W^2$ on $[0,1]$. Compare on $N$ coarse steps: Euler
+  ($X^2\mathrel{+}=X^1\Delta W^2$), Milstein with $\frac12\Delta W^1\Delta W^2$ (KP (3.17)), Milstein with the exact double
+  integral $I_{(1,2)}=\int\!\!\int\dd W^1\dd W^2$ (from $16$--$256$ fine sub-steps per coarse step). Reference: fine grid $2^{10}$
+  steps, $4000$ paths.
+  \begin{center}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    $N$ & 4 & 8 & 16 & 32 & 64\\
+    \midrule
+    Euler, $L^2$ error & 0.3554 & 0.2503 & 0.1753 & 0.1218 & 0.0854\\
+    Milstein with $\frac12\Delta W^1\Delta W^2$ & 0.2515 & 0.1796 & 0.1273 & 0.0890 & 0.0627\\
+    Milstein with $I_{(1,2)}$ & $1.9\times10^{-16}$ & same & same & same & same\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Fitted slopes: Euler $0.515$, Milstein without area $0.502$ --- both order $\frac12$, as KP (3.18) states.
+    \item With the area the scheme is exact here (linear example): the whole error \emph{is} the L\'evy area.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ code
+\section{Code and numerical verification}
+
+\begin{frame}[fragile]{Code 1: Malliavin weight vs finite difference}
+\begin{lstlisting}[language=Python]
+import numpy as np
+from scipy.stats import norm
+rng = np.random.default_rng(15)
+x, K, s, T, n = 100.0, 100.0, 0.2, 1.0, 10**6
+W = rng.standard_normal(n) * np.sqrt(T)
+XT = lambda x0: x0 * np.exp(-0.5*s*s*T + s*W)          # same W for all bumps (CRN)
+d2 = (np.log(x/K) - 0.5*s*s*T) / (s*np.sqrt(T))
+exact = norm.pdf(d2) / (x*s*np.sqrt(T))
+mal = (XT(x) > K) * W / (x*s*T)                          # Malliavin weight W_T/(x s T)
+h = 1.0
+fd = ((XT(x+h) > K).astype(float) - (XT(x-h) > K)) / (2*h)
+for est in (mal, fd):
+    print(est.mean(), est.std()/np.sqrt(n), (est.mean()-exact)/(est.std()/np.sqrt(n)))
+\end{lstlisting}
+  \begin{itemize}
+    \item Verify: $|z|\le3$ for both; repeat with $h=5$ to see bump bias appear (lab (a) target).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: exact fBm by Davies--Harte, Hurst by discrete variations}
+\begin{lstlisting}[language=Python]
+def fbm(H, n, paths, rng):
+    k = np.arange(n + 1)
+    g = 0.5*((k+1.0)**(2*H) - 2*k**(2.0*H) + np.abs(k-1.0)**(2*H))   # fGn autocovariance
+    c = np.concatenate([g, g[-2:0:-1]])                               # circulant row, length 2n
+    lam = np.fft.fft(c).real
+    assert lam.min() > -1e-10                                         # embedding is valid
+    Z = rng.standard_normal((paths, 2*n)) + 1j*rng.standard_normal((paths, 2*n))
+    inc = np.fft.fft(np.sqrt(np.maximum(lam, 0)/(2*n))*Z, axis=1)[:, :n].real * n**(-H)
+    return np.concatenate([np.zeros((paths, 1)), np.cumsum(inc, 1)], 1)
+B = fbm(0.7, 2**12, 200, rng)
+V1 = np.sum(np.diff(B, axis=1)**2, 1)
+V2 = np.sum((B[:, 2:] - B[:, :-2])**2, 1)
+H_hat = 0.5*np.log2(V2/V1 * 2**12/(2**12 - 1))                       # E V2/V1 = 2^{2H}(n-1)/n
+\end{lstlisting}
+  \begin{itemize}
+    \item Exact in law whenever all eigenvalues $\lambda\ge0$ (checked by the assert); cost $O(n\log n)$ per path.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 3: the $G$-heat equation by explicit finite differences}
+\begin{lstlisting}[language=Python]
+def g_heat(phi, s_lo2, s_hi2, L=10.0, dx=0.02, T=1.0):
+    x = np.arange(-L, L + dx/2, dx); u = phi(x)
+    dt = 0.4*dx*dx/s_hi2; steps = int(np.ceil(T/dt)); dt = T/steps   # CFL for the largest vol
+    for _ in range(steps):
+        uxx = np.zeros_like(u)
+        uxx[1:-1] = (u[2:] - 2*u[1:-1] + u[:-2]) / dx**2
+        uxx[0], uxx[-1] = uxx[1], uxx[-2]                               # crude far-field condition
+        u = u + dt*0.5*(s_hi2*np.maximum(uxx, 0) - s_lo2*np.maximum(-uxx, 0))   # G(u_xx)
+    return np.interp(0.0, x, u)
+for dx in (0.04, 0.02):
+    print(dx, g_heat(lambda y: y**3, 0.25, 1.0, dx=dx))               # grid-halving error
+\end{lstlisting}
+  \begin{itemize}
+    \item The scheme is monotone under the CFL condition (needed for convergence to the viscosity solution).
+      The lab asks for an implicit scheme with policy iteration, which removes the step restriction.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification (c): fractional BM}
+  \begin{center}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & $H=0.3$ & $H=0.5$ & $H=0.7$\\
+    \midrule
+    $\hat H$ mean (sd) & 0.3004 (0.0133) & 0.5008 (0.0116) & 0.6995 (0.0094)\\
+    lag-1 increment corr.\ (theory) & $-0.2417$ ($-0.2421$) & $0.0012$ ($0$) & $0.3191$ ($0.3195$)\\
+    max cov.\ error & 0.0309 & 0.0082 & 0.0062\\
+    \quad in MC SEs (max $|z|$) & 2.33 & 1.33 & 1.33\\
+    \bottomrule
+  \end{tabular}
+
+  \medskip\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    QV (theory $n^{1-2H}$), $n=$ & $2^8$ & $2^{10}$ & $2^{12}$ & $2^{14}$\\
+    \midrule
+    $H=0.3$ & 9.142 (9.190) & 15.99 (16.00) & 27.77 (27.86) & 48.44 (48.50)\\
+    $H=0.7$ & 0.1089 (0.1088) & 0.0623 (0.0625) & 0.0358 (0.0359) & 0.0206 (0.0206)\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item $n=2^{12}$; $\hat H$ from 200 paths; covariances from 4000 paths on a $16\times16$ grid.
+    \item The $H=0.3$ covariance error is Monte Carlo noise ($|z|\le2.33$ over 136 entries), not a method error; the lab's
+      $10^{-2}$ target needs $10^4$+ paths.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: how each frontier is tested, and the threats}
+  \begin{itemize}
+    \item \textbf{(a)} Exact sensitivity available $\Rightarrow$ $z$-scores; check no-bump-bias by varying $h$.
+      Threat: heavy-tailed weights for short $T$ or deep out-of-the-money events; the sample SE is then unreliable.
+    \item \textbf{(b)} Strong orders by log--log slopes against a fine reference \emph{driven by the same noise}.
+      Threats: reference not fine enough; area computed from too few sub-steps; Wong--Zakai compared with the It\^o
+      solution by mistake.
+    \item \textbf{(c)} Exactness via eigenvalues $\ge0$ and covariance $z$-scores; estimators $\hat H$ biased by short
+      samples, trends, discretisation of continuous-time data.
+    \item \textbf{(d)} No Monte Carlo: a sup over infinitely many models is a PDE. Threats: non-monotone schemes converge to
+      the wrong (non-viscosity) solution; truncated domains; grid error must be estimated (halving) before claiming
+      ``strictly above''.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfalls (1/4): Malliavin calculus}
+  \pitfall{$D_tF$ is not $\partial F/\partial t$, and not $\partial F/\partial W_t$ pointwise: it is a derivative in Cameron--Martin
+  directions, defined only $\dd t\otimes\dd\PP$-a.e.}
+  \begin{itemize}
+    \item $\delta$ is not ``multiply and integrate'': $\delta(W_T\1_{[0,T]})=W_T^2-T\ne W_T\cdot W_T$ (exercise 1).
+    \item Indicators are not in $\D^{1,2}$; Clark--Ocone needs $F\in\D^{1,2}$, the weight formula needs an approximation
+      argument.
+    \item The weight estimator is unbiased but can have huge variance; never report it without its SE.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (2/4): rough paths}
+  \pitfall{``The path determines the integral.'' For $\alpha\le\frac12$ the lift $\X$ is extra data; the same $X$ carries
+  many lifts (It\^o, Stratonovich, ``magnetic'' --- FH \S3.4).}
+  \begin{itemize}
+    \item Smooth approximations of $B$ converge to the \emph{Stratonovich} solution (Wong--Zakai), not the It\^o one.
+    \item The It\^o lift is not geometric: $\mathrm{Sym}\,\Bb^{\mathrm{It\hat o}}\ne\frac12B\otimes B$; first-order chain rules fail for it.
+    \item Milstein in $d\ge2$ with non-commuting fields and no area: order $\frac12$, not $1$ (Example 5).
+    \item Rough-path estimates are deterministic: they hold for a fixed realisation, with random constants.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (3/4): fractional BM}
+  \pitfall{Applying It\^o's formula with $\frac12f''\,\dd\br{B^{(H)}}$. For $H>\frac12$ the pathwise formula has no second-order
+  term; for $H<\frac12$ the quadratic variation is infinite.}
+  \begin{itemize}
+    \item fBm is not a semimartingale for $H\ne\frac12$: no semimartingale integral, no Girsanov in the Class 09 form.
+    \item Pathwise fBm price models admit arbitrage (Example 3); the Wick--It\^o (WIS) model of BHOZ \S7.2 changes the
+      notion of self-financing instead.
+    \item Davies--Harte must check $\lambda\ge0$; Cholesky is exact but $O(n^3)$; naive Riemann sums of the
+      Mandelbrot--Van Ness integral are biased.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (4/4): $G$-expectation}
+  \pitfall{Treating $\hE$ as linear. In general $\hE[-X]\ne-\hE[X]$ and $\hE[X+Y]<\hE[X]+\hE[Y]$ is possible.}
+  \begin{itemize}
+    \item Independence is \emph{not symmetric}: Peng Example 1.3.15 has $Y$ independent of $X$ with
+      $\hE[XY^2]=(\overline\sigma^2-\underline\sigma^2)\hE[X^+]>0$, impossible if $X$ were independent of $Y$.
+    \item There is no dominating probability: ``a.s.'' becomes ``quasi-surely'' (Peng Ch.~6, capacities).
+    \item The $G$-heat equation has no classical solution in general; uniqueness is in the viscosity sense (Peng App.~C),
+      and numerical schemes must be monotone.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ in-class exercises
+\section{In-class exercises}
+
+\begin{frame}{Exercise 1 (Skorokhod integral of an anticipating process)}
+  Let $u_t=W_T$ for $t\in[0,T]$ (constant in time, not adapted). Compute $\delta(u)$ and check $\E[\delta(u)]=0$.
+  \vspace{1em}
+
+  \emph{Hint:} product formula $\delta(Fh)=F\,W(h)-\br{DF,h}$ with $F=W_T$, $h=\1_{[0,T]}$.
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \begin{itemize}
+    \item $W(h)=W_T$, $D_tW_T=\1_{[0,T]}(t)$, $\br{DF,h}=\int_0^T1\,\dd t=T$. So
+      \[
+        \delta(u)=W_T\cdot W_T-T=W_T^2-T=I_2(\1^{\otimes2}).
+      \]
+    \item $\E[\delta(u)]=0$ (duality with $F=1$, $D1=0$). The naive ``$W_T\int_0^T\dd W_t$'' $=W_T^2$ has mean $T$.
+    \item Isometry check (BHOZ Thm.~A.3.11): $\E\int u^2=T^2$ and $\E\iint D_tu_sD_su_t=\iint1=T^2$; total $2T^2=\mathrm{Var}(W_T^2)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 2 (chaos and Clark--Ocone for $e^{W_T}$)}
+  Find the chaos expansion of $F=e^{W_T-T/2}$, its Malliavin derivative, and verify Clark--Ocone.
+  \vspace{1em}
+
+  \emph{Hint:} the generating function of Hermite polynomials.
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  \begin{itemize}
+    \item $F=\Exp(W(\1_{[0,T]}))_T=\sum_{n\ge0}\frac1{n!}I_n(\1^{\otimes n})$: $f_n=\1_{[0,T]^n}/n!$.
+    \item $D_tF=F\,\1_{[0,T]}(t)$ (chain rule), equivalently $\sum_nn\,I_{n-1}(\1^{\otimes(n-1)})/n!=F$.
+      $F\in\D^{1,2}$: $\sum_nn\,n!\|f_n\|^2=\sum_nnT^n/n!<\infty$.
+    \item $\E[D_tF\mid\F_t]=\E[F\mid\F_t]=e^{W_t-t/2}$, so
+      \[
+        e^{W_T-T/2}=1+\int_0^Te^{W_t-t/2}\,\dd W_t ,
+      \]
+      the SDE of the stochastic exponential (Class 08). For $e^{W_T}$ multiply by $e^{T/2}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 3 (FH Exercise 2.6(a): Chen's relation)}
+  Let $X$ be a smooth path and $\X_{s,t}=\int_s^tX_{s,r}\otimes\dot X_r\,\dd r$. Show
+  \[
+    \X_{s,t}-\X_{s,u}-\X_{u,t}=X_{s,u}\otimes X_{u,t}\qquad(s\le u\le t).
+  \]
+  Then compute $\Bb^{\mathrm{Strat}}_{s,t}-\Bb^{\mathrm{It\hat o}}_{s,t}$ for a $d$-dimensional BM.
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \begin{itemize}
+    \item Split $\int_s^t=\int_s^u+\int_u^t$ and write $X_{s,r}=X_{s,u}+X_{u,r}$ for $r\ge u$:
+      \[
+        \X_{s,t}=\X_{s,u}+\int_u^t(X_{s,u}+X_{u,r})\otimes\dot X_r\,\dd r=\X_{s,u}+X_{s,u}\otimes X_{u,t}+\X_{u,t}.
+      \]
+    \item Stratonovich $=$ It\^o $+\frac12$ covariation: componentwise
+      $\int_s^tB^i_{s,r}\circ\dd B^j_r=\int_s^tB^i_{s,r}\,\dd B^j_r+\frac12\br{B^i,B^j}_{s,t}=\cdots+\frac12\delta_{ij}(t-s)$.
+      Hence $\Bb^{\mathrm{Strat}}_{s,t}-\Bb^{\mathrm{It\hat o}}_{s,t}=\frac12(t-s)I$ (FH (3.5)): symmetric, so the L\'evy areas agree.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 4 (BHOZ \S1.3--1.4: memory of fBm)}
+  For fBm with unit step:
+  \begin{enumerate}
+    \item compute $\rho_H(1)$ for $H=0.3$ and $H=0.7$;
+    \item show $\rho_H(n)\sim H(2H-1)n^{2H-2}$ and decide for which $H$ the series $\sum_n\rho_H(n)$ diverges.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \begin{enumerate}
+    \item $\rho_H(1)=\frac12(2^{2H}+0-2)=2^{2H-1}-1$: $\rho_{0.3}(1)=2^{-0.4}-1=-0.2421$, $\rho_{0.7}(1)=2^{0.4}-1=0.3195$.
+    \item $\rho_H(n)=\frac12n^{2H}\bigl[(1+\frac1n)^{2H}+(1-\frac1n)^{2H}-2\bigr]$; Taylor to second order:
+      $(1\pm\varepsilon)^{2H}=1\pm2H\varepsilon+H(2H-1)\varepsilon^2+O(\varepsilon^3)$, so the bracket is
+      $2H(2H-1)n^{-2}+O(n^{-4})$ (odd terms cancel) and $\rho_H(n)\sim H(2H-1)n^{2H-2}$.
+    \item $\sum n^{2H-2}=\infty$ iff $2H-2\ge-1$, i.e.\ $H\ge\frac12$; at $H=\frac12$ the constant $H(2H-1)$ is $0$ (independent
+      increments). So long-range dependence exactly for $H>\frac12$ (BHOZ \S1.4).
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ closing
+\section{Wrap-up}
+
+\begin{frame}{Lab 15 (pick two of (a)--(d))}
+  \labbox{\small\texttt{Labs/lab-15-frontiers-malliavin-rough-fbm-g/} --- seeded NumPy/SciPy; one notebook section per sub-lab.
+  \begin{itemize}
+    \item[(a)] Digital Delta, $S_0=K=100$, $\sigma=0.2$, $T=1$, $10^6$ paths: Malliavin weight, logistic-smoothed pathwise
+      ($\eta\in\{2,1,0.5\}$), central FD ($h\in\{5,1,0.2\}$). Pass: all within 3 SE of exact; FD at $h=5$ biased $>3$ SE.
+    \item[(b)] Wong--Zakai for $\dd X=\sin X\circ\dd W$: rate in $[0.4,0.6]$, It\^o solution not the limit. L\'evy area in
+      $\dd X^1=\dd W^1$, $\dd X^2=X^1\dd W^2$: Milstein order $1.0\pm0.1$ with area, $0.5\pm0.1$ without.
+    \item[(c)] Davies--Harte, $n=2^{12}$, $10^4$ paths: covariance error $<10^{-2}$; $|\hat H-H|\le0.02$ for $H\in\{0.3,0.5,0.7\}$;
+      QV slope within $\pm0.05$ of $1-2H$.
+    \item[(d)] $G$-heat with $\overline\sigma=0.3$, $\underline\sigma=0.1$, implicit + policy iteration: convex payoff equals the
+      $\overline\sigma$ solution; non-convex payoff above both constant-$\sigma$ solutions by $>10\times$ the grid error.
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}{Readings (rule file \texttt{rules/15\_frontiers-malliavin-rough-fbm-g.md})}
+  \begin{itemize}\small
+    \reading{\textbf{(a)} Biagini--Hu--\O ksendal--Zhang (BHOZ), App.~A (A.1--A.3)}{book pp.~273 ff.}
+    \reading{\textbf{(a)} Hairer, \emph{Advanced Stochastic Analysis} (free notes); FH \S11.3; Friz--Victoir Ch.~20}{}
+    \reading{\textbf{(b)} Friz--Hairer, \emph{A Course on Rough Paths} (1st ed.), Ch.~1--5, 8--9}{}
+    \reading{\textbf{(b)} Friz--Victoir Ch.~1--10, 13--14, 17}{}
+    \reading{\textbf{(c)} BHOZ \S1.1--1.9, 2.1, 5.1--5.3, 7.1--7.4, App.~C (Hurst estimation); FH \S10.3}{}
+    \reading{\textbf{(d)} Peng, \emph{Nonlinear Expectations and Stochastic Calculus under Uncertainty}, Ch.~1--3}{PDF pp.~16--99}
+    \reading{\textbf{(d)} Peng Ch.~6 (capacity, quasi-sure analysis), App.~C (viscosity solutions)}{}
+    \reading{Numerics: Kloeden--Platen \S10.3 (Milstein, Clark--Cameron example)}{}
+  \end{itemize}
+  Missing from disk: Nualart (Malliavin). Free: Friz--Hairer 2nd ed.\ (2020).
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \begin{enumerate}
+    \item Prove $\E\br{DF,h}=\E[FW(h)]$ for smooth cylindrical $F$. Where does Gaussianity enter?
+    \item Compute the chaos expansion of $W_T^3$ and verify $D_tW_T^3=3W_T^2$ chaos by chaos.
+    \item Why does the sewing lemma need $\beta>1$, and where does Chen's relation enter Gubinelli's proof?
+    \item Why is the SDE solution map not continuous in $W$ for the uniform topology, while the It\^o--Lyons map is
+      continuous in rough-path metric?
+    \item Show that fBm with $H\ne\frac12$ is not a semimartingale (use $p$-variation).
+    \item Solve the $G$-heat equation for $\varphi(x)=x^2$; why is $x^3$ not a constant-$\sigma$ solution?
+    \item What replaces It\^o's isometry in each frontier? (Skorokhod isometry; Young/sewing bounds; the $\alpha_H$
+      kernel; none --- a nonlinear PDE.)
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item \textbf{(a)} $D$ and $\delta=D^*$ on Wiener space; Gaussian integration by parts; chaos turns $D$ into multiplication
+      by $n$; Clark--Ocone is the chaos expansion read along the last time; weights give derivatives of expectations of
+      discontinuous functionals.
+    \item \textbf{(b)} Young works for $\alpha+\beta>1$; below that, the area $\X$ is data. Sewing + Chen give the rough integral;
+      It\^o and Stratonovich are two lifts; Wong--Zakai and Milstein-with-area follow.
+    \item \textbf{(c)} fBm: stationary, self-similar, $H$-H\"older, long memory for $H>\frac12$, $p$-variation index $1/H$,
+      hence not a semimartingale; pathwise models admit arbitrage.
+    \item \textbf{(d)} Sublinear expectations $=$ sup over models; $G$-normal law via the $G$-heat equation; convex $\to\overline\sigma$,
+      concave $\to\underline\sigma$, otherwise strictly above both.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class: arbitrage and the fundamental theorem of asset pricing}
+  \begin{itemize}
+    \item Finite-$\Omega$ FTAP (Harrison--Pliska) by separating hyperplanes; Dalang--Morton--Willinger; Kreps--Yan.
+    \item Continuous time: admissible strategies, doubling strategies, NFLVR $\Leftrightarrow$ equivalent ($\sigma$-)martingale
+      measure (Delbaen--Schachermayer).
+    \item Why Example 3 had to exist: without a semimartingale price there is (free-lunch) arbitrage.
+    \item Completeness $\Leftrightarrow$ martingale representation (Class 09); strict local martingales and bubbles.
+    \item Read ahead: Resnick \S10.16; Steele Ch.~14.
+  \end{itemize}
+\end{frame}
+
+\end{document}

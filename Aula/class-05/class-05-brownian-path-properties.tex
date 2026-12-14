@@ -1,0 +1,1155 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 05 --- Brownian Path Properties}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: how rough is a Brownian path, and why it matters
+    \item Markov property, invariances, Brownian filtrations
+    \item Blumenthal's 0-1 law and its first consequences (with proofs)
+    \item The strong Markov property (with proof) and the reflection principle
+    \item Passage times; BM on a half-line and on an interval
+    \item The zero set
+    \item Quadratic variation (a.s.\ along dyadics) and infinite variation
+    \item Nowhere differentiability (Paley--Wiener--Zygmund, with proof)
+    \item Law of the iterated logarithm (with proof), L\'evy's modulus, H\"older exponents
+    \item Worked examples, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 04):} BM constructed (Kolmogorov--\v{C}entsov, L\'evy--Ciesielski,
+      Donsker); paths are $\gamma$-H\"older for every $\gamma<1/2$.
+    \item \textbf{This class:} the fine structure of the paths, and the strong Markov property that
+      drives almost every Brownian computation.
+    \item \textbf{Next (Class 06):} continuous local martingales and their quadratic variation
+      $\langle M\rangle$; today's $\langle B\rangle_t=t$ is the model case.
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L14--L16; Karatzas, Columbia G4153, L26 (LIL,
+      reflection).
+    \item \textbf{Overlap:} the applied course (Unit 03) simulated these paths; here are the theorems
+      behind the pictures.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Prove Blumenthal's 0-1 law and deduce that BM oscillates immediately and visits every level.
+    \item State and prove the strong Markov property; derive the reflection principle and the joint
+      law of $(W_t,M_t)$.
+    \item Prove $L^2$ and a.s.\ convergence of the quadratic variation along refining partitions;
+      deduce infinite variation.
+    \item Prove nowhere differentiability (Paley--Wiener--Zygmund).
+    \item Prove the LIL and place it against the L\'evy modulus and the H\"older exponents.
+    \item Measure all of this by simulation and understand discrete-monitoring bias.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: the path is the object}
+  \small
+  Stochastic calculus integrates \emph{along paths}. Which classical tools survive depends on exactly
+  how rough $t\mapsto W_t(\omega)$ is:
+  \begin{itemize}
+    \item finite variation $\Rightarrow$ Stieltjes integral. Fails: infinite variation on every interval.
+    \item differentiable $\Rightarrow$ chain rule $\dd f(W)=f'(W)\,\dd W$. Fails: nowhere
+      differentiable.
+    \item $\sum(\Delta W)^2\to t$ $\Rightarrow$ a correction term $\tfrac12f''(W)\,\dd t$: It\^o's formula
+      (Class 08).
+  \end{itemize}
+  \keyidea{Roughness is not a nuisance: quadratic variation $t$ is \emph{the} reason stochastic calculus
+  differs from ordinary calculus.}
+\end{frame}
+
+\begin{frame}{Motivation 2: barriers and first passages}
+  \small
+  Questions with a stopping time inside:
+  \begin{itemize}
+    \item $\P(\max_{s\le T}W_s\ge a)$ --- first passage, running maximum, barrier events;
+    \item the law of $T_a=\inf\{t:W_t=a\}$; how long BM stays in an interval;
+    \item the joint law of $(W_T,\max_{s\le T}W_s)$.
+  \end{itemize}
+  Answer: restart BM at the stopping time (strong Markov) and use symmetry (reflection). One
+  line: $\P(M_t\ge a)=2\P(W_t\ge a)$.
+
+  \textbf{In simulation:} a path observed on a grid misses crossings between grid points --- a bias of order
+  $\sqrt{\Delta t}$, not $\Delta t$. The Brownian-bridge law, itself a reflection result, removes it.
+\end{frame}
+
+\begin{frame}{Motivation 3: exact scales}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      Three different questions, three different gauges:
+      \begin{itemize}
+        \item \textbf{H\"older:} $|W_t-W_s|\le C|t-s|^\gamma$ holds for $\gamma<\frac12$, fails everywhere for
+          $\gamma>\frac12$.
+        \item \textbf{Fixed time (LIL):} $\limsup_{h\downarrow0}\frac{W_{t+h}-W_t}{\sqrt{2h\log\log(1/h)}}=1$.
+        \item \textbf{Uniformly (L\'evy):} $\max_{|t-s|\le\delta}|W_t-W_s|\sim\sqrt{2\delta\log(1/\delta)}$.
+      \end{itemize}
+      The extra $\log$ vs $\log\log$ is the price of uniformity over uncountably many $t$.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[x=5.2cm,y=1cm]
+        \draw[-Latex] (0,0) -- (1.05,0) node[right,font=\scriptsize] {$\gamma$};
+        \foreach \x/\l in {0/0,0.5/\tfrac12,1/1} {\draw (\x,0.08) -- (\x,-0.08); \node[below,font=\scriptsize] at (\x,-0.1) {$\l$};}
+        \fill[ok!40] (0,0.15) rectangle (0.49,0.45);
+        \node[font=\scriptsize] at (0.25,0.75) {$\gamma$-H\"older a.s.};
+        \fill[warn!40] (0.51,0.15) rectangle (1,0.45);
+        \node[font=\scriptsize] at (0.75,0.75) {nowhere $\gamma$-H\"older};
+        \draw[accent,very thick] (0.5,-0.6) -- (0.5,1.2);
+        \node[accent,font=\scriptsize,align=center] at (0.5,-1.0) {$\gamma=\frac12$: only up to\\ log corrections};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ Setup
+\section{Markov property and invariances}
+
+\begin{frame}{Setting}
+  \small
+  $(B_t)_{t\ge0}$ a real Brownian motion from $0$; $\F_t=\sigma(B_s,s\le t)$,
+  $\F_{0+}=\bigcap_{s>0}\F_s$, $\F_\infty=\sigma(B_s,s\ge0)$ (LG \S2.3). Brownian motion from $x$:
+  $x+B$; $\P^x$, $\E^x$ (KS \S2.5, Brownian family).
+
+  \begin{block}{Simple Markov property (LG Prop.~2.5(iii))}
+    For every $s\ge0$, $B^{(s)}_t=B_{s+t}-B_s$ is a Brownian motion independent of $\F_s$.
+  \end{block}
+  Equivalently, for bounded Borel $f$ (freezing lemma, Class 01):
+  \[
+    \E[f(B_{s+t})\mid\F_s]=P_tf(B_s),\qquad P_tf(x)=\int f(y)\,p_t(x,y)\,\dd y,\quad
+    p_t(x,y)=\frac{e^{-(y-x)^2/2t}}{\sqrt{2\pi t}} .
+  \]
+  KS Thm.~2.5.12: a $d$-dimensional Brownian motion is a Markov process (and a Markov family).
+\end{frame}
+
+\begin{frame}{Invariances (LG Prop.~2.5; Exercises 2.25, 2.31)}
+  \small
+  Each of the following is again a Brownian motion (from $0$):
+  \begin{enumerate}
+    \item \textbf{Symmetry:} $-B$.
+    \item \textbf{Scaling:} $B^\lambda_t=\lambda^{-1}B_{\lambda^2t}$, $\lambda>0$.
+    \item \textbf{Time shift:} $B_{s+t}-B_s$ (simple Markov).
+    \item \textbf{Time inversion:} $W_0=0$, $W_t=tB_{1/t}$ (LG Ex.~2.25).
+    \item \textbf{Time reversal on $[0,1]$:} $B_1-B_{1-t}$ (LG Ex.~2.31).
+  \end{enumerate}
+  \textbf{Proof pattern.} Each is a centred Gaussian process with continuous paths (for time inversion,
+  continuity at $0$ needs an argument) and covariance $s\wedge t$; f.d.d.\ determine the law on $C[0,\infty)$
+  by $\pi$--$\lambda$ (Class 01).
+
+  \keyidea{Scaling turns statements at $t\to\infty$ into statements at $t\downarrow0$ and vice versa: the LIL
+  at $0$ and at $\infty$ are the same theorem (KS Remark 2.9.24).}
+\end{frame}
+
+\begin{frame}{Blumenthal's zero-one law}
+  \begin{block}{Theorem (LG Thm.~2.13; KS Thm.~2.7.17)}
+    $\F_{0+}$ is trivial: $\P(A)\in\{0,1\}$ for every $A\in\F_{0+}$.
+  \end{block}
+  \small
+  \textbf{Proof.} Fix $A\in\F_{0+}$, $0<t_1<\dots<t_k$, $g:\R^k\to\R$ bounded continuous.
+  \begin{enumerate}
+    \item By continuity of paths and dominated convergence,
+      \[
+        \E[\1_Ag(B_{t_1},\dots,B_{t_k})]=\lim_{\varepsilon\downarrow0}\E[\1_Ag(B_{t_1}-B_\varepsilon,\dots,B_{t_k}-B_\varepsilon)].
+      \]
+    \item For $0<\varepsilon<t_1$, the increments are independent of $\F_\varepsilon\supset\F_{0+}$ (simple
+      Markov), so the expectation factorises: $\P(A)\,\E[g(B_{t_1}-B_\varepsilon,\dots)]$.
+    \item Let $\varepsilon\downarrow0$: $\E[\1_Ag(\dots)]=\P(A)\E[g(B_{t_1},\dots,B_{t_k})]$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Blumenthal's zero-one law: end of proof}
+  \small
+  \begin{enumerate}
+    \setcounter{enumi}{3}
+    \item Step 3 for all bounded continuous $g$ $\Rightarrow$ $\F_{0+}$ is independent of
+      $(B_{t_1},\dots,B_{t_k})$ for all $0<t_1<\dots<t_k$.
+    \item Such vectors generate $\sigma(B_t,t>0)$; by $\pi$--$\lambda$, $\F_{0+}\perp\!\!\!\perp\sigma(B_t,t>0)$.
+    \item $B_0=\lim_{t\downarrow0}B_t$, so $\sigma(B_t,t>0)=\sigma(B_t,t\ge0)\supset\F_{0+}$.
+    \item $\F_{0+}$ is independent of itself: $\P(A)=\P(A\cap A)=\P(A)^2$. \hfill$\square$
+  \end{enumerate}
+  \textbf{Consequence.} $\F_{t+}$ and $\F_t$ differ only by null sets: the completed Brownian filtration
+  satisfies the usual conditions (KS \S2.7), so Class 03 applies to it.
+\end{frame}
+
+\begin{frame}{First consequences (LG Prop.~2.14, Cor.~2.15)}
+  \small
+  \begin{block}{Proposition}
+    (i) A.s., for every $\varepsilon>0$: $\sup_{0\le s\le\varepsilon}B_s>0$ and $\inf_{0\le s\le\varepsilon}B_s<0$.\\
+    (ii) A.s., $T_a<\infty$ for every $a\in\R$; hence $\limsup_{t\to\infty}B_t=+\infty$,
+    $\liminf_{t\to\infty}B_t=-\infty$.
+  \end{block}
+  \textbf{Proof of (i).} $A=\bigcap_p\{\sup_{s\le\varepsilon_p}B_s>0\}$ ($\varepsilon_p\downarrow0$) is a decreasing
+  intersection, so $A\in\F_{0+}$; and $\P(\sup_{s\le\varepsilon_p}B_s>0)\ge\P(B_{\varepsilon_p}>0)=\frac12$, so
+  $\P(A)\ge\frac12$. Blumenthal: $\P(A)=1$. Replace $B$ by $-B$ for the infimum.
+
+  \textbf{Proof of (ii).} By (i) and scaling, $1=\P(\sup_{s\le1}B_s>0)=\lim_{\delta\downarrow0}\P(\sup_{s\le
+  1/\delta^2}B_s>1)=\P(\sup_{s\ge0}B_s>1)$; scale again for any level $M$.
+
+  \textbf{Corollary 2.15.} A.s.\ $B$ is monotone on no interval. (Apply (i) after every rational $q$ by
+  simple Markov --- countably many null sets.)
+\end{frame}
+
+\begin{frame}{Brownian filtrations (KS \S2.7)}
+  \small
+  \begin{itemize}
+    \item The raw filtration $\F^B_t=\sigma(B_s,s\le t)$ is \emph{left}-continuous (continuous paths) but need not
+      be right-continuous: $\F^B_{t+}$ may contain events that look an instant into the future.
+    \item Augmentation $\F_t=\sigma(\F^B_t\cup\mathcal{N})$, $\mathcal{N}$ the $\P$-null sets. KS Thm.~2.7.9:
+      relative to the augmented filtration, $B$ is still a Brownian motion (augmentation does not disturb
+      independence of increments).
+    \item Blumenthal (applied after every time $s$ via simple Markov) shows $\F_{s+}\subset\F_s$ up to null sets:
+      the augmented Brownian filtration is right-continuous and complete --- the usual conditions hold.
+  \end{itemize}
+  \keyidea{So every result of Class 03 (c\`adl\`ag modifications, optional = stopping times, d\'ebut theorem)
+  is available for the Brownian filtration at no cost.}
+\end{frame}
+
+% ------------------------------------------------------------ Strong Markov
+\section{Strong Markov property}
+
+\begin{frame}{Strong Markov property: statement}
+  \begin{block}{Theorem (LG Thm.~2.20; KS Thms.~2.6.15--2.6.16)}
+    Let $T$ be a stopping time with $\P(T<\infty)>0$, and
+    \[
+      B^{(T)}_t=\1_{\{T<\infty\}}(B_{T+t}-B_T),\qquad t\ge0 .
+    \]
+    Under $\P(\cdot\mid T<\infty)$, $B^{(T)}$ is a Brownian motion independent of $\F_T$.
+  \end{block}
+  \small
+  \begin{itemize}
+    \item ``BM restarts afresh at stopping times.'' Proved by Hunt in the 1950s, used earlier by L\'evy
+      without a precise justification (LG, Notes to Ch.~2).
+    \item Key equation to prove, for $A\in\F_T$, $0\le t_1<\dots<t_p$, $F\ge0$ bounded continuous:
+      \[
+        \E[\1_AF(B^{(T)}_{t_1},\dots,B^{(T)}_{t_p})]=\P(A)\,\E[F(B_{t_1},\dots,B_{t_p})].\tag{2.1}
+      \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the strong Markov property (case $T<\infty$ a.s.)}
+  \small
+  \textbf{Step 1: discretise.} $[T]_n=$ smallest $k2^{-n}\ge T$. By continuity of paths and dominated
+  convergence,
+  \[
+    \E[\1_AF(B^{(T)}_{t_1},\dots)]=\lim_n\E[\1_AF(B^{([T]_n)}_{t_1},\dots)] .
+  \]
+  \textbf{Step 2: split on the value of $[T]_n$.}
+  \[
+    \E[\1_AF(B^{([T]_n)}_{t_1},\dots)]=\sum_{k\ge0}\E\bigl[\1_{A\cap\{(k-1)2^{-n}<T\le k2^{-n}\}}
+    F(B_{k2^{-n}+t_1}-B_{k2^{-n}},\dots)\bigr].
+  \]
+  \textbf{Step 3: measurability.} Since $A\in\F_T$,
+  \[
+    A\cap\{(k-1)2^{-n}<T\le k2^{-n}\}=(A\cap\{T\le k2^{-n}\})\cap\{T\le(k-1)2^{-n}\}^c\in\F_{k2^{-n}} .
+  \]
+\end{frame}
+
+\begin{frame}{Proof of the strong Markov property, conclusion}
+  \small
+  \textbf{Step 4: simple Markov at the deterministic time $k2^{-n}$.} The increments after $k2^{-n}$ are a BM
+  independent of $\F_{k2^{-n}}$, so each summand equals
+  \[
+    \P\bigl(A\cap\{(k-1)2^{-n}<T\le k2^{-n}\}\bigr)\,\E[F(B_{t_1},\dots,B_{t_p})] .
+  \]
+  \textbf{Step 5: sum over $k$} to get $\P(A)\E[F(B_{t_1},\dots)]$, independent of $n$; this is (2.1).
+
+  \textbf{Step 6: read off.} $A=\Omega$: $B^{(T)}$ has the f.d.d.\ of BM and continuous paths, so it is a BM.
+  General $A$: each vector $(B^{(T)}_{t_i})_i$ is independent of $\F_T$; $\pi$--$\lambda$ gives independence of
+  the whole process. If $\P(T=\infty)>0$, replace $A$ by $A\cap\{T<\infty\}$ throughout. \hfill$\square$
+
+  \keyidea{Same structure as optional stopping (Class 03): discretise the stopping time from above, use the
+  deterministic-time result on each atom, pass to the limit with path continuity.}
+\end{frame}
+
+\begin{frame}{Reflection principle}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{block}{Theorem (LG Thm.~2.21)}
+        $S_t=\sup_{s\le t}B_s$. For $a\ge0$, $b\le a$:
+        \[
+          \P(S_t\ge a,\ B_t\le b)=\P(B_t\ge2a-b).
+        \]
+        In particular $S_t\overset{d}{=}|B_t|$.
+      \end{block}
+      \textbf{Proof.} $\{S_t\ge a\}=\{T_a\le t\}$, and on it $B_t-a=B^{(T_a)}_{t-T_a}$. Strong Markov:
+      $B'=B^{(T_a)}$ is a BM independent of $T_a$, so $(T_a,B')\overset{d}{=}(T_a,-B')$. With
+      $H=\{(s,w):s\le t,\ w(t-s)\le b-a\}$,
+      \[
+        \begin{aligned}\P((T_a,B')\in H)&=\P((T_a,-B')\in H)\\&=\P(T_a\le t,\ B_t\ge2a-b),\end{aligned}
+      \]
+      and $\{B_t\ge2a-b\}\subset\{T_a\le t\}$ a.s. \hfill$\square$
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.46cm,y=0.75cm]
+        \draw[-Latex] (0,0) -- (9.6,0) node[right,font=\scriptsize] {$s$};
+        \draw[dashed,gray] (0,2) -- (9.4,2) node[right,font=\scriptsize] {$a$};
+        \draw[dashed,gray] (0,0.8) -- (9.4,0.8) node[right,font=\scriptsize] {$b$};
+        \draw[dashed,gray] (0,3.2) -- (9.4,3.2) node[right,font=\scriptsize] {$2a-b$};
+        \draw[thick] (0,0) -- (0.7,0.5) -- (1.3,0.2) -- (2.0,1.1) -- (2.6,0.9) -- (3.3,1.6) -- (3.9,2.0);
+        \draw[thick,accent] (3.9,2.0) -- (4.6,2.6) -- (5.3,2.1) -- (6.0,1.4) -- (6.7,1.7) -- (7.4,1.0)
+          -- (8.1,0.7) -- (8.8,0.6);
+        \draw[thick,warn,dashed] (3.9,2.0) -- (4.6,1.4) -- (5.3,1.9) -- (6.0,2.6) -- (6.7,2.3) -- (7.4,3.0)
+          -- (8.1,3.3) -- (8.8,3.4);
+        \draw[dotted] (3.9,0) -- (3.9,2) ; \node[below,font=\scriptsize] at (3.9,0) {$T_a$};
+        \draw[dotted] (8.8,0) -- (8.8,3.4); \node[below,font=\scriptsize] at (8.8,0) {$t$};
+      \end{tikzpicture}\\
+      {\scriptsize Schematic: after $T_a$ the path (blue) and its reflection in level $a$ (red, dashed) are
+      equally likely; ending $\le b$ $\leftrightarrow$ ending $\ge2a-b$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Joint law of $(B_t,S_t)$ and the law of $T_a$}
+  \small
+  Differentiating the reflection identity in $a$ and $b$ (LG (2.2); KS Prop.~2.8.1):
+  \[
+    \P(S_t\in\dd a,\ B_t\in\dd b)=\frac{2(2a-b)}{\sqrt{2\pi t^3}}\exp\Bigl(-\frac{(2a-b)^2}{2t}\Bigr)
+    \1_{\{a>0,\ b<a\}}\,\dd a\,\dd b .
+  \]
+  \begin{block}{Corollary (LG Cor.~2.22)}
+    For $a>0$, $T_a\overset{d}{=}a^2/B_1^2$, with density
+    $f(t)=\dfrac{a}{\sqrt{2\pi t^3}}e^{-a^2/2t}\1_{\{t>0\}}$; in particular $\E T_a=\infty$.
+  \end{block}
+  Proof: $\P(T_a\le t)=\P(S_t\ge a)=\P(|B_t|\ge a)=\P(tB_1^2\ge a^2)=\P(a^2/B_1^2\le t)$.
+  \begin{itemize}
+    \item Cross-check with Class 03: optional stopping gave $\E e^{-\lambda T_a}=e^{-a\sqrt{2\lambda}}$ --- the Laplace
+      transform of this density.
+    \item $\E T_a=\infty$ while $T_a<\infty$ a.s.: heavy tail $f(t)\sim at^{-3/2}/\sqrt{2\pi}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The passage-time process}
+  \small
+  \begin{block}{Proposition (LG Exercise 2.26; KS Prop.~2.8.5)}
+    $(T_a)_{a\ge0}$ has stationary independent increments: for $0\le a\le b$, $T_b-T_a$ is independent of
+    $\sigma(T_c,c\le a)$ and has the law of $T_{b-a}$.
+  \end{block}
+  \textbf{Proof.} Strong Markov at $T_a$ (finite a.s.): $T_b-T_a=\inf\{t:B^{(T_a)}_t=b-a\}$ is a functional of
+  $B^{(T_a)}$, which is a BM independent of $\F_{T_a}\supset\sigma(T_c,c\le a)$ (each $T_c\le T_a$ is
+  $\F_{T_a}$-measurable). \hfill$\square$
+  \begin{itemize}
+    \item With scaling, $T_{\lambda a}\overset{d}{=}\lambda^2T_a$: $(T_a)$ is a \emph{stable subordinator} of index
+      $1/2$, a L\'evy process (Unit 14).
+    \item Its paths are increasing with jumps: each jump is an excursion of $B$ below its running maximum.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{BM on a half-line: absorbed and reflected}
+  \small
+  \textbf{Absorbed at $0$} (KS Problem 2.8.6). For $x,y>0$, by reflection,
+  \[
+    \P^x(B_t\in\dd y,\ T_0>t)=\bigl(p_t(x,y)-p_t(x,-y)\bigr)\,\dd y .
+  \]
+  Proof: paths from $x$ that hit $0$ and end at $y>0$ correspond (reflect after $T_0$) to paths ending at $-y$.
+
+  \textbf{Reflected} (KS Problem 2.8.7). $|B|$ under $\P^x$ is a Markov process with transition density
+  $p_t(x,y)+p_t(x,-y)$, $y\ge0$.
+
+  \textbf{L\'evy's identity (preview of Unit 13):} $S-B\overset{d}{=}|B|$ as processes; the
+  pathwise version uses Skorokhod's reflection lemma.
+
+  \pitfall{Absorbed density integrates to $\P^x(T_0>t)<1$: it is a sub-probability kernel. Forgetting
+  this gives a ``density'' that is not normalised and a wrong Feynman--Kac boundary condition (Class 12).}
+\end{frame}
+
+\begin{frame}{BM on an interval}
+  \small
+  For $0<x<a$ and $T=T_0\wedge T_a$:
+  \begin{itemize}
+    \item $\P^x(T_a<T_0)=x/a$ (optional stopping, Class 03).
+    \item $\E^x T=x(a-x)$ (KS Problem 2.8.14; in-class exercise 1).
+    \item Transition density with absorption at both ends: reflect repeatedly in $0$ and $a$ (method of
+      images; KS Prop.~2.8.10):
+      \[
+        \P^x(B_t\in\dd y,\ T>t)=\sum_{n\in\mathbb{Z}}\bigl(p_t(x,y+2na)-p_t(x,-y+2na)\bigr)\,\dd y .
+      \]
+  \end{itemize}
+  \textbf{Two computing methods} (KS \S2.8): strong Markov + reflection give \emph{densities}; optional
+  sampling of exponential martingales gives \emph{Laplace transforms}. ``The reader should be acquainted with
+  both methods.''
+\end{frame}
+
+% ------------------------------------------------------------ Zero set
+\section{The zero set}
+
+\begin{frame}{The zero set $\mathcal{Z}=\{t\ge0:W_t=0\}$}
+  \begin{block}{Theorem (KS Thm.~2.9.6; LG Exercise 2.30)}
+    A.s., $\mathcal{Z}$ (i) has Lebesgue measure zero, (ii) is closed and unbounded, (iii) accumulates at $0$,
+    (iv) has no isolated point in $(0,\infty)$, hence (v) is perfect (and so uncountable).
+  \end{block}
+  \small
+  \textbf{(i) Fubini:} $\E[\mathrm{Leb}(\mathcal{Z})]=\int_0^\infty\P(W_t=0)\,\dd t=0$. Needs
+  $(t,\omega)\mapsto W_t(\omega)$ jointly measurable (progressive).
+
+  \textbf{(ii)} Preimage of $\{0\}$ under a continuous map; unbounded since $\limsup=+\infty$,
+  $\liminf=-\infty$.
+
+  \textbf{(iii)} Blumenthal: BM changes sign on every $[0,\varepsilon]$.
+\end{frame}
+
+\begin{frame}{Zero set: no isolated points}
+  \small
+  \textbf{(iv)} An isolated zero in $(0,\infty)$ lies in some rational interval $(a,b)$ containing exactly one zero:
+  \[
+    \{\exists\text{ isolated zero}\}\subset\bigcup_{a<b\in\mathbb{Q}_+}\{\text{exactly one }s\in(a,b)\text{ with }W_s=0\} .
+  \]
+  \begin{enumerate}
+    \item $\beta_t=\inf\{s>t:W_s=0\}$ is an a.s.\ finite stopping time.
+    \item Strong Markov at $\beta_t$: $W_{\beta_t+\cdot}$ is a BM from $0$; by (iii) it returns to $0$ immediately:
+      $\beta_{\beta_t}=\beta_t$ a.s.
+    \item If exactly one zero lies in $(a,b)$, it is $\beta_a$, and the next zero $\beta_{\beta_a}>b>\beta_a$:
+      a null event by step 2.
+    \item Countable union of null events. \hfill$\square$
+  \end{enumerate}
+  \pitfall{Step 2 is used only at the \emph{countably many} stopping times $\beta_a$, $a\in\mathbb{Q}$. The last
+  zero before $1$ is \emph{not} a stopping time, and BM does \emph{not} restart there.}
+\end{frame}
+
+% ------------------------------------------------------------ QV
+\section{Quadratic variation}
+
+\begin{frame}{Quadratic variation in $L^2$}
+  \begin{block}{Proposition (LG Prop.~2.16; KS Problem 2.9.8)}
+    Let $\Pi_n=\{0=t^n_0<\dots<t^n_{p_n}=t\}$ with mesh $|\Pi_n|\to0$. Then
+    \[
+      V^{(2)}(\Pi_n)=\sum_{i=1}^{p_n}\bigl(B_{t^n_i}-B_{t^n_{i-1}}\bigr)^2\ \longrightarrow\ t\quad\text{in }L^2 .
+    \]
+  \end{block}
+  \small
+  \textbf{Proof.} Write $\Delta_i=B_{t_i}-B_{t_{i-1}}$, $\delta_i=t_i-t_{i-1}$. The $\Delta_i^2-\delta_i$ are
+  independent, centred, with variance $\operatorname{Var}(\Delta_i^2)=2\delta_i^2$ (since $\E Z^4=3$ for
+  $Z\sim N(0,1)$). Hence
+  \[
+    \E\bigl[(V^{(2)}(\Pi_n)-t)^2\bigr]=\sum_i2\delta_i^2\le2t\,|\Pi_n|\ \longrightarrow\ 0 .\qquad\square
+  \]
+  For the uniform partition with $n$ cells: $\operatorname{Var}V^{(2)}=2t^2/n$ exactly --- the Lab 05 target (a).
+\end{frame}
+
+\begin{frame}{Quadratic variation almost surely}
+  \begin{block}{Proposition (KS Problem 2.9.8, second part)}
+    If $\sum_n|\Pi_n|<\infty$ (e.g.\ dyadic partitions, $|\Pi_n|=t2^{-n}$), then $V^{(2)}(\Pi_n)\to t$ a.s.
+  \end{block}
+  \small
+  \textbf{Proof.} Chebyshev with the variance bound:
+  \[
+    \P\bigl(|V^{(2)}(\Pi_n)-t|>\varepsilon\bigr)\le\frac{2t|\Pi_n|}{\varepsilon^2},
+  \]
+  summable in $n$. Borel--Cantelli: a.s.\ $|V^{(2)}(\Pi_n)-t|\le\varepsilon$ eventually. Take
+  $\varepsilon=1/k$, $k\in\N$ (countably many). \hfill$\square$
+  \begin{itemize}
+    \item Without summability, $L^2$ convergence still gives a.s.\ convergence along a subsequence.
+    \item For \emph{nested} partitions a.s.\ convergence holds with no rate condition (backward martingale
+      argument; not needed here).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Infinite variation and unbounded 2-variation}
+  \small
+  \begin{block}{Corollary (LG Cor.~2.17)}
+    A.s.\ $t\mapsto B_t$ has infinite variation on every nontrivial interval.
+  \end{block}
+  \textbf{Proof.} On $[0,t]$ along a subsequence with a.s.\ convergence,
+  \[
+    V^{(2)}(\Pi_n)\le\Bigl(\max_i|\Delta_i|\Bigr)\sum_i|\Delta_i| .
+  \]
+  The max $\to0$ (uniform continuity), the left side $\to t>0$, so $\sum_i|\Delta_i|\to\infty$. Simple Markov
+  and rational endpoints give all intervals at once. \hfill$\square$
+
+  \textbf{Careful:} the \emph{true} 2-variation $\sup_\Pi\sum_i\Delta_i^2$ over \emph{all} partitions is
+  $+\infty$ a.s.\ (L\'evy). The limit $t$ is along \emph{deterministic} partitions with mesh $\to0$; partitions
+  chosen after seeing the path can make the sum arbitrarily large.
+
+  \keyidea{This is why $\int f(s)\,\dd B_s$ cannot be a pathwise Stieltjes integral (LG after Cor.~2.17), and
+  why the It\^o integral is an $L^2$ limit (Class 07).}
+\end{frame}
+
+% ------------------------------------------------------------ Nowhere differentiability
+\section{Nowhere differentiability}
+
+\begin{frame}{Fixed-time non-differentiability (LG Exercise 2.29)}
+  \small
+  For a \emph{fixed} $s$: $\limsup_{t\downarrow0}B_t/\sqrt t=+\infty$ and $\liminf=-\infty$ a.s., so $B$ has no right
+  derivative at $0$, and by simple Markov at any fixed $s$.
+
+  \textbf{Proof.} $\{\limsup_{t\downarrow0}B_t/\sqrt t\ge c\}\in\F_{0+}$ (depends only on arbitrarily small times). Its
+  probability is at least
+  \[
+    \limsup_n\P(B_{1/n}\ge c/\sqrt n)=\P(B_1\ge c)>0
+  \]
+  (Fatou for sets: $\P(\limsup A_n)\ge\limsup\P(A_n)$), so it is $1$ by Blumenthal. Let $c\to\infty$ along $\N$.
+  \hfill$\square$
+
+  \pitfall{This proves: for each $s$, a.s.\ not differentiable at $s$. It does \emph{not} prove: a.s., for all $s$,
+  not differentiable at $s$. The exceptional null set depends on $s$ (KS Remark 2.9.15).}
+\end{frame}
+
+\begin{frame}{Paley--Wiener--Zygmund}
+  \begin{block}{Theorem (KS Thm.~2.9.18)}
+    For a.e.\ $\omega$, $t\mapsto W_t(\omega)$ is nowhere differentiable: the set of $\omega$ such that for every
+    $t\ge0$ either $D^+W_t(\omega)=+\infty$ or $D_+W_t(\omega)=-\infty$ contains an event of probability one.
+  \end{block}
+  \small
+  Here $D^+$, $D_+$ are the upper and lower right Dini derivatives.
+  \begin{itemize}
+    \item ``Or'' cannot be ``and'': at a local maximum $D^+W\le0$ (KS Remark 2.9.19).
+    \item KS do not know whether the set in (9.15) itself is measurable; the theorem says it contains a
+      measurable event of full probability.
+    \item Proof strategy: if the derivative were bounded near some $t$, then \emph{three consecutive} grid
+      increments near $t$ would be small. Three independent small increments are rare enough to beat a union
+      over $n$ positions.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{PWZ proof, step 1: from a derivative bound to small increments}
+  \small
+  Work on $[0,1]$. For $j,k\ge1$ let
+  \[
+    A_{jk}=\bigcup_{t\in[0,1]}\ \bigcap_{h\in[0,1/k]}\{|W_{t+h}-W_t|\le jh\} .
+  \]
+  If $-\infty<D_+W_t\le D^+W_t<\infty$ at some $t$, then $\omega\in A_{jk}$ for some $j,k$. So it suffices: each
+  $A_{jk}$ is contained in a null event.
+
+  Fix $\omega\in A_{jk}$, the corresponding $t$, and $n\ge4k$. Take $i$ with $(i-1)/n\le t<i/n$. For
+  $v=1,2,3$: $(i+v)/n-t\le(v+1)/n\le1/k$. Then
+  \[
+    |W_{(i+1)/n}-W_{i/n}|\le|W_{(i+1)/n}-W_t|+|W_{i/n}-W_t|\le\frac{2j}n+\frac jn=\frac{3j}n,
+  \]
+  and similarly $|W_{(i+2)/n}-W_{(i+1)/n}|\le\frac{5j}n$, $|W_{(i+3)/n}-W_{(i+2)/n}|\le\frac{7j}n$.
+\end{frame}
+
+\begin{frame}{PWZ proof, step 2: three independent small increments}
+  \small
+  Hence $A_{jk}\subset\bigcup_{i=1}^nC^{(n)}_i$ for every $n\ge4k$, where
+  \[
+    C^{(n)}_i=\bigcap_{v=1}^3\Bigl\{|W_{(i+v)/n}-W_{(i+v-1)/n}|\le\frac{2v+1}nj\Bigr\} .
+  \]
+  \begin{enumerate}
+    \item $Z_v=\sqrt n\,(W_{(i+v)/n}-W_{(i+v-1)/n})$, $v=1,2,3$, are iid $N(0,1)$, and $\P(|Z|\le a)\le a$ (density
+      $\le1/\sqrt{2\pi}<1/2$).
+    \item So $\P(C^{(n)}_i)\le\prod_{v=1}^3\dfrac{(2v+1)j}{\sqrt n}=\dfrac{105\,j^3}{n^{3/2}}$ (KS (9.17)).
+    \item Union over $i\le n$: $\P\bigl(\bigcup_iC^{(n)}_i\bigr)\le105j^3n^{-1/2}\to0$.
+    \item $C=\bigcap_{n\ge4k}\bigcup_iC^{(n)}_i\supset A_{jk}$ is an event with $\P(C)\le\inf_n105j^3n^{-1/2}=0$.
+      \hfill$\square$
+  \end{enumerate}
+  \keyidea{Why three? One increment gives $n\cdot n^{-1/2}\to\infty$; two give $n\cdot n^{-1}$, not small;
+  three give $n\cdot n^{-3/2}\to0$. KS Exercise 2.9.21: the same idea with $m$ increments shows nowhere
+  $\gamma$-H\"older for every $\gamma>1/2$.}
+\end{frame}
+
+\begin{frame}{Local maxima and points of increase}
+  \small
+  \begin{block}{Theorems (KS \S2.9.C)}
+    For a.e.\ $\omega$:
+    \begin{enumerate}
+      \item $W(\omega)$ is monotone in no interval (KS Thm.~2.9.9; LG Cor.~2.15);
+      \item the set of points of local maximum is countable and dense in $[0,\infty)$, and all local maxima are
+        strict (KS Thm.~2.9.12); local maxima are distinct (LG Exercise 2.28);
+      \item (Dvoretzky--Erd\H{o}s--Kakutani 1961) the path has no point of increase or decrease (KS Thm.~2.9.13).
+    \end{enumerate}
+  \end{block}
+  \begin{itemize}
+    \item A point of increase: $W_s\le W_t\le W_u$ for $s\in(t-\delta,t)$, $u\in(t,t+\delta)$. Not the same as being
+      increasing on an interval.
+    \item KS prove DEK via local time (\S6.4.B), because reducing ``point of increase'' to countably many coordinates
+      is hard (KS Remark 2.9.15).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ LIL and modulus
+\section{LIL and modulus}
+
+\begin{frame}{Law of the iterated logarithm}
+  \begin{block}{Theorem (Khinchin 1933; KS Thm.~2.9.23)}
+    For a.e.\ $\omega$:
+    \[
+      \limsup_{t\downarrow0}\frac{W_t}{\sqrt{2t\log\log(1/t)}}=1,\qquad
+      \limsup_{t\to\infty}\frac{W_t}{\sqrt{2t\log\log t}}=1,
+    \]
+    and the $\liminf$'s are $-1$.
+  \end{block}
+  \small
+  \begin{itemize}
+    \item By symmetry the $\liminf$'s follow from the $\limsup$'s; by time inversion $tW_{1/t}$ the statement at
+      $\infty$ follows from the one at $0$ (KS Remark 2.9.24). So prove $\limsup_{t\downarrow0}W_t/h(t)=1$,
+      $h(t)=\sqrt{2t\log\log(1/t)}$.
+    \item Tool for the upper bound: Doob's maximal inequality for the exponential martingale
+      $X_s=\exp(\alpha W_s-\alpha^2s/2)$ (Class 03).
+    \item Tool for the lower bound: the second Borel--Cantelli lemma for independent increments.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{LIL proof: upper bound}
+  \small
+  \textbf{Step 1.} Doob's submartingale inequality for $X$: for $\alpha,\beta>0$,
+  \[
+    \P\Bigl(\max_{s\le t}\bigl(W_s-\tfrac\alpha2s\bigr)>\beta\Bigr)=\P\Bigl(\max_{s\le t}X_s>e^{\alpha\beta}\Bigr)\le e^{-\alpha\beta}.
+  \]
+  \textbf{Step 2.} Fix $\theta,\delta\in(0,1)$; take $t=\theta^n$, $\alpha=(1+\delta)\theta^{-n}h(\theta^n)$,
+  $\beta=\tfrac12h(\theta^n)$. Then $e^{-\alpha\beta}=(n\log(1/\theta))^{-(1+\delta)}$: summable. Borel--Cantelli:
+  a.s.\ for $n\ge N(\omega)$,
+  \[
+    \max_{s\le\theta^n}W_s\le\Bigl(1+\frac\delta2\Bigr)h(\theta^n).
+  \]
+  \textbf{Step 3.} For $\theta^{n+1}<t\le\theta^n$: $W_t\le(1+\frac\delta2)h(\theta^n)\le(1+\frac\delta2)\theta^{-1/2}h(t)$
+  ($h$ increasing near $0$). So $\limsup W_t/h(t)\le(1+\frac\delta2)\theta^{-1/2}$.
+
+  \textbf{Step 4.} $\delta\downarrow0$, $\theta\uparrow1$ along rationals: $\limsup_{t\downarrow0}W_t/h(t)\le1$ a.s.
+\end{frame}
+
+\begin{frame}{LIL proof: lower bound}
+  \small
+  \textbf{Step 5.} Fix $\theta\in(0,1)$; the events $A_n=\{W_{\theta^n}-W_{\theta^{n+1}}\ge\sqrt{1-\theta}\,h(\theta^n)\}$ are
+  \emph{independent}. With the Gaussian tail bound
+  $\P(Z>x)\ge\frac{x}{1+x^2}\frac{e^{-x^2/2}}{\sqrt{2\pi}}$ (KS Problem 2.9.22),
+  \[
+    \P(A_n)\ \ge\ \frac{\mathrm{const}}{n\sqrt{\log n}}\quad\text{(not summable)}.
+  \]
+  Second Borel--Cantelli: a.s.\ $A_n$ happens infinitely often.
+
+  \textbf{Step 6.} The upper bound applied to $-W$: $-W_{\theta^{n+1}}\le2h(\theta^{n+1})\le4\theta^{1/2}h(\theta^n)$ for
+  large $n$ (KS (9.24) uses this constant).
+
+  \textbf{Step 7.} Infinitely often, $W_{\theta^n}\ge\sqrt{1-\theta}\,h(\theta^n)-4\theta^{1/2}h(\theta^n)$, so
+  $\limsup W_t/h(t)\ge\sqrt{1-\theta}-4\sqrt\theta$. Let $\theta\downarrow0$. \hfill$\square$
+
+  \keyidea{Upper bound: maximal inequality + geometric blocks. Lower bound: independence on a sparser
+  geometric grid. The template recurs for every LIL.}
+\end{frame}
+
+\begin{frame}{L\'evy's modulus of continuity}
+  \begin{block}{Theorem (L\'evy 1937; KS Thm.~2.9.25)}
+    With $g(\delta)=\sqrt{2\delta\log(1/\delta)}$,
+    \[
+      \P\Bigl(\limsup_{\delta\downarrow0}\frac1{g(\delta)}\max_{\substack{0\le s<t\le1\\t-s\le\delta}}|W_t-W_s|=1\Bigr)=1 .
+    \]
+  \end{block}
+  \small
+  \begin{itemize}
+    \item $cg$ is a modulus for a.e.\ path if $c>1$, for almost no path if $c<1$: $g$ is the \emph{exact} modulus.
+    \item \textbf{Lower bound idea:} the $2^n$ dyadic increments at level $n$ are independent; by the Gaussian tail,
+      $\P\bigl(\max_j|\Delta_j|\le(1-\theta)^{1/2}g(2^{-n})\bigr)\le\exp(-a2^{n\theta})$, summable.
+    \item \textbf{Upper bound} (harder): a union bound over all pairs $(i,j)$ with $j-i\le2^{n\varepsilon}$, then a chaining
+      argument from dyadic points to all $s,t$.
+    \item Compare: LIL gives $\sqrt{2h\log\log(1/h)}$ at a \emph{fixed} $t$; L\'evy needs $\sqrt{2h\log(1/h)}$
+      \emph{uniformly}. The gap is attained at random exceptional times (``fast points'').
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Regularity summary}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.42\textwidth}p{0.18\textwidth}p{0.28\textwidth}}
+      \toprule
+      Statement & Scope & Source\\
+      \midrule
+      $\gamma$-H\"older, $\gamma<\frac12$ (locally) & all $t$, a.s. & K--\v{C}entsov (Class 04)\\
+      nowhere $\gamma$-H\"older, $\gamma>\frac12$ & all $t$, a.s. & KS Ex.~2.9.21\\
+      nowhere differentiable & all $t$, a.s. & KS Thm.~2.9.18\\
+      LIL: $\limsup\frac{|W_{t+h}-W_t|}{\sqrt{2h\log\log(1/h)}}=1$ & each $t$, a.s. & KS Thm.~2.9.23\\
+      exact modulus $\sqrt{2\delta\log(1/\delta)}$ & uniform on $[0,1]$ & KS Thm.~2.9.25\\
+      $\sum(\Delta W)^2\to t$ (deterministic $\Pi_n$) & each $t$, a.s.\ if $\sum|\Pi_n|<\infty$ & KS Prob.~2.9.8\\
+      infinite variation & every interval & LG Cor.~2.17\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  The column ``scope'' is where most mistakes happen: ``each $t$, a.s.'' vs ``a.s., all $t$''.
+\end{frame}
+
+% ------------------------------------------------------------ Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (LG Thm.~2.21, (2.2)): the running maximum}
+  \small
+  \textbf{Source:} Le Gall, Theorem 2.21 and formula (2.2), printed pp.~35--37 [PDF pp.~48--50]; solved in the text.
+
+  \textbf{Problem.} For BM from $0$: (a) the law of $S_1=\max_{s\le1}B_s$; (b) $\P(S_1\ge1)$; (c)
+  $\P(S_1\ge1,\ B_1\le0)$; (d) $\E S_1$.
+
+  \textbf{Method.} Reflection principle with $t=1$.
+  \begin{enumerate}
+    \item[(a)] $S_1\overset{d}{=}|B_1|$: density $2\varphi(a)\1_{a\ge0}$.
+    \item[(b)] $\P(S_1\ge1)=\P(|B_1|\ge1)=2(1-\Phi(1))=0.31731$ (\texttt{d05.py}).
+    \item[(c)] $a=1$, $b=0$: $\P(B_1\ge2)=1-\Phi(2)=0.02275$.
+    \item[(d)] $\E S_1=\E|B_1|=\sqrt{2/\pi}\approx0.7979$.
+  \end{enumerate}
+  \textbf{Interpretation.} (c): paths that reach $1$ and end below $0$ are as likely as paths ending above $2$. A
+  discretely monitored maximum underestimates $S_1$ (worked example 4).
+\end{frame}
+
+\begin{frame}{Worked example 2 (LG Exercise 2.29): no right derivative}
+  \small
+  \textbf{Source:} Le Gall, Exercise 2.29, printed p.~39 [PDF p.~52]; no solution in the book.
+
+  \textbf{Statement.} ``(Non-differentiability) Using the zero-one law, show that, a.s.,
+  \[
+    \limsup_{t\downarrow0}\frac{B_t}{\sqrt t}=+\infty,\qquad\liminf_{t\downarrow0}\frac{B_t}{\sqrt t}=-\infty .
+  \]
+  Infer that, for every $s\ge0$, the function $t\mapsto B_t$ has a.s.\ no right derivative at $s$.''
+
+  \textbf{Solution.}
+  \begin{enumerate}
+    \item $E_c=\{\limsup_{t\downarrow0}B_t/\sqrt t\ge c\}\in\F_{0+}$.
+    \item $E_c\supset\limsup_n\{B_{1/n}\ge c/\sqrt n\}$, and $\P(B_{1/n}\ge c/\sqrt n)=\P(B_1\ge c)=:p_c>0$ for every $n$
+      (scaling). Reverse Fatou: $\P(E_c)\ge p_c>0$.
+    \item Blumenthal: $\P(E_c)=1$; intersect over $c\in\N$. Symmetry for $\liminf$.
+    \item At $s$: $B_{s+\cdot}-B_s$ is a BM; a right derivative $D$ would give $B_{s+t}-B_s=O(t)=o(\sqrt t)$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Worked example 3 (LG Exercise 2.30): the zero set}
+  \small
+  \textbf{Source:} Le Gall, Exercise 2.30, printed p.~39 [PDF p.~52]; no solution in the book (KS Thm.~2.9.6 has a
+  proof).
+
+  \textbf{Statement.} ``(Zero set of Brownian motion) Let $H:=\{t\in[0,1]:B_t=0\}$. Using Proposition 2.14 and the
+  strong Markov property, show that $H$ is a.s.\ a compact subset of $[0,1]$ with no isolated point and zero
+  Lebesgue measure.''
+
+  \textbf{Solution map.}
+  \begin{itemize}
+    \item Compact: closed (continuity) and bounded.
+    \item Zero Lebesgue measure: Fubini (frame ``The zero set'').
+    \item $0$ is not isolated: Prop.~2.14(i) (sign changes on every $[0,\varepsilon]$).
+    \item No isolated point in $(0,1]$: strong Markov at $d_q=\inf\{t\ge q:B_t=0\}$ for rational $q$, then
+      Prop.~2.14(i) for the restarted BM; every zero that is not some $d_q$ is a limit of zeros from the left.
+  \end{itemize}
+  \textbf{Interpretation.} A perfect set of measure zero: uncountable but Lebesgue-null --- like a Cantor set. Its
+  natural ``size'' is Brownian local time at $0$ (Unit 13).
+\end{frame}
+
+\begin{frame}{Worked example 4 (lab 05 (b)): discrete monitoring of a barrier}
+  \small
+  \textbf{Problem.} Estimate $p=\P(T_1\le1)=2(1-\Phi(1))=0.31731$ from paths observed at $m$ equally spaced times.
+
+  \textbf{Three estimators.}
+  \begin{enumerate}
+    \item \textbf{Discrete:} $\1\{\max_kW_{k/m}\ge1\}$ --- misses excursions between grid points.
+    \item \textbf{Shifted barrier:} $\1\{\max_kW_{k/m}\ge1-\beta\sqrt{1/m}\}$, $\beta=-\zeta(1/2)/\sqrt{2\pi}\approx0.5826$
+      (Broadie--Glasserman--Kou; Glasserman \S6.4).
+    \item \textbf{Brownian bridge:} given $W_{t_k}=x<1$, $W_{t_{k+1}}=y<1$, the bridge crosses $1$ with probability
+      $\exp(-2(1-x)(1-y)/\Delta t)$ (reflection for the bridge). Estimator $1-\prod_k(1-p_k)$ (zero if some
+      $W_{t_k}\ge1$): exact in expectation.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Worked example 4: results and interpretation}
+  \footnotesize
+  \textbf{Computed} (\texttt{d05.py}, $10^5$ paths per $m$, binomial SE $\approx0.0015$):
+  \begin{center}
+    \begin{tabular}{lccc}
+      \toprule
+      $m$ & discrete (bias) & shifted (bias) & bridge (bias)\\
+      \midrule
+      16 & 0.2540 ($-0.0633$) & 0.3188 ($+0.0015$) & 0.3157 ($-0.0016$)\\
+      64 & 0.2844 ($-0.0329$) & 0.3184 ($+0.0011$) & 0.3175 ($+0.0002$)\\
+      256 & 0.2995 ($-0.0178$) & 0.3169 ($-0.0004$) & 0.3166 ($-0.0007$)\\
+      1024 & 0.3096 ($-0.0078$) & 0.3178 ($+0.0005$) & 0.3178 ($+0.0005$)\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Discrete bias roughly halves when $m$ quadruples ($-0.063\to-0.033\to-0.018\to-0.008$): order
+      $\sqrt{\Delta t}$.
+    \item Shift and bridge leave residuals within about one SE --- below $10\%$ of the uncorrected bias at every
+      $m$ (Lab 05 target).
+    \item BGK read the other way predicts the \emph{discrete} probability: $2(1-\Phi(1+\beta/\sqrt m))=0.2519$, $0.2833$,
+      $0.3000$, $0.3086$ for $m=16,64,256,1024$ vs observed $0.2540$, $0.2844$, $0.2995$, $0.3096$.
+    \item The bridge correction is a theorem (reflection for the bridge); the shift is an asymptotic expansion.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 5 (KS Problem 2.9.8): dyadic quadratic variation of one path}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 2.9.8, printed p.~106 [PDF p.~129]; solution in KS \S2.10 (not checked).
+
+  \textbf{Statement.} ``Let $\{\Pi_n\}_{n=1}^\infty$ be a sequence of partitions of the interval $[0,t]$ with
+  $\lim_{n\to\infty}\|\Pi_n\|=0$. Then the quadratic variations $V_t^{(2)}(\Pi_n)\triangleq\sum_{k=1}^{m}|W_{t_k}-W_{t_{k-1}}|^2$
+  of the Brownian motion $W$ over these partitions converge to $t$ in $L^2$, as $n\to\infty$. If, furthermore, the
+  partitions become so fine that $\sum_{n=1}^\infty\|\Pi_n\|<\infty$ holds, the preceding convergence takes place
+  also with probability one.''
+
+  \textbf{Solved above.} \textbf{Computed} on one path at resolution $2^{20}$ (\texttt{d05.py}), $t=1$:
+  \begin{center}
+    \begin{tabular}{lccccc}
+      \toprule
+      level $n$ & 4 & 8 & 12 & 16 & 20\\
+      \midrule
+      $\sum(\Delta W)^2$ & 0.5739 & 0.8815 & 0.9991 & 0.9945 & 1.0011\\
+      $\sum|\Delta W|$ & 2.6 & 11.8 & 51.4 & 203.7 & 817.4\\
+      $\sqrt{2^n\cdot2/\pi}$ & 3.2 & 12.8 & 51.1 & 204.3 & 817.0\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  First variation grows like $\E\sum|\Delta W|=2^n\sqrt{2^{-n}}\sqrt{2/\pi}$; the quadratic one settles at $1$.
+\end{frame}
+
+% ------------------------------------------------------------ Code
+\section{Computation}
+
+\begin{frame}[fragile]{Code: quadratic variation and its variance}
+\begin{lstlisting}[language=Python]
+import numpy as np
+rng = np.random.default_rng(5)
+ns, P, v = 2**np.arange(4, 13), 20_000, []
+for n in ns:                                   # uniform partition of [0,1], n cells
+    dW = rng.standard_normal((P, n)) / np.sqrt(n)
+    v.append(((dW**2).sum(1)).var(ddof=1))     # Var V2 = 2/n exactly
+slope = np.polyfit(np.log(ns), np.log(v), 1)[0]   # target -1
+
+n = 2**20                                      # one path, then coarsen dyadically
+W = np.concatenate([[0], np.cumsum(rng.standard_normal(n) / np.sqrt(n))])
+for lev in [4, 8, 12, 16, 20]:
+    inc = np.diff(W[::2**(20 - lev)])          # increments on the level-lev grid
+    print(lev, (inc**2).sum(), np.abs(inc).sum())
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Computed: variances from $0.1220$ ($n=16$) to $0.000496$ ($n=4096$; exact $2/4096=0.000488$); fitted slope
+      $-0.996$.
+    \item Coarsening one fine path tests \emph{a.s.} convergence along nested partitions; fresh paths per $n$ test $L^2$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: barrier crossing with the Brownian-bridge correction}
+\begin{lstlisting}[language=Python]
+def crossing_prob(a, T, m, P, rng, beta=0.5826):
+    """Estimate P(max_{t<=T} W_t >= a) from m-step paths in three ways:
+    raw discrete max, barrier shifted by beta*sqrt(dt), Brownian-bridge correction."""
+    dt = T / m; x = np.zeros(P); surv = np.ones(P)
+    hit = np.zeros(P, bool); hit_s = np.zeros(P, bool)
+    for _ in range(m):
+        y = x + np.sqrt(dt) * rng.standard_normal(P)
+        hit |= y >= a; hit_s |= y >= a - beta * np.sqrt(dt)
+        pc = np.where((x < a) & (y < a), np.exp(-2*(a - x)*(a - y)/dt), 0.0)
+        surv *= np.where(y >= a, 0.0, 1 - pc)   # bridge survives this step
+        x = y
+    return hit.mean(), hit_s.mean(), (1 - surv).mean()
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item The bridge formula needs both endpoints below $a$; once $y\ge a$ the path has crossed for sure.
+    \item Verify against $2(1-\Phi(a/\sqrt T))$ at several $m$; the bridge estimator should show no trend in $m$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: LIL with exact geometric-time sampling}
+\begin{lstlisting}[language=Python]
+tk = np.exp(np.arange(1, int(np.log(1e8)*10) + 1) / 10.0)   # t_k = e^{k/10} up to 1e8
+dt = np.diff(np.concatenate([[0], tk]))
+W = np.cumsum(np.sqrt(dt) * rng.standard_normal(tk.size))  # exact: independent increments
+r = W / np.sqrt(2 * tk * np.log(np.log(tk)))             # LIL ratio, t > e
+print(r[tk > 30].max(), r[tk > 30].min())
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Sampling only at $t_k$ is exact for $(W_{t_k})$ but sees no excursion between them: the observed max of the
+      ratio is a \emph{lower} bound for the path's.
+    \item One path, 184 points: computed range of $r$ on $(30,10^8]$ is $[-1.17,\ 0.52]$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The LIL path (one realisation)}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.95cm,y=1.6cm]
+        \draw[-Latex] (1.5,0) -- (8.3,0) node[right,font=\scriptsize] {$\log_{10}t$};
+        \draw[-Latex] (1.5,-1.4) -- (1.5,1.4) node[above,font=\scriptsize] {$W_t/\sqrt{2t\log\log t}$};
+        \draw[dashed,warn] (1.5,1) -- (8.1,1) node[right,font=\scriptsize] {$+1$};
+        \draw[dashed,warn] (1.5,-1) -- (8.1,-1) node[right,font=\scriptsize] {$-1$};
+        \foreach \x in {2,4,6,8} \node[below,font=\scriptsize] at (\x,-1.3) {$\x$};
+        \draw[accent,thick] plot coordinates {(1.69,-0.069) (1.87,-0.239) (2.08,-0.907) (2.3,-0.389)
+          (2.48,-0.279) (2.69,-0.561) (2.91,0.116) (3.08,0.387) (3.3,0.128) (3.52,0.345) (3.69,0.45)
+          (3.91,0.408) (4.13,-0.419) (4.34,-0.531) (4.52,-0.119) (4.73,0.103) (4.95,-0.63) (5.12,-0.67)
+          (5.34,-0.964) (5.56,-0.778) (5.73,-0.521) (5.95,-0.541) (6.17,-0.851) (6.34,-0.295) (6.56,-0.519)
+          (6.77,-0.683) (6.99,-0.352) (7.17,-0.217) (7.38,-0.012) (7.6,0.407) (7.77,0.168) (7.99,0.282)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}
+        \item 32 of the 184 sampled points (\texttt{d05.py}, seed 5).
+        \item Over six decades the ratio never reaches $+1$ and dips below $-1$ (min $-1.17$).
+        \item $\log\log t$ grows from $1.2$ to $2.9$ over this range: the LIL describes a regime no simulation
+          reaches. Lab 05 (c) plots it; it cannot \emph{test} it.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: theorem $\to$ test}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.28\textwidth}p{0.32\textwidth}p{0.3\textwidth}}
+      \toprule
+      Theorem & Estimator & Test / target\\
+      \midrule
+      $\operatorname{Var}V^{(2)}=2t^2/n$ & sample variance over paths & LS slope $-1\pm0.05$ in $n$\\
+      a.s.\ QV along dyadics & coarsening one path & $|V^{(2)}-t|$ shrinks\\
+      Reflection principle & $\widehat\P(S_t\ge a)$ & vs $2(1-\Phi(a/\sqrt t))$, 3 SE \emph{after} bias correction\\
+      Discrete bias $O(\sqrt{\Delta t})$ & bias at several $m$ & ratio $\approx2$ per $4\times m$\\
+      L\'evy modulus & $\max_j|\Delta_j|/g(2^{-n})$ & tends to $1$ (slowly)\\
+      LIL & ratio on geometric times & plot only\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Computed L\'evy ratios on one path (adjacent dyadic increments only, \texttt{d05.py}): $0.888$, $0.889$, $0.865$,
+  $0.927$ at levels $8,12,16,20$.
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{Discrete monitoring} biases every path functional (max, hitting time, zero set, local time) by
+      $O(\sqrt{\Delta t})$. Compare at two or more $\Delta t$, never at one.
+    \item \textbf{Asymptotic theorems} (LIL, modulus) converge on a $\log$ or $\log\log$ scale: a passing or failing
+      simulation is uninformative. Plot, do not test.
+    \item \textbf{One path vs many.} a.s.\ statements are about each path; $L^2$ statements are about averages.
+      Use one refined path for the former, independent paths for the latter.
+    \item \textbf{Random partitions.} Choosing grid points from the path (e.g.\ at local extrema) inflates
+      $\sum(\Delta W)^2$; the theorem is for deterministic partitions.
+    \item \textbf{Floating point:} at level $2^{20}$, increments are $\sim10^{-3}$; sums of $10^6$ squares are fine in
+      double precision, but cumulative sums of $10^8$ steps lose digits --- use exact sampling at the needed times.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: strong Markov at a random time that is not a stopping time}
+  \small
+  \begin{itemize}
+    \item $L=\sup\{s\le1:B_s=0\}$ (last zero) is not a stopping time (LG \S2.4). After $L$ the path does not hit $0$
+      again on $(L,1]$, which a fresh BM would do immediately (Prop.~2.14).
+    \item $\rho=\operatorname{argmax}_{s\le1}B_s$: right after $\rho$ the path goes down --- again not a fresh BM.
+    \item Discretised approximations of such times can look fine in simulation and still be wrong in law.
+  \end{itemize}
+  \pitfall{Before writing ``by the strong Markov property'', check $\{T\le t\}\in\F_t$.}
+\end{frame}
+
+\begin{frame}{Pitfall 2: ``for each $t$, a.s.'' vs ``a.s., for all $t$''}
+  \small
+  KS Remark 2.9.15: $\P(W_t\ne1)=1$ for every $t$, but $\P(W_t\ne1\ \forall t)=0$.
+  \begin{itemize}
+    \item For each fixed $t$, $t$ is a.s.\ not a local maximum; yet a.s.\ the set of local maxima is dense (KS
+      Thm.~2.9.12).
+    \item For each fixed $t$ the LIL holds at $t$; a.s.\ there are (random) times where it fails, and the L\'evy modulus
+      is the uniform statement.
+    \item Fixed-time non-differentiability (worked example 2) is easy; PWZ needed a genuinely new argument to reduce
+      ``all $t$'' to countably many grid events.
+  \end{itemize}
+  \keyidea{To go from ``each $t$'' to ``all $t$'' you must reduce to countably many coordinates (KS's own words).}
+\end{frame}
+
+\begin{frame}{Pitfall 3: quadratic variation is not a pathwise 2-variation}
+  \small
+  \begin{itemize}
+    \item $\sum(\Delta W)^2\to t$ along \emph{deterministic} partitions with mesh $\to0$ (in $L^2$; a.s.\ with summable
+      mesh or nesting).
+    \item $\sup_\Pi\sum_i(\Delta_iW)^2=+\infty$ a.s.: BM has unbounded 2-variation.
+    \item So ``$[W]_t=t$'' is a statement about a limit in probability, not about a property of the path alone.
+      Rough-path theory (Unit 15) works with $p$-variation for $p>2$ instead.
+  \end{itemize}
+  \pitfall{``BM has finite quadratic variation, hence finite 2-variation'' is false.}
+\end{frame}
+
+\begin{frame}{Pitfall 4: heavy tails of passage times; LIL at finite $t$}
+  \small
+  \begin{itemize}
+    \item $T_a<\infty$ a.s.\ but $\E T_a=\infty$ (density $\sim t^{-3/2}$). Sample means of simulated $T_a$ do not
+      converge; truncating at a horizon $H$ gives $\E[T_a\wedge H]\sim\mathrm{const}\cdot\sqrt H$.
+    \item $\E T=x(a-x)<\infty$ for the \emph{two-sided} exit: a one-sided barrier is qualitatively different.
+    \item The LIL bounds $\limsup$, not $\max$ over finite windows: our path has ratio $-1.17$ at some $t\le10^8$.
+      No contradiction.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1 (KS Problem 2.8.14)}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 2.8.14, printed p.~100 [PDF p.~123].
+
+  \textbf{Statement.} ``Show that $E^x(T_0\wedge T_a)=x(a-x)$; $0\le x\le a$.''
+  \pause
+  \begin{block}{Answer}
+    Let $T=T_0\wedge T_a$. $W_t^2-t$ is a $\P^x$-martingale; stopped at $T\wedge n$:
+    $\E^x[W_{T\wedge n}^2]=x^2+\E^x[T\wedge n]$. As $n\to\infty$: bounded convergence on the left
+    ($W^2_{T\wedge n}\le a^2$), monotone on the right. With $\P^x(W_T=a)=x/a$:
+    $\E^xT=a^2\cdot\frac xa-x^2=x(a-x)$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2 (LG Exercise 2.25)}
+  \small
+  \textbf{Source:} Le Gall, Exercise 2.25, printed p.~38 [PDF p.~51].
+
+  \textbf{Statement.} ``(Time inversion) 1. Show that the process $(W_t)_{t\ge0}$ defined by $W_0=0$ and $W_t=tB_{1/t}$
+  for $t>0$ is (indistinguishable of) a real Brownian motion started from $0$. (Hint: First verify that $W$ is a
+  pre-Brownian motion.) 2. Infer that $\lim_{t\to\infty}\frac{B_t}t=0$ a.s.''
+  \pause
+  \begin{block}{Answer}
+    1. $W$ is centred Gaussian with $\operatorname{Cov}(W_s,W_t)=st\,(1/s\wedge1/t)=s\wedge t$: a pre-BM. Its paths are
+    continuous on $(0,\infty)$; a pre-BM has a continuous modification $\tilde W$ (Class 04), which agrees with $W$ on
+    $\mathbb{Q}_+$ a.s.\ and on $(0,\infty)$ by continuity, so $\lim_{t\downarrow0}W_t=\lim_{q\downarrow0}\tilde W_q=0$.\\
+    2. $B_t/t=W_{1/t}\to W_0=0$ as $t\to\infty$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3: $\P(T_a\le t)$ and $\E T_a$}
+  \small
+  Using the reflection principle, compute $\P(T_a\le t)$ for $a>0$, show that $T_a$ has density
+  $\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/2t}$, and show $\E T_a=\infty$ in one line.
+  \pause
+  \begin{block}{Answer}
+    $\P(T_a\le t)=\P(S_t\ge a)=2\P(B_t\ge a)=2\bigl(1-\Phi(a/\sqrt t)\bigr)$. Differentiate:
+    $\frac{\dd}{\dd t}\bigl[-2\Phi(at^{-1/2})\bigr]=2\varphi(at^{-1/2})\frac a2t^{-3/2}$, the stated density. Since
+    $f(t)\ge\frac{a}{\sqrt{2\pi}}e^{-a^2/2}t^{-3/2}$ for $t\ge1$, $\E T_a\ge\int_1^\infty tf(t)\,\dd t=\infty$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4: where does the PWZ proof break with two increments?}
+  \small
+  Rerun the PWZ argument using only the two increments $[i/n,(i+1)/n]$ and $[(i+1)/n,(i+2)/n]$. What bound on
+  $\P(A_{jk})$ do you get, and why is it useless?
+  \pause
+  \begin{block}{Answer}
+    $\P(C^{(n)}_i)\le\frac{3j}{\sqrt n}\cdot\frac{5j}{\sqrt n}=\frac{15j^2}n$, and the union over $i\le n$ gives
+    $\P\bigl(\bigcup_iC^{(n)}_i\bigr)\le15j^2$, which does not tend to $0$. Three increments give $n\cdot n^{-3/2}$; in
+    general $m$ increments give $n^{1-m/2}$, and nowhere-$\gamma$-H\"older needs $m(\gamma-\frac12)>1$ (KS Ex.~2.9.21).
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 5: QV of a scaled path}
+  \small
+  Let $X_t=\sigma W_t+\mu t$. Along uniform partitions of $[0,t]$ with $n$ cells, find the $L^2$ limit of
+  $\sum(\Delta X)^2$ and the exact variance at finite $n$.
+  \pause
+  \begin{block}{Answer}
+    $\sum(\Delta X)^2=\sigma^2\sum(\Delta W)^2+2\sigma\mu\frac tn\sum\Delta W+\mu^2\frac{t^2}n$. The last term is $O(1/n)$,
+    the middle one has variance $4\sigma^2\mu^2t^3/n^2$, and the first $\to\sigma^2t$ with variance $2\sigma^4t^2/n$.
+    Limit $\sigma^2t$: drift is invisible to quadratic variation. This is why volatility can be estimated from
+    high-frequency data and drift cannot.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 6 (LG Exercise 2.32, parts 1--2)}
+  \small
+  \textbf{Source:} Le Gall, Exercise 2.32, printed p.~39 [PDF p.~52]; no solution in the book.
+
+  \textbf{Statement (parts 1--2).} ``(Arcsine law) Set $T:=\inf\{t\ge0:B_t=S_1\}$. 1. Show that $T<1$ a.s.\ (one may
+  use the result of the previous exercise) and then that $T$ is not a stopping time. 2. Verify that the three
+  variables $S_t$, $S_t-B_t$ and $|B_t|$ have the same law.''
+  \pause
+  \begin{block}{Answer}
+    1. Time reversal (Ex.~2.31): $B'_t=B_1-B_{1-t}$ is a BM, and $T=1$ would mean $B'_s\ge0$ near $s=0$, which has
+    probability $0$ (Prop.~2.14). If $T$ were a stopping time, strong Markov at $T$ would make $B_{T+\cdot}-B_T$ a
+    BM, which exceeds $0$ immediately: contradiction with $B_T=S_1$ and $T<1$.\\
+    2. $S_t\overset d=|B_t|$ is Thm.~2.21. For the other: $S_t-B_t=\max_{u\le t}\tilde B_u$ with
+    $\tilde B_u=B_{t-u}-B_t$, and $(\tilde B_u)_{u\le t}$ is a BM on $[0,t]$ (time reversal and symmetry), so
+    $S_t-B_t\overset d=S_t$.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------ Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{Lab 05}
+  \labbox{\texttt{Labs/lab-05-brownian-path-properties/}
+  \begin{enumerate}
+    \item[(0)] $\beta=-\zeta(1/2)/\sqrt{2\pi}$ computed with \texttt{mpmath}: $|\beta-0.582597|<10^{-6}$ (we got
+      $0.5825971579$).
+    \item[(a)] $\operatorname{Var}Q_n=2t^2/n$: slope of $\log\widehat{\operatorname{Var}}Q_n$ vs $\log n$ is $-1\pm0.05$,
+      $n=2^4,\dots,2^{14}$.
+    \item[(b1)] Discrete first passage, $a=T=1$, $n\in\{16,\dots,256\}$, $10^6$ paths: bias slope $0.5\pm0.1$ in $\log\Delta$.
+    \item[(b2)] BGK: residual $|\hat p_n-p_n^{\mathrm{BGK}}|<10\%$ of the uncorrected bias at every $n$.
+    \item[(b3)] Bridge-corrected maximum vs $2\Phi(x)-1$: KS test $p>0.01$ ($10^5$ paths).
+    \item[(c)] LIL on a geometric grid to $10^8$, 20 paths: exhibit only.
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Karatzas--Shreve (2nd ed.) \S2.5--2.9}{PDF pp.~94--150, primary}
+    \reading{Le Gall \S2.3--2.4 and Exercises 2.25--2.33}{PDF pp.~42--53}
+    \reading{Schilling--Partzsch, \emph{Brownian Motion}, Ch.~6, 9--11 (+ solution manual)}{supporting}
+    \reading{Steele, \emph{Stochastic Calculus and Financial Applications}, Ch.~5}{supporting}
+    \reading{Klebaner, 3rd ed., 3.3--3.10}{supporting}
+    \reading{\c{C}inlar, VIII.2--VIII.4, VIII.7}{supporting}
+    \reading{Glasserman, \emph{Monte Carlo Methods}, \S6.4 (discrete monitoring)}{lab}
+  \end{itemize}
+  \small
+  Free: M\"orters--Peres, \emph{Brownian Motion}, Ch.~1--2 (not on disk).
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Where exactly does the proof of Blumenthal's law use path continuity?
+    \item Why does the proof of the strong Markov property round $T$ \emph{up} to the grid?
+    \item Derive $\P(S_t\ge a,B_t\le b)=\P(B_t\ge2a-b)$; why must $b\le a$?
+    \item Why does the PWZ proof use three consecutive increments?
+    \item Which part of the LIL needs independence, and which uses a martingale inequality?
+    \item State one property that holds ``for each $t$, a.s.'' but not ``a.s., for all $t$''.
+    \item Why is $\sum(\Delta W)^2$ along random partitions not guaranteed to converge to $t$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item Blumenthal: $\F_{0+}$ trivial $\Rightarrow$ immediate oscillation, all levels hit, no monotone pieces.
+    \item Strong Markov: restart at stopping times (dyadic approximation + simple Markov).
+    \item Reflection: $\P(S_t\ge a,B_t\le b)=\P(B_t\ge2a-b)$; $S_t\overset d=|B_t|$; $T_a\overset d=a^2/B_1^2$,
+      $\E T_a=\infty$.
+    \item Zero set: closed, perfect, Lebesgue-null.
+    \item QV: $\sum(\Delta B)^2\to t$ in $L^2$ (variance $2\sum\delta_i^2$), a.s.\ for summable mesh; infinite variation.
+    \item Nowhere differentiable (three small increments); nowhere $\gamma$-H\"older for $\gamma>\frac12$.
+    \item LIL ($\sqrt{2t\log\log}$, each $t$) vs L\'evy modulus ($\sqrt{2\delta\log}$, uniform).
+    \item Simulation: discrete monitoring bias $O(\sqrt{\Delta t})$; bridge correction removes it.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Class 06 --- Semimartingales and quadratic variation}
+  \begin{itemize}
+    \item finite-variation processes and Stieltjes integrals;
+    \item continuous local martingales, localisation; a continuous FV local martingale is constant;
+    \item existence of $\langle M\rangle$ as a limit in probability of sums of squares; brackets $\langle M,N\rangle$;
+    \item Kunita--Watanabe inequality; continuous semimartingales; strict local martingales ($1/|B|$ in 3-d).
+  \end{itemize}
+  \small
+  Today's tools that reappear: $\sum(\Delta B)^2\to t$ (generalised to $\langle M\rangle$), infinite variation (why FV
+  martingales are constant), stopping-time arguments.
+\end{frame}
+
+\end{document}

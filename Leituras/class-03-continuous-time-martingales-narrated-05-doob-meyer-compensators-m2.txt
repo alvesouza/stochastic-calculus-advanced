@@ -1,0 +1,189 @@
+Class 03, part 5 of 7: the Doob-Meyer decomposition, compensators, the Poisson brackets, and the spaces script M two and script M two c.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. This is part five of the deep narration of class 03. Parts three and four lifted the discrete martingale theorems to continuous time. This part does the same for the discrete Doob decomposition, and here the lift is genuinely harder: the Doob-Meyer decomposition of a submartingale into a martingale and an increasing process, with "predictable" replaced by "natural". The part covers the definitions, natural processes, class D and class D L, the theorem with the regularity criterion, the proof of uniqueness, the proof of existence in three stages, compensators and the Poisson brackets, and the spaces script M two and script M two c in which the stochastic integral will live.
+
+Deck section four: the Doob-Meyer decomposition.
+
+Four point one, the discrete Doob decomposition, recalled. A discrete submartingale X n, with filtration script F n, decomposes uniquely as X n equal to M n plus A n, with M a martingale, A zero equal to zero, and A predictable, meaning A n is script F n minus 1 measurable, and increasing. The formula: A n is the sum over k from 1 to n of the conditional expectation of X k minus X k minus 1 given script F k minus 1, and M n is X n minus A n.
+
+Two remarks. Uniqueness: if M plus A equals M prime plus A prime, then M minus M prime equals A prime minus A, a predictable martingale, hence constant; Resnick section 10.17, exercise 15. And in continuous time "predictable" is subtle. Karatzas and Shreve use the notion "natural", which is equivalent for increasing processes; their proposition 1.4.3 proves the equivalence in discrete time.
+
+Pitfall: "increasing" in Karatzas and Shreve means nondecreasing, right-continuous, with A zero equal to zero and the expectation of A t finite; definition 1.4.4. "Integrable" means the expectation of A infinity is finite.
+
+A deeper look at the discrete Doob decomposition, with a computation that returns in class 13. An illustration, not from the book, computed exactly by the narration's script. Let S n be a simple random walk from zero, and X n the absolute value of S n, a submartingale by conditional Jensen. Its expected increment at step k, given the past, depends on where the walk is. If S k minus 1 is not zero, the next absolute value is one more or one less with equal probability, so the expected increment is zero. If S k minus 1 is zero, the next absolute value is 1 for sure, so the expected increment is 1. Therefore the predictable increasing part A n counts the visits of the walk to zero at the times zero to n minus 1. It is a discrete local time at zero: the absolute value of a martingale equals a martingale plus the time spent at zero.
+
+Check it in numbers. For n equal to 4, the walk is at zero at time zero surely, and at time 2 with probability one half, so the expectation of A 4 is 1.5. Directly, S 4 takes the values minus 4, minus 2, zero, 2 and 4 with probabilities 1, 4, 6, 4 and 1 sixteenths, so the expectation of the absolute value of S 4 is 24 over 16, also 1.5. For n equal to 6, add the probability of being at zero at time 4, which is 6 over 16, and both sides are 1.875. The martingale part has mean zero, so the two expectations must agree, and they do. In class 13 the same decomposition for Brownian motion is Tanaka's formula: the absolute value of B t equals a stochastic integral plus the local time at zero.
+
+Why predictable gives uniqueness, in words. If two decompositions exist, the difference of the increasing parts is a martingale whose value at time n is known at time n minus 1. Its increment then has conditional mean zero and is known in advance, so it is zero. A predictable martingale is constant. In continuous time, "known an instant in advance" has no direct meaning, and the replacement is the notion of a natural process.
+
+Four point two, natural increasing processes, and class D and D L.
+
+Natural, Karatzas and Shreve definition 1.4.5. An increasing process A is natural if for every bounded right-continuous martingale M, the expectation of the integral over the interval from zero, excluded, to t, included, of M s d A s equals the expectation of the same integral of M s minus d A s, for every t between zero and infinity. M s minus is the left limit of M at s.
+
+Equivalently, Karatzas and Shreve lemma 1.4.7: the expectation of M t times A t equals the expectation of the integral over the interval from zero to t of M s minus d A s. Every continuous increasing process is natural, Karatzas and Shreve remark 1.4.6 part ii, because a càdlàg path has only countably many jumps and a continuous A puts no mass on them.
+
+Class D and class D L, Karatzas and Shreve definition 1.4.8. A right-continuous process X is of class D if the family of X T, over all finite stopping times T, is uniformly integrable. It is of class D L if the family of X T, over stopping times T at most a, is uniformly integrable for every a greater than zero.
+
+Karatzas and Shreve problem 1.4.9: a right-continuous submartingale is of class D L if it is nonnegative, or if it has the form martingale plus increasing process. A uniformly integrable martingale is of class D. That last sentence is in-class exercise four.
+
+A deeper look at natural processes and the class conditions.
+
+First example, an illustration, not from the book: a single jump. Let tau be exponential with rate lambda, and N t the indicator that tau is at most t: zero before tau, 1 from tau on. It is increasing, so a submartingale. Its compensator is lambda times t minimum tau: the jump intensity lambda accumulated while the jump has not yet happened, and frozen afterwards. This is continuous, hence natural. Check the means: the expectation of N t is 1 minus e to the minus lambda t; the expectation of lambda times t minimum tau is lambda times the integral from zero to t of the probability that tau exceeds u, which is again 1 minus e to the minus lambda t. With lambda equal to 2 and t equal to 1, both are 0.8647. This is in-class exercise three seen from the other side.
+
+Second, why N itself is not natural, from list L-03, exercise 8, part a, an original exercise of the course list. Its argument: naturality is equivalent to the expectation of the integral of the jumps of Y, d A, being zero for every bounded martingale Y, since the integral of Y minus the integral of Y minus is the integral of the jump of Y. Take A equal to N, and Y the compensated process stopped at the first jump time sigma, which is a bounded martingale on the interval from zero to t. Y jumps by exactly 1 at sigma, and N charges sigma with mass 1. So the expectation of the integral of the jump of Y against d N is the probability that sigma is at most t, which is 0.8647 for lambda equal to 2 and t equal to 1: not zero. N fails naturality because its jumps happen at the same instants as the jumps of a martingale, and nothing in the past announces them.
+
+The intuition behind "natural". A natural increasing process does not jump at the moments when the martingale information jumps. A continuous A never jumps, so it is always natural. A process that jumps at a deterministic time, known in advance, is natural too, because a bounded martingale is not expected to jump at a fixed time. In discrete time Karatzas and Shreve prove that natural is the same as predictable, their proposition 1.4.3; in continuous time the equivalence for increasing processes is a theorem of the general theory of processes, and predictable is the language of class 06.
+
+Class D L, why a nonnegative submartingale qualifies. Fix a and a stopping time T at most a. Optional sampling for bounded times, in the submartingale form, gives X T at most the conditional expectation of X a given script F T. So zero is at most X T, which is at most a conditional expectation of the one variable X a. The family of conditional expectations of X a is uniformly integrable, and a family dominated by a uniformly integrable family is uniformly integrable. That is Karatzas and Shreve problem 1.4.9, part a, in two lines.
+
+Class D L but not class D: Brownian motion. On a bounded interval, B T equals the conditional expectation of B a given script F T, so the family is uniformly integrable for each a: class D L. Over all finite stopping times, take T 1, the first time B reaches 1, and T minus n, the first time it reaches minus n, and their minimum: B at that time is 1 with probability n over n plus 1 and minus n with probability 1 over n plus 1. Each such variable has mean zero, and the part of the mass sitting at minus n, n times 1 over n plus 1, does not tend to zero as n grows. The family is not uniformly integrable: Brownian motion is not of class D.
+
+Four point three, the Doob-Meyer decomposition. Theorem, Karatzas and Shreve theorem 1.4.10. Let the filtration satisfy the usual conditions. If the right-continuous submartingale X is of class D L, then X t equals M t plus A t, for t between zero and infinity, with M a right-continuous martingale and A an increasing process. A can be taken natural; under this condition the decomposition is unique up to indistinguishability. If X is of class D, then M is uniformly integrable and A is integrable.
+
+Theorem, Karatzas and Shreve theorem 1.4.14. Under the same hypotheses, the natural A is continuous if and only if X is regular: the expectation of X at T n converges to the expectation of X T whenever T n are stopping times increasing to T, all bounded by some a; definition 1.4.12.
+
+Continuous nonnegative submartingales are regular, Karatzas and Shreve problem 1.4.13. So for X equal to M squared, with M continuous, A equals angle M and is continuous.
+
+The rule file states Doob-Meyer with "natural (equivalently, predictable)" and says: "If X is continuous, A is continuous". The deck's precise statement is the regularity criterion just given, with continuity of A for continuous nonnegative submartingales as the case you will use.
+
+A deeper look at the Doob-Meyer theorem and the regularity criterion.
+
+An illustration, not from the book, of a natural compensator that jumps. Let X t be the deterministic process equal to zero before time 1 and to 1 from time 1 on. It is increasing, so a submartingale, and its own decomposition is M equal to zero and A equal to X. A is natural: it jumps only at the fixed time 1, and a bounded martingale has the same mean just before and at a fixed time. Is X regular? Take the deterministic stopping times T n equal to 1 minus 1 over n, increasing to 1. The expectation of X at T n is zero for every n, while the expectation of X at 1 is 1. So X is not regular, and Karatzas and Shreve theorem 1.4.14 says its natural compensator is not continuous: indeed A jumps at 1. A jump that is announced in advance survives in the compensator.
+
+The opposite case, also an illustration. The Poisson process N jumps, yet it is regular: for any bounded stopping times T n increasing to T, optional stopping gives the expectation of N at T n equal to lambda times the expectation of T n, which tends to lambda times the expectation of T by monotone convergence. So its compensator, lambda t, is continuous. Jumps that come as a surprise, at totally inaccessible times, leave no jump in the compensator. Continuity of A is not about continuity of X; it is about whether X can be anticipated to jump.
+
+The five foundations of Doob-Meyer, said explicitly.
+
+Foundation one, the formal problem. Given a right-continuous submartingale X under the usual conditions, find a right-continuous martingale M and an increasing process A, started at zero, with X equal to M plus A, and pin A down uniquely.
+
+Foundation two, the defining conditions. M is a martingale; A is increasing, meaning nondecreasing, right-continuous, zero at zero, with finite expectation at each time; A is natural: the expectation of the integral of a bounded martingale against d A is unchanged when the martingale is replaced by its left limit; and the decomposition holds for all t, up to indistinguishability.
+
+Foundation three, the assumptions and what each buys. The usual conditions buy right-continuous versions of the conditional expectations that the proof uses, and stopping times from the discrete compensators. Right-continuity of X buys that its values at stopping times are defined and measurable, and that the limit objects can be taken right-continuous. Class D L buys the uniform integrability of the discrete compensators at a fixed time, through inequality 4.10, which is what makes the limit exist. Naturality buys uniqueness; without it, the Poisson martingale's square has two decompositions. Class D, rather than D L, buys a uniformly integrable martingale part and an integrable A at infinity.
+
+Foundation four, the formal statement. Karatzas and Shreve theorem 1.4.10 as stated on the slide; and theorem 1.4.14: the natural A is continuous if and only if X is regular.
+
+Foundation five, how it is tested numerically. A candidate compensator A is tested by checking that X minus A has the martingale property: the t-statistics of the sample means of the increment of X minus A times indicators of past events must be small, and the sample mean of X t minus A t must be within 3 standard errors of the starting value. Lab 03, target d, does this for N squared with A t equal to the integral of lambda times 2 N s minus plus 1. A martingale test cannot check naturality; that is checked from the form of A, for instance continuity.
+
+Where it is used later. Class 06 defines the quadratic variation of a continuous local martingale as the compensator of its square, built by hand; class 07 uses angle M as the control measure of the stochastic integral; class 14 uses compensators of jump measures, the Lévy system, which are Doob-Meyer compensators of counting processes.
+
+Four point four, the proof of uniqueness. Suppose X equals M prime plus A prime, and also M double prime plus A double prime, with A prime and A double prime natural. Then B, defined as A prime minus A double prime, equals M double prime minus M prime: a martingale with paths of bounded variation. Four steps.
+
+Step one. Let xi be bounded, and L s a right-continuous version of the conditional expectation of xi given script F s; it exists by the càdlàg theorem. By naturality of A prime and of A double prime, the expectation of xi times A prime t minus A double prime t equals the expectation of L t times B t, which equals the expectation of the integral over the interval from zero to t of L s minus d B s. The first equality holds because B t is script F t measurable, so xi can be replaced by its conditional expectation given script F t.
+
+Step two. Approximate by Riemann sums along refining partitions pi n of the interval from zero to t: the expectation of the integral of L s minus d B s equals the limit over n of the expectation of the sum over j of L at t j minus 1 times the increment of B from t j minus 1 to t j.
+
+Step three. Each term has mean zero: L at t j minus 1 is script F at t j minus 1 measurable, and B is a martingale, so its increment has conditional mean zero.
+
+Step four. So the expectation of xi times A prime t minus A double prime t is zero for all bounded xi. Taking xi as the sign of the difference gives A prime t equal to A double prime t almost surely, for each t; right-continuity gives indistinguishability. End of proof.
+
+A deeper look at uniqueness, on the Poisson path. An illustration, not from the book. On the path of the motivation picture, at time 3, M 3 is 2, so M 3 squared is 4. Two increasing processes make M squared minus A a martingale: lambda t, which is 6 at time 3, and N t, which is 8. On this path, M squared minus lambda t is minus 2 and M squared minus N is minus 4. Both processes are martingales, both start at zero. The uniqueness proof rules out N because step one uses naturality of both increasing parts: with B equal to N minus lambda t, the expectation of L t times B t is not the expectation of the integral of L s minus d B s, since B jumps exactly when L, a martingale built from the same Poisson information, can jump. Remove naturality, and step one fails, and with it uniqueness.
+
+Four point five, the proof of existence, following Karatzas and Shreve, in three stages. Stage one, dyadic Doob decompositions. Fix a greater than zero; it suffices to work on the interval from zero to a, because uniqueness glues the intervals together.
+
+Step one. Let Y t equal X t minus the conditional expectation of X a given script F t, taking the right-continuous version. Y is a nonpositive submartingale with Y a equal to zero, and it is still of class D L.
+
+Step two. On the grid pi n of the points j times a times 2 to the minus n, take the discrete Doob decomposition, Y at t j equal to M n at t j plus A n at t j, with A n at t j equal to the sum over k from zero to j minus 1 of the conditional expectation of Y at t k plus 1 minus Y at t k, given script F at t k.
+
+Step three. Since Y a is zero, Y at t j equals A n at t j minus the conditional expectation of A n at a given script F at t j.
+
+The goal: find a limit A a of the variables A n at a, and then define A t as Y t plus the conditional expectation of A a given script F t.
+
+Stage two of the existence proof, uniform integrability of A n at a.
+
+Step four. For lambda greater than zero, define T n lambda as a minimum the smallest grid point t j minus 1 such that A n at t j exceeds lambda. This is a stopping time, by the predictability of A n: A n at t j is known at time t j minus 1. On the event T n lambda less than a, A n at T n lambda is at most lambda, so by step three, Y at T n lambda is at most lambda minus the conditional expectation of A n at a given script F at T n lambda.
+
+Step five. Integrate the inequality of step four over the event that A n at a exceeds lambda, which equals the event T n lambda less than a, and compare the levels lambda and lambda over 2. This yields Karatzas and Shreve's inequality 4.10, printed page 26, PDF page 49: the integral of A n at a over the event A n at a greater than lambda is at most minus 2 times the integral of Y at T n lambda over 2, over the event T n lambda over 2 less than a, minus the integral of Y at T n lambda, over the event T n lambda less than a.
+
+Why the factor 2 sits on the lambda over 2 term. First, integrating step four over the event T n lambda less than a, which belongs to script F at T n lambda, replaces the conditional expectation of A n at a by A n at a itself, and gives Karatzas and Shreve's inequality 4.9: the integral of A n at a over the event A n at a greater than lambda is at most lambda times the probability that T n lambda is less than a, minus the integral of Y at T n lambda over that event. Second, the term lambda times the probability must be controlled. At the level lambda over 2, step three gives the identity Y at T n lambda over 2 equal to A n at that time minus the conditional expectation of A n at a. Integrating over the event T n lambda over 2 less than a: minus the integral of Y at T n lambda over 2 equals the integral of A n at a minus A n at T n lambda over 2. This integrand is nonnegative, because A n increases. On the smaller event T n lambda less than a, A n at a exceeds lambda while A n at T n lambda over 2 is at most lambda over 2, so the integrand exceeds lambda over 2 there. Hence minus the integral of Y at T n lambda over 2 is at least lambda over 2 times the probability that T n lambda is less than a. Multiply by 2: lambda times that probability is at most minus 2 times the level-lambda-over-2 integral. Substitute into 4.9, and you have 4.10.
+
+Step six. The probability that T n lambda is less than a is at most the expectation of A n at a over lambda, which equals minus the expectation of Y zero over lambda; this tends to zero as lambda tends to infinity, uniformly in n. And the family of Y T, over stopping times T at most a, is uniformly integrable, because X is of class D L. So the right side tends to zero uniformly in n, and the sequence A n at a is uniformly integrable.
+
+Stage three of the existence proof, the weak limit and naturality.
+
+Step seven, Dunford-Pettis. A uniformly integrable sequence has a subsequence converging weakly in L one: the expectation of xi times A at a along the subsequence n k converges to the expectation of xi times A a, for all bounded xi.
+
+Step eight. Define A t equal to Y t plus the conditional expectation of A a given script F t, right-continuous version. Weak convergence passes through conditional expectations, Karatzas and Shreve problem 1.4.11, so A at t along the subsequence converges weakly to A t, for dyadic t.
+
+Step nine, increasing. For dyadic s less than t and xi nonnegative and bounded, the expectation of xi times A t minus A s equals the limit of the expectation of xi times the same difference along the subsequence, which is at least zero. Take xi equal to the indicator that A s exceeds A t: this forces that event to be null. Extend to all times by right-continuity. And A zero is zero.
+
+Step ten, natural. For a bounded right-continuous martingale xi, the discrete identity, the expectation of xi a times A n at a equals the expectation of the sum over j of xi at t j minus 1 times the increment of A n from t j minus 1 to t j, passes to the limit and gives: the expectation of xi a times A a equals the expectation of the integral over the interval from zero to a of xi s minus d A s. That is the characterisation of naturality.
+
+Step eleven. M t equal to the conditional expectation of X a minus A a given script F t is a martingale, and X equals M plus A. End of proof.
+
+Key idea: a discrete decomposition on a grid, plus compactness, since uniformly integrable means weakly compact, plus a limit characterised by a martingale identity. Class 06 builds angle M by a more hands-on route.
+
+The rule file lists the same five moves as its "proof to write out": discretise on dyadic grids, use Doob's discrete decomposition, show the discrete compensators are uniformly integrable via the class condition, extract a weak L one limit by Dunford-Pettis, and prove naturality. It phrases the uniform integrability for class D and A n at infinity; the deck works on a fixed interval from zero to a, with class D L.
+
+A deeper look at the existence proof, with the discrete compensators computed on a path. An illustration, not from the book, computed by the narration's script. Take X equal to N squared, for the Poisson path of the motivation picture, lambda equal to 2, a equal to 3. On the grid of mesh h equal to 3 over 2 to the n, the discrete compensator adds, on each cell starting at a grid time u, the conditional expected increment of N squared over the cell, which is 2 lambda h N u, plus lambda h, plus lambda squared h squared. For n equal to 1, two cells, the discrete compensator at time 3 is 36.0. For n equal to 2 it is 39.0; for n equal to 4, 43.5; for n equal to 8, 43.172; for n equal to 12, 43.225. The limit is lambda times 3 plus 2 times the area under the path, 9.307, which is 43.228: the continuous compensator of N squared on this path, the formula of in-class exercise six. On this path, N 3 squared is 64, so the martingale part at time 3 is 64 minus 43.228, which is 20.772. Its expectation is zero over all paths, since the expectation of N 3 squared and of the compensator are both 42.
+
+What the example shows, and what it hides. Here the discrete compensators converge path by path, because they are Riemann sums of a continuous-in-time integral. In general they need not converge in any strong sense, and that is why the proof needs compactness: uniform integrability from class D L, then Dunford-Pettis for a weakly convergent subsequence, then an argument that the weak limit is increasing and natural. The deck's key idea says the same: discrete decomposition, compactness, and a limit characterised by a martingale identity.
+
+Why the reduction to Y, the submartingale minus the martingale closed by X a. Y is nonpositive and vanishes at a, which makes the discrete compensator at a dominate everything: A n at a is the total expected increase, and Y equals A n minus its conditional expectation at the end. Class D L is used on Y in step six, to say that the integrals of Y at the stopping times T n lambda over small events are uniformly small.
+
+Why the weak limit is increasing, in words. For fixed dyadic s less than t, the expectation of xi times A t minus A s is a limit of nonnegative numbers for every nonnegative bounded xi. Choosing xi as the indicator of the event where A s exceeds A t shows that event is null. Countably many dyadic pairs, then right-continuity, give a nondecreasing path.
+
+Four point six, compensators, the Poisson case, and angle M against square bracket M. The natural increasing A in X equal to M plus A is called the compensator of X. Four facts.
+
+One. For N Poisson of rate lambda, N t equals N t minus lambda t, plus lambda t; A t equal to lambda t is continuous, hence natural; Karatzas and Shreve remark 1.3.5.
+
+Two. For M equal to N minus lambda t, M squared is a submartingale, and M t squared minus lambda t is a martingale; so angle M at time t equals lambda t.
+
+Three. The realised sum of squared jumps is square bracket M at time t, the sum over s up to t of the jump of M at s squared, which equals N t. And N t minus lambda t is a martingale too, so angle M is the compensator of square bracket M.
+
+Four. With an inhomogeneous rate lambda of t, capital Lambda t, the integral from zero to t of lambda of u d u, replaces lambda t everywhere.
+
+Pitfall: for continuous martingales, angle M equals square bracket M, class 06. With jumps they differ: square bracket M is a path functional, and angle M is its predictable compensator. The rule file uses the names predictable bracket for angle M and optional bracket for square bracket M, and notes that M squared minus square bracket M is also a martingale.
+
+A deeper look at compensators. List L-03, exercise 8, part b, an original exercise of the course list: find the Doob-Meyer decompositions of N t squared and of W t squared, for a Poisson process N and a Brownian motion W. The list's solution.
+
+For N squared: with the increment Delta equal to N t minus N s, independent of script F s, the conditional expectation of N t squared minus N s squared equals the conditional expectation of Delta squared plus 2 N s Delta, which is lambda times t minus s, plus lambda squared times t minus s squared, plus 2 lambda N s times t minus s. The continuous increasing process A t equal to lambda t plus 2 lambda times the integral from zero to t of N u d u has exactly this conditional increment, because the conditional expectation of the integral of N u from s to t is the integral of N s plus lambda times u minus s, which is N s times t minus s plus lambda times t minus s squared over 2. So N squared minus A is a martingale, and A, being continuous, is natural: it is the compensator. It is the same process as in-class exercise six, since the integral of N s minus equals the integral of N s.
+
+For W squared: the conditional increment is t minus s, so W t squared equals W t squared minus t, plus t, and the compensator, angle W, is t.
+
+And list L-03, exercise 8, part a: M squared minus N is a martingale too, because it equals M squared minus lambda t, minus M. Both lambda t and N work as increasing parts; only lambda t is natural.
+
+A common confusion, said with the numbers of the motivation path. Square bracket M at time 3 is the number of jumps, 8, a random quantity read off the path. Angle M at time 3 is 6, deterministic. They agree in mean over all paths, both are 6 in expectation, and differ path by path. In the language of class 06: the square bracket is the realised quadratic variation, angle M is its predictable compensator, and for continuous martingales the two coincide.
+
+Four point seven, the spaces script M two and script M two c. Definition, Karatzas and Shreve definition 1.5.1. Script M two is the set of right-continuous martingales X with X zero equal to zero and the expectation of X t squared finite for all t; script M two c is the set of continuous ones. For X in script M two, X squared is a nonnegative submartingale, hence of class D L, so Doob-Meyer gives X squared equal to a martingale plus angle X; Karatzas and Shreve definition 1.5.3.
+
+The metric, Karatzas and Shreve definition 1.5.22. The seminorm at time t is the square root of the expectation of X t squared. The metric norm of X is the sum over n at least 1 of 2 to the minus n times the minimum of the seminorm at time n and 1.
+
+Two remarks. The seminorm is nondecreasing in t, because X squared is a submartingale. And if the norm of X minus Y is zero, then X n equals Y n almost surely for all integers n; so X t, the conditional expectation of X n given script F t, equals Y t for every t, almost surely; and right-continuity gives indistinguishability. So the metric separates processes, up to indistinguishability.
+
+Proposition, Karatzas and Shreve proposition 1.5.23. Script M two is a complete metric space, and script M two c is a closed subspace.
+
+Proof. Completeness. Let X n be a Cauchy sequence. For each t, X n at t is Cauchy in L two, with a limit X t.
+
+Step one. For s less than t and A in script F s, L two convergence and Cauchy-Schwarz give: the expectation of the indicator of A times X s equals the limit of the expectation of the indicator of A times X n at s, which equals the limit of the expectation of the indicator of A times X n at t, which equals the expectation of the indicator of A times X t. So X is a martingale.
+
+Step two. Take its right-continuous modification; then the distance from X n to X tends to zero.
+
+Script M two c is closed. Let X n be in script M two c and converge to X in script M two. Apply Doob's first submartingale inequality to X n minus X, squared: the probability that the supremum over t up to T of the absolute value of X n at t minus X t exceeds epsilon is at most epsilon to the minus 2 times the expectation of the absolute value of X n at T minus X T, squared, which tends to zero. Borel-Cantelli along a subsequence gives uniform almost sure convergence on the interval from zero to T; and uniform limits of continuous functions are continuous. End of proof.
+
+This is the Hilbert-space structure in which the stochastic integral is built, in class 07. The rule file adds that, via Doob's L two inequality, L two limits are uniform limits on compacts along a subsequence.
+
+A deeper look at script M two and its metric, with numbers. An illustration, not from the book, computed by the narration's script. For Brownian motion, the seminorm at integer time n is the square root of n, which is at least 1, so every term of the metric is capped at 1 and the norm of B is the sum of 2 to the minus n over n at least 1, which is 1. For B minus B stopped at time 1, the seminorm at time n is the square root of n minus 1: zero at n equal to 1 and at least 1 afterwards, so the distance between B and B stopped at 1 is the sum of 2 to the minus n for n at least 2, which is 0.5. For a compensated Poisson process with the small rate lambda equal to 0.1, the seminorms are the square roots of 0.1 times n, below 1 until n equals 10, and the norm is 0.4259. The metric is designed for convergence uniformly in L two on every bounded interval; the cap at 1 and the weights 2 to the minus n just glue the intervals into one distance.
+
+Why completeness is really a Hilbert-space fact. On a fixed interval from zero to T, a martingale in script M two is determined by its terminal value X T, through X t equal to the conditional expectation of X T given script F t. So the martingales on that interval, with the norm given by the square root of the expectation of X T squared, are a copy of a closed subspace of L two of script F T: the square-integrable variables whose conditional expectation given script F zero is zero. L two is complete, so this space is complete: it is a Hilbert space. The metric on the whole half-line strings these Hilbert spaces together.
+
+Why script M two c is closed, in one sentence. L two convergence at time T controls, by Doob's L two inequality, the expected supremum of squares on the whole interval, so a subsequence converges uniformly on the interval almost surely, and uniform limits of continuous functions are continuous. Without Doob's inequality, L two convergence at each fixed time would say nothing about paths.
+
+Where it is used later. In Le Gall's approach, class 07 defines the stochastic integral of a progressive integrand H against a martingale M as the unique element of script M two c whose bracket with every other element is the integral of H against their bracket; existence is a Riesz representation in this Hilbert space, and the integral is first built for simple H and then extended by completeness.
+
+Checklist for deck section four. You should be able to recall the discrete Doob decomposition and its uniqueness; define increasing, natural, class D and class D L; state Doob-Meyer with every hypothesis and the regularity criterion for continuity of A; prove uniqueness through the right-continuous version of the conditional expectation of a bounded xi and Riemann sums; follow the existence proof through the dyadic decompositions, the stopping times at level lambda, inequality 4.10 with the factor 2 on the lambda-over-2 term, Dunford-Pettis and naturality; compute the Poisson compensator, angle M and square bracket M; and prove that script M two is complete and script M two c is closed.
+
+Think-aloud checks for part five.
+
+Check one. For a simple random walk, what is the Doob decomposition of S n squared, and why is the predictable part deterministic here but not for the absolute value of S n? Pause here and think it through before you go on.
+
+The answer. The conditional expected increment of S squared is 1 at every step, whatever the position, so A n equals n, deterministic. For the absolute value, the conditional expected increment depends on the position: 1 at zero and zero elsewhere. So A n is the number of visits to zero, which is random. The compensator is deterministic exactly when the conditional expected increments do not depend on the past.
+
+Check two. Why does the existence proof work on a fixed interval from zero to a, and need only class D L? Pause here and think it through before you go on.
+
+The answer. On a fixed interval, the submartingale has a last value X a, so it can be compared with the martingale closed by X a, and stopping times bounded by a are all that appear. Class D L is exactly uniform integrability over those stopping times. The decompositions on different intervals agree on their overlaps by uniqueness, so they glue into one decomposition on the half-line. Class D is needed only to let a be infinite.
+
+Check three. In inequality 4.10, why is the event "A n at a greater than lambda" equal to the event "T n lambda less than a"? Pause here and think it through before you go on.
+
+The answer. T n lambda is the last grid time before the discrete compensator first exceeds lambda, capped at a. If A n at a exceeds lambda, the compensator crosses lambda at some grid time up to a, and T n lambda is the grid time before it, which is less than a. Conversely, if T n lambda is less than a, the compensator exceeded lambda at the next grid time, and since it increases, A n at a exceeds lambda too. Predictability is what lets the stopping time be placed one grid step before the crossing.

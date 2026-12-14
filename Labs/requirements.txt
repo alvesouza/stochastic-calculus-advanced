@@ -1,0 +1,8 @@
+# Python layer for Labs/ (Python 3.12). Install: python -m pip install -r Labs/requirements.txt
+# Unpinned on purpose; /lab-init pins the versions it finds into each notebook project.
+numpy            # numpy.random.default_rng(seed) for every simulation
+scipy            # scipy.stats (kstest, ncx2, invgauss), scipy.optimize.linprog (Lab 16), scipy.fft (Lab 15c)
+mpmath           # reference constants: zeta(1/2) for the BGK shift (Lab 05), high-precision checks
+pandas           # result tables
+matplotlib       # convergence and path plots
+jupyter          # notebooks lab-NN-<slug>.ipynb

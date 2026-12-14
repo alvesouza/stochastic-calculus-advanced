@@ -1,0 +1,157 @@
+Class 12, Brownian motion and partial differential equations: the Dirichlet problem, Kolmogorov's equations and Feynman–Kac. Split file 1 of 4: how to listen, motivation, setup, the heat equation and the Dirichlet problem, parts one to five.
+
+Class 12. Brownian motion and partial differential equations: the Dirichlet problem, Kolmogorov's equations and Feynman–Kac. A narrated study script for Advanced Stochastic Calculus, the measure-theoretic course.
+
+How to listen.
+
+This is the listening version of class 12 of the self-study course Advanced Stochastic Calculus. It carries the same content as the lecture deck and the unit's rules file: three motivating examples; harmonic functions, the Dirichlet and Cauchy problems and regular boundary points; the probabilistic solution of the heat equation, Tychonoff's uniqueness theorem and his counterexample; the Dirichlet problem, with the representation, the harmonicity of the candidate, the equivalence between regularity and continuity at the boundary, the cone condition, the Poisson kernel, and recurrence and transience, all with proofs; Kolmogorov's backward and forward equations; the Feynman–Kac theorem with its full proof; Kac's one-dimensional formula and Lévy's arcsine law; four worked examples; the code and its measured numbers; the pitfalls; four in-class exercises with answers; the lab and the readings.
+
+The script has eighteen parts. Parts one to nine follow the deck, section by section, the last of them joining the code, the numerical verification and the deck's pitfalls. Part ten holds the in-class exercises, read as questions with a pause, then answered. Part eleven is the wrap-up. Parts twelve to eighteen are the support parts: pitfalls in error and correction form, a spoken formula sheet, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines.
+
+All mathematics is spoken in words. Conventions. "W" is Brownian motion, and "E sub x" and "P sub x" are expectation and probability for Brownian motion started at x. "Delta", when it stands alone, is the Laplacian, the sum of second partial derivatives; "one half Delta" is the generator of Brownian motion. "Script A" is the diffusion generator from class 11, and "script A star" is its formal adjoint. "D" is an open domain, its boundary is called "the boundary of D", and "tau D" and "sigma D" are two exit times defined in part three. "B r" is the open ball of radius r centred at zero. "C one two" means once continuously differentiable in time and twice in space. "k" is a potential, or killing rate, "g" a Lagrangian, or running reward, and "f" terminal or initial data. "Gamma plus of t" is the time spent positive up to t.
+
+Scope notes. The existence of classical solutions is a question of partial differential equation theory and is only cited. The fundamental solution of the backward equation, the Cauchy estimates behind Tychonoff's series, and the Dirichlet and Cauchy problems for general diffusions are survey material. Numbers come from the deck's script, d12 nums dot py, seed 12.
+
+When the deck and the rules file differ, this script follows the deck and says once what the rules file has instead.
+
+Part one. Where this class sits, the agenda, and the learning goals.
+
+The agenda has seven items. One: motivation, through non-uniqueness for the heat equation, a Dirichlet problem with no solution, and killing with the arcsine law. Two: setup, with harmonic functions, the Dirichlet and Cauchy problems, and regular boundary points. Three: the heat equation, its probabilistic solution, Tychonoff uniqueness and its counterexample. Four: the Dirichlet problem: harmonicity of the expectation from x of f of W at tau D; regularity equivalent to continuity at the boundary; the cone condition; the Poisson kernel; recurrence and transience. Five: Kolmogorov's backward and forward, or Fokker–Planck, equations. Six: Feynman–Kac with potential and Lagrangian, proved under polynomial growth; Kac's one-dimensional formula; the arcsine law. Seven: worked examples, code, numerical verification with walk-on-spheres, Crank–Nicolson and Monte Carlo, pitfalls, exercises and the lab.
+
+Where this sits. The previous class, class 11, gave generators, Dynkin's formula and the martingale problem, and Q t f solving the time derivative of u equals L u in semigroup form. This class treats the same objects as classical solutions of partial differential equations: which equation, which boundary or terminal data, which growth class makes the solution unique, and when the probabilistic formula really attains the boundary data. The next class, class 13, is local time and Tanaka's formula: Itô's formula for the absolute value, where the partial differential equation picture degenerates to a point.
+
+The model courses are Carnegie Mellon's 21-880, taught by Iyer in 2013, lectures 23 and 24; Columbia's G4153, taught by Karatzas, lecture 27 on the Dirichlet problem and lecture 28 on Feynman–Kac and the arcsine law; and Princeton's MAT 486, November 23, on the Dirichlet problem. The overlap: the quant course, its unit 05, used Feynman–Kac to price; here existence, uniqueness and boundary regularity are the point.
+
+Seven learning goals. One: solve the heat equation probabilistically, and explain why uniqueness needs a growth condition, Tychonoff. Two: prove that u of x, the expectation from x of f of W at tau D, is harmonic, and that it attains continuous boundary data exactly at regular points; prove the cone criterion. Three: derive the Kolmogorov backward and forward equations for diffusions. Four: prove Feynman–Kac with a nonnegative potential k and a Lagrangian g, under polynomial, or Gaussian-type, growth. Five: use Kac's one-dimensional formula to derive Lévy's arcsine law. Six: relate recurrence and transience of Brownian motion to harmonic functions in annuli. Seven: implement walk-on-spheres and Crank–Nicolson references, and verify Feynman–Kac numerically.
+
+Checklist for part one. You should be able to say what this class adds to class 11, which is classical solutions, growth classes and boundary behaviour, and list the seven goals.
+
+Part two. Motivation.
+
+Motivation one: the heat equation has too many solutions. u of t and x, the expectation from x of f of W t, equal to the integral of the heat kernel p t of x and y times f of y d y, solves the time derivative of u equals one half the second derivative of u in x, with u at time zero equal to f.
+
+Is it the solution? Tychonoff's example, treated in part four: with g of t equal to e to the minus one over t squared for t positive, and g of zero equal to zero, the function u of t and x equal to the sum over k from zero of the k-th derivative of g at t, times two to the k times x to the two k, over two k factorial, solves the heat equation with u at time zero equal to zero, and u is not identically zero.
+
+It grows faster than any e to the a x squared. Uniqueness holds in the class where the absolute value of u is at most K e to the a x squared, Karatzas and Shreve Theorem 4.3.3.
+
+The key idea: the probabilistic formula selects the solution in the right growth class; Feynman–Kac is a uniqueness theorem.
+
+Motivation two: a Dirichlet problem with no solution. Let D be the punctured ball, the unit ball minus the origin, in d dimensions with d at least two. Boundary data: g equal to zero on the unit sphere, and g of zero equal to one. Brownian motion started at x in D never hits zero, in dimension two or more, so the expectation from x of g of W at tau D is zero for all x in D. Any solution would be harmonic, bounded, and by uniqueness equal to zero, but it must tend to one at zero. So there is no solution, Le Gall Exercise 7.24. The origin is an irregular boundary point.
+
+The figure: a shaded disk with its boundary circle marked "g equals zero", and a tiny hole at the centre marked "g equals one". A grey Brownian path wanders near the centre, passes by the hole without touching it, and exits through the outer circle.
+
+Motivation three: killing, discounting and occupation times. u of t and x, the expectation from x of the exponential of minus the integral from zero to t of k of W s d s, times f of W t, describes Brownian motion killed at rate k, and u solves the time derivative of u equals one half the Laplacian of u minus k u.
+
+With k equal to beta times the indicator of the positive half-line, the Laplace transform in beta gives the law of the occupation time Gamma plus of t, the integral from zero to t of the indicator that W s is positive. The result is Lévy's arcsine law: the probability from zero that Gamma plus of t is at most theta t equals two over pi times the arcsine of the square root of theta.
+
+Counter-intuitive: the most likely fractions of time spent positive are near zero and near one, not one half.
+
+The figure plots the density one over pi times the square root of theta times one minus theta, on theta from zero to one: a U-shaped curve, high at both ends and lowest in the middle.
+
+Checklist for part two. You should be able to describe Tychonoff's phenomenon, the punctured-ball problem and why it has no solution, and state the arcsine law with its surprising shape.
+
+Part three. The formal setup.
+
+Harmonic functions and the mean-value property, Le Gall Definition 7.2 and Karatzas and Shreve Definition 4.2.1. A twice continuously differentiable u on an open set D in d-dimensional space is harmonic if its Laplacian is zero in D. u has the mean-value property if u of x equals the integral of u of x plus y against sigma r of d y whenever the closed ball of radius r around x lies in D, where sigma r is the uniform law on the sphere of radius r.
+
+Three facts. Harmonic implies the mean-value property, Karatzas and Shreve Proposition 4.2.2 and Le Gall Proposition 7.4: apply Itô to u of W t up to the exit time of the ball, and use rotation invariance of the exit law. The mean-value property plus local boundedness and measurability imply harmonic, and in fact infinitely differentiable, Le Gall Lemma 7.5 and Karatzas and Shreve Proposition 4.2.5. And the maximum principle, Karatzas and Shreve Corollary 4.2.3: a harmonic function on a connected open set that attains its maximum inside is constant.
+
+The Dirichlet problem and exit times, Le Gall Definition 7.6. Let D be a bounded domain and g continuous on the boundary of D. u solves the Dirichlet problem for D and g if u is harmonic in D and u of x tends to g of y as x tends to y within D, for every boundary point y.
+
+Three remarks. There are two exit times: tau D, the infimum of t at least zero with W t outside D, and sigma D, the infimum of t strictly positive with W t outside D. The strict positivity of t matters only for starting points on the boundary. For bounded D, the expectation of tau D is finite, by Dynkin in class 11, so W at tau D lies on the boundary and is well defined. And the harmonic measure omega of x and d y is the P sub x law of W at tau D. The candidate solution is u of x equal to the integral of g against the harmonic measure, which is the expectation from x of g of W at tau D.
+
+Regular boundary points, Karatzas and Shreve Definition 4.2.9. A boundary point a is regular for D if P sub a of sigma D equal to zero is one; otherwise it is irregular.
+
+Three remarks. The event that sigma D is zero belongs to F zero plus, so by Blumenthal's zero-one law its probability is zero or one: an irregular point has probability zero, Karatzas and Shreve Remark 4.2.10. Regularity is local, Remark 4.2.11. In dimension one, every boundary point is regular. In dimension two or more, the centre of a punctured ball is irregular. In dimension three or more, even a connected boundary can have irregular points: Lebesgue's thorn, Karatzas and Shreve Example 4.2.17.
+
+The Cauchy problems. Definition, the heat equation, Karatzas and Shreve section 4.3: u in C one two on zero to T, closed at T, times the real line, with the time derivative of u equal to one half the second derivative in x, and u of t and y tending to f of x as t decreases to zero and y tends to x.
+
+Definition, the backward equation with potential and Lagrangian, Karatzas and Shreve Definition 4.4.1: v continuous on zero to T times d-space, and C one two on zero to T, open at T, times d-space, with minus the time derivative of v plus k v equal to one half the Laplacian of v plus g on zero to T, and v at T equal to f; with f and k nonnegative and g continuous.
+
+Two remarks. The terminal-value, or backward, form and the initial-value form are related by u of t and x equal to v of T minus t and x, which gives the time derivative of u equals one half the Laplacian of u minus k u plus g. And for a diffusion, replace one half the Laplacian by script A, Karatzas and Shreve section 5.7.
+
+The generator and its formal adjoint. For script A f equal to one half the sum of a i j times the second partials of f plus the sum of b i times the first partials of f, define, for smooth a and b, script A star h equal to one half the sum over i and j of the second partial in i and j of a i j times h, minus the sum over i of the partial in i of b i times h.
+
+Three remarks. Integration by parts: the integral of script A f times h equals the integral of f times script A star h, for f and h in C two with compact support. The backward equation acts on the starting point x; the forward, or Fokker–Planck, equation acts on the end point y. And Karatzas and Shreve Definition 5.7.9: a fundamental solution Gamma of t, x, tau, xi of the backward equation; under uniform ellipticity and bounded Hölder coefficients it exists and is the transition density. That is survey.
+
+Checklist for part three. You should be able to define harmonic functions and the mean-value property and state the three facts; define the Dirichlet problem, the two exit times and harmonic measure; define regular points and say what Blumenthal gives; state the two Cauchy problems and how the forms convert; and define the formal adjoint.
+
+Part four. The heat equation.
+
+The probabilistic solution, Karatzas and Shreve equation 4.3.4 and Le Gall Theorem 7.1. Proposition: if f is Borel with the integral of e to the minus a x squared times the absolute value of f finite for some positive a, then u of t and x, equal to the expectation from x of f of W t, which is the integral of f of y times p of t, x and y, d y, with p of t, x and y equal to one over root two pi t times e to the minus x minus y squared over two t, is defined for t between zero and one over two a; it is infinitely differentiable; it solves the heat equation; and u of t and y tends to f of x at every continuity point x of f. That is Karatzas and Shreve Problems 4.3.1 and 4.3.2.
+
+Three remarks. p itself solves the heat equation in t and x and in t and y; differentiate under the integral, Karatzas and Shreve equation 3.5. The restriction t less than one over two a is sharp: f of y equal to e to the a y squared gives u infinite for t at least one over two a. And Le Gall Theorem 7.1: for phi in C zero of d-space, u t equal to Q t phi solves the heat equation; this is the semigroup statement of class 11 made classical.
+
+Tychonoff's uniqueness theorem, Karatzas and Shreve Theorem 4.3.3, Tychonoff 1935. Let u in C one two on zero to T times the reals solve the heat equation, with u of t and y tending to zero as t decreases to zero and y tends to x, for all x, and with the supremum over t in zero to T of the absolute value of u of t and x at most K e to the a x squared, for some positive K and a. Then u is identically zero.
+
+A sketch, in the spirit of Karatzas and Shreve's probabilistic proof, through time reversal, their Remark 4.3.5; see the book for details. Step one: for fixed t and x, the process s maps to u of t minus s and x plus W s is a local martingale on zero to t, by Itô and the heat equation. Step two: stop at the exit of the interval from minus n to n and at s equal to t minus epsilon; let epsilon decrease to zero, using the zero boundary data, and let n tend to infinity, using the growth bound against Gaussian tails of the exit position, on short time intervals, say t less than one over four a; then iterate in time.
+
+Remark 4.3.4: two solutions with the same initial data in this growth class coincide.
+
+The counterexample and positive solutions. Tychonoff's example: g of t equal to e to the minus one over t squared, with g of zero equal to zero, is infinitely differentiable with all derivatives zero at t equal to zero. Cauchy estimates for its holomorphic extension on disks of radius proportional to t make the series converge; this is standard but not in the on-disk readings. The series, u of t and x equal to the sum over k of the k-th derivative of g times two to the k x to the two k over two k factorial, converges; term by term, one half the second derivative in x gives the sum over k of the k plus first derivative of g times two to the k x to the two k over two k factorial, which is the time derivative of u; and u at time zero is zero.
+
+Its growth in x beats every e to the a x squared: Tychonoff's class is exactly what excludes it.
+
+Widder, Karatzas and Shreve Exercise 4.3.8: nonnegative solutions of the heat equation are unique, and are of the form the integral of p of t, x and y against a measure mu of d y. Physically meaningful temperatures, above absolute zero, need no growth condition.
+
+The rules file adds that this is Karatzas and Shreve section 4.3.B.
+
+Checklist for part four. You should be able to state the probabilistic solution with its time limit, state Tychonoff's theorem and sketch its time-reversal proof, describe the counterexample and why it escapes the growth class, and state Widder's theorem.
+
+Part five. The Dirichlet problem.
+
+Representation and uniqueness, Le Gall Proposition 7.7 part one and Karatzas and Shreve Proposition 4.2.7. Let D be bounded, g continuous on the boundary, and u a solution of the Dirichlet problem for D and g. Then u of x equals the expectation from x of g of W at tau D, for every x in D. In particular the solution, if it exists, is unique.
+
+Proof, three steps. Step one. Let D epsilon be the connected component containing x of the set of points of D at distance more than epsilon from the complement of D, and T epsilon its exit time. u is twice continuously differentiable with bounded derivatives on the closure of D epsilon, so u of W at t minimum T epsilon is a bounded martingale, by Itô and the Laplacian of u being zero. So u of x equals the expectation from x of u of W at T epsilon.
+
+Step two. T epsilon increases to tau D as epsilon decreases to zero: the limit T zero is at most tau D, and W at T zero lies on the boundary by continuity, so T zero equals tau D.
+
+Step three. u extended by g is continuous on the closure of D, hence bounded. Dominated convergence gives u of x equals the expectation from x of g of W at tau D. End of proof.
+
+Harmonicity of the candidate, Le Gall Proposition 7.7 part two and Karatzas and Shreve Proposition 4.2.6. For g bounded and measurable on the boundary, u of x equal to the expectation from x of g of W at tau D is harmonic in D.
+
+Proof, three steps. Step one. By Lemma 7.5 it suffices to prove the mean-value property. Fix a closed ball of radius r around x inside D, and let T x r be the exit time of the open ball. Step two. Let Phi of a path w be the value of g at the first exit point of w from D. The path W t and the shifted path W at T x r plus t exit D at the same point, because the ball is inside D. So g of W at tau D equals Phi of the shifted path. Step three. The strong Markov property at T x r, class 11 Theorem 6.17, gives u of x equals the expectation from x of the expectation from W at T x r of Phi, which is the expectation from x of u of W at T x r, which equals the integral of u of x plus y against sigma r of d y, because W at T x r minus x is uniform on the sphere, by rotation invariance. End of proof.
+
+The warning on this slide: harmonic in D does not mean that it attains g on the boundary. That is regularity.
+
+Regularity is equivalent to continuity at the boundary, Karatzas and Shreve Theorem 4.2.12. Let d be at least two and a a boundary point. The following are equivalent. One: the limit, as x tends to a within D, of the expectation from x of f of W at tau D equals f of a, for every bounded measurable f on the boundary that is continuous at a. Two: a is regular for D. Three: for every positive epsilon, the limit, as x tends to a within D, of P sub x of tau D greater than epsilon is zero.
+
+Two remarks. Consequence: if every boundary point is regular, the expectation from x of g of W at tau D solves the Dirichlet problem for every continuous g, and it is the unique solution. And Karatzas and Shreve Exercise 4.2.27 gives the converse: if the Dirichlet problem is solvable for all continuous g, every point is regular.
+
+Proof that two implies three. For delta between zero and epsilon, let g delta of x be the P sub x probability that W s stays in D for all s between delta and epsilon. By the Markov property at time delta, it equals the integral of P sub y of tau D greater than epsilon minus delta, against the law of W delta from x. This is continuous in x, by Gaussian smoothing. As delta decreases to zero, g delta decreases to g of x, which is P sub x of sigma D greater than epsilon. So g is upper semicontinuous, as a decreasing limit of continuous functions. Since tau D is at most sigma D, the limit superior as x tends to a of P sub x of tau D greater than epsilon is at most the limit superior of g of x, which is at most g of a, which is zero because a is regular.
+
+Proof that three implies one. The probability that the maximum over t up to epsilon of the absolute value of W t minus W zero is less than r does not depend on x, and tends to one as epsilon decreases to zero. Then P sub x of the absolute value of W at tau D minus x less than r is at least the probability from zero that the maximum up to epsilon of the absolute value of W is less than r, minus P sub x of tau D greater than epsilon. Let x tend to a, then epsilon decrease to zero: W at tau D tends to a in probability under P sub x. Continuity of f at a and boundedness give statement one. End of proof.
+
+Proof that one implies two, by contradiction. Three steps.
+
+Step one. Let a, taken to be zero, be irregular: P sub zero of sigma D equal to zero is zero. In dimension two or more, Brownian motion never returns to its start, so the probability from zero that W at sigma D lies in the ball B r tends, as r decreases to zero, to the probability that W at sigma D is zero, which is zero. Fix r with that probability less than one quarter.
+
+Step two. Let tau n be the hitting time of the sphere of radius delta n, with delta n decreasing to zero. Then P sub zero of tau n less than sigma D tends to one, and on that event W at tau n is in D. For n large, with that probability above one half, the strong Markov property at tau n gives: one quarter is greater than the probability that W at sigma D lies in B r and tau n is less than sigma D, which is at least one half times the infimum, over x in D on the sphere of radius delta n, of P sub x of W at tau D in B r.
+
+Step three. So some x n in D, at norm delta n, has P sub x n of W at tau D in B r less than one half. Take f continuous, between zero and one, equal to one at zero and zero off B r. The limit superior of the expectation from x n of f of W at tau D is at most one half, which is less than f of zero. Statement one fails. End of proof.
+
+Zaremba's, or Poincaré's, cone condition, Karatzas and Shreve Definition 4.2.18 and Theorem 4.2.19. If there are a nonzero vector y and an angle theta strictly between zero and pi such that the cone a plus C of y and theta lies outside D, where C of y and theta is the set of x making an angle less than theta with y, together with the origin, then a is regular.
+
+Proof. Take a equal to zero. The cone is invariant under scaling x maps to x over root t, so P sub zero of W t in the cone equals the integral over the cone of the standard Gaussian density, a number q that is positive and does not depend on t. Hence P sub zero of sigma D at most t is at least q, for all positive t. Let t decrease to zero: P sub zero of sigma D equal to zero is at least q, which is positive, and Blumenthal's zero-one law makes it one. End of proof.
+
+Two remarks. Le Gall Theorem 7.8 uses a truncated exterior cone, his Lemma 7.9, and proves statement three directly; convex domains satisfy the condition everywhere. And it is only sufficient: in the plane, any boundary point joined to the complement of D by a simple arc outside D is regular, Karatzas and Shreve Problem 4.2.16.
+
+The rules file phrases the cone condition with a truncated cone, as Le Gall does.
+
+Picture: regular and irregular boundary points. The figure shows a shaded elliptical domain D. On its right edge, a grey wedge, an exterior cone, touches the boundary at a point marked "regular, cone", and a short grey path from that point immediately wiggles outside. Inside the ellipse, a small hollow circle marks an isolated removed point, labelled "irregular, in dimension two or more".
+
+Two remarks. Lebesgue's thorn, in dimension three, Karatzas and Shreve Example 4.2.17: a sharp enough cusp pointing into D is irregular, although the boundary is connected. And in dimension two, irregular points are "isolated": they cannot be joined to the complement of D by an arc outside D.
+
+The Poisson kernel of the ball, Karatzas and Shreve Theorem 4.2.23 and Le Gall Theorem 7.14. For d at least two, B r the open ball of radius r, and g continuous on its boundary, the unique solution of the Dirichlet problem is u of x equal to the integral over the sphere of radius r of r to the d minus two times r squared minus the squared norm of x, over the norm of x minus y to the d, times g of y, against sigma r of d y, the normalised surface measure. Equivalently, Karatzas and Shreve Exercise 4.2.24, the exit distribution P sub x of W at the exit of B r in d y has density r to the d minus two times r squared minus the squared norm of x, over the norm of x minus y to the d, with respect to sigma r.
+
+Two remarks. In dimension two with r equal to one: u of x equals one over two pi times the integral from zero to two pi of one minus the squared norm of x, over the squared norm of x minus e to the i theta, times g of theta, d theta. This is the reference for walk-on-spheres, Example 2. And the proof, after Le Gall: the kernel is harmonic in x, Lemma 7.11; it integrates to one, Lemma 7.13; and it concentrates at y as x tends to y.
+
+Recurrence and transience, Le Gall Proposition 7.16. For epsilon less than the norm of x less than R, and U rho the hitting time of the sphere of radius rho: P sub x of U epsilon before U R equals log R minus log of the norm of x, over log R minus log epsilon, in dimension two; and R to the two minus d minus the norm of x to the two minus d, over R to the two minus d minus epsilon to the two minus d, in dimension three or more. Hence P sub x of U zero finite is zero; P sub x of U epsilon finite is one in dimension two, and epsilon over the norm of x, to the power d minus two, in dimension three or more.
+
+Proof. The right side is radial and harmonic in the annulus, because, by Le Gall Lemma 7.12, radial harmonic functions are a plus b log rho, or a plus b rho to the two minus d. It solves the Dirichlet problem with g equal to one on the sphere of radius epsilon and zero on the sphere of radius R; apply Proposition 7.7. Let epsilon tend to zero, then R to infinity. End of proof.
+
+The remark: in dimension two, Brownian motion is neighbourhood-recurrent but points are polar; in dimension three or more, it is transient.
+
+The rules file adds the one-dimensional case, where the radial function is rho itself, and notes uniqueness of the Dirichlet solution by the maximum principle or by optional stopping.
+
+Checklist for part five. You should be able to prove the representation and uniqueness; prove harmonicity of the candidate by the strong Markov property; prove all three implications of the regularity theorem; prove the cone criterion with Blumenthal; state the Poisson kernel; and derive the annulus exit probabilities and the recurrence and transience dichotomy.

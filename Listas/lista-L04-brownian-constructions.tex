@@ -1,0 +1,605 @@
+% =============================================================================
+% L04 --- Gaussian processes and the constructions of Brownian motion: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L04-brownian-constructions.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L04-brownian-constructions-gabarito
+%                         "\def\buildkey{}\input{lista-L04-brownian-constructions.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L04-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L04 --- Gaussian processes and the constructions of Brownian motion}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L04\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Ten exercises on Class 04 (\texttt{rules/04\_brownian-constructions.md}; the
+deck \texttt{Aula/class-04/} is not yet on disk, so the rule file defines the scope): Gaussian processes and Gaussian spaces,
+conditional expectation as projection (Kalman filter), the Brownian bridge and time reversal, the product $\sigma$-field
+versus path continuity, Kolmogorov--\v{C}entsov (one and several parameters), tightness on $C[0,\infty)$, Donsker's invariance
+principle, and L\'evy's construction of Brownian motion. Nine are book exercises (Karatzas--Shreve, \textit{Brownian Motion and
+Stochastic Calculus}, 2nd ed.; Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}), reproduced verbatim after
+a source line; anything a statement refers to follows it in a \emph{Referenced material} block. One (Question~8) is original
+and marked as such. Difficulty: Questions 1--3 basic, 4--8 medium, 9--10 hard. Solutions are written as full proofs; every
+number in the answer key is reproduced by \texttt{Listas/check/L04-check.py} (exact computation and seeded simulation). Show
+every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{Moments of Brownian increments and the H\"older exponent.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., GTM 113, Springer 1991
+(corrected printing 1996), Ch.~2, \S2.2, Problem 2.10, printed p.~55 [PDF p.~78]; no solution in the book. Basic.}
+\textbf{2.10 Problem.} Show that if $B_t-B_s$, $0\le s<t$, is normally distributed with mean zero and variance $t-s$, then for each
+positive integer $n$, there is a positive constant $C_n$ for which
+\[
+E|B_t-B_s|^{2n}=C_n|t-s|^n .
+\]
+\begin{refmaterial}
+KS, pp.~53--54 [PDF pp.~76--77]: ``\textbf{2.8 Theorem} (Kolmogorov and \v{C}entsov (1956a)). Suppose that a process
+$X=\{X_t;0\le t\le T\}$ on a probability space $(\Omega,\F,P)$ satisfies the condition
+\[
+E|X_t-X_s|^\alpha\le C|t-s|^{1+\beta},\quad0\le s,t\le T,\qquad(2.7)
+\]
+for some positive constants $\alpha$, $\beta$, and $C$. Then there exists a continuous modification $\tilde X=\{\tilde X_t;0\le t\le T\}$ of
+$X$, which is locally H\"older-continuous with exponent $\gamma$ for every $\gamma\in(0,\beta/\alpha)$, i.e.,
+\[
+P\Bigl[\omega;\sup_{\substack{0<t-s<h(\omega)\\s,t\in[0,T]}}\frac{|\tilde X_t(\omega)-\tilde X_s(\omega)|}{|t-s|^\gamma}\le\delta\Bigr]=1,\qquad(2.8)
+\]
+where $h(\omega)$ is an a.s.\ positive random variable and $\delta>0$ is an appropriate constant.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $Z\sim N(0,1)$; $(2n-1)!!=1\cdot3\cdots(2n-1)=\frac{(2n)!}{2^nn!}$.
+\end{notacao}
+\passo{1 --- Gaussian moments}{With $\varphi(z)=(2\pi)^{-1/2}e^{-z^2/2}$ and $z\varphi(z)=-\varphi'(z)$, integration by parts gives
+$E Z^{2n}=\int z^{2n-1}\,z\varphi(z)\,dz=(2n-1)\int z^{2n-2}\varphi(z)\,dz=(2n-1)E Z^{2n-2}$, so $E Z^{2n}=(2n-1)!!$.}
+\passo{2 --- scaling}{$B_t-B_s\overset d=\sqrt{t-s}\,Z$, hence
+\[
+E|B_t-B_s|^{2n}=(t-s)^nE Z^{2n}=C_n|t-s|^n,\qquad C_n=(2n-1)!!=\frac{(2n)!}{2^nn!}\quad(C_1=1,\ C_2=3,\ C_3=15).
+\]}
+\passo{3 --- consequence}{(2.7) holds with $\alpha=2n$, $\beta=n-1$ (for $n\ge2$), so Theorem 2.8 gives a continuous modification that is
+locally $\gamma$-H\"older for every $\gamma<\frac{n-1}{2n}$. Letting $n\to\infty$ (one modification works for all $n$: continuous
+modifications are indistinguishable, L03 Question~1), Brownian paths are locally $\gamma$-H\"older for every $\gamma<\frac12$. The case
+$n=1$ ($\beta=0$) gives nothing, which is why the second moment alone cannot produce continuity (compare the Poisson process,
+$E|N_t-N_s|=\lambda|t-s|$).}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Kolmogorov--\v{C}entsov''; KS \S2.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Time reversal of Brownian motion on $[0,1]$.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, GTM 274, Springer 2016, Ch.~2, Exercise
+2.31, printed p.~39 [PDF p.~52]; no answer in the book. Basic.}
+\emph{In all exercises below, $(B_t)_{t\ge0}$ is a real Brownian motion started from $0$, and $S_t=\sup_{0\le s\le t}B_s$.}
+
+\textbf{Exercise 2.31 (Time reversal)} We set $B'_t=B_1-B_{1-t}$ for every $t\in[0,1]$. Show that the two processes $(B_t)_{t\in[0,1]}$ and
+$(B'_t)_{t\in[0,1]}$ have the same law (as in the definition of Wiener measure, this law is a probability measure on the space of all
+continuous functions from $[0,1]$ into $\R$).
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $C[0,1]$ with the sup norm; its Borel $\sigma$-field equals $\sigma(\omega\mapsto\omega(t),t\in[0,1])$.
+\end{notacao}
+\passo{1 --- $B'$ is a continuous centred Gaussian process}{Each $B'_t$ is a linear combination of values of $B$, so every finite
+family $(B'_{t_1},\dots,B'_{t_k})$ is a linear image of a Gaussian vector, hence Gaussian, with mean $0$. Paths $t\mapsto B_1-B_{1-t}$ are
+continuous, and $B'_0=0$.}
+\passo{2 --- covariance}{For $s,t\in[0,1]$,
+\[
+E[B'_sB'_t]=1-(1-t)-(1-s)+(1-s)\wedge(1-t)=s+t-1+1-s\vee t=s\wedge t .
+\]}
+\passo{3 --- same law on $C[0,1]$}{A centred Gaussian vector's law is determined by its covariance, so $B$ and $B'$ have the same
+finite-dimensional distributions. The cylinder sets form a $\pi$-system generating the Borel $\sigma$-field of $C[0,1]$ (the sup norm of
+a continuous function is the sup over rational times, so open balls are in the cylinder $\sigma$-field, and $C[0,1]$ is separable),
+hence the two laws on $C[0,1]$ coincide (L01 Question~2).}
+\passo{4 --- answer}{$(B'_t)_{t\in[0,1]}\overset d=(B_t)_{t\in[0,1]}$ as $C[0,1]$-valued random variables. The proof used only joint
+Gaussianity, the covariance and continuity, which is the general recipe for invariance properties (scaling, symmetry, inversion).}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Brownian motion'' (invariances), ``Weak convergence on $C[0,1]$''; LG \S2.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{The product $\sigma$-field cannot see continuity.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~2, \S2.2, Exercise 2.7, printed
+p.~53 [PDF p.~76]; no solution in the book. Basic.}
+\textbf{2.7 Exercise.} Show that the only $\mathscr B(\R^{[0,\infty)})$-measurable set contained in $C[0,\infty)$ is the empty set. (\emph{Hint}: A
+typical set in $\mathscr B(\R^{[0,\infty)})$ has the form
+\[
+E=\{\omega\in\R^{[0,\infty)};(\omega(t_1),\omega(t_2),\dots)\in A\},
+\]
+where $A\in\mathscr B(\R\times\R\times\cdots)$.)
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\mathscr B(\R^{[0,\infty)})=\sigma(\pi_t:t\ge0)$, $\pi_t(\omega)=\omega(t)$; $\mathcal D$: the class of sets of the form in the hint, for some
+sequence $(t_i)\subset[0,\infty)$ and $A\in\mathscr B(\R^\N)$.
+\end{notacao}
+\passo{1 --- every measurable set depends on countably many coordinates}{$\mathcal D$ contains each $\pi_t^{-1}(A_1)$. It is closed under
+complements (same sequence, $A^c$) and countable unions: given $E_k$ with sequences $(t^k_i)_i$, enumerate $\bigcup_k\{t^k_i\}$ as one sequence
+$(s_j)$; each $E_k$ is then of the form $\{(\omega(s_j))_j\in A'_k\}$ with $A'_k$ the preimage of $A_k$ under the (measurable) coordinate
+selection $\R^\N\to\R^\N$, and $\bigcup_kE_k=\{(\omega(s_j))_j\in\bigcup_kA'_k\}$. So $\mathcal D$ is a $\sigma$-field containing the generators,
+hence $\mathcal D\supseteq\mathscr B(\R^{[0,\infty)})$ (and equality holds since $\mathcal D\subseteq\mathscr B(\R^{[0,\infty)})$).}
+\passo{2 --- no nonempty measurable set of continuous paths}{Let $E\in\mathscr B(\R^{[0,\infty)})$, $E\subseteq C[0,\infty)$, and suppose
+$\omega\in E$. Write $E$ as in Step~1 with times $(t_i)$. Pick $s\notin\{t_i\}$ (possible: the set is countable) and set $\omega'=\omega+\ind_{\{s\}}$.
+Then $\omega'(t_i)=\omega(t_i)$ for all $i$, so $\omega'\in E$; but $\omega'$ is discontinuous at $s$, so $\omega'\notin C[0,\infty)$, a contradiction.
+Hence $E=\emptyset$.}
+\passo{3 --- answer and consequence}{The only such set is $\emptyset$. In particular $C[0,\infty)\notin\mathscr B(\R^{[0,\infty)})$, and for the
+measure $P$ of the Kolmogorov extension, the inner measure of $C[0,\infty)$ is $0$: the extension theorem alone never produces continuous
+paths. This is why one passes to a continuous modification (Kolmogorov--\v{C}entsov) and then to the law on $C[0,\infty)$.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Common pitfalls'' (first item); rules 01, ``Regular conditional distributions and
+Kolmogorov extension''; KS \S2.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{Gaussian processes: $L^2$-continuity, integrals and $L^2$-derivatives.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~1, Exercise 1.15, printed pp.~14--15
+[PDF pp.~28--29]; no answer in the book. Medium.}
+\textbf{Exercise 1.15} Let $(X_t)_{t\in[0,1]}$ be a centered Gaussian process. We assume that the mapping $(t,\omega)\mapsto X_t(\omega)$ from
+$[0,1]\times\Omega$ into $\R$ is measurable. We denote the covariance function of $X$ by $K$.
+\begin{enumerate}[label=\arabic*.]
+\item Show that the mapping $t\mapsto X_t$ from $[0,1]$ into $L^2(\Omega)$ is continuous if and only if $K$ is continuous on $[0,1]^2$. In what
+follows, we assume that this condition holds.
+\item Let $h:[0,1]\to\R$ be a measurable function such that $\int_0^1|h(t)|\sqrt{K(t,t)}\,dt<\infty$. Show that, for a.e.\ $\omega$, the integral
+$\int_0^1h(t)X_t(\omega)\,dt$ is absolutely convergent. We set $Z=\int_0^1h(t)X_t\,dt$.
+\item We now make the stronger assumption $\int_0^1|h(t)|\,dt<\infty$. Show that $Z$ is the $L^2$-limit of the variables
+$Z_n=\sum_{i=1}^nX_{\frac in}\int_{\frac{i-1}n}^{\frac in}h(t)\,dt$ when $n\to\infty$ and infer that $Z$ is a Gaussian random variable.
+\item We assume that $K$ is twice continuously differentiable. Show that, for every $t\in[0,1]$, the limit
+\[
+\dot X_t:=\lim_{s\to t}\frac{X_s-X_t}{s-t}
+\]
+exists in $L^2(\Omega)$. Verify that $(\dot X_t)_{t\in[0,1]}$ is a centered Gaussian process and compute its covariance function.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\|\cdot\|_2$: norm of $L^2(\Omega)$; $\varpi(\delta):=\sup\{\|X_s-X_t\|_2:|s-t|\le\delta\}$; $\partial_{12}K=\partial^2K/\partial s\,\partial t$.
+\end{notacao}
+\passo{1 --- part 1}{$\|X_s-X_t\|_2^2=K(s,s)-2K(s,t)+K(t,t)$. If $K$ is continuous, this tends to $0$ as $s\to t$. Conversely, if $t\mapsto X_t$ is
+continuous into $L^2$, then $K(s,t)=\langle X_s,X_t\rangle_{L^2}$ is continuous on $[0,1]^2$ (the inner product is jointly continuous). On the
+compact $[0,1]$ the map is then uniformly continuous: $\varpi(\delta)\to0$; and $K$ is bounded.}
+\passo{2 --- part 2}{$(t,\omega)\mapsto|h(t)X_t(\omega)|$ is measurable, so by Tonelli and $E|X_t|=\sqrt{2/\pi}\sqrt{K(t,t)}$ (centred Gaussian),
+\[
+E\int_0^1|h(t)||X_t|\,dt=\sqrt{\tfrac2\pi}\int_0^1|h(t)|\sqrt{K(t,t)}\,dt<\infty .
+\]
+Hence $\int_0^1|h(t)X_t(\omega)|\,dt<\infty$ for a.e.\ $\omega$, and $Z$ is a.s.\ well defined (and measurable, by Fubini).}
+\passo{3 --- part 3, $L^2$ convergence}{$K$ is bounded, so the condition of part~2 holds. With $t_n(t)=\lceil nt\rceil/n$ (and $t_n(0)=0$),
+$Z-Z_n=\int_0^1h(t)\bigl(X_t-X_{t_n(t)}\bigr)dt$, and $|t-t_n(t)|\le1/n$. Minkowski's integral inequality (valid for jointly measurable
+integrands) gives
+\[
+\|Z-Z_n\|_2\le\int_0^1|h(t)|\,\|X_t-X_{t_n(t)}\|_2\,dt\le\|h\|_{L^1}\,\varpi(1/n)\xrightarrow[n\to\infty]{}0 .
+\]}
+\passo{4 --- part 3, Gaussianity}{$Z_n$ is a linear combination of the Gaussian vector $(X_{1/n},\dots,X_1)$, hence $N(0,\sigma_n^2)$. $L^2$
+convergence gives $\sigma_n^2\to\sigma^2:=E Z^2$ and convergence in law, so $E e^{iuZ}=\lim e^{-\sigma_n^2u^2/2}=e^{-\sigma^2u^2/2}$: $Z\sim N(0,\sigma^2)$
+with $\sigma^2=\int_0^1\int_0^1h(s)h(t)K(s,t)\,ds\,dt$ (Fubini). More generally $Z$ belongs to the Gaussian space generated by $X$.}
+\passo{5 --- part 4, Cauchy criterion}{Let $D_s=(X_s-X_t)/(s-t)$. For $s,u\ne t$,
+\[
+\begin{aligned}
+E[D_sD_u]&=\frac{K(s,u)-K(s,t)-K(t,u)+K(t,t)}{(s-t)(u-t)}\\
+&=\frac1{(s-t)(u-t)}\int_t^s\!\!\int_t^u\partial_{12}K(v,w)\,dw\,dv\xrightarrow[s,u\to t]{}\partial_{12}K(t,t)
+\end{aligned}
+\]
+by continuity of $\partial_{12}K$. Hence $E(D_s-D_u)^2=E D_s^2-2E D_sD_u+E D_u^2\to0$ as $s,u\to t$, so $D_s$ converges in $L^2$ (completeness)
+to a limit $\dot X_t$ (one-sided at $t\in\{0,1\}$).}
+\passo{6 --- part 4, law of $\dot X$}{Any finite linear combination $\sum_jc_j\dot X_{t_j}$ is the $L^2$-limit of linear combinations of values of
+$X$, which are centred Gaussian; as in Step~4 the limit is centred Gaussian. So $\dot X$ is a centred Gaussian process, and passing to the
+limit in the double difference quotient,
+\[
+E[\dot X_s\dot X_t]=\lim_{h,k\to0}\frac{K(s+h,t+k)-K(s+h,t)-K(s,t+k)+K(s,t)}{hk}=\partial_{12}K(s,t).
+\]}
+\passo{7 --- answer}{1.\ $L^2$-continuity $\iff$ $K$ continuous. 2.\ $Z$ exists a.s.\ under $\int|h|\sqrt{K(t,t)}<\infty$. 3.\ $Z_n\to Z$ in $L^2$ and
+$Z\sim N(0,\iint hhK)$. 4.\ $\dot X$ exists in $L^2$, is centred Gaussian, with covariance $\partial_{12}K$. (Brownian motion, $K=s\wedge t$, is
+$L^2$-continuous but $K\notin C^2$: it has no $L^2$-derivative, $E D_s^2=1/|s-t|\to\infty$.)}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Gaussian vectors'', ``Gaussian white noise''; LG \S\S1.2--1.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The Kalman filter as orthogonal projection in a Gaussian space.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~1, Exercise 1.16, printed p.~15 [PDF p.~29];
+no answer in the book. Medium.}
+\textbf{Exercise 1.16 (Kalman filtering)} Let $(\epsilon_n)_{n\ge0}$ and $(\eta_n)_{n\ge0}$ be two independent sequences of independent Gaussian
+random variables such that, for every $n$, $\epsilon_n$ is distributed according to $\mathcal N(0,\sigma^2)$ and $\eta_n$ is distributed according to
+$\mathcal N(0,\delta^2)$, where $\sigma>0$ and $\delta>0$. We consider two other sequences $(X_n)_{n\ge0}$ and $(Y_n)_{n\ge0}$ defined by the
+properties $X_0=0$, and, for every $n\ge0$, $X_{n+1}=a_nX_n+\epsilon_{n+1}$ and $Y_n=cX_n+\eta_n$, where $c$ and $a_n$ are positive constants. We set
+\[
+\hat X_{n/n}=E[X_n\mid Y_0,Y_1,\dots,Y_n],\qquad \hat X_{n+1/n}=E[X_{n+1}\mid Y_0,Y_1,\dots,Y_n].
+\]
+The goal of the exercise is to find a recursive formula allowing one to compute these conditional expectations.
+\begin{enumerate}[label=\arabic*.]
+\item Verify that $\hat X_{n+1/n}=a_n\hat X_{n/n}$, for every $n\ge0$.
+\item Show that, for every $n\ge1$,
+\[
+\hat X_{n/n}=\hat X_{n/n-1}+\frac{E[X_nZ_n]}{E[Z_n^2]}\,Z_n,
+\]
+where $Z_n:=Y_n-c\hat X_{n/n-1}$.
+\item Evaluate $E[X_nZ_n]$ and $E[Z_n^2]$ in terms of $P_n:=E[(X_n-\hat X_{n/n-1})^2]$ and infer that, for every $n\ge1$,
+\[
+\hat X_{n+1/n}=a_n\Bigl(\hat X_{n/n-1}+\frac{cP_n}{c^2P_n+\delta^2}\,Z_n\Bigr).
+\]
+\item Verify that $P_1=\sigma^2$ and that, for every $n\ge1$, the following induction formula holds:
+\[
+P_{n+1}=\sigma^2+a_n^2\frac{\delta^2P_n}{c^2P_n+\delta^2}.
+\]
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\mathcal H$: the Gaussian space spanned by $(\epsilon_k),(\eta_k)$ (all $X_n,Y_n\in\mathcal H$); $H_n=\mathrm{span}(Y_0,\dots,Y_n)$, $p_{H_n}$ the orthogonal projection.
+\item Key fact (LG \S1.3): for $V\in\mathcal H$, $E[V\mid Y_0,\dots,Y_n]=p_{H_n}(V)$.
+\end{notacao}
+\passo{1 --- why projection}{$V-p_{H_n}V$ is orthogonal to $H_n$ and lies in the Gaussian space $\mathcal H$, so it is independent of $(Y_0,\dots,Y_n)$
+(jointly Gaussian and uncorrelated); hence $E[V\mid Y_{0..n}]=p_{H_n}V+E[V-p_{H_n}V]=p_{H_n}V$.}
+\passo{2 --- part 1}{$X_k$ is a function of $\epsilon_1,\dots,\epsilon_k$, so $Y_0,\dots,Y_n$ are functions of $(\epsilon_1..\epsilon_n,\eta_0..\eta_n)$, which is
+independent of $\epsilon_{n+1}$. Thus $\hat X_{n+1/n}=a_nE[X_n\mid Y_{0..n}]+E\epsilon_{n+1}=a_n\hat X_{n/n}$.}
+\passo{3 --- part 2, innovations}{$p_{H_{n-1}}(Y_n)=c\,p_{H_{n-1}}(X_n)+p_{H_{n-1}}(\eta_n)=c\hat X_{n/n-1}$, since $\eta_n\perp H_{n-1}$. So
+$Z_n=Y_n-p_{H_{n-1}}Y_n\perp H_{n-1}$ and $H_n=H_{n-1}\oplus\R Z_n$ (orthogonal sum; $Z_n\ne0$ since $E Z_n^2\ge\delta^2>0$). Projections onto
+orthogonal sums add:
+\[
+\hat X_{n/n}=p_{H_{n-1}}X_n+\frac{\langle X_n,Z_n\rangle}{\|Z_n\|^2}Z_n=\hat X_{n/n-1}+\frac{E[X_nZ_n]}{E[Z_n^2]}Z_n .
+\]}
+\passo{4 --- part 3}{$Z_n=c(X_n-\hat X_{n/n-1})+\eta_n$, with $\eta_n$ independent of $X_n$ and of $H_{n-1}$, and $\hat X_{n/n-1}\perp X_n-\hat X_{n/n-1}$. Hence
+\[
+E[X_nZ_n]=cE[X_n(X_n-\hat X_{n/n-1})]=cE[(X_n-\hat X_{n/n-1})^2]=cP_n,\qquad E[Z_n^2]=c^2P_n+\delta^2 .
+\]
+Combining with parts 1--2: $\hat X_{n+1/n}=a_n\hat X_{n/n}=a_n\bigl(\hat X_{n/n-1}+\frac{cP_n}{c^2P_n+\delta^2}Z_n\bigr)$.}
+\passo{5 --- part 4}{$X_0=0$, so $Y_0=\eta_0$ and $X_1=\epsilon_1$ is independent of $Y_0$: $\hat X_{1/0}=0$ and $P_1=E\epsilon_1^2=\sigma^2$. Next,
+$X_{n+1}-\hat X_{n+1/n}=a_n(X_n-\hat X_{n/n})+\epsilon_{n+1}$ with $\epsilon_{n+1}$ independent of the first term, so
+$P_{n+1}=a_n^2E(X_n-\hat X_{n/n})^2+\sigma^2$. By Step~3 (Pythagoras),
+\[
+E(X_n-\hat X_{n/n})^2=P_n-\frac{(E[X_nZ_n])^2}{E Z_n^2}=P_n-\frac{c^2P_n^2}{c^2P_n+\delta^2}=\frac{\delta^2P_n}{c^2P_n+\delta^2},
+\]
+which gives the induction formula.}
+\passo{6 --- numbers}{For $\sigma=1$, $\delta=0.5$, $c=1$, $a_n\equiv0.9$: $P_1=1$, $P_2=1.162$, $P_3=1.166647$, and $P_n\to P_\infty=1.166767$, the positive
+root of $P^2-0.9525P-0.25=0$ (fixed point of the Riccati map). \texttt{L04-check.py} recomputes $P_n$ independently from the covariance matrix
+of $(X_n,Y_0,\dots,Y_{n-1})$ by linear regression, and checks the filter on a seeded simulated path.}
+\passo{7 --- answer}{1.\ $\hat X_{n+1/n}=a_n\hat X_{n/n}$; 2.\ innovation update with gain $E[X_nZ_n]/E[Z_n^2]$; 3.\ $E[X_nZ_n]=cP_n$, $E Z_n^2=c^2P_n+\delta^2$; 4.\ $P_1=\sigma^2$,
+$P_{n+1}=\sigma^2+a_n^2\delta^2P_n/(c^2P_n+\delta^2)$.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Gaussian vectors'' (conditional expectation in a Gaussian space is projection); LG \S1.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{The Brownian bridge.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~2, Exercise 2.27, printed pp.~38--39
+[PDF pp.~51--52]; no answer in the book. Medium.}
+\emph{In all exercises below, $(B_t)_{t\ge0}$ is a real Brownian motion started from $0$, and $S_t=\sup_{0\le s\le t}B_s$.}
+
+\textbf{Exercise 2.27 (Brownian bridge)} We set $W_t=B_t-tB_1$ for every $t\in[0,1]$.
+\begin{enumerate}[label=\arabic*.]
+\item Show that $(W_t)_{t\in[0,1]}$ is a centered Gaussian process and give its covariance function.
+\item Let $0<t_1<t_2<\cdots<t_p<1$. Show that the law of $(W_{t_1},W_{t_2},\dots,W_{t_p})$ has density
+\[
+g(x_1,\dots,x_p)=\sqrt{2\pi}\,p_{t_1}(x_1)p_{t_2-t_1}(x_2-x_1)\cdots p_{t_p-t_{p-1}}(x_p-x_{p-1})p_{1-t_p}(-x_p),
+\]
+where $p_t(x)=\frac1{\sqrt{2\pi t}}\exp(-x^2/2t)$. Explain why the law of $(W_{t_1},W_{t_2},\dots,W_{t_p})$ can be interpreted as the conditional law
+of $(B_{t_1},B_{t_2},\dots,B_{t_p})$ knowing that $B_1=0$.
+\item Verify that the two processes $(W_t)_{t\in[0,1]}$ and $(W_{1-t})_{t\in[0,1]}$ have the same distribution (similarly as in the definition of
+Wiener measure, this law is a probability measure on the space of all continuous functions from $[0,1]$ into $\R$).
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\mathbf W=(W_{t_1},\dots,W_{t_p})$, $\mathbf B=(B_{t_1},\dots,B_{t_p})$, $\mathbf t=(t_1,\dots,t_p)$; $t_0=0$, $x_0=0$.
+\end{notacao}
+\passo{1 --- part 1}{$W$ is a linear image of the Gaussian process $B$, hence centred Gaussian, with continuous paths and
+$E[W_sW_t]=s\wedge t-st-st+st=s\wedge t-st$.}
+\passo{2 --- independence from $B_1$}{$\Cov(W_t,B_1)=t-t=0$ and $(W,B_1)$ is jointly Gaussian, so the process $W$ is independent of $B_1$, and
+$\mathbf B=\mathbf W+\mathbf tB_1$.}
+\passo{3 --- part 2, the joint density of $(\mathbf B,B_1)$}{By independent Gaussian increments, $(B_{t_1},\dots,B_{t_p},B_1)$ has density
+$q(\mathbf x,y)=\prod_{i=1}^pp_{t_i-t_{i-1}}(x_i-x_{i-1})\,p_{1-t_p}(y-x_p)$. For bounded Borel $f$ and $\psi$, using Step~2 and the freezing lemma,
+\[
+\begin{aligned}
+E[f(\mathbf B)\psi(B_1)]&=\int\psi(y)\,E f(\mathbf W+\mathbf ty)\,p_1(y)\,dy,\\
+E[f(\mathbf B)\psi(B_1)]&=\int\psi(y)\Bigl(\int f(\mathbf x)\frac{q(\mathbf x,y)}{p_1(y)}d\mathbf x\Bigr)p_1(y)\,dy .
+\end{aligned}
+\]
+Hence $\Phi_1(y):=E f(\mathbf W+\mathbf ty)$ and $\Phi_2(y):=\int f(\mathbf x)q(\mathbf x,y)/p_1(y)\,d\mathbf x$ agree for a.e.\ $y$. For bounded
+continuous $f$ both are continuous in $y$ (dominated convergence; $q$ is continuous and $\int q(\mathbf x,y)d\mathbf x=p_1(y)$, so Scheff\'e applies),
+so they agree at $y=0$: $E f(\mathbf W)=\int f(\mathbf x)q(\mathbf x,0)/p_1(0)\,d\mathbf x$. Since $1/p_1(0)=\sqrt{2\pi}$, $\mathbf W$ has density
+$q(\mathbf x,0)\sqrt{2\pi}=g(\mathbf x)$.}
+\passo{4 --- part 2, interpretation}{$y\mapsto$ law of $\mathbf W+\mathbf ty$ is a regular version of the conditional law of $\mathbf B$ given $B_1=y$ (Step~3), and
+it is the unique version continuous in $y$. Its value at $y=0$ is the law of $\mathbf W$: the bridge is ``$B$ conditioned on $B_1=0$'', the
+conditioning on a null event being given a meaning by this continuous version (rules 01, Borel--Kolmogorov pitfall).}
+\passo{5 --- part 3}{$(W_{1-t})$ is a continuous centred Gaussian process with covariance $(1-s)\wedge(1-t)-(1-s)(1-t)=1-s\vee t-1+s+t-st=s\wedge t-st$.
+Same finite-dimensional laws and continuous paths give the same law on $C[0,1]$ (as in Question~2).}
+\passo{6 --- answer}{1.\ centred Gaussian, $\Cov(W_s,W_t)=s\wedge t-st$. 2.\ density $g$; it is the continuous version of the conditional law of $\mathbf B$
+given $B_1=0$. 3.\ $(W_{1-t})\overset d=(W_t)$. \texttt{L04-check.py} checks that $g$ integrates to $1$ and has the covariance $s\wedge t-st$ for $p=2$ by
+quadrature.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Brownian bridge and $d$-dimensional BM'', ``Common pitfalls'' (bridge variance); LG \S2.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{A moment criterion for tightness on $C[0,\infty)$.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~2, \S2.4, Problem 4.11, printed p.~64
+[PDF p.~87]; solution in the book, \S2.10, printed p.~119 [PDF p.~142]. Medium.}
+\textbf{4.11 Problem.} Let $\{X^{(m)}\}_{m=1}^\infty$ be a sequence of continuous stochastic processes $X^{(m)}=\{X_t^{(m)};0\le t<\infty\}$ on
+$(\Omega,\F,P)$, satisfying the following conditions:
+\begin{enumerate}[label=(\roman*)]
+\item $\sup_{m\ge1}E|X_0^{(m)}|^\nu\triangleq M<\infty$,
+\item $\sup_{m\ge1}E|X_t^{(m)}-X_s^{(m)}|^\alpha\le C_T|t-s|^{1+\beta}$; $\forall\,T>0$ and $0\le s,t\le T$
+\end{enumerate}
+for some positive constants $\alpha$, $\beta$, $\nu$ (universal) and $C_T$ (depending on $T>0$). Show that the probability measures
+$P_m\triangleq P(X^{(m)})^{-1}$; $m\ge1$ induced by these processes on $(C[0,\infty),\mathscr B(C[0,\infty)))$ form a tight sequence. (\emph{Hint}: Follow
+the technique of proof in the Kolmogorov--\v{C}entsov Theorem 2.8, to verify the conditions (4.6), (4.7) of Theorem 4.10.)
+\begin{refmaterial}
+KS, p.~62 [PDF p.~85]: ``we define for each $\omega\in C[0,\infty)$, $T>0$, and $\delta>0$ the modulus of continuity on $[0,T]$:
+\[
+m^T(\omega,\delta)\triangleq\max_{\substack{|s-t|\le\delta\\0\le s,t\le T}}|\omega(s)-\omega(t)|.\text{''}\qquad(4.3)
+\]
+KS, p.~63 [PDF p.~86]: ``\textbf{4.10 Theorem.} A sequence $\{P_n\}_{n=1}^\infty$ of probability measures on $(C[0,\infty),\mathscr B(C[0,\infty)))$ is
+tight if and only if
+\[
+\lim_{\lambda\uparrow\infty}\sup_{n\ge1}P_n[\omega;|\omega(0)|>\lambda]=0,\qquad(4.6)
+\]
+\[
+\lim_{\delta\downarrow0}\sup_{n\ge1}P_n[\omega;m^T(\omega,\delta)>\epsilon]=0;\quad\forall\,T>0,\ \epsilon>0.\text{''}\qquad(4.7)
+\]
+Theorem 2.8 is quoted in Question~1.
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item Fix $T>0$ and $\gamma\in(0,\beta/\alpha)$; $D_n=\{kT2^{-n}:0\le k\le2^n\}$; $c_\gamma:=2\cdot2^{-\gamma}/(1-2^{-\gamma})$.
+\end{notacao}
+\passo{1 --- (4.6)}{By Markov's inequality and (i), $\sup_mP[|X^{(m)}_0|>\lambda]\le M\lambda^{-\nu}\to0$ as $\lambda\to\infty$.}
+\passo{2 --- a deterministic chaining lemma}{Let $f\in C[0,T]$ and $N\in\N$ with
+\[
+\max_{1\le k\le2^n}|f(kT2^{-n})-f((k-1)T2^{-n})|\le2^{-\gamma n}\qquad\text{for all }n\ge N.
+\] Then for $n\ge N$ and $s,t\in\bigcup_jD_j$ with $0<t-s<T2^{-n}$, $|f(t)-f(s)|\le2\sum_{j>n}2^{-\gamma j}=c_\gamma2^{-\gamma n}$. (This is KS
+(2.11): induction on the level $m$ of $s,t\in D_m$, splitting $[s,t]$ at the points $s^1=\min\{u\in D_{m-1}:u\ge s\}$, $t^1=\max\{u\in D_{m-1}:u\le t\}$,
+which are at most one level-$m$ step from $s$, $t$.) By continuity of $f$ and density of $\bigcup_jD_j$ the bound extends to all $s,t\in[0,T]$ with
+$|t-s|<T2^{-n}$, so $m^T(f,\delta)\le c_\gamma2^{-\gamma n}$ for $\delta<T2^{-n}$.}
+\passo{3 --- the bad event has small probability, uniformly in $m$}{Let $A^{(m)}_N$ be the event that the hypothesis of Step~2 fails for the path of
+$X^{(m)}$. By Chebyshev and (ii), uniformly in $m$,
+\[
+P(A^{(m)}_N)\le\sum_{n\ge N}\sum_{k=1}^{2^n}2^{\alpha\gamma n}E\bigl|X^{(m)}_{kT2^{-n}}-X^{(m)}_{(k-1)T2^{-n}}\bigr|^\alpha
+\le C_TT^{1+\beta}\sum_{n\ge N}2^{-n(\beta-\alpha\gamma)}=:\eta_N\xrightarrow[N\to\infty]{}0,
+\]
+because $\beta-\alpha\gamma>0$.}
+\passo{4 --- (4.7)}{Given $\epsilon>0$ and $\eta>0$ choose $N$ with $c_\gamma2^{-\gamma N}<\epsilon$ and $\eta_N<\eta$. For $\delta<T2^{-N}$, Step~2 gives
+$\{m^T(X^{(m)},\delta)>\epsilon\}\subseteq A^{(m)}_N$, so $\sup_mP_m[m^T(\omega,\delta)>\epsilon]\le\eta$. As $\eta$ is arbitrary, (4.7) holds for every $T$
+and $\epsilon$.}
+\passo{5 --- answer}{By Theorem 4.10, $\{P_m\}$ is tight. The proof is the Kolmogorov--\v{C}entsov chaining with the constants kept explicit: the
+only input is that $\eta_N$ does not depend on $m$. Application: the linearly interpolated random walks $X^{(n)}$ of Donsker's theorem with
+$E\xi^4<\infty$ satisfy (ii) with $\alpha=4$, $\beta=1$ at grid times; off-grid one adds a separate estimate (this is how fourth-moment proofs of
+Donsker go). The book's solution verifies (4.6) by Chebyshev and (4.7) by the same dyadic argument; we agree.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Weak convergence on $C[0,1]$'' (tightness criterion), ``Kolmogorov--\v{C}entsov''; KS \S\S2.2, 2.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Donsker's principle for the running maximum of a random walk, and the rate.}
+\origem{original exercise on Donsker's invariance principle and the continuous mapping theorem, built on
+\texttt{rules/04\_brownian-constructions.md}, ``Donsker's invariance principle'' (maximum and $O(n^{-1/2})$ rate) and Self-check 6; KS \S2.4.}
+Let $\xi_i$ be iid with $P(\xi_i=\pm1)=\frac12$, $S_0=0$, $S_k=\sum_{i\le k}\xi_i$, $M_n=\max_{0\le k\le n}S_k$, and let $X^{(n)}$ be the linear interpolation of
+$t\mapsto S_{nt}/\sqrt n$ on $[0,1]$. Take as known Donsker's theorem ($X^{(n)}\Rightarrow W$ on $C[0,1]$) and the reflection principle
+$\max_{t\le1}W_t\overset d=|W_1|$ (Class 05).
+\begin{enumerate}[label=(\alph*)]
+\item Show that $\omega\mapsto\max_{t\le1}\omega(t)$ is continuous on $C[0,1]$ and deduce $M_n/\sqrt n\Rightarrow|N(0,1)|$.
+\item Prove the discrete reflection principle: for integers $m\ge1$, $P(M_n\ge m)=P(S_n\ge m)+P(S_n>m)$.
+\item Let $D_n=\sup_x|P(M_n/\sqrt n\le x)-(2\Phi(x)-1)^+|$. Compute $D_n$ for $n=100,400,1600$ and identify $\lim\sqrt nD_n$.
+\item Explain why convergence of the finite-dimensional distributions of $X^{(n)}$ alone would not justify (a).
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $F(\omega)=\max_{t\le1}\omega(t)$; $\Phi$ standard normal cdf; $K\sim\mathrm{Bin}(n,\frac12)$, $S_n=2K-n$.
+\end{notacao}
+\passo{1 --- (a)}{$|F(\omega)-F(\omega')|\le\|\omega-\omega'\|_\infty$ (if $\omega\le\omega'+\epsilon$ pointwise then $\max\omega\le\max\omega'+\epsilon$, and symmetrically),
+so $F$ is $1$-Lipschitz. By the continuous mapping theorem, $F(X^{(n)})\Rightarrow F(W)\overset d=|W_1|$. The maximum of a piecewise linear function
+is attained at a node, so $F(X^{(n)})=M_n/\sqrt n$.}
+\passo{2 --- (b)}{Let $\tau=\min\{k:S_k=m\}$. Paths with $\tau\le n$ and $S_n<m$ are in bijection with paths with $S_n>m$ by reflecting the steps after
+$\tau$ (a path with $S_n>m$ necessarily has $\tau\le n$); the bijection preserves the uniform measure on $\{\pm1\}^n$. Hence
+$P(M_n\ge m,S_n<m)=P(S_n>m)$, and $P(M_n\ge m)=P(S_n\ge m)+P(M_n\ge m,S_n<m)=P(S_n\ge m)+P(S_n>m)$.}
+\passo{3 --- (c)}{With (b) the law of $M_n$ is an exact binomial computation, and $D_n$ is evaluated at the jump points (both one-sided limits).
+\texttt{L04-check.py} gives
+\[
+D_{100}=0.079589,\qquad D_{400}=0.039869,\qquad D_{1600}=0.019944,
+\]
+so $\sqrt nD_n=0.7959,\ 0.7974,\ 0.7978$, approaching $\sqrt{2/\pi}=0.797885$. The supremum sits at $x=0$: $P(M_n=0)=P(S_n\in\{0,-1\})\sim\sqrt{2/(\pi n)}$
+(local CLT), while the limit law has no atom. This is the lattice effect behind the $O(n^{-1/2})$ rate.}
+\passo{4 --- (d)}{$F$ depends on uncountably many coordinates; fdd convergence controls only finitely many, and there are sequences of
+continuous processes with the right fdd limits whose maxima do not converge (e.g.\ add to $X^{(n)}$ a deterministic tent of height $1$ supported on
+$[0,1/n]$: all fdd converge to those of $W$, the maximum does not). Weak convergence on $C[0,1]$ needs tightness (Question~7), which is exactly what
+makes the sup functional continuous in law.}
+\passo{5 --- answer}{(a) $M_n/\sqrt n\Rightarrow|N(0,1)|$; (b) $P(M_n\ge m)=P(S_n\ge m)+P(S_n>m)$; (c) $D_n\approx0.80/\sqrt n$ with $\sqrt nD_n\to\sqrt{2/\pi}$; (d)
+tightness is indispensable.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Donsker's invariance principle'', ``Common pitfalls'' (fdd vs weak convergence); KS \S2.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Kolmogorov--\v{C}entsov for random fields.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~2, \S2.2, Problem 2.9, printed p.~55
+[PDF p.~78]; solution in the book, \S2.10, printed pp.~118--119 [PDF pp.~141--142]. Hard.}
+\textbf{2.9 Problem.} A \emph{random field} is a collection of random variables $\{X_t;t\in\mathscr A\}$, where $\mathscr A$ is a partially ordered set.
+Suppose $\{X_t;t\in[0,T]^d\}$, $d\ge2$, is a random field satisfying
+\[
+E|X_t-X_s|^\alpha\le C\|t-s\|^{d+\beta}\qquad(2.13)
+\]
+for some positive constants $\alpha$, $\beta$, and $C$. Show that the conclusion of Theorem 2.8 holds, with (2.8) replaced by
+\[
+P\Bigl[\omega;\sup_{\substack{0<\|t-s\|<h(\omega)\\s,t\in[0,T]^d}}\frac{|\tilde X_t(\omega)-\tilde X_s(\omega)|}{\|t-s\|^\gamma}\le\delta\Bigr]=1.\qquad(2.14)
+\]
+\begin{refmaterial}
+Theorem 2.8 and (2.8): see Question~1.
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $T=1$ (rescale); $|u|_\infty=\max_i|u_i|$, with $|u|_\infty\le\|u\|\le\sqrt d|u|_\infty$; $\gamma\in(0,\beta/\alpha)$.
+\item $L_n=\{k2^{-n}:k\in\{0,\dots,2^n\}^d\}$, $L=\bigcup_nL_n$ (dense in $[0,1]^d$); level-$n$ neighbours: $s,t\in L_n$ with $t-s=\pm2^{-n}e_i$.
+\item For $u\in[0,1]^d$, $u_{(j)}=2^{-j}\lfloor2^ju\rfloor$ (componentwise) $\in L_j$.
+\end{notacao}
+\passo{1 --- Borel--Cantelli on neighbour pairs}{There are at most $d(2^n+1)^d\le d2^{d(n+1)}$ neighbour pairs at level $n$, and for each,
+Chebyshev and (2.13) give $P(|X_t-X_s|\ge2^{-\gamma n})\le C2^{-n(d+\beta)}2^{\alpha\gamma n}$. Hence
+\[
+P\Bigl(\max_{\text{level-}n\text{ neighbours}}|X_t-X_s|\ge2^{-\gamma n}\Bigr)\le dC2^d\,2^{-n(\beta-\alpha\gamma)},
+\]
+summable. So there are $\Omega^*$ with $P(\Omega^*)=1$ and $n^*(\omega)$ such that all level-$n$ neighbour increments are $<2^{-\gamma n}$ for $n\ge n^*$.}
+\passo{2 --- chaining along the dyadic skeleton}{Fix $\omega\in\Omega^*$, $n\ge n^*$. For $u\in L_m$, $m>n$: $u_{(j)}-u_{(j-1)}\in\{0,2^{-j}\}^d$, so $u_{(j-1)}$ and $u_{(j)}$
+are joined by at most $d$ level-$j$ neighbour steps (raise one coordinate at a time; all intermediate points are in $L_j$). Hence
+$|X_u-X_{u_{(n)}}|\le\sum_{j=n+1}^md2^{-\gamma j}\le d\,\frac{2^{-\gamma n}2^{-\gamma}}{1-2^{-\gamma}}$. If $s,t\in L$ with $|t-s|_\infty<2^{-n}$, each coordinate of
+$s_{(n)}$ and $t_{(n)}$ differs by at most $2^{-n}$, so they are joined by at most $d$ level-$n$ steps. Altogether
+\begin{equation}
+|X_t-X_s|\le d2^{-\gamma n}+2d\frac{2^{-\gamma}}{1-2^{-\gamma}}2^{-\gamma n}=:\kappa\,2^{-\gamma n}\qquad(s,t\in L,\ |t-s|_\infty<2^{-n},\ n\ge n^*).\label{q9:chain}
+\end{equation}}
+\passo{3 --- H\"older bound on $L$}{Let $s,t\in L$ with $0<\|t-s\|<h(\omega):=2^{-n^*(\omega)}$. Choose $n\ge n^*$ with $2^{-(n+1)}\le|t-s|_\infty<2^{-n}$. By
+\eqref{q9:chain}, $|X_t-X_s|\le\kappa2^{-\gamma n}\le\kappa2^\gamma|t-s|_\infty^\gamma\le\kappa2^\gamma\|t-s\|^\gamma$. So (2.14) holds on $L$ with $\delta=\kappa2^\gamma$.}
+\passo{4 --- the continuous modification}{On $\Omega^*$, $X$ is uniformly continuous on $L$ (Step~3), so it extends uniquely to a continuous
+$\tilde X$ on $[0,1]^d$, which satisfies the same H\"older bound; on $(\Omega^*)^c$ put $\tilde X\equiv0$. For $t\in[0,1]^d$ and $L\ni s_k\to t$:
+$X_{s_k}\to\tilde X_t$ a.s., and $X_{s_k}\to X_t$ in probability by Chebyshev and (2.13). Hence $\tilde X_t=X_t$ a.s.: $\tilde X$ is a modification.}
+\passo{5 --- answer and the role of $d+\beta$}{(2.14) holds for every $\gamma\in(0,\beta/\alpha)$, with $h=2^{-n^*}$ and $\delta=\kappa2^\gamma$ ($\kappa$ depends on $d,\gamma$). The
+exponent $d+\beta$ is what beats the $2^{nd}$ neighbour pairs at level $n$; with $d$ replaced by $1$ the union bound diverges for $d\ge2$. The book's
+solution uses the same lattices with nearest-neighbour sets $N_n(s)$ and the same induction; we agree. Example: the Brownian sheet,
+$E|X_t-X_s|^{2m}\le C_m\|t-s\|^m$, gives every $\gamma<\frac12$.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Kolmogorov--\v{C}entsov'' (proof idea: dyadic chaining); KS \S2.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{L\'evy's construction of Brownian motion.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, Ch.~1, Exercise 1.18, printed pp.~16--17 [PDF
+pp.~30--31]; no answer in the book. Hard.}
+\textbf{Exercise 1.18 (L\'evy's construction of Brownian motion)} For every $t\in[0,1]$, we set $h_0(t)=1$, and then, for every integer $n\ge0$ and
+every $k\in\{0,1,\dots,2^n-1\}$,
+\[
+h^n_k(t)=2^{n/2}\,\ind_{[(2k)2^{-n-1},(2k+1)2^{-n-1})}(t)-2^{n/2}\,\ind_{[(2k+1)2^{-n-1},(2k+2)2^{-n-1})}(t).
+\]
+\begin{enumerate}[label=\arabic*.]
+\item Verify that the functions $h_0$, $(h^n_k)_{n\ge1,0\le k\le2^n-1}$ form an orthonormal basis of $L^2([0,1],\allowbreak\mathscr B([0,1]),\allowbreak dt)$. (\emph{Hint}: Observe that,
+for every fixed $n\ge0$, any function $f:[0,1)\to\R$ that is constant on every interval of the form $[(j-1)2^{-n},\allowbreak j2^{-n})$, for $1\le j\le2^n$, is a linear
+combination of the functions $h_0,(h^m_k)_{0\le m<n,0\le k\le2^m-1}$.)
+\item Suppose that $N_0,(N^n_k)_{n\ge1,0\le k\le2^n-1}$ are independent $\mathcal N(0,1)$ random variables. Justify the existence of the (unique) Gaussian white
+noise $G$ on $[0,1]$, with intensity $dt$, such that $G(h_0)=N_0$ and $G(h^n_k)=N^n_k$ for every $n\ge0$ and $0\le k\le2^n-1$.
+\item For every $t\in[0,1]$, set $B_t=G([0,t])$. Verify that
+\[
+B_t=t\,N_0+\sum_{n=0}^\infty\Bigl(\sum_{k=0}^{2^n-1}g^n_k(t)N^n_k\Bigr),
+\]
+where the series converges in $L^2$, and the functions $g^n_k:[0,1]\to[0,\infty)$ are given by
+\[
+g^n_k(t)=\int_0^th^n_k(s)\,ds.
+\]
+Note that the functions $g^n_k$ are continuous and satisfy the following property: For every fixed $n\ge0$, the functions $g^n_k$, $0\le k\le2^n-1$,
+have disjoint supports and are bounded above by $2^{-n/2}$.
+\item For every integer $m\ge0$ and every $t\in[0,1]$ set
+\[
+B^{(m)}_t=t\,N_0+\sum_{n=0}^{m-1}\Bigl(\sum_{k=0}^{2^n-1}g^n_k(t)N^n_k\Bigr).
+\]
+See Fig.~1.1 for an illustration. Verify that the continuous functions $t\mapsto B^{(m)}_t(\omega)$ converge uniformly on $[0,1]$ as $m\to\infty$, for a.a.\
+$\omega$. (\emph{Hint}: If $N$ is $\mathcal N(0,1)$-distributed, prove the bound $P(|N|\ge a)\le e^{-a^2/2}$ for $a\ge1$, and use this estimate to bound the
+probability of the event $\{\sup\{|N^n_k|:0\le k\le2^n-1\}>2^{n/4}\}$, for every fixed $n\ge0$.)
+\item Conclude that we can, for every $t\ge0$, select a random variable $B'_t$ which is a.s.\ equal to $B_t$, in such a way that the mapping
+$t\mapsto B'_t(\omega)$ is continuous for every $\omega\in\Omega$.
+\end{enumerate}
+\begin{refmaterial}
+LG, Definition 1.12 (printed p.~11 [PDF p.~25]): ``Let $(E,\mathscr E)$ be a measurable space, and let $\mu$ be a $\sigma$-finite measure on $(E,\mathscr E)$. A
+\emph{Gaussian white noise} with intensity $\mu$ is an isometry $G$ from $L^2(E,\mathscr E,\mu)$ into a (centered) Gaussian space.'' Fig.~1.1 (LG p.~17)
+draws $B^{(m)}$ for $m=0,1,2,3$; it carries no data needed here. (The statement writes $n\ge1$ in parts 1--2 and $n\ge0$ in parts 2--4; the
+construction uses all $n\ge0$.)
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $I^n_k=[k2^{-n},(k+1)2^{-n})$, the support of $h^n_k$; $V_n$: functions on $[0,1)$ constant on each $I^n_j$ ($\dim V_n=2^n$).
+\item $\langle f,g\rangle=\int_0^1fg\,dt$; all $n\ge0$ are used.
+\end{notacao}
+\passo{1 --- part 1, orthonormality}{$\|h^n_k\|^2=2^n\cdot2^{-n}=1$, $\|h_0\|=1$, $\langle h_0,h^n_k\rangle=\int h^n_k=0$. Same level, $k\ne k'$: disjoint
+supports. Levels $m<n$: $h^m_j$ is constant on dyadic intervals of length $2^{-m-1}\ge2^{-n}$, hence constant on $I^n_k$, so
+$\langle h^m_j,h^n_k\rangle=\mathrm{const}\cdot\int h^n_k=0$.}
+\passo{2 --- part 1, completeness}{$h_0$ and $h^m_k$, $m<n$, lie in $V_n$, are orthonormal, and number $1+\sum_{m<n}2^m=2^n=\dim V_n$: they form a basis of
+$V_n$ (the hint). $\bigcup_nV_n$ is dense in $L^2[0,1]$: continuous functions are dense, and a continuous $f$ is the uniform limit of
+$f_n=\sum_jf(j2^{-n})\ind_{I^n_j}\in V_n$. An element orthogonal to all basis functions is orthogonal to $\bigcup V_n$, hence $0$. So the system is an
+orthonormal basis.}
+\passo{3 --- part 2}{For $f\in L^2$ put $G(f)=\langle f,h_0\rangle N_0+\sum_{n,k}\langle f,h^n_k\rangle N^n_k$. The $N$'s are orthonormal in $L^2(\Omega)$ and
+$\sum$ of squared coefficients $=\|f\|^2$ (Parseval), so the series converges in $L^2(\Omega)$ and $E G(f)^2=\|f\|^2$; $G$ is linear, hence an isometry.
+Its values lie in the closed span of the $N$'s, a Gaussian space ($L^2$-limits of centred Gaussians are centred Gaussian). Any white noise with
+the prescribed values on the basis agrees with $G$ on finite linear combinations and, being an isometry, on their closure $L^2$: uniqueness.}
+\passo{4 --- part 3}{$B_t=G(\ind_{[0,t]})$ with $\langle\ind_{[0,t]},h_0\rangle=t$ and $\langle\ind_{[0,t]},h^n_k\rangle=g^n_k(t)$: the formula is the series of Step~3,
+convergent in $L^2$. $g^n_k$ vanishes off $I^n_k$ (it is $0$ before $I^n_k$ and $\int h^n_k=0$ after), is continuous, piecewise linear, a tent with
+maximum $2^{n/2}2^{-n-1}=2^{-n/2-1}\le2^{-n/2}$ at the midpoint of $I^n_k$; supports at level $n$ have disjoint interiors.}
+\passo{5 --- part 4, Gaussian tail}{For $a\ge1$: $P(|N|\ge a)=2\int_a^\infty\varphi\le2\int_a^\infty\frac xa\varphi(x)\,dx=\frac{2\varphi(a)}a=\sqrt{\frac2\pi}\frac{e^{-a^2/2}}a\le e^{-a^2/2}$.}
+\passo{6 --- part 4, uniform convergence}{With $a=2^{n/4}\ge1$, $P(\max_k|N^n_k|>2^{n/4})\le2^ne^{-2^{n/2}/2}$, which is summable. By Borel--Cantelli, a.s.\
+there is $n_0(\omega)$ with $\max_k|N^n_k|\le2^{n/4}$ for $n\ge n_0$. Since the level-$n$ tents have disjoint supports and height $\le2^{-n/2}$,
+\[
+\sup_{t\in[0,1]}\Bigl|\sum_{k=0}^{2^n-1}g^n_k(t)N^n_k\Bigr|\le2^{-n/2}\max_k|N^n_k|\le2^{-n/4}\qquad(n\ge n_0),
+\]
+and $\sum_n2^{-n/4}<\infty$. So $(B^{(m)})$ is Cauchy in $C[0,1]$ with the sup norm, a.s., and converges uniformly to a continuous limit.}
+\passo{7 --- part 5}{Let $\Omega_0$ be the event of uniform convergence; set $B'_t=\lim_mB^{(m)}_t$ on $\Omega_0$ and $B'_t=0$ off $\Omega_0$. Then $t\mapsto B'_t(\omega)$ is
+continuous for every $\omega$. For fixed $t$, $B^{(m)}_t\to B_t$ in $L^2$ (part 3) and $\to B'_t$ a.s., so $B'_t=B_t$ a.s. Since $B$ is a pre-Brownian motion
+on $[0,1]$ (centred Gaussian with $E[B_sB_t]=\langle\ind_{[0,s]},\ind_{[0,t]}\rangle=s\wedge t$), $B'$ is a Brownian motion on $[0,1]$. (The statement says
+``every $t\ge0$''; on $[0,\infty)$ glue independent copies.)}
+\passo{8 --- answer and checks}{The Haar system is an orthonormal basis, $G$ exists and is unique, $B_t=tN_0+\sum g^n_k(t)N^n_k$ in $L^2$, the series converges
+uniformly a.s.\ (level-$n$ term $O(2^{-n/4})$), and its sum is a continuous modification: Brownian motion. \texttt{L04-check.py} verifies by exact
+summation that $st+\sum_{n<20}\sum_kg^n_k(s)g^n_k(t)=s\wedge t$ at dyadic points (Parseval) and that $B^{(m)}$ interpolates linearly between the
+dyadic values.}
+\refbib{\texttt{rules/04\_brownian-constructions.md}, ``Gaussian white noise'', ``L\'evy--Ciesielski construction''; LG \S1.4, \S2.1; KS \S2.3.}
+\end{sol}
+
+\end{document}

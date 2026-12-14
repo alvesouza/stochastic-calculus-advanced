@@ -1,0 +1,261 @@
+Class 16, Arbitrage and the fundamental theorem of asset pricing. Split file 3 of 4: worked examples, code, pitfalls, exercises and wrap-up, parts nine to fourteen.
+
+Part nine. Worked examples one and two: trinomial measures and superhedging, and Øksendal's normalised markets.
+
+Worked Example 1: trinomial equivalent martingale measures and superhedging. The problem.
+
+One period, interest rate zero, S zero equal to 1, and S one equal to 1.2, 1.0 or 0.9, in states called u, m and d, all with positive P probability. The claim is X, the positive part of S one minus 1, which is 0.2 in state u, and zero in states m and d.
+
+Three questions. One: find all equivalent martingale measures; is the market viable, and is it complete? Two: find the supremum and the infimum of the expectation under Q of X over the equivalent martingale measures. Three: find the cheapest superhedge, x plus h times S one minus 1 at least X, and the dearest subhedge.
+
+The method: the martingale equation plus positivity; then the finite-dimensional superhedging duality, a linear program and its dual.
+
+Worked Example 1: the steps.
+
+Step one, the measures. The weights q u, q m and q d add to one, and the martingale condition is 0.2 q u minus 0.1 q d equal to zero. These give q d equal to two q u and q m equal to one minus three q u. Equivalence needs q u positive and q m positive, so q u lies strictly between zero and one third. A one-parameter family: the market is viable, by Harrison–Pliska, and not complete, by the second fundamental theorem.
+
+Step two, the bounds. The expectation under Q of X is 0.2 q u, which ranges over the open interval from zero to 0.0667; neither bound is attained by an equivalent measure. The linear program over the closed polytope, in the deck's script d16 examples dot py, gives the supremum 0.066667 at q equal to one third, zero, two thirds, and the infimum zero at q equal to zero, one, zero.
+
+Step three, the hedges. Minimise x subject to three constraints, one per state: x plus 0.2 h at least 0.2 in state u; x at least zero in state m; and x minus 0.1 h at least zero in state d. The optimum is h equal to two thirds and x equal to one fifteenth, which is 0.066667. The hedge pays 0.2, 0.0667 and zero in the three states: exact in u and d. The dearest subhedge: maximise x subject to x plus h times delta S at most X in every state. The middle state forces x at most zero, and x equal to zero is feasible for every h between zero and one; the linear program returns x equal to zero and h equal to one.
+
+Worked Example 1: the answer and interpretation. Four points.
+
+One. The no-arbitrage prices of X form the open interval from zero to one fifteenth: any price in there can be added as a new asset without creating arbitrage, because it is the expectation of X under some equivalent martingale measure.
+
+Two. The superhedging price, one fifteenth, is the supremum over Q of the expectation of X; the subhedging price, zero, is the infimum. This is the finite version of the superhedging duality: linear-programming duality with the martingale-measure constraints as dual variables.
+
+Three. Neither bound is a no-arbitrage price. At one fifteenth the seller gets a free superhedge, with zero loss in states u and d and a gain of one fifteenth in state m.
+
+Four. This matches the trinomial diagram: the expectation of X is linear along the open segment of equivalent martingale measures.
+
+Worked Example 2: Øksendal, Exercises 12.6 and 12.7. The problem.
+
+The source. Øksendal's Exercise 12.6 says: "determine if the following normalized markets allow an arbitrage; if so, find one". His Exercise 12.7 says: "which of the nonarbitrage markets ... are complete; for those which are not, find a T-claim which is not attainable". The deck takes four of the six markets.
+
+Market a: d X one equals 3 d t plus d B one plus d B two; d X two equals minus d t plus d B one minus d B two.
+
+Market b: d X one equals d t plus d B one plus d B two minus d B three; d X two equals 5 d t minus d B one plus d B two plus d B three.
+
+Market c: d X one equals d t plus d B one plus d B two minus d B three; d X two equals 5 d t minus d B one minus d B two plus d B three.
+
+Market e: d X one equals d t plus d B one plus d B two; d X two equals 2 d t plus d B one minus d B two; d X three equals 3 d t minus d B one plus d B two.
+
+The method. Solve sigma u equal to mu, by Theorem 12.1.8. If it is solvable with a constant u, Novikov is trivial and there is no arbitrage; then check whether the rank of sigma is m, by Theorem 12.2.5. If it is not solvable, find v with sigma transposed times v equal to zero and v dot mu nonzero.
+
+Worked Example 2: the steps, by least squares with a residual check, in the deck's script d16 examples dot py. The table has one row per market, giving the number of assets n and of noises m, the rank of sigma, whether sigma u equals mu is solvable, and the solution or the obstruction.
+
+Market a: n equal to 2, m equal to 2, rank 2; solvable, with a unique solution, u equal to 1, 2.
+
+Market b: n equal to 2, m equal to 3, rank 2; solvable, along a line: u equal to minus 1, 3, 1, plus s times the vector 1, 0, 1.
+
+Market c: n equal to 2, m equal to 3, rank 1; not solvable, with residual minus 3, minus 3.
+
+Market e: n equal to 3, m equal to 2, rank 2; not solvable, with residual zero, minus 2.5, minus 2.5.
+
+Three checks. For market c, v equal to 1, 1 gives sigma transposed v equal to zero and v dot mu equal to 6. Hold one unit of each asset: d of X one plus X two equals 6 d t, so V T equals 6 T, which is positive, from V zero equal to zero. For market e, v equal to zero, 1, 1 gives sigma transposed v equal to zero and v dot mu equal to 5: d of X two plus X three equals 5 d t. For market b, the kernel direction is w equal to 1, 0, 1, and indeed sigma w is zero.
+
+Worked Example 2: the answer and interpretation.
+
+Market a: no arbitrage, and sigma is invertible, so the market is complete and Q is unique.
+
+Market b: no arbitrage, since u is constant and Novikov is trivial; but the rank is 2, less than m equal to 3, so the market is incomplete, and the equivalent local martingale measures form a one-parameter family u s. A non-attainable claim: with w equal to 1, 0, 1, orthogonal to both rows of sigma, and B tilde a Q Brownian motion, take F equal to the exponential of B tilde one at T plus B tilde three at T. Its conditional expectation under Q given F t is a process M t with d M t equal to M t times w dot d B tilde t. And M t times w is never in the row space of sigma, so no theta solves theta sigma equal to M times w transposed.
+
+Markets c and e: arbitrage, from a riskless portfolio, sigma transposed v equal to zero, with nonzero drift.
+
+The pattern: arbitrage holds if and only if the drift has a component along a riskless portfolio; incompleteness holds if and only if some noise direction is untraded.
+
+Checklist for part nine. You should be able to find the segment of martingale measures in the trinomial market, the range of prices of the call, and the superhedge with h equal to two thirds and x equal to one fifteenth; explain why the bounds are not no-arbitrage prices; and, for each of Øksendal's four markets, decide arbitrage and completeness, quote the solution or the riskless portfolio, and build the non-attainable claim in market b.
+
+Part ten. Worked examples three, four and five: Pozdnyakov's example, consistent price systems, and a bubble in numbers.
+
+Worked Example 3: Steele, Exercise 14.2, after Pozdnyakov. The problem.
+
+The source is Steele's Exercise 14.2, "Pozdnyakov's incompleteness example". The model: d S t equals S t d t plus t S t d B t, and d beta t equals beta t d t; here beta is the bank account. The claim is X equal to the exponential of B T minus T over two.
+
+Four parts. Part a: compute d D t for D equal to S over beta, and show that it is a P martingale. Part b: compute V t, equal to beta t times the conditional expectation under Q of X over beta T given F t. Part c: find the representing integrands and the weights a t and b t. Part d: show that the integral from zero to t of d s over s being infinite forces incompleteness.
+
+The method: the product rule for D; martingale representation for U t, the conditional expectation of X over beta T given F t; and the hedge a equal to u over d, where d U equals u d B and d D equals d d B, with the small letters u and d naming the two integrands.
+
+Worked Example 3: the steps and the answer.
+
+Answer to part a. The differential d D equals d S over beta minus S d beta over beta squared, which is t D t d B t: the d t terms cancel. D t is lognormal, with the expectation of the integral from zero to T of t squared D t squared finite, so D is a P martingale, and Q equals P.
+
+Answer to part b. With beta zero equal to 1, U t, the conditional expectation of X over beta T given F t, is e to the minus T times e to the B t minus t over two. So V t, equal to beta t times U t, is e to the t minus T times e to the B t minus t over two.
+
+Answer to part c. The differential d U equals U d B and d D equals t D d B, so the stock position is a t equal to U t over t D t, which blows up like one over t at zero.
+
+Answer to part d. The drift leg of the integral of a d S is the integral from zero to t of a s S s d s, which is the integral from zero to t of U s beta s over s, d s. That is infinite, because U s beta s tends to U zero, which is positive, as s tends to zero. So the undiscounted integral of a d S does not exist: X is not replicable in Steele's class, although Q is unique.
+
+The interpretation. In discounted form, a t d D t equals U t d B t, a perfectly good integral: the integrable processes for S and for D differ here. Completeness is a statement about a class of integrands; "unique equivalent martingale measure implies complete" needs the integrand class fixed consistently, with discounted gains, as in Delbaen–Schachermayer.
+
+Worked Example 4: Resnick, Exercise 56. The problem.
+
+The source is Resnick's Exercise 56 of chapter 10, referring to section 10.16.5. A price system is a map pi from contingent claims to the interval from zero to infinity, with pi of X equal to zero if and only if X is zero, and pi of a X plus b X prime equal to a pi of X plus b pi of X prime for a and b at least zero. It is consistent if pi of V N of phi equals V zero of phi for every admissible phi.
+
+Three claims. One: if P star is an equivalent martingale measure, then pi of X equal to the expectation under P star of X over the numeraire price at date N is a consistent price system. Two: if pi is consistent, then P star of A equal to pi of the numeraire price at date N times the indicator of A is an equivalent martingale measure. Three: if the market is complete, the initial price of a claim is unique.
+
+The method. For one, Corollary 10.16.1. For two, test pi on two admissible buy-and-hold strategies that differ only on an event A in B n minus one. For three, combine with Theorem 10.16.2.
+
+Worked Example 4: the solution.
+
+Claim one. Pi is linear and positive. Pi of X equal to zero with X at least zero forces X to be zero, since P star gives every state positive weight. Consistency: V tilde of phi is a P star martingale and the numeraire price at date zero is 1, so the expectation under P star of V N over the numeraire price at date N equals V zero.
+
+Claim two. Holding one unit of asset zero is admissible with V zero equal to 1, so P star of omega is 1. P star of each state is positive, by strict positivity of pi. Additivity comes from linearity. The martingale property: fix i, n, and A in B n minus one. Strategy one: buy one unit of asset i at date zero, and sell it into the numeraire at date n minus one. Strategy two: the same, but on A sell at date n instead. Both are admissible, since prices are nonnegative, with V zero equal to S i at date zero. Consistency gives that the expectation under P star of S tilde i n minus one equals the expectation under P star of the indicator of A times S tilde i n plus the indicator of the complement of A times S tilde i n minus one. Subtracting the common part: the expectation under P star of the indicator of A times S tilde i n equals the expectation under P star of the indicator of A times S tilde i n minus one.
+
+Claim three. In a complete market X equals V N of phi, so pi of X equals V zero of phi, which equals the expectation under P star of X over the numeraire price at date N, for every consistent pi, with P star the unique equivalent martingale measure.
+
+The interpretation. Consistent linear price systems and equivalent martingale measures are the same objects: the fundamental theorem is a Riesz representation of the pricing functional.
+
+Worked Example 5: a bubble in numbers.
+
+The problem. S equals one over the modulus of B, with B a three-dimensional Brownian motion under Q, the modulus of B zero equal to 2, and horizon T equal to 4. Compute the fundamental value and the bubble at time zero.
+
+The steps. The expectation under Q of S four is one half of the quantity two Phi of 2 over the square root of 4, minus one, which is one half of two Phi of 1 minus one. With two Phi of 1 minus one equal to 0.6827, the expectation is 0.3413. S zero is 0.5, so the bubble is 0.1587.
+
+The interpretation. Two points. First, Brownian scaling: replacing the starting modulus by c times it and time by c squared times it multiplies the expectation of one over the modulus of B t by one over c. So the ratio of the expectation of S T to S zero, two Phi of the modulus of x over the square root of T minus one, depends only on the modulus of x over the square root of T, here 1: the same ratio, 0.6827, as for the modulus of x equal to 1 and T equal to 1. Second, the bubble share, one minus 0.6827, is 31.7 per cent of the price: the mass the local martingale "loses" through the paths where the modulus of B comes close to zero and S spikes.
+
+Checklist for part ten. You should be able to compute d of S over beta in Pozdnyakov's model, the value process, and the position U t over t D t, and explain why the drift integral diverges while the discounted integral is fine; prove the three claims of Resnick's Exercise 56, including the two buy-and-hold strategies; and compute the bubble 0.1587 for the starting modulus 2 and horizon 4, and say why the ratio 0.6827 reappears.
+
+Part eleven. Code and numerical verification.
+
+The code is not read aloud. Each routine is described by its inputs, the order of operations, and the trap.
+
+Code 1: an equivalent martingale measure or an arbitrage, by linear programming. The input is a matrix D whose row k holds the discounted increments of the risky assets in state k. The first linear program has as variables the state weights q and one extra number t. It maximises t subject to: every q k at least t, the weights adding to 1, and D transposed times q equal to zero, the martingale condition, with each q between zero and one and t at most one. If the program succeeds and the optimal t exceeds ten to the minus 9, return "equivalent martingale measure" with the weights. Otherwise there is no strictly positive q, and the second linear program looks for a portfolio theta: maximise the total payoff, the sum over states of D theta, subject to D theta being at least zero and at most one in every state. Return "arbitrage" with theta.
+
+Code 1: what each step does. Four points. First, the first program maximises the smallest state price, t equal to the minimum of the q k, subject to the weights adding to one and to the martingale condition; its optimum t star is positive if and only if an equivalent martingale measure exists, and t star equal to zero means the polytope of martingale measures only touches the boundary. Second, when no arbitrage fails, Farkas' lemma, or Harrison–Pliska, guarantees a theta with D theta at least zero and not zero; the cap D theta at most one keeps the program bounded, and maximising the sum of D theta forces a nonzero payoff. Third, why both directions are needed: the theorem says exactly one of the two certificates exists, so the code must find one, and the check must verify it independently of the solver. Fourth, the tolerance: t star greater than ten to the minus 9 is a numerical choice; markets with a martingale measure "barely" inside the simplex are the hard cases, and should be reported. The rules file shows the same two programs with a tolerance of ten to the minus 10 and slightly different bounds.
+
+Code 2: an independent certificate check on 1,000 random markets. Seed 16. For each of 1,000 markets, draw the number of states between 2 and 6 and the number of assets between 1 and 3, then draw Gaussian increments with standard deviation 1 around random drifts between minus 0.8 and 0.8. Call the solver. If it returns a measure, count it, and flag it as bad unless its smallest weight is positive, its weights add to one within ten to the minus 12, and the largest absolute value of D transposed q is below ten to the minus 10. If it returns an arbitrage, count it, and flag it as bad unless its payoff D theta is at least minus ten to the minus 12 everywhere and exceeds ten to the minus 9 somewhere. Finally assert that nothing was flagged. The output, from the deck's script d16 ftap lp dot py: 392 markets with a martingale measure, 608 with an arbitrage, zero failed certificates, and a largest absolute expected increment under Q of 1.39 times ten to the minus 15.
+
+Code 3: the doubling strategy, simulated exactly on a grid. With T equal to 1, V t, the integral from zero to t of d B over one minus s, equals beta at the clock tau t, equal to t over one minus t. So simulate beta directly on a grid in the clock variable: zero, then 20,000 points spaced geometrically from ten to the minus 4 up to ten to the 6, which corresponds to t up to one minus ten to the minus 6. Take the clock increments, draw Gaussian increments with variance equal to each clock increment for 1,000 paths, and cumulate. Mark where the path is at least 1, find the first such index on each path, or the last index if it never gets there. Compute the running minimum, and read off the debt as minus the running minimum at the first hit, floored at zero. Repeat over 10 chunks, and compare the quantiles of the debt with the law one over one plus a. Two remarks. The Gaussian increments at grid points are exact, through the time change; only the monitoring of the path between grid points is discrete. And discrete monitoring misses some crossings: the hit time is late and the debt is slightly underestimated. Refine the grid and watch the quantiles move.
+
+Code 4: the bubble by Monte Carlo. One million samples. For T equal to 0.5, 1, 2 and 5: draw B T as a three-dimensional normal vector with variance T in each coordinate, shifted by 1 in the first coordinate, so that the modulus of B zero is 1; compute S T as one over the modulus; compute the exact value two Phi of one over the square root of T, minus one; and print the sample mean, its standard error, the exact value, and the z score. At T equal to 1, also compute the call and the put at strike 1 as sample means of the positive parts, and print C minus P against S zero minus K, which is zero. Two remarks. There is no path discretisation: B T is sampled exactly, and the only error is Monte Carlo error. And the second moment of S T is finite in three dimensions, because the density of the modulus of B T is of order rho squared near zero; so the standard error is meaningful.
+
+Numerical verification 1: the certificates of the fundamental theorem.
+
+The claim tested: in every finite one-period market exactly one of the two certificates exists, a martingale measure, q positive with D transposed q equal to zero, or an arbitrage, D theta at least zero and not zero.
+
+The design: 1,000 random markets, with 2 to 6 states and 1 to 3 assets, Gaussian increments with random drift, seed 16.
+
+The result, from d16 ftap lp dot py, in four rows. Markets with a martingale-measure certificate: 392. Markets with an arbitrage certificate: 608. Certificates failing the independent check: zero. The worst absolute expected discounted increment under Q, over the markets with a measure: 1.39 times ten to the minus 15.
+
+Lab target a asks for that quantity to be below ten to the minus 10: met with margin.
+
+Numerical verification 2: doubling and the bubble.
+
+Doubling, from 10,000 paths, in d16 sims dot py. The fraction reaching 1 before t equal to one minus ten to the minus 6 is 0.9990, against the theoretical probability that tau one is at most ten to the 6, which is 0.9992.
+
+The quantiles of the debt, minus the infimum of V. The 50 per cent quantile: simulated 0.99, theory 1. The 90 per cent quantile: simulated 8.87, theory 9. The 99 per cent quantile: simulated 111.84, theory 99. The theory column comes from the probability that the debt exceeds a being one over one plus a.
+
+The 99 per cent quantile rests on about 100 tail paths of a distribution with infinite mean, so its sampling error is large; the fix is more paths, not a finer grid.
+
+The bubble, from one million exact draws. The z scores of the sample mean of S T against the closed form, at T equal to 0.5, 1, 2 and 5, are 0.44, 1.18, 2.98, and minus 0.72: all within three standard errors, with T equal to 2 at the edge. The put-call gap at T equal to 1 and K equal to 1: C minus P is minus 0.3167, against the predicted expectation of S one minus K, minus 0.3173, and the naive S zero minus K, which is zero.
+
+Numerical verification 3: threats, and how to read the checks. Five of them.
+
+Linear-programming tolerances. "Q positive" becomes "the smallest weight exceeds ten to the minus 9". Markets near the boundary of viability can be misclassified. The independent certificate check catches a wrong answer, but not a market where both certificates are numerically marginal; so log the smallest weight.
+
+Discrete monitoring. Hitting times and running minima on a grid are biased: late hits and shallow minima. Compare two grids. The doubling target uses the exact time change, so only the monitoring error remains.
+
+Heavy tails. The doubling debt has infinite mean: averages do not converge, quantiles do, slowly in the tail. Report quantiles with their sample size.
+
+Multiple testing. Four z scores, one at 2.98: with several three-standard-error checks, one near the edge is expected. Rerun with a new seed before calling a failure.
+
+Simulation cannot prove "no arbitrage" in continuous time. It checks consequences of the theorems: martingale identities and supermartingale gaps.
+
+Checklist for part eleven. You should be able to describe the two linear programs and what each certificate proves; describe the independent check and quote 392, 608, zero, and 1.39 times ten to the minus 15; describe the time-changed doubling simulation and its quantiles against one over one plus a; describe the exact bubble sampler and the parity gap minus 0.3167; and name the five threats.
+
+Part twelve. Pitfalls, as the deck presents them.
+
+Pitfall 1: "an equivalent martingale measure exists, so there is no arbitrage". True only for a restricted class of strategies. With all self-financing H in L of S, the doubling strategy reaches 1 from 0 almost surely, even though S is a P martingale. Three points. The theorem is "an equivalent local martingale measure implies no admissible arbitrage"; the proof needs the lower bound to turn a local martingale into a supermartingale. Dudley's theorem, Øksendal 12.1.5: without restrictions, any F T measurable payoff is attainable from any initial capital. Always state the strategy class together with the no-arbitrage claim.
+
+Pitfall 2: no arbitrage is not no free lunch with vanishing risk; an equivalent martingale measure is not an equivalent local martingale measure. In continuous time, no arbitrage alone does not give an equivalent local martingale measure, and no free lunch with vanishing risk gives a local, or sigma-, martingale measure, not a true one. Three points. No free lunch with vanishing risk is no arbitrage plus no unbounded profit with bounded risk; the extra condition excludes sequences of strategies whose risk vanishes uniformly. The Delbaen–Schachermayer measure makes S a local martingale: do not compute "fair values" as the expectation under Q of S T without checking that S is a true martingale, because of bubbles. For jump processes with unbounded jumps even "local martingale" is too strong: the right object is a sigma-martingale.
+
+Pitfall 3: equivalence, not absolute continuity. A martingale measure that gives zero weight to a state is not an equivalent martingale measure, and it does not exclude arbitrage. Three points. The example: S zero equal to 1 and S one equal to 1.0 or 1.1. Under q equal to 1, 0, S one is 1, which is S zero: a martingale measure, absolutely continuous but not equivalent. Yet borrowing 1 to buy the stock pays zero or 0.1, at least zero: an arbitrage. The proof of the fundamental theorem needs P star of each state to be positive, to pass from "V N is zero P star almost surely" to "V N is zero everywhere". Numerically: maximise the smallest weight; do not just find a feasible q at least zero.
+
+Pitfall 4: "unique equivalent martingale measure if and only if complete", without fixing the integrands. Completeness is a property of a class of admissible integrands; uniqueness of Q is a property of the price process. They match only when the class is chosen consistently. Three points. Pozdnyakov's example, Worked Example 3: Q is unique, yet a claim is not replicable in undiscounted form, because the integral of a s S s d s from zero diverges; in discounted form it is replicable. Suicide strategies: in S F plus, replication is not unique and the cost is ambiguous; require Q martingale value processes. And the filtration matters: representation, and hence completeness, holds in the filtration generated by the driving Brownian motion, class 09, not in an arbitrary larger one.
+
+Pitfall 5: shorting a bubble is not a free lunch. "S zero exceeds the expectation under Q of S T, so short the stock and buy the fundamental value" is not an admissible arbitrage. Three points. The short position, minus S, is unbounded below; its value process violates every credit line. With S equal to one over the modulus of B, the short loses heavily exactly on the paths where the modulus of B approaches zero, the paths that carry the bubble mass. Bubbles are compatible with no free lunch with vanishing risk; they are evidence that the measure is only a local martingale measure, not evidence of arbitrage.
+
+The rules file adds two pitfalls of its own: claiming uniqueness of Q from no arbitrage alone, since a finite market with more states than assets is incomplete; and building bubble examples where S is a strict local martingale under P only, whereas the statement is about the pricing measure.
+
+Checklist for part twelve. You should be able to state each of the five pitfalls and its correction, with the example that goes with it: doubling, the sigma-martingale, the zero-weight measure, Pozdnyakov, and the unbounded short.
+
+Part thirteen. In-class exercises. Each is read as a question; pause and try it, then hear the answer.
+
+Exercise 1. One period, interest rate zero, S zero equal to 1, and S one equal to 1.1 or 0.95. First, find all equivalent martingale measures. Second, is the market complete? Third, what is the unique no-arbitrage value of X, the positive part of S one minus 1?
+
+Pause here and try it.
+
+The answer. First: 0.1 q minus 0.05 times one minus q equals zero gives q equal to one third. The measure is one third, two thirds, and it is equivalent because both weights are positive. Second: the measure is unique, so the market is complete, by Resnick's Theorem 10.16.2. Directly: two states and two assets, with independent payoff vectors 1, 1 for cash and 1.1, 0.95 for the stock. Third: the expectation under P star of X is one third of 0.1, which is 0.0333. The replicating strategy holds h shares, with h equal to 0.1 minus zero over 1.1 minus 0.95, which is two thirds, and 0.0333 minus two thirds in cash.
+
+Exercise 2. One period, interest rate zero, S zero equal to 1, and S one equal to 1.2 or 1.1, both states with positive probability. First, exhibit an arbitrage and check that it is admissible. Second, show directly that no equivalent martingale measure exists. Third, which side of the separating-hyperplane picture fails?
+
+Pause here and try it.
+
+The answer. First: take phi equal to minus 1 in cash and 1 in the stock. Then V zero is minus 1 plus 1, which is zero, and V one is S one minus 1, which is 0.2 or 0.1, at least zero; so the strategy is admissible, and V one is positive everywhere: an arbitrage. Second: q times 1.2 plus one minus q times 1.1 equal to 1 gives q equal to minus 1: no probability at all, let alone an equivalent one. Third: the line of attainable zero-cost gains, script V, the multiples theta times the vector 0.2, 0.1, enters the positive quadrant, so it meets script K: no separating lambda exists.
+
+Exercise 3. For the doubling strategy, V t equal to the integral from zero to t of d B s over T minus s, stopped at 1: first, what is the probability that the debt ever exceeds 9? Second, what is the median of the maximal debt? Third, is the expectation of the maximal debt finite? Fourth, why does the argument not need sigma or S beyond d S equal to sigma S d B?
+
+Pause here and try it.
+
+The answer. First: the probability that the infimum of V is below minus 9 is one over one plus 9, which is 0.1, by optional stopping at the exit from the interval from minus 9 to 1. Second: the median a solves one over one plus a equal to one half, so a equals 1. Third: no. The expectation of minus the infimum of V is the integral from zero to infinity of the probability that minus the infimum exceeds a, which is the integral of d a over one plus a, and that is infinite. Fourth: the position H, one over sigma S times T minus t, cancels sigma S; only the gains, d V equal to d B over T minus t, and the time change matter. The same construction works for any price with d of the bracket of S equal to sigma t squared S t squared d t, with sigma t positive: take H t equal to one over sigma t S t times T minus t.
+
+Exercise 4. B is a three-dimensional Brownian motion under Q with the modulus of B zero equal to 1, and S, one over the modulus of B, is a discounted price. The horizon is T equal to 4. First, compute the fundamental value, the expectation under Q of S four, and the bubble. Second, compute C minus P for strike K equal to 1, and compare with S zero minus K. Third, show that every bounded continuous local martingale is a martingale, and conclude that the put, the positive part of K minus S T, has no "bubble".
+
+Pause here and try it.
+
+The answer. First: the expectation under Q of S four is two Phi of one half, minus one, which is 0.3829; the bubble is 1 minus 0.3829, which is 0.6171; the deck's script d16 exercises dot py. Second: C minus P equals the expectation of S four minus K, which is 0.3829 minus 1, or minus 0.6171, while S zero minus K is zero: parity fails by the bubble. Third: if the modulus of M is at most c and tau n localises, then M at t minimum tau n tends to M t almost surely and is dominated by c. So the conditional expectation of M t given F s is the limit of the conditional expectation of M at t minimum tau n given F s, which is the limit of M at s minimum tau n, which is M s. The put's value process, the conditional expectation under Q of the positive part of K minus S T given F t, is a bounded martingale by construction; the asymmetry sits entirely in the call.
+
+Checklist for part thirteen. You should be able to solve all four exercises without notes.
+
+Part fourteen. Wrap-up: the lab, the readings, the self-check questions, the summary, and where to go next.
+
+The lab, in the lab folder for class 16 under Labs, with targets set by the course syllabus. Three parts.
+
+Part a: a linear-programming solver for 1,000 random one-period multinomial markets, returning either a martingale measure Q, positive, with the absolute expected increment under Q below ten to the minus 10, or an arbitrage portfolio, with payoff at least zero and positive somewhere; each certificate checked independently.
+
+Part b: the continuous-time doubling strategy. The gains must reach 1 by T with probability tending to one, while the running minimum of wealth is unbounded below; report empirical quantiles against one over one plus a.
+
+Part c: the bubble. With S equal to one over the modulus of B, the inverse Bessel three process of class 06, as a Q price, the expectation under Q of S T must be below S zero, and put-call parity must fail by the amount the closed form predicts.
+
+It is seeded, with NumPy and SciPy, and pass or fail as stated. The frames of the deck are a reference run, not the lab solution.
+
+The readings, addresses only. Resnick, A Probability Path, section 10.16, "Fundamental Theorems of Mathematical Finance", the primary reading, and Exercise 56 of section 10.17; PDF pages 428 to 440, and 453. Steele, Stochastic Calculus and Financial Applications, chapter 14, especially sections 14.5 and 14.6, and Exercises 14.2 and 14.3, also primary; PDF pages 245 to 274. Øksendal, Stochastic Differential Equations, sections 12.1 and 12.2, and Exercises 12.1, 12.4, 12.6 and 12.7; PDF pages 298 to 315, and 337 to 339. Karatzas and Shreve, Brownian Motion and Stochastic Calculus, section 5.8, "Applications to Economics"; PDF pages 394 to 421. Klebaner, Introduction to Stochastic Calculus with Applications, sections 11.1 to 11.3. Arguin, A First Course in Stochastic Calculus, sections 10.3 and 10.6. Delbaen and Schachermayer, "Non-Arbitrage and the Fundamental Theorem of Asset Pricing: Summary of Main Results", 1997, free, 10 pages. Not on disk: Delbaen and Schachermayer, The Mathematics of Arbitrage. The rules file gives Resnick as PDF pages 428 to 453 and Øksendal as sections 12.1 to 12.3, PDF pages 298 to 342.
+
+The deck's self-check questions. Seven of them; the self-test in part nineteen gives the answers.
+
+One. Where exactly does the finite-sample-space proof of the fundamental theorem use that every state has positive probability? Where does it use the compactness of script K? Where does it use Lemma 10.16.3?
+
+Two. Why is the set script V of zero-cost discounted gains a linear space, and why does that matter for the martingale property, not just a supermartingale property?
+
+Three. In the proof that incompleteness gives two equivalent martingale measures, why must xi be orthogonal to the constant 1?
+
+Four. Which single hypothesis fails for the doubling strategy in the proposition "an equivalent local martingale measure implies no admissible arbitrage"?
+
+Five. State no free lunch with vanishing risk and the 1994 Delbaen–Schachermayer theorem without notes. What changes in 1998?
+
+Six. Why is one over the modulus of B a local martingale in three-dimensional space, while the logarithm of the modulus of B is the analogue in the plane?
+
+Seven. In a Brownian market with n stocks and m noises, what are the conditions for no arbitrage and for completeness, in terms of sigma and mu?
+
+The rules file's self-check list differs in places: it asks to give a one-period market with three states and one risky asset that is arbitrage-free but incomplete, and describe all its martingale measures; to construct its version of the doubling strategy, with the position one over the square root of T minus t; to show that admissible gains are supermartingales under any equivalent local martingale measure; to prove uniqueness of the measure in the one-asset Brownian market from martingale representation; and to compute the parity gap of the inverse Bessel bubble with its limits as T tends to zero and to infinity. Worked Example 1, part six, Exercise 4 and part eight cover these.
+
+The summary, in seven points.
+
+On a finite sample space: viable if and only if an equivalent martingale measure exists, Harrison–Pliska. The proof is a martingale transform one way, and Lemma 10.16.3 plus a separating hyperplane the other way. In a viable market: complete if and only if the measure is unique.
+
+In general discrete time: no arbitrage if and only if there is an equivalent martingale measure with bounded density, Dalang–Morton–Willinger. The difficulty is closedness, handled by Kreps–Yan-type separation.
+
+In continuous time: unrestricted self-financing strategies admit doubling, from 0 to 1 almost surely; admissibility, a credit line, restores "an equivalent local martingale measure implies no arbitrage".
+
+Delbaen–Schachermayer: no free lunch with vanishing risk if and only if an equivalent local, or sigma-, martingale measure exists.
+
+Completeness in Brownian markets is martingale representation plus full rank of sigma; the hedge is the representation integrand.
+
+Bubbles are strict local martingale prices, for example one over the modulus of B, with expectation from x equal to one over the modulus of x times two Phi of the modulus of x over the square root of t, minus one; no free lunch with vanishing risk holds, and put-call parity fails.
+
+Superhedging: the price is the supremum over Q of the expectation under Q of X, through the optional decomposition.
+
+Where to go next. This is the last class of the course. Natural continuations, five of them. Delbaen and Schachermayer, The Mathematics of Arbitrage, not on disk: full proofs of Dalang–Morton–Willinger, Kreps–Yan, and the 1994 and 1998 theorems. Protter, Stochastic Integration and Differential Equations, and Jacod and Shiryaev: general semimartingales, sigma-martingales, and the integrands L of S; not on disk. Karatzas and Shreve, Methods of Mathematical Finance: superhedging, the optional decomposition, and utility maximisation; not on disk. Bubbles and strict local martingales: the inverse Bessel example generalises to stochastic volatility models where the price is a strict local martingale. And back in the course: revisit class 09, representation, and class 14, jumps, where sigma-martingales are needed, with the fundamental theorem in mind.
+
+Checklist for part fourteen. You should be able to state the three lab targets, name the two primary readings, and recite the seven-point summary.

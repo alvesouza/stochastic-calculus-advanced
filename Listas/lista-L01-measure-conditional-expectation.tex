@@ -1,0 +1,607 @@
+% =============================================================================
+% L01 --- Measure-theoretic probability and conditional expectation: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L01-measure-conditional-expectation.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L01-measure-conditional-expectation-gabarito
+%                         "\def\buildkey{}\input{lista-L01-measure-conditional-expectation.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L01-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L01 --- Measure-theoretic probability and conditional expectation}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L01\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Eleven exercises on Class 01 (\texttt{rules/01\_measure-conditional-expectation.md},
+deck \texttt{Aula/class-01/}\allowbreak\texttt{class-01-measure-conditional-expectation.tex}): modes of convergence,
+the $\pi$--$\lambda$ uniqueness theorem, uniform integrability and Vitali's theorem, the defining relation and the
+$L^2$ projection property of conditional expectation, computations of conditional expectations, the freezing
+lemma, the Bayes formula under a change of measure, conditional Jensen and the uniform integrability of
+$\{\E[X\mid\G]\}_\G$. Nine are book exercises (Schilling, \textit{Measures, Integrals and Martingales}; Resnick,
+\textit{A Probability Path}), reproduced verbatim after a source line; anything a statement refers to follows it
+in a \emph{Referenced material} block. Two (Questions~2 and~10) are original and marked as such. Difficulty:
+Questions 1--4 basic, 5--9 medium, 10--11 hard. Solutions are written as full proofs; the numbers in the answer
+key are reproduced by \texttt{Listas/check/L01-check.py} (exact quadrature and seeded simulation). Show every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{Modes of convergence on $[0,1]$.}
+\fonte{R.~L.~Schilling, \textit{Measures, Integrals and Martingales}, 2nd ed., CUP 2017, Ch.~22, Problem 22.4,
+printed p.~272 [PDF p.~292]; no answer in the book. Basic.}
+\textbf{22.4.} Consider one-dimensional Lebesgue measure $\lambda$ on $([0,1],\mathscr B[0,1])$. Compare the
+convergence behaviour (a.e., $\mathcal L^p$, in measure) of the following sequences:
+\begin{enumerate}[label=(\roman*)]
+\item $f_{i,n}:=n\ind_{[(i-1)/n,\,i/n]}$, $n\in\N$, $1\leqslant i\leqslant n$, run through in lexicographical order;
+\item $g_n:=n\ind_{(0,1/n)}$, $n\in\N$;
+\item $h_n:=a_n(1-nx)^+$, $n\in\N$, $x\in[0,1]$ and a sequence $(a_n)_{n\in\N}\subset\R^+$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\lambda$: Lebesgue measure on $[0,1]$; $\|u\|_p=(\int_0^1|u|^p\,d\lambda)^{1/p}$, $1\le p<\infty$.
+\item Convergence in measure: $\lambda\{|u_n-u|>\epsilon\}\to0$ for every $\epsilon>0$ (on a finite measure space).
+\end{notacao}
+\passo{1 --- a general remark}{All three sequences are nonnegative. If $u_n\to u$ in $\mathcal L^p$ then $u_n\to u$
+in measure (Markov: $\lambda\{|u_n-u|>\epsilon\}\le\epsilon^{-p}\|u_n-u\|_p^p$), and limits in measure are a.e.\
+unique on a finite measure space. So whenever a sequence tends to $0$ in measure, the only possible $\mathcal L^p$
+limit is $0$, and $\mathcal L^p$ convergence holds iff $\|u_n\|_p\to0$.}
+\passo{2 --- (i), the scaled typewriter}{The $k$-th term of the lexicographic enumeration is $f_{i,n}$ with
+$n\to\infty$ as $k\to\infty$. In measure: $\lambda\{f_{i,n}>\epsilon\}\le\lambda[(i-1)/n,i/n]=1/n\to0$, so
+$f_{i,n}\to0$ in measure. In $\mathcal L^p$: $\|f_{i,n}\|_p^p=n^p\cdot\frac1n=n^{p-1}$, which equals $1$ for $p=1$ and
+tends to $\infty$ for $p>1$; by Step~1 there is no $\mathcal L^p$ convergence for any $p\ge1$. A.e.: for every
+$x\in[0,1]$ and every $n$ there is an $i$ with $x\in[(i-1)/n,i/n]$, so $f_{i,n}(x)=n$ for infinitely many terms, while
+also $f_{i',n}(x)=0$ for some $i'$ once $n\ge3$. Hence $\limsup=\infty$ and $\liminf=0$ at \emph{every} $x$: the
+sequence converges nowhere.}
+\passo{3 --- (ii)}{For $x=0$, $g_n(0)=0$; for $x>0$, $g_n(x)=0$ as soon as $n>1/x$. So $g_n\to0$ everywhere, hence
+in measure ($\lambda$ finite). $\|g_n\|_p^p=n^p\cdot\frac1n=n^{p-1}$: $\|g_n\|_1=1$ for all $n$ and $\|g_n\|_p\to\infty$
+for $p>1$; no $\mathcal L^p$ convergence for $p\ge1$. This is the standard example of a.e.\ convergence without
+$\mathcal L^1$ convergence: $(g_n)$ is bounded in $\mathcal L^1$ but not uniformly integrable (Question~5).}
+\passo{4 --- (iii)}{$h_n$ vanishes on $[1/n,1]$, so $h_n(x)\to0$ for every $x\in(0,1]$, whatever $(a_n)$ is; at the
+single point $x=0$, $h_n(0)=a_n$, which converges iff $(a_n)$ converges. Since $\{0\}$ is $\lambda$-null, $h_n\to0$
+a.e.\ for every sequence $(a_n)$, and $\lambda\{h_n>\epsilon\}\le 1/n\to0$, so $h_n\to0$ in measure. In $\mathcal L^p$,
+substituting $y=nx$,
+\begin{equation}
+\|h_n\|_p^p=a_n^p\int_0^{1/n}(1-nx)^p\,dx=\frac{a_n^p}{n(p+1)} .\label{q1:h}
+\end{equation}
+Hence $h_n\to0$ in $\mathcal L^p$ iff $a_n^p/n\to0$, i.e.\ iff $a_n=o(n^{1/p})$. Examples: $a_n=n$ gives
+$\|h_n\|_1=\tfrac12$ (no $\mathcal L^1$ convergence); $a_n=\sqrt n$ gives $\|h_n\|_1=\tfrac1{2\sqrt n}\to0$ but
+$\|h_n\|_2^2=\tfrac13$ (convergence in $\mathcal L^1$, not in $\mathcal L^2$); bounded $(a_n)$ gives convergence in
+every $\mathcal L^p$.}
+\passo{5 --- answer}{(i) converges in measure to $0$, nowhere a.e., in no $\mathcal L^p$; (ii) converges everywhere
+and in measure to $0$, in no $\mathcal L^p$ ($p\ge1$); (iii) converges a.e.\ and in measure to $0$ for every
+$(a_n)$, and in $\mathcal L^p$ iff $a_n=o(n^{1/p})$. Convergence in measure is implied by both other modes here and
+implies neither.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Uniform integrability''; SMIM Ch.~22 (Definition
+22.2, Lemma 22.4); deck class 01, Sect.\ ``Uniform integrability''. Norms checked by quadrature in
+\texttt{L01-check.py}.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{The $\pi$--$\lambda$ uniqueness theorem and why the $\pi$-system matters.}
+\origem{original exercise on Dynkin's $\pi$--$\lambda$ theorem and uniqueness of measures, built on
+\texttt{rules/01\_measure-conditional-expectation.md}, ``$\sigma$-algebras and generators'' and ``Regular conditional
+distributions and Kolmogorov extension''; deck class 01, Sect.\ ``Measure-theoretic setup''; SMIM Ch.~5.}
+Let $(\Omega,\F)$ be a measurable space.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\mathcal P$ be a $\pi$-system with $\sigma(\mathcal P)=\F$, and let $\PP,\mathbb Q$ be probability measures
+that agree on $\mathcal P$. Using Dynkin's $\pi$--$\lambda$ theorem, prove $\PP=\mathbb Q$ on $\F$.
+\item Let $\Omega=\{1,2,3,4\}$, $\F=2^\Omega$ and $\mathcal C=\{\{1,2\},\{1,3\}\}$. Show that $\sigma(\mathcal C)=2^\Omega$
+and construct two different probability measures on $2^\Omega$ that agree on $\mathcal C$.
+\item Let $T$ be an index set and $\F^{T}=\B(\R)^{\otimes T}$ the product $\sigma$-algebra on $\R^T$. Show that the
+finite-dimensional cylinder sets $\{\omega:\omega(t_1)\in A_1,\dots,\omega(t_n)\in A_n\}$ ($n\in\N$, $t_i\in T$,
+$A_i\in\B(\R)$) form a $\pi$-system generating $\F^T$, and conclude that two processes with the same
+finite-dimensional distributions have the same law on $(\R^T,\F^T)$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\lambda$-system (Dynkin system) $\mathcal L$: $\Omega\in\mathcal L$; $A,B\in\mathcal L$, $A\subseteq B\Rightarrow
+B\setminus A\in\mathcal L$; $A_n\in\mathcal L$, $A_n\uparrow A\Rightarrow A\in\mathcal L$.
+\item $\pi$--$\lambda$ theorem: $\mathcal P\subseteq\mathcal L$, $\mathcal P$ a $\pi$-system, $\mathcal L$ a $\lambda$-system $\Rightarrow\sigma(\mathcal P)\subseteq\mathcal L$.
+\end{notacao}
+\passo{1 --- (a), the good sets form a $\lambda$-system}{Let $\mathcal L=\{A\in\F:\PP(A)=\mathbb Q(A)\}$. Then
+$\Omega\in\mathcal L$ (both are probabilities); if $A\subseteq B$ are in $\mathcal L$, then
+$\PP(B\setminus A)=\PP(B)-\PP(A)=\mathbb Q(B)-\mathbb Q(A)=\mathbb Q(B\setminus A)$ (finiteness is used to subtract);
+if $A_n\uparrow A$ with $A_n\in\mathcal L$, continuity from below gives $\PP(A)=\lim\PP(A_n)=\lim\mathbb Q(A_n)=\mathbb Q(A)$.
+So $\mathcal L$ is a $\lambda$-system containing the $\pi$-system $\mathcal P$, and the $\pi$--$\lambda$ theorem gives
+$\F=\sigma(\mathcal P)\subseteq\mathcal L$, i.e.\ $\PP=\mathbb Q$ on $\F$.}
+\passo{2 --- (b), the generated $\sigma$-algebra}{$\{1\}=\{1,2\}\cap\{1,3\}$, $\{2\}=\{1,2\}\setminus\{1\}$,
+$\{3\}=\{1,3\}\setminus\{1\}$, $\{4\}=(\{1,2\}\cup\{1,3\})^c$. All singletons lie in $\sigma(\mathcal C)$, hence every
+subset does: $\sigma(\mathcal C)=2^\Omega$.}
+\passo{3 --- (b), the counterexample}{Let $\PP$ be uniform, $\PP\{k\}=\tfrac14$, and let $\mathbb Q\{1\}=\mathbb Q\{4\}=\tfrac12$,
+$\mathbb Q\{2\}=\mathbb Q\{3\}=0$. Then $\PP\{1,2\}=\tfrac12=\mathbb Q\{1,2\}$ and $\PP\{1,3\}=\tfrac12=\mathbb Q\{1,3\}$, but
+$\PP\{1\}=\tfrac14\neq\tfrac12=\mathbb Q\{1\}$. The proof of (a) breaks exactly at the missing intersection
+$\{1,2\}\cap\{1,3\}$: $\mathcal C$ is not a $\pi$-system, and $\mathcal L=\{A:\PP(A)=\mathbb Q(A)\}$ is a $\lambda$-system that
+contains $\mathcal C$ but not $\sigma(\mathcal C)$.}
+\passo{4 --- (c)}{The intersection of two cylinders is a cylinder: merge the two lists of times, and at a time
+that occurs in both lists intersect the two Borel sets; at a time that occurs in one list only, keep its set. So the
+cylinders form a $\pi$-system. Each cylinder is a finite intersection of sets $\pi_t^{-1}(A)$ with $\pi_t(\omega)=\omega(t)$,
+so it lies in $\F^T=\sigma(\pi_t:t\in T)$; conversely each generator $\pi_t^{-1}(A)$ is a cylinder. Hence the
+cylinders generate $\F^T$. If $X$ and $Y$ have the same finite-dimensional distributions, their laws
+$\PP\circ X^{-1}$ and $\PP\circ Y^{-1}$ agree on all cylinders, hence on $\F^T$ by (a).}
+\passo{5 --- answer and the warning}{(a) $\PP=\mathbb Q$ on $\sigma(\mathcal P)$. (b) $\PP$ uniform and $\mathbb Q=\tfrac12(\delta_1+\delta_4)$
+agree on $\mathcal C$, differ on $\{1\}$. (c) Finite-dimensional laws determine the law on the product $\sigma$-algebra. But
+every set in $\F^T$ depends on countably many coordinates only, so for $T=[0,\infty)$ the set of continuous paths is
+not in $\F^T$: equality of laws on $\F^T$ says nothing about path continuity (Kolmogorov--\v{C}entsov, Class 04).}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``$\sigma$-algebras and generators'', ``Common pitfalls''
+(last item); SMIM Ch.~5; LG App.~A1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{A symmetry of conditional expectation.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Birkh\"auser (Modern Birkh\"auser Classics reprint 2014), Ch.~10,
+\S10.17, Exercise 3, printed p.~430 [PDF p.~442]; no answer in the book (the separate \textit{Solution Manual}, 1998, is
+on disk as an image-only scan and was not used). Basic.}
+\textbf{3.} If $X\in L_1$, $Y\in L_\infty$, $\mathcal G\subset\mathcal B$, then
+\[
+E\bigl(YE(X|\mathcal G)\bigr)=E\bigl(XE(Y|\mathcal G)\bigr).
+\]
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $(\Omega,\B,P)$ probability space; $\G\subset\B$ sub-$\sigma$-algebra; $\xi:=E(Y\mid\G)$, $\eta:=E(X\mid\G)$.
+\item Defining relation: $\eta$ is $\G$-measurable, integrable and $E[X\ind_G]=E[\eta\ind_G]$ for all $G\in\G$.
+\end{notacao}
+\passo{1 --- extend the defining relation to bounded test variables}{Let $Z$ be bounded and $\G$-measurable. For
+$Z=\sum_k c_k\ind_{G_k}$ simple, $E[XZ]=E[\eta Z]$ by linearity. A bounded $\G$-measurable $Z$ is a uniform limit of
+simple $\G$-measurable $Z_m$ with $|Z_m|\le|Z|\le c$; since $|XZ_m|\le c|X|$ and $|\eta Z_m|\le c|\eta|$ are
+integrable, dominated convergence gives
+\begin{equation}
+E[XZ]=E[\eta Z]\qquad\text{for every bounded }\G\text{-measurable }Z .\label{q3:ext}
+\end{equation}}
+\passo{2 --- and to integrable test variables when the integrand is bounded}{Apply \eqref{q3:ext} to the pair
+$(Y,\xi)$ with $Z=W_m:=W\ind_{\{|W|\le m\}}$ for an integrable $\G$-measurable $W$: $E[YW_m]=E[\xi W_m]$. Since
+$|\xi|\le\|Y\|_\infty$ a.s.\ (monotonicity of conditional expectation), both integrands are dominated by
+$\|Y\|_\infty|W|\in L_1$, and $m\to\infty$ gives $E[YW]=E[\xi W]$.}
+\passo{3 --- conclusion}{Take $W=\eta$ in Step~2: $E[Y\eta]=E[\xi\eta]$. Take $Z=\xi$ (bounded, $\G$-measurable) in
+\eqref{q3:ext}: $E[X\xi]=E[\eta\xi]$. Hence
+\[
+E\bigl(YE(X\mid\G)\bigr)=E\bigl(E(X\mid\G)E(Y\mid\G)\bigr)=E\bigl(XE(Y\mid\G)\bigr).
+\]
+In $L^2$ language, $E(\cdot\mid\G)$ is an orthogonal projection, hence self-adjoint; the exercise is the
+$L^1$--$L^\infty$ form of that self-adjointness.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Conditional expectation'' (defining relation, Route 2);
+RE \S10.3; deck class 01, Sect.\ ``Conditional expectation''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{Finer information predicts better.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 13, printed p.~431 [PDF p.~443]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Basic.}
+\textbf{13.} If $\mathcal B_1\subset\mathcal B_2\subset\mathcal B$ and $E(X^2)<\infty$, then
+\[
+E\bigl((X-E(X|\mathcal B_2))^2\bigr)\le E\bigl((X-E(X|\mathcal B_1))^2\bigr).
+\]
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $X_i:=E(X\mid\B_i)$, $i=1,2$; $L^2(\B_i)$: square-integrable $\B_i$-measurable variables.
+\end{notacao}
+\passo{1 --- $X_i\in L^2$}{Conditional Jensen with $\varphi(x)=x^2$ gives $X_i^2\le E(X^2\mid\B_i)$, so
+$E X_i^2\le E X^2<\infty$.}
+\passo{2 --- orthogonality}{For $W\in L^2(\B_2)$, $XW$ and $X_2W$ are integrable (Cauchy--Schwarz). With
+$W_m=W\ind_{\{|W|\le m\}}$ (bounded, $\B_2$-measurable), the defining relation extended to bounded test variables
+(Question~3, Step~1) gives $E[XW_m]=E[X_2W_m]$; dominated convergence ($|XW_m|\le|XW|$, $|X_2W_m|\le|X_2W|$) gives
+$E[(X-X_2)W]=0$.}
+\passo{3 --- Pythagoras}{Write $X-X_1=(X-X_2)+(X_2-X_1)$. The second summand is in $L^2(\B_2)$ because
+$\B_1\subset\B_2$, so by Step~2 the cross term vanishes and
+\begin{equation}
+E\bigl((X-X_1)^2\bigr)=E\bigl((X-X_2)^2\bigr)+E\bigl((X_2-X_1)^2\bigr)\ \ge\ E\bigl((X-X_2)^2\bigr).\label{q4:pyth}
+\end{equation}}
+\passo{4 --- answer}{The inequality holds, with equality iff $X_2=X_1$ a.s. Equivalently: $X_2$ is the orthogonal
+projection of $X$ onto $L^2(\B_2)$, hence minimises $E(X-Z)^2$ over $Z\in L^2(\B_2)\supseteq L^2(\B_1)\ni X_1$. By the tower
+property $X_1=E(X_2\mid\B_1)$, so \eqref{q4:pyth} is also the variance decomposition of the prediction error.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Conditional expectation'', Route 2 (least-squares
+prediction); SMIM Ch.~27; deck class 01.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{Bounded in $L^p$ ($p>1$) implies uniformly integrable; bounded in $L^1$ does not.}
+\fonte{R.~L.~Schilling, \textit{Measures, Integrals and Martingales}, 2nd ed., Ch.~22, Problem 22.14, printed p.~274
+[PDF p.~294]; no answer in the book. Medium.}
+\textbf{22.14.} Let $(\Omega,\mathscr A,\PP)$ be a probability space. Adapt the proof of Theorem 22.9 to show that a sequence
+$(u_n)_{n\in\N}\subset\mathcal L^1(\mu)$ is uniformly integrable if it is bounded in some space $\mathcal L^p(\PP)$ with
+$p>1$, i.e.\ if $\sup_{n\in\N}\|u_n\|_p<\infty$.
+
+Use Vitali's convergence theorem to construct an example illustrating that $\mathcal L^1$-boundedness of
+$(u_n)_{n\in\N}$ does not guarantee uniform integrability.
+\begin{refmaterial}
+SMIM, Definition 22.1 (printed p.~258 [PDF p.~278]): ``Let $(X,\mathscr A,\mu)$ be a measure space and
+$\mathcal F\subset\mathcal M(\mathscr A)$ be a family of measurable functions. We call $\mathcal F$ \emph{uniformly
+integrable} (also \emph{equi-integrable}) if
+\[
+\forall\epsilon>0\quad\exists w_\epsilon\in\mathcal L^1(\mu),\ w_\epsilon\geqslant0:\ \sup_{u\in\mathcal F}\int_{\{|u|>w_\epsilon\}}|u|\,d\mu<\epsilon.\text{''}\qquad(22.1)
+\]
+SMIM, Theorem 22.7 (Vitali) (printed p.~262 [PDF p.~282]): ``Let $(X,\mathscr A,\mu)$ be $\sigma$-finite and
+$(u_n)_{n\in\N}\subset\mathcal L^p(\mu)$, $p\in[1,\infty)$, be a sequence which converges in measure to some measurable
+function $u\in\mathcal M(\mathscr A)$. Then the following assertions are equivalent: (i) $\lim_{n\to\infty}\|u_n-u\|_p=0$;
+(ii) $(|u_n|^p)_{n\in\N}$ is a uniformly integrable family; (iii) $\lim_{n\to\infty}\int|u_n|^p\,d\mu=\int|u|^p\,d\mu<\infty$.''
+SMIM, Theorem 22.9 (printed p.~265 [PDF p.~285]), the two items used here: ``Let $(X,\mathscr A,\mu)$ be some measure space
+and $\mathcal F\subset\mathcal L^1(\mathscr A)$. Then the following statements (i)--(v) are equivalent: (i) $\mathcal F$ is
+uniformly integrable, i.e.\ (22.1) holds; [\dots] (v) (a) $\forall\epsilon>0\ \exists K_\epsilon\in\mathscr A$,
+$\mu(K_\epsilon)<\infty:\ \sup_{u\in\mathcal F}\int_{K_\epsilon^c}|u|\,d\mu<\epsilon$; (b) $\lim_{R\to\infty}\sup_{u\in\mathcal F}\int_{\{|u|>R\}}|u|\,d\mu=0$.''
+(Items (ii)--(iv) and the further $\sigma$-finite items (vi)--(vii) are not needed.)
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $C:=\sup_n\|u_n\|_p<\infty$, $p>1$; on a probability space constants are integrable.
+\end{notacao}
+\passo{1 --- the tail estimate}{On $\{|u_n|>R\}$ we have $|u_n|=|u_n|^p|u_n|^{1-p}\le|u_n|^pR^{1-p}$ because $1-p<0$.
+Hence, for every $n$,
+\begin{equation}
+\int_{\{|u_n|>R\}}|u_n|\,d\PP\le R^{1-p}\int|u_n|^p\,d\PP\le C^pR^{1-p}\xrightarrow[R\to\infty]{}0 .\label{q5:tail}
+\end{equation}}
+\passo{2 --- uniform integrability in the sense of (22.1)}{Given $\epsilon>0$ choose $R_\epsilon$ with
+$C^pR_\epsilon^{1-p}<\epsilon$ and take the constant $w_\epsilon\equiv R_\epsilon$, which is in $\mathcal L^1(\PP)$ since
+$\PP(\Omega)=1$. Then \eqref{q5:tail} is exactly $\sup_n\int_{\{|u_n|>w_\epsilon\}}|u_n|\,d\PP<\epsilon$. (This is item
+(v)(b) of Theorem 22.9, and (v)(a) holds with $K_\epsilon=\Omega$.)}
+\passo{3 --- the counterexample}{On $([0,1],\mathscr B[0,1],\lambda)$ let $u_n=n\ind_{(0,1/n)}$ (the sequence $g_n$ of
+Question~1). Then $\|u_n\|_1=1$ for all $n$, so $(u_n)$ is bounded in $\mathcal L^1$, and $u_n\to0$ everywhere, hence in
+measure. If $(u_n)$ were uniformly integrable, Vitali (Theorem 22.7, $p=1$, (ii)$\Rightarrow$(i)) would give
+$\|u_n-0\|_1\to0$, contradicting $\|u_n\|_1=1$. Directly: for $n>R$, $\int_{\{u_n>R\}}u_n\,d\lambda=1$, so (v)(b) fails.}
+\passo{4 --- answer}{$\sup_n\|u_n\|_p<\infty$ for some $p>1$ implies uniform integrability with the explicit rate
+$\sup_n\int_{\{|u_n|>R\}}|u_n|\le C^pR^{1-p}$; $n\ind_{(0,1/n)}$ is $\mathcal L^1$-bounded and not uniformly integrable. This
+is the de la Vall\'ee-Poussin criterion with $\Phi(x)=x^p$.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Uniform integrability'' (de la Vall\'ee-Poussin, Vitali,
+key example); SMIM Ch.~22.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Conditional expectations for two exponentials.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 7, printed p.~430 [PDF p.~442]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{7.} Suppose $X_1,X_2$ are iid unit exponential random variables. What is
+\begin{enumerate}[label=(\alph*)]
+\item $E(X_1|X_1+X_2)$?
+\item $P[X_1<3|X_1+X_2]$?
+\item $E(X_1|X_1\wedge t)$?
+\item $E(X_1|X_1\vee t)$?
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $S=X_1+X_2$; $t>0$ fixed; $E(X\mid Y)=E(X\mid\sigma(Y))$.
+\end{notacao}
+\passo{1 --- (a), by exchangeability}{$(X_1,X_2)\overset d=(X_2,X_1)$ and $S$ is symmetric, so for every Borel $B$,
+$E[X_1\ind_{\{S\in B\}}]=E[X_2\ind_{\{S\in B\}}]$, i.e.\ $E(X_1\mid S)=E(X_2\mid S)$ a.s. Adding, $2E(X_1\mid S)=E(S\mid S)=S$:
+\[
+E(X_1\mid X_1+X_2)=\tfrac12(X_1+X_2).
+\]}
+\passo{2 --- (b), the conditional law}{The map $(x_1,x_2)\mapsto(x,s)=(x_1,x_1+x_2)$ has Jacobian $1$, so $(X_1,S)$ has
+density $e^{-x}e^{-(s-x)}=e^{-s}$ on $\{0<x<s\}$, and $S$ has the Gamma$(2,1)$ density $se^{-s}$. For bounded Borel $h$
+and Borel $B\subseteq(0,\infty)$, Fubini gives
+\[
+E[h(X_1)\ind_{\{S\in B\}}]=\int_B\Bigl(\int_0^sh(x)\,dx\Bigr)e^{-s}\,ds=\int_B\Bigl(\frac1s\int_0^sh(x)\,dx\Bigr)se^{-s}\,ds,
+\]
+so $E(h(X_1)\mid S)=\frac1S\int_0^Sh(x)\,dx$: given $S$, $X_1$ is uniform on $(0,S)$. With $h=\ind_{[0,3)}$,
+\[
+P[X_1<3\mid X_1+X_2]=\min\Bigl(\frac3{X_1+X_2},\,1\Bigr).
+\]
+(Taking $h(x)=x$ recovers (a).)}
+\passo{3 --- (c), the $\sigma$-algebra of $X_1\wedge t$}{Let $Y=X_1\wedge t$. For Borel $B$,
+$\{Y\in B\}=\{X_1\in B\cap[0,t)\}\cup(\{X_1\ge t\}\text{ if }t\in B)$, so $\sigma(Y)$ is generated by the sets
+$\{X_1\in A\}$, $A\subseteq[0,t)$ Borel, together with the atom $\{X_1\ge t\}$. On $\{X_1<t\}$ we know $X_1=Y$; on the
+atom the conditional expectation is the average $E[X_1\ind_{\{X_1\ge t\}}]/P(X_1\ge t)=t+1$ (memorylessness:
+$X_1-t$ given $X_1\ge t$ is unit exponential). Candidate: $Z=X_1\ind_{\{X_1<t\}}+(t+1)\ind_{\{X_1\ge t\}}=Y+\ind_{\{Y=t\}}$. It is
+$\sigma(Y)$-measurable, and $E[X_1\ind_{\{Y\in B\}}]=E[Z\ind_{\{Y\in B\}}]$ holds on both pieces of $\{Y\in B\}$ by
+construction. Hence
+\[
+E(X_1\mid X_1\wedge t)=X_1\wedge t+\ind_{\{X_1\ge t\}} .
+\]}
+\passo{4 --- (d)}{Now $\{X_1>t\}$ is observed exactly and $\{X_1\le t\}$ is an atom of $\sigma(X_1\vee t)$. On the atom,
+\[
+E[X_1\mid X_1\le t]=\frac{\int_0^txe^{-x}\,dx}{1-e^{-t}}=\frac{1-e^{-t}-te^{-t}}{1-e^{-t}}=1-\frac{t}{e^t-1},
+\]
+and the same verification as in Step~3 gives
+\[
+E(X_1\mid X_1\vee t)=X_1\ind_{\{X_1>t\}}+\Bigl(1-\frac t{e^t-1}\Bigr)\ind_{\{X_1\le t\}} .
+\]
+For $t=1$ the atom value is $1-1/(e-1)=0.41802$.}
+\passo{5 --- answer}{(a) $S/2$; (b) $\min(3/S,1)$; (c) $X_1\wedge t+\ind_{\{X_1\ge t\}}$; (d)
+$X_1\ind_{\{X_1>t\}}+(1-t/(e^t-1))\ind_{\{X_1\le t\}}$. \texttt{L01-check.py} confirms (a)--(d) by simulation ($10^6$ seeded draws,
+binned conditional means within 3 standard errors) and the value $0.41802$ by quadrature.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Conditional expectation'' and ``Common pitfalls'' (atoms
+vs null events); RE \S10.3; deck class 01, Sect.\ ``Worked examples''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{A decreasing regression function gives nonpositive covariance.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 8, printed p.~430 [PDF p.~442]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{8.} Suppose $X,Y$ are random variables with finite second moments such that for some decreasing function $f$
+we have $E(X|Y)=f(Y)$. Show that $\mathrm{Cov}(X,Y)\le0$.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $f$ Borel and nonincreasing; $Y'$ an independent copy of $Y$ (on a product extension of the space).
+\end{notacao}
+\passo{1 --- integrability}{By conditional Jensen, $f(Y)^2=E(X\mid Y)^2\le E(X^2\mid Y)$, so $f(Y)\in L^2$, and
+$f(Y)Y\in L^1$ by Cauchy--Schwarz. Also $XY\in L^1$.}
+\passo{2 --- reduce to $f(Y)$}{Since $Y$ is $\sigma(Y)$-measurable and $XY,X\in L^1$, pulling out what is known gives
+$E(XY\mid Y)=Y\,E(X\mid Y)=Yf(Y)$; taking expectations, $E[XY]=E[Yf(Y)]$, and $E X=E f(Y)$. Therefore
+\begin{equation}
+\Cov(X,Y)=E[Yf(Y)]-E f(Y)\,E Y=\Cov\bigl(f(Y),Y\bigr).\label{q7:red}
+\end{equation}}
+\passo{3 --- Chebyshev's association inequality}{Because $f$ is nonincreasing, $(f(y)-f(y'))(y-y')\le0$ for all real
+$y,y'$. With $Y'$ independent of $Y$ and $Y'\overset d=Y$, expanding and using independence,
+\[
+0\ge E\bigl[(f(Y)-f(Y'))(Y-Y')\bigr]=2E[Yf(Y)]-2E f(Y)\,E Y=2\Cov(f(Y),Y),
+\]
+all terms being integrable by Step~1.}
+\passo{4 --- answer}{By \eqref{q7:red} and Step~3, $\Cov(X,Y)\le0$; equality holds iff $(f(Y)-f(Y'))(Y-Y')=0$ a.s.,
+i.e.\ iff $f$ is a.s.\ constant on the support of the law of $Y$ (then $E(X\mid Y)$ is constant).}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Properties'' (pulling out what is known, conditional
+Jensen); RE \S10.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{The freezing lemma.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 11, printed pp.~430--431 [PDF pp.~442--443];
+no answer in the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{11.} Let $\phi:\R\mapsto\R$. Let $X,Y$ be independent random variables. For each $x\in\R$ define
+\[
+Q(x,A):=P[\phi(x,Y)\in A].
+\]
+Show
+\[
+P[\phi(X,Y)\in A\,|\,X]=Q(X,A)
+\]
+almost surely.
+
+Now assume $\phi$ is either bounded or non-negative. If $h(x):=E(\phi(x,Y))$, then
+\[
+E(\phi(X,Y)|X)=h(X),
+\]
+almost surely.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item As the formulas show, $\phi$ is a Borel function of two variables, $\phi:\R^2\to\R$; $A\in\B(\R)$.
+\item $\mu_X,\mu_Y$: laws of $X,Y$; independence means the law of $(X,Y)$ is $\mu_X\otimes\mu_Y$.
+\end{notacao}
+\passo{1 --- measurability of $x\mapsto Q(x,A)$}{$g(x,y)=\ind_A(\phi(x,y))$ is $\B(\R^2)$-measurable and bounded. By
+Tonelli's theorem, $x\mapsto\int g(x,y)\,\mu_Y(dy)=Q(x,A)$ is Borel. Hence $Q(X,A)$ is $\sigma(X)$-measurable.}
+\passo{2 --- the defining relation}{Every set in $\sigma(X)$ is $\{X\in B\}$, $B$ Borel. By independence and Tonelli,
+\[
+\begin{aligned}
+E\bigl[\ind_{\{\phi(X,Y)\in A\}}\ind_{\{X\in B\}}\bigr]&=\int\!\!\int g(x,y)\ind_B(x)\,\mu_Y(dy)\,\mu_X(dx)\\
+&=\int_BQ(x,A)\,\mu_X(dx)=E\bigl[Q(X,A)\ind_{\{X\in B\}}\bigr].
+\end{aligned}
+\]
+So $Q(X,A)$ is a version of $P[\phi(X,Y)\in A\mid X]$.}
+\passo{3 --- the second statement}{Replace $g$ by $\phi$. If $\phi\ge0$, Tonelli gives that $h(x)=\int\phi(x,y)\,\mu_Y(dy)\in[0,\infty]$
+is Borel and $E[\phi(X,Y)\ind_{\{X\in B\}}]=E[h(X)\ind_{\{X\in B\}}]$ for all $B$, which is the defining relation of the
+(extended-valued) conditional expectation of a nonnegative variable. If $|\phi|\le c$, then $h$ is bounded and Borel
+(apply Tonelli to $\phi^+$ and $\phi^-$), and Fubini gives the same identity. In both cases $E(\phi(X,Y)\mid X)=h(X)$
+a.s.}
+\passo{4 --- remark: how this is used}{The same proof works with $\sigma(X)$ replaced by any $\G$ such that $X$ is
+$\G$-measurable and $Y$ is independent of $\G$ (test on $G\in\G$; the pair $(\ind_G,X)$ is independent of $Y$). Example: for a
+Brownian motion $W$ and $s<t$, $W_s$ is $\F_s$-measurable and $W_t-W_s\sim N(0,t-s)$ is independent of $\F_s$, so with
+$\phi(x,y)=e^{x+y}$, $E[e^{W_t}\mid\F_s]=e^{W_s}E e^{W_t-W_s}=e^{W_s+(t-s)/2}$.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Freezing lemma'' and Self-check 6; RE \S10.3; deck class 01.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Conditional expectation under a change of measure (Bayes formula).}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 2, printed p.~429 [PDF p.~441]; no answer in
+the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{2.} Let $(\Omega,\mathcal B,P)$ be a probability space and let $\xi$ be a positive random variable with
+$E(\xi)=1$. Define $P^*(A)=\int_A\xi\,dP$. Show
+\begin{enumerate}[label=(\alph*)]
+\item $E^*(X)=E(X\xi)$ for any random variable $X\ge0$.
+\item Prove for any $X\ge0$ that
+\[
+E^*(X|Y_1,\dots,Y_n)=\frac{E(X\xi|Y_1,\dots,Y_n)}{E(\xi|Y_1,\dots,Y_n)}
+\]
+for any random variables $Y_1,\dots,Y_n$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $E^*$: expectation under $P^*$; $\G:=\sigma(Y_1,\dots,Y_n)$; for $X\ge0$, $E(X\mid\G)$ is the (possibly
+$+\infty$-valued) conditional expectation of a nonnegative variable.
+\end{notacao}
+\passo{1 --- $P^*$ is a probability equivalent to $P$}{$P^*(\Omega)=E\xi=1$, and countable additivity follows from
+monotone convergence. Since $\xi>0$, $P^*(A)=0\iff P(A)=0$, so ``a.s.'' has the same meaning under $P$ and $P^*$.}
+\passo{2 --- (a)}{For $X=\ind_A$, $E^*X=P^*(A)=E(\ind_A\xi)$ by definition. Both sides are linear in $X$, so the identity
+holds for nonnegative simple $X$. For $X\ge0$ take simple $0\le X_m\uparrow X$; then $X_m\xi\uparrow X\xi$, and monotone
+convergence on both sides gives $E^*X=E(X\xi)$.}
+\passo{3 --- the denominator is positive}{Let $G_0=\{E(\xi\mid\G)=0\}\in\G$. Then $E[\xi\ind_{G_0}]=E[E(\xi\mid\G)\ind_{G_0}]=0$,
+and $\xi>0$ forces $P(G_0)=0$. So $Z:=E(X\xi\mid\G)/E(\xi\mid\G)$ is a.s.\ well defined, $[0,\infty]$-valued and
+$\G$-measurable.}
+\passo{4 --- (b), the defining relation under $P^*$}{Let $G\in\G$. Using (a), then the tower property and pulling out the
+nonnegative $\G$-measurable factor $Z\ind_G$ (valid for nonnegative variables by monotone convergence), then the
+definition of $Z$:
+\[
+\begin{aligned}
+E^*[Z\ind_G]&=E[Z\ind_G\,\xi]=E\bigl[Z\ind_G\,E(\xi\mid\G)\bigr]\\
+&=E\bigl[\ind_G\,E(X\xi\mid\G)\bigr]=E[X\xi\ind_G]=E^*[X\ind_G].
+\end{aligned}
+\]
+Since $Z$ is $\G$-measurable, $Z=E^*(X\mid\G)$, $P^*$-a.s.\ (equivalently $P$-a.s.).}
+\passo{5 --- answer}{(a) $E^*X=E(X\xi)$; (b) $E^*(X\mid\G)=E(X\xi\mid\G)/E(\xi\mid\G)$. Nothing used that $\G$ is generated by
+finitely many variables: the formula holds for every sub-$\sigma$-algebra. With $\xi=d\mathbb Q/d\PP$ and
+$Z_t=E(\xi\mid\F_t)$ it becomes $E_{\mathbb Q}[X\mid\F_s]=E_{\PP}[XZ_t\mid\F_s]/Z_s$ for $\F_t$-measurable $X$, the form used
+with Girsanov's theorem (Class 09).}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Radon--Nikod\'ym'' and Self-check 7; RE \S10.1; deck class 01,
+Sect.\ ``Radon--Nikod\'ym''.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Conditional Jensen and the uniform integrability of $\{\E[X\mid\G]\}_{\G}$.}
+\origem{original exercise on conditional Jensen and the uniform integrability of the conditional-expectation family,
+built on \texttt{rules/01\_measure-conditional-expectation.md}, ``Properties'' and ``Proofs to write out'', Self-checks 2
+and 4; deck class 01, Sect.\ ``Conditional expectation''.}
+Let $X\in L^1(\Omega,\F,\PP)$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\varphi:\R\to\R$ be convex with $\varphi(X)\in L^1$. Show that there are countably many affine functions
+$\ell_q(x)=a_q+b_qx$, $q\in\Q$, with $\varphi=\sup_{q\in\Q}\ell_q$ pointwise, and deduce
+$\varphi(\E[X\mid\G])\le\E[\varphi(X)\mid\G]$ a.s.\ for every sub-$\sigma$-algebra $\G$.
+\item Show that the family $\{\E[X\mid\G]:\G\text{ a sub-}\sigma\text{-algebra of }\F\}$ is uniformly integrable, i.e.
+$\lim_{K\to\infty}\sup_\G\E\bigl[|\E[X\mid\G]|\,\ind_{\{|\E[X\mid\G]|>K\}}\bigr]=0$.
+\item Let $(\G_n)$ be any sequence of sub-$\sigma$-algebras such that $\E[X\mid\G_n]\to Y$ in probability. Show that
+$\E[X\mid\G_n]\to Y$ in $L^1$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\varphi'_+(q)$: right derivative of $\varphi$ at $q$ (exists and is finite, nondecreasing in $q$, for convex finite $\varphi$).
+\item $Y_\G:=\E[X\mid\G]$.
+\end{notacao}
+\passo{1 --- (a), supporting lines}{For $q\in\Q$ put $b_q=\varphi'_+(q)$, $a_q=\varphi(q)-b_qq$. Convexity gives
+$\varphi(x)\ge\varphi(q)+\varphi'_+(q)(x-q)=\ell_q(x)$ for every $x$, so $\sup_q\ell_q\le\varphi$. Conversely fix $x$ and
+rationals $q_k\to x$ inside $[x-1,x+1]$. On this interval $\varphi'_+$ is bounded by $\max(|\varphi'_+(x-1)|,|\varphi'_+(x+1)|)$
+(monotonicity), and $\varphi$ is continuous (a finite convex function on $\R$ is), so
+$\ell_{q_k}(x)=\varphi(q_k)+\varphi'_+(q_k)(x-q_k)\to\varphi(x)$. Hence $\varphi=\sup_{q\in\Q}\ell_q$.}
+\passo{2 --- (a), conditional Jensen}{For each $q$, linearity and monotonicity of conditional expectation give
+$\E[\varphi(X)\mid\G]\ge\E[\ell_q(X)\mid\G]=a_q+b_q\E[X\mid\G]$ outside a null set $N_q$. Off the null set
+$N=\bigcup_{q\in\Q}N_q$ (countable union, this is where countability is used), take the supremum over $q$:
+\[
+\E[\varphi(X)\mid\G]\ \ge\ \sup_{q\in\Q}\ell_q\bigl(\E[X\mid\G]\bigr)=\varphi\bigl(\E[X\mid\G]\bigr)\quad\text{a.s.}
+\]
+With an uncountable family of affine minorants the exceptional null sets could not be collected.}
+\passo{3 --- (b), two estimates uniform in $\G$}{By (a) with $\varphi=|\cdot|$, $|Y_\G|\le\E[|X|\mid\G]$. Hence
+$\E|Y_\G|\le\E|X|$ and, by Markov, $\PP(|Y_\G|>K)\le\E|X|/K$ for every $\G$. Since $A_\G:=\{|Y_\G|>K\}\in\G$,
+\begin{equation}
+\E\bigl[|Y_\G|\ind_{A_\G}\bigr]\le\E\bigl[\E(|X|\mid\G)\ind_{A_\G}\bigr]=\E\bigl[|X|\ind_{A_\G}\bigr].\label{q10:key}
+\end{equation}}
+\passo{4 --- (b), absolute continuity of the integral}{For $X\in L^1$: for every $\epsilon>0$ there is $\delta>0$ with
+$\E[|X|\ind_A]<\epsilon$ whenever $\PP(A)<\delta$ (otherwise there are $A_k$ with $\PP(A_k)<2^{-k}$ and $\E[|X|\ind_{A_k}]\ge\epsilon$;
+by Borel--Cantelli $\ind_{A_k}\to0$ a.s., and dominated convergence gives $\E[|X|\ind_{A_k}]\to0$, a contradiction). Given
+$\epsilon$, choose $K>\E|X|/\delta$; then $\PP(A_\G)<\delta$ for all $\G$ and \eqref{q10:key} gives
+$\sup_\G\E[|Y_\G|\ind_{\{|Y_\G|>K\}}]\le\epsilon$. The family is uniformly integrable.}
+\passo{5 --- (c)}{By (b), $(Y_{\G_n})_n$ is uniformly integrable; it converges in probability to $Y$. By Fatou along an a.s.\
+convergent subsequence, $\E|Y|\le\liminf\E|Y_{\G_{n_k}}|\le\E|X|<\infty$. Vitali's theorem (uniform integrability plus
+convergence in probability $\Leftrightarrow$ $L^1$ convergence, Question~5) gives $\E|Y_{\G_n}-Y|\to0$.}
+\passo{6 --- answer}{(a) $\varphi=\sup_{q\in\Q}(\varphi(q)+\varphi'_+(q)(\cdot-q))$ and conditional Jensen holds a.s.; (b) the
+family is uniformly integrable, with the explicit choice $K>\E|X|/\delta(\epsilon)$; (c) convergence in probability of
+conditional expectations of a fixed $X$ upgrades to $L^1$. In particular every closed martingale $M_n=\E[X\mid\F_n]$ is
+uniformly integrable, which is the starting point of the closure theorem of Class 02.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Properties'' (conditional Jensen; UI of the family),
+``Uniform integrability'' (Vitali); deck class 01.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q11
+\questao{Two variables that are each other's conditional expectation are equal.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 45, printed p.~438 [PDF p.~450]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Hard.}
+\textbf{45.} (a) Suppose that $E(|X|)<\infty$ and $E(|Y|)<\infty$ and that $E(Y|X)=X$ and $E(X|Y)=Y$. Show $X=Y$
+almost surely.
+
+Hint: Consider
+\[
+\int_{[Y>c,\,X<c]}(Y-X)\,dP.
+\]
+(b) If the sequence $\{X_n,-\infty<n<\infty\}$ is a martingale in both forward time and reverse time, then for any
+$m\neq n$, we have $X_n=X_m$ almost surely.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $c\in\R$; $A_c:=\{X<c\le Y\}$, $B_c:=\{Y<c\le X\}$.
+\item In (b): ``martingale in forward time'' means $E(X_n\mid\F_m)=X_m$ for $m\le n$ with $\F_m\supseteq\sigma(X_k,k\le m)$;
+``in reverse time'' means $E(X_m\mid\mathcal H_n)=X_n$ for $m\le n$ with $\mathcal H_n\supseteq\sigma(X_k,k\ge n)$.
+\end{notacao}
+\passo{1 --- two vanishing integrals}{$\{X<c\}\in\sigma(X)$ and $E(Y\mid X)=X$, so $\int_{\{X<c\}}(Y-X)\,dP=0$. Likewise
+$\{Y<c\}\in\sigma(Y)$ and $E(X\mid Y)=Y$ give $\int_{\{Y<c\}}(X-Y)\,dP=0$. All integrands are integrable.}
+\passo{2 --- split along the other variable}{Split the first integral over $\{Y<c\}$ and $\{Y\ge c\}$, the second over
+$\{X<c\}$ and $\{X\ge c\}$:
+\[
+\int_{\{X<c,Y<c\}}(Y-X)\,dP+\int_{A_c}(Y-X)\,dP=0,\qquad \int_{\{X<c,Y<c\}}(X-Y)\,dP+\int_{B_c}(X-Y)\,dP=0 .
+\]
+Adding, the integrals over $\{X<c,Y<c\}$ cancel and
+\begin{equation}
+\int_{A_c}(Y-X)\,dP+\int_{B_c}(X-Y)\,dP=0 .\label{q11:sum}
+\end{equation}}
+\passo{3 --- positivity}{On $A_c$, $Y-X>0$; on $B_c$, $X-Y>0$. Both integrals in \eqref{q11:sum} are nonnegative, so both
+vanish, and an integral of a strictly positive function vanishes only on a null set: $P(A_c)=P(B_c)=0$. (The hint's set
+$\{Y>c,X<c\}$ is contained in $A_c$.)}
+\passo{4 --- (a), conclusion}{If $X(\omega)<Y(\omega)$ there is a rational $c$ with $X(\omega)<c<Y(\omega)$, so
+$\{X<Y\}\subseteq\bigcup_{c\in\Q}A_c$, a countable union of null sets; similarly $\{Y<X\}\subseteq\bigcup_{c\in\Q}B_c$. Hence
+$X=Y$ a.s.}
+\passo{5 --- (b)}{Let $m<n$. Forward: $\sigma(X_m)\subseteq\F_m$, so by the tower property
+$E(X_n\mid X_m)=E\bigl(E(X_n\mid\F_m)\mid X_m\bigr)=E(X_m\mid X_m)=X_m$. Reverse: $\sigma(X_n)\subseteq\mathcal H_n$, so
+$E(X_m\mid X_n)=E\bigl(E(X_m\mid\mathcal H_n)\mid X_n\bigr)=X_n$. Apply (a) with $X=X_m$, $Y=X_n$ (both integrable as
+martingale terms): $X_m=X_n$ a.s.}
+\passo{6 --- answer}{(a) $X=Y$ a.s.; (b) a two-sided martingale that is also a reversed martingale is a.s.\ constant in
+time. Note the role of integrability: nothing like a second moment is needed, and the proof is a pure use of the
+defining relation on the sets $\{X<c\}$, $\{Y<c\}$.}
+\refbib{\texttt{rules/01\_measure-conditional-expectation.md}, ``Conditional expectation'' (defining relation);
+RE \S10.3 and \S10.15 (reversed martingales).}
+\end{sol}
+
+\end{document}

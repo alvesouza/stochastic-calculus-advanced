@@ -1,0 +1,177 @@
+Class 04, part 2 of 6: the Kolmogorov-Čentsov theorem with proof, Wiener measure, and the Lévy-Ciesielski construction with proof.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part four: Kolmogorov-Čentsov.
+
+Four point one, modifications and indistinguishability, a recap of class 03.
+
+Definitions, Le Gall 2.7 and 2.8. X tilde is a modification of X if the probability that X tilde t equals X t is one, for every t. X tilde is indistinguishable from X if there is a null set N with X tilde t of omega equal to X t of omega for all t and all omega outside N.
+
+Three facts. First, a modification has the same finite-dimensional laws, but may have very different paths. Example: X identically zero, and X tilde t equal to the indicator that t equals U, with U uniform on zero to one. At each fixed t the two agree almost surely, yet every path of X tilde has a jump. Second, two modifications with continuous, or even right-continuous, paths are indistinguishable: they agree almost surely on the nonnegative rationals, hence everywhere by continuity. Third, so "the continuous modification" is unique up to indistinguishability, and its law on C of zero to infinity is unique.
+
+The key idea: Kolmogorov-Čentsov turns a moment bound on increments into a continuous modification.
+
+Four point two, the Kolmogorov-Čentsov theorem: Le Gall theorem 2.9, called Kolmogorov's lemma, printed page 24; and Karatzas and Shreve theorem 2.2.8, printed page 53.
+
+Theorem. Let X equal to X t, for t in I, a bounded interval, take values in a complete metric space E with metric d. Suppose there are positive constants q, epsilon and C with the expectation of d of X s comma X t, to the power q, at most C times the absolute value of t minus s, to the power 1 plus epsilon, for all s and t in I. Then X has a modification X tilde whose paths are Hölder continuous with exponent gamma, for every gamma strictly between zero and epsilon over q. That is: for each omega and each such gamma there is a finite constant C gamma of omega with d of X tilde s of omega comma X tilde t of omega at most C gamma of omega times the absolute value of t minus s, to the gamma.
+
+Three remarks. First, Karatzas and Shreve's notation: the expectation of the absolute value of X t minus X s, to the power alpha, at most C times the absolute value of t minus s to the power 1 plus beta, with exponents gamma less than beta over alpha. The rule file uses this alpha, beta notation; the deck follows Le Gall's q and epsilon. They are the same theorem with alpha equal to q and beta equal to epsilon. Second, for I the whole half-line: apply the theorem on zero to one, one to two, and so on, and glue; the result is locally Hölder. Third, it suffices to treat one fixed gamma: modifications for a sequence gamma k increasing to epsilon over q are continuous, hence indistinguishable.
+
+Four point three, proof, step one: one dyadic level, by Chebyshev.
+
+Take I equal to zero to one and fix gamma between zero and epsilon over q. For a positive a, Markov's inequality and the hypothesis give: the probability that d of X s comma X t is at least a is at most a to the minus q times the expectation of d of X s comma X t to the q, which is at most C times a to the minus q times the absolute value of t minus s to the 1 plus epsilon.
+
+Apply this to s equal to i minus one times 2 to the minus n, t equal to i times 2 to the minus n, and a equal to 2 to the minus gamma n. The probability that the distance between X at i minus one times 2 to the minus n and X at i times 2 to the minus n is at least 2 to the minus gamma n is at most C times 2 to the n q gamma times 2 to the minus 1 plus epsilon, times n.
+
+Take the union over the 2 to the n increments of level n. The probability that at least one of them is at least 2 to the minus gamma n is at most C times 2 to the minus n times epsilon minus q gamma.
+
+The key idea: the extra "1 plus" in the exponent pays for the 2 to the n terms of the union bound; what is left, epsilon minus q gamma, which is positive, makes the bound summable in n.
+
+Four point four, proof, step two: all levels, by Borel-Cantelli.
+
+Since epsilon minus q gamma is positive, the sum over n of C times 2 to the minus n times epsilon minus q gamma is finite. By Borel-Cantelli, almost surely there is n zero of omega such that the distance between X at i minus one times 2 to the minus n and X at i times 2 to the minus n is at most 2 to the minus gamma n, for all n at least n zero of omega and all i from 1 to 2 to the n.
+
+Hence K gamma of omega, defined as the supremum over n at least 1 of the maximum over i from 1 to 2 to the n of that distance divided by 2 to the minus gamma n, is finite almost surely. For n at least n zero the ratio is at most one, and only finitely many levels remain.
+
+What remains is deterministic: a function on the dyadics, the set D of numbers i times 2 to the minus n, whose adjacent dyadic increments are bounded by K times 2 to the minus gamma n, is gamma-Hölder on all of D. That is lemma 2.10.
+
+Four point five, lemma 2.10: dyadic chaining.
+
+Le Gall lemma 2.10. Let f map D into E, with d of f at i minus one times 2 to the minus n comma f at i times 2 to the minus n at most K times 2 to the minus gamma n, for all n at least 1 and i from 1 to 2 to the n. Then d of f of s comma f of t is at most 2 K over 1 minus 2 to the minus gamma, times the absolute value of t minus s to the gamma, for all s and t in D.
+
+The picture on the slide. The interval zero to one is marked at the eighths. The anchor is k times 2 to the minus p, equal to one half. The point s is five sixteenths and the point t is twenty-one thirty-seconds. From the anchor, a red path walks down to s in two steps, minus 2 to the minus 3, then minus 2 to the minus 4; a green path walks up to t in two steps, plus 2 to the minus 3, then plus 2 to the minus 5. Here t minus s is eleven thirty-seconds, so p equals 2 and k equals 2. You walk from the anchor down to s and up to t with at most one step per level; the leading coefficient epsilon prime zero is zero here. The result is two geometric series.
+
+Four point six, proof of lemma 2.10.
+
+Fix s less than t in D. Let p be the smallest integer, at least 1, with 2 to the minus p at most t minus s, and k the smallest integer with k times 2 to the minus p at least s. Then s is at most k times 2 to the minus p, which is less than s plus 2 to the minus p, which is at most t; and t minus k times 2 to the minus p is less than 2 to the minus p plus 1. So, using binary expansions, which are finite since s and t are dyadic:
+
+s equals k times 2 to the minus p, minus epsilon one times 2 to the minus p minus 1, minus and so on, down to minus epsilon l times 2 to the minus p minus l.
+
+t equals k times 2 to the minus p, plus epsilon prime zero times 2 to the minus p, plus epsilon prime one times 2 to the minus p minus 1, and so on, up to epsilon prime m times 2 to the minus p minus m.
+
+Each epsilon i and epsilon prime j is zero or one. Let s i and t j be the partial sums, with s zero equal to k times 2 to the minus p and t zero equal to k times 2 to the minus p plus epsilon prime zero times 2 to the minus p. Each consecutive pair is either equal, or one adjacent step of level p plus i, or p plus j. So by the hypothesis, d of f of s comma f of t is at most: K times 2 to the minus gamma p, for the pair s zero, t zero; plus the sum over i from 1 to l of K times 2 to the minus gamma times p plus i; plus the sum over j from 1 to m of K times 2 to the minus gamma times p plus j. That total is at most 2 K over 1 minus 2 to the minus gamma, times 2 to the minus gamma p, which is at most 2 K over 1 minus 2 to the minus gamma, times t minus s to the gamma. The last step uses that 2 to the minus p is at most t minus s. End of proof.
+
+Four point seven, proof, step three: extension and modification.
+
+Step one. On the event that K gamma is finite, which has probability one, lemma 2.10 applied to f equal to the path of X at omega gives d of X s comma X t at most C gamma of omega times the absolute value of t minus s to the gamma, on D, with C gamma equal to 2 K gamma over 1 minus 2 to the minus gamma. So the path is uniformly continuous on D.
+
+Step two. E is complete, so the path restricted to D extends uniquely to a continuous map on zero to one, still gamma-Hölder. Define X tilde t of omega as the limit of X s of omega, as s tends to t through D, if K gamma of omega is finite; and X tilde t of omega equal to a fixed point x zero otherwise.
+
+Step three, modification. Fix t. By the hypothesis and Markov's inequality, X s converges to X t in probability as s tends to t. Along s in D tending to t, the same variables converge almost surely to X tilde t. Limits in probability are almost surely unique, so X tilde t equals X t almost surely. End of proof.
+
+The slide's pitfall: X tilde equals X on D only almost surely, and elsewhere only at each fixed t. The original X can have wild paths, as in motivation 1. Everything continuous is a property of X tilde.
+
+Four point eight, corollary: Brownian motion exists and is gamma-Hölder for gamma less than one half.
+
+Corollary, Le Gall 2.11, and definition, Le Gall 2.12. A pre-Brownian motion has a modification with continuous, locally gamma-Hölder paths for every gamma less than one half. A Brownian motion is a pre-Brownian motion all of whose paths are continuous.
+
+Proof. B t minus B s has the law of the square root of t minus s times U, with U standard normal. So for every positive q, the expectation of the absolute value of B t minus B s to the q equals C q times the absolute value of t minus s to the q over 2, where C q, the expectation of the absolute value of U to the q, is finite. For q greater than 2, this is the hypothesis with epsilon equal to q over 2 minus 1, which gives every gamma less than epsilon over q, that is, q minus 2 over 2 q, that is, one half minus one over q. Let q tend to infinity. End of proof.
+
+Two remarks. First, q equal to 2 gives epsilon equal to zero, and nothing. The variance alone cannot decide continuity; that is pitfall 3, with the Poisson process. Second, one half is sharp: Brownian motion is nowhere gamma-Hölder for gamma greater than one half; that is class 05.
+
+Four point nine, Wiener measure and the canonical process, Le Gall section 2.2.
+
+Five points. First: take C of the half-line into R, with the sigma-field script C generated by the coordinate maps, w mapped to w of t, for t at least zero. Script C equals the Borel sigma-field of the topology of uniform convergence on compacts. That topology is metrised by rho of w comma w prime, the sum over n at least 1 of 2 to the minus n times the minimum of one and the maximum over t up to n of the absolute value of w of t minus w prime of t. That is Karatzas and Shreve equation 4.1. The space is Polish.
+
+Second: a Brownian motion is a measurable map from omega to its path in C; its image law is the Wiener measure, double-struck W.
+
+Third: on cylinder sets, for zero equal to t zero less than and so on up to t n, the Wiener measure of the event that w of t one lies in A one, and so on, up to w of t n in A n, is the integral over A one times up to A n of the product over i of p sub t i minus t i minus one of x i minus x i minus one, d x.
+
+Fourth: cylinder sets form a pi-system generating script C. So the Wiener measure is determined by them, and the law of Brownian motion does not depend on the construction.
+
+Fifth: the canonical process, X t of w equal to w of t, on C of the half-line, script C, Wiener measure, is a Brownian motion.
+
+The key idea: on C, "same finite-dimensional laws" implies "same law". On R to the power zero to infinity, the continuity event is not even measurable.
+
+The rule file works on C of zero to one with the sup norm, where the Borel sigma-field is again generated by the coordinate maps; the deck works on C of zero to infinity with the metric rho. The statements are the same on each compact time interval.
+
+Checklist for part four. You should be able to state Kolmogorov-Čentsov in both notations and give the Hölder range. You should be able to carry out the three steps of the proof: Chebyshev on one dyadic level, Borel-Cantelli over levels, and the deterministic chaining lemma with its constant 2 K over 1 minus 2 to the minus gamma. You should be able to deduce every exponent below one half for Brownian motion, and say why q equal to 2 gives nothing. And you should be able to define Wiener measure and explain why it does not depend on the construction.
+
+Part five: the Lévy-Ciesielski construction.
+
+Five point one, Haar and Schauder functions.
+
+The deck uses Le Gall's indexing, from Le Gall exercise 1.18, and the lab uses it too. h zero is identically one. For n at least zero and k from zero to 2 to the n minus one, h n k equals 2 to the n over 2 times the indicator of L n k minus the indicator of R n k. Here L n k is the half-open interval from 2 k times 2 to the minus n minus 1 to 2 k plus 1 times 2 to the minus n minus 1, and R n k is the half-open interval from 2 k plus 1 times 2 to the minus n minus 1 to 2 k plus 2 times 2 to the minus n minus 1. These are the two halves of the dyadic interval I n k.
+
+The Schauder function g n k of t is the integral from zero to t of h n k of s d s. Two facts. First, it is a tent supported on I n k, the closed interval from k times 2 to the minus n to k plus 1 times 2 to the minus n, with peak 2 to the n over 2 times 2 to the minus n minus 1, which is 2 to the minus n over 2 minus 1, at the midpoint. Second, at a fixed level n the supports have disjoint interiors.
+
+Karatzas and Shreve, section 2.3, index by odd k and with levels shifted by one, so their heights are 2 to the minus n plus 1 over 2: the same functions. The rule file writes the Schauder functions as s n k; the deck writes g n k.
+
+The pictures. Top: the Haar function h 2 1, which is plus 2 on one quarter to three eighths and minus 2 on three eighths to one half. Bottom: the tents. g zero zero, one tent over all of zero to one, with height one half. The level-one tents g 1 k, two of them, with height one over 2 times the square root of 2. The level-two tents g 2 k, four of them, with height one quarter.
+
+Five point two, the Haar system is an orthonormal basis of L two of zero to one.
+
+Orthonormality, three checks. First, the squared norm of h n k is 2 to the n times 2 to the minus n, which is one; and the inner product of h zero with h n k is the integral of h n k, zero. Second, at the same level, for k different from k prime, the supports are disjoint. Third, for levels m less than n: h m j is constant on dyadic intervals of length 2 to the minus m minus 1, which is at least 2 to the minus n, hence constant on I n k; so the inner product of h m j with h n k is a constant times the integral of h n k, zero.
+
+Completeness, following the hint of Le Gall exercise 1.18, in four steps. Step one: let V n be the functions constant on each interval from j times 2 to the minus n to j plus 1 times 2 to the minus n; its dimension is 2 to the n. Step two: h zero and the h m k for m less than n lie in V n, are orthonormal, and number 1 plus the sum over m less than n of 2 to the m, which is 2 to the n; so they form a basis of V n. Step three: the union of the V n is dense in L two of zero to one, because it uniformly approximates continuous functions, which are dense. Step four: a function orthogonal to all Haar functions is orthogonal to the closure of the union of the V n, which is all of L two; so it is zero. End of proof.
+
+Five point three, the series: white noise in the Haar basis.
+
+Take independent standard normals N zero and N n k, for n at least zero and k from zero to 2 to the n minus one. By proposition 1.13, G of f equal to the inner product of f with h zero times N zero, plus the sum over n and k of the inner product of f with h n k times N n k, is a white noise on zero to one. Since the inner product of the indicator of zero to t with h zero is t, and with h n k is g n k of t, we get
+
+B t equal to G of the indicator of zero to t, which is t times N zero plus the double sum over n from zero to infinity and k from zero to 2 to the n minus one of g n k of t times N n k, with convergence in L two of P.
+
+Three remarks. First, this is a pre-Brownian motion on zero to one; that is Le Gall exercise 1.18, part 3. Its covariance, by Parseval: the expectation of B s B t equals s t plus the sum over n and k of g n k of s times g n k of t, which is the inner product of the indicators of zero to s and zero to t, that is s minimum t.
+
+Second, computed with the script d04: s t plus the sum over n less than 20 and all k of g n k of s times g n k of t, minus s minimum t, is zero to machine precision, at four pairs s, t: 0.25 and 0.75; 0.3 and 0.6; 0.125 and 0.5; and one third and 0.9.
+
+Third: L two convergence for each t says nothing about the path. The theorem is that the partial sums converge uniformly in t, almost surely.
+
+Five point four, the theorem: uniform convergence of the Lévy-Ciesielski series. This is Karatzas and Shreve lemma 2.3.1 and theorem 2.3.2, printed pages 57 to 58, and Le Gall exercise 1.18, parts 4 and 5.
+
+Theorem. Let B m t equal t times N zero plus the sum over n less than m and all k of g n k of t times N n k. Almost surely, B m converges uniformly on zero to one to a continuous function B prime, and B prime t, for t in zero to one, is a Brownian motion on zero to one.
+
+The plan of the proof, in three frames. One: a Gaussian tail bound and Borel-Cantelli show that the maximum over k of the absolute value of N n k is at most 2 times the square root of n, for all large n, almost surely. Two: by disjoint supports, the level-n block has sup norm at most 2 to the minus n over 2 minus 1 times that maximum, which is summable. Three: the uniform limit is almost surely equal to the L two limit, so it is a continuous pre-Brownian motion, that is, a Brownian motion.
+
+The key idea: Gaussian maxima grow only like the square root of the log of the number of variables, here the square root of n log 2, while the tents shrink geometrically. The square root of n times 2 to the minus n over 2 is summable.
+
+Five point five, proof, step one: the Gaussian tail and Borel-Cantelli.
+
+The tail bound, from the hint of Le Gall exercise 1.18. For N standard normal and a at least one, with phi the standard normal density: the probability that the absolute value of N is at least a equals 2 times the integral from a to infinity of phi of x d x. That is at most 2 times the integral from a to infinity of x over a times phi of x d x, which equals 2 phi of a over a, which equals the square root of 2 over pi times e to the minus a squared over 2, divided by a, which is at most e to the minus a squared over 2.
+
+The union over level n. With a equal to 2 times the square root of n, which is at least one for n at least one: the probability that the maximum over k from zero to 2 to the n minus one of the absolute value of N n k exceeds 2 times the square root of n is at most 2 to the n times e to the minus 2 n, which is 2 e to the minus 2, to the power n. The sum over n of 2 e to the minus 2, to the n, is finite.
+
+Borel-Cantelli: almost surely there is n one of omega with the maximum over k of the absolute value of N n k at most 2 times the square root of n, for all n at least n one of omega.
+
+Computed: at a equal to 1, 2 and 3, the probability that the absolute value of N is at least a is 0.31731, 0.04550 and 0.00270, against e to the minus a squared over 2 equal to 0.60653, 0.13534 and 0.01111. The bound is valid, not tight. Any constant c greater than the square root of 2 log 2, about 1.18, works in place of 2. Karatzas and Shreve use the threshold n instead.
+
+The rule file states the threshold as the square root of 2 times 1 plus epsilon, times log of 2 to the n, which is the same as c times the square root of n with c just above the square root of 2 log 2.
+
+Five point six, proof, step two: disjoint supports give a summable sup norm.
+
+For fixed n and t, at most one g n k of t is nonzero, and each g n k lies between zero and 2 to the minus n over 2 minus 1. Hence the supremum over t in zero to one of the absolute value of the sum over k of g n k of t times N n k equals 2 to the minus n over 2 minus 1 times the maximum over k of the absolute value of N n k, which is at most the square root of n times 2 to the minus n over 2, for n at least n one of omega.
+
+Since the sum over n of the square root of n times 2 to the minus n over 2 is finite, for m prime greater than m, both at least n one: the supremum over t of the absolute value of B m prime t minus B m t is at most the sum over n from m to m prime minus one of the square root of n times 2 to the minus n over 2, which tends to zero as m tends to infinity.
+
+So the sequence B m of omega is Cauchy in C of zero to one with the sup norm, which is complete. It converges uniformly to a continuous function B prime of omega.
+
+Why the supports matter: without disjointness, we could only bound by the sum over k of the absolute value of N n k times 2 to the minus n over 2 minus 1, which is about 2 to the n over 2, and diverges. The Schauder basis is "local" at each level.
+
+Five point seven, proof, step three: the limit is a Brownian motion.
+
+Step one. Let omega zero be the event of uniform convergence; its probability is one. Set B prime equal to the limit of B m on omega zero, and B prime identically zero off omega zero. Every path is continuous.
+
+Step two. For fixed t: B m t converges to B t in L two, by the white-noise series, and B m t converges to B prime t almost surely. A subsequence of the first converges almost surely, so B prime t equals B t almost surely.
+
+Step three. Hence B prime is a modification of the pre-Brownian motion B: centred Gaussian with covariance s minimum t, and continuous paths. That is a Brownian motion on zero to one. End of proof.
+
+On the half-line: take independent copies B zero, B one, and so on, on zero to one, and glue. B t equals the sum over j less than the integer part of t of B j at 1, plus B indexed by the integer part of t, evaluated at t minus its integer part. That is Karatzas and Shreve corollary 2.3.4. Independent stationary Gaussian increments and continuity are preserved.
+
+Karatzas and Shreve exercise 2.3.3 proves the same theorem without Parseval, by checking the increments directly on dyadic times and passing to limits.
+
+Five point eight, truncation equals Brownian-bridge midpoint refinement.
+
+Karatzas and Shreve, section 2.3, equation 3.1. For s less than t, given B s equal to x and B t equal to z, B at the midpoint s plus t over 2 is distributed normal with mean x plus z over 2 and variance t minus s over 4.
+
+Two facts. First, B m is piecewise linear with nodes at j times 2 to the minus m, where it is exact: the vector of B m at the nodes has the same law as the vector of B at the nodes. Second, going from m to m plus 1 adds g m k of t times N m k, a tent of height 2 to the minus m over 2 minus 1 at each midpoint. The midpoint moves from the linear interpolation, x plus z over 2, by 2 to the minus m over 2 minus 1 times N m k, whose variance is 2 to the minus m minus 2, that is 2 to the minus m, over 4. Exactly the bridge law.
+
+The slide's pitfall: refining with the unconditional variance, for example t minus s over 2 instead of t minus s over 4, produces a process with the wrong covariance. The general bridge law: given B s and B u, B t is normal with mean u minus t times B s plus t minus s times B u, all over u minus s, and variance t minus s times u minus t, over u minus s.
+
+The rule file says truncating at level n gives the piecewise-linear interpolation of Brownian motion on the dyadic grid of mesh 2 to the minus n plus 1. That matches the deck once you note that B m on the slide sums the levels below m.
+
+Five point nine, one realisation at levels zero, one, two, three and six.
+
+The figure is a seeded realisation from the script coords, with seed 40. The grey line is level zero, the chord from zero to B at 1, which here is about minus 1.142. The green line is level one, which bends at one half, to about minus 1.106. The red line is level two, with new nodes at one quarter, about minus 0.821, and three quarters, about minus 0.852. The light-blue line is level three, adding the eighths. The black line is level six, with 65 nodes. Each level keeps all the earlier nodes and moves only the new midpoints. The figure is the analogue of Le Gall figure 1.1, which shows levels zero to three.
+
+Checklist for part five. You should be able to define the Haar and Schauder functions in Le Gall's indexing and give the tent heights. You should be able to prove that the Haar system is an orthonormal basis. You should be able to write the series as a white noise in the Haar basis and verify the covariance by Parseval. You should be able to prove uniform convergence: the Gaussian tail bound, the union over 2 to the n variables, Borel-Cantelli, disjoint supports, and the summability of the square root of n times 2 to the minus n over 2. And you should be able to show that truncation is midpoint refinement with the bridge variance t minus s over 4.

@@ -1,0 +1,83 @@
+Class 13, local time, Tanaka's formula and reflected Brownian motion, split file 3: part seven, Brownian local time, the Skorokhod equation and Lévy's theorem.
+
+The notation conventions are in the how-to-listen opening of split file one.
+
+Part seven. Brownian local time and Lévy's theorem. Le Gall section 9.4, "The Local Time of Linear Brownian Motion", and Karatzas–Shreve section 3.6.
+
+Seven point one. Trotter's theorem, Le Gall Theorem 9.12 and Karatzas–Shreve Theorem 3.6.11.
+
+The theorem. For a Brownian motion B there is a unique process L at a, time t, of B, indexed by a real and t at least zero, which is jointly continuous in a and t, increasing in t, and such that, almost surely, the integral from zero to t of phi of B s, d s, equals the integral of phi of a times L at a, time t, d a, for all t and all nonnegative Borel phi. Almost surely, for every a, the support of the measure d L at a in time is contained in the set of times when B equals a; and for each fixed a, almost surely, the two sets are equal.
+
+The deck proves the equality of supports for the fixed level zero, in three steps.
+
+Step one, scaling. L at zero, time epsilon, is equal in law to the square root of epsilon times L at zero, time one. This follows from Brownian scaling and the epsilon-occupation approximation. Also, the probability that L at zero, time one, is positive is itself positive, because the expectation of L at zero, time one, equals the expectation of the absolute value of B one, which is positive.
+
+Step two, Blumenthal. Consider the event that L at zero, time two to the minus n, is positive for every n. It belongs to F zero plus, the germ sigma-field at time zero. Its probability is at least the probability that L at zero, time one, is positive, which is positive, by scaling. Blumenthal's zero–one law then says its probability is one. So L at zero starts increasing immediately.
+
+Step three, strong Markov. For each rational q at least zero, let H q be the first time at or after q that B is zero. Apply the strong Markov property at H q: the local time at zero increases immediately after every H q. Every zero of B is approached by such times, so L at zero increases at every zero. End of proof.
+
+Seven point two. The Skorokhod equation, Karatzas–Shreve Lemma 3.6.14.
+
+The lemma. For z at least zero and a continuous function y with y of zero equal to zero, the Skorokhod problem has a unique solution: k of t equals the larger of zero and the maximum, over s from zero to t, of minus the quantity z plus y of s. And x of t equals z plus y of t plus k of t.
+
+Uniqueness, step by step. Let x, k and x tilde, k tilde be two solutions. Suppose that x of T is greater than x tilde of T for some time T.
+
+Let tau be the last time up to T at which x and x tilde are equal.
+
+On the interval from tau, excluded, to T, x is greater than x tilde, which is at least zero. So x is strictly positive there, and by condition three k is flat there: k of T equals k of tau.
+
+Now compute. Zero is less than x of T minus x tilde of T. Since both solve the problem with the same z and y, that difference is k of T minus k tilde of T. That equals k of tau minus k tilde of T, which is at most k of tau minus k tilde of tau, because k tilde is nondecreasing. And k of tau minus k tilde of tau equals x of tau minus x tilde of tau, which is zero.
+
+So zero is less than zero: a contradiction. Hence x is at most x tilde everywhere, and by symmetry x equals x tilde, and so k equals k tilde.
+
+Existence, step by step.
+
+Step one, conditions one and two. With k as defined, k of zero is zero, because z is at least zero, so minus z is at most zero. k is continuous and nondecreasing, being a running maximum. And x equals z plus y plus k is at least zero, because k of t is at least minus the quantity z plus y of t.
+
+Step two, condition three. Fix epsilon positive and take a component, from t 1 to t 2, of the open set of times where x is greater than epsilon. On it, minus the quantity z plus y of s equals k of s minus x of s, which is at most k of t 2 minus epsilon. Hence k of t 2, which is the larger of k of t 1 and the maximum over s from t 1 to t 2 of minus the quantity z plus y of s, is at most the larger of k of t 1 and k of t 2 minus epsilon. The second option is impossible, since k of t 2 cannot be at most k of t 2 minus epsilon. So k of t 2 equals k of t 1: k is flat on the set where x is greater than epsilon. This holds for every epsilon, hence on the set where x is positive. End of proof.
+
+The point. k is a deterministic functional of the driver y. Reflection is a pathwise map. That is the key to Lévy's theorem.
+
+Seven point three. Lévy's theorem, Le Gall Theorem 9.14 and Karatzas–Shreve Theorem 3.6.17. Paul Lévy, 1948.
+
+The theorem. Let S t be the running maximum of B up to time t. Then the process of pairs S t and S t minus B t, for t at least zero, has the same law as the process of pairs L at zero, time t, of B, and the absolute value of B t.
+
+The rules file writes the running maximum as M t and the theorem as: the absolute value of W t and L at zero, time t, jointly, are equal in law to M t minus W t and M t. Same statement.
+
+The proof, in four steps.
+
+Step one. Tanaka: the absolute value of B t equals beta t plus L at zero, time t, where beta t is the integral from zero to t of the sign of B s, d B s. Its bracket is t, so beta is a Brownian motion by Lévy's characterisation.
+
+Step two. The pair absolute value of B and L at zero solves the Skorokhod problem with z equal to zero and driver y equal to beta. Check the three conditions: the absolute value of B is at least zero; L at zero is nondecreasing and starts at zero; and L at zero is flat off the set where the absolute value of B is zero, by the support property.
+
+Step three. By uniqueness, L at zero, time t, equals the maximum over s up to t of minus beta s, and the absolute value of B t equals beta t plus the maximum over s up to t of minus beta s.
+
+Step four. Minus beta is a Brownian motion. So the pair, running maximum of minus beta, and running maximum of minus beta minus minus beta, is equal in law to the pair S and S minus B. End of proof.
+
+A remark. Le Gall's proof does step three by hand, using the last zero g t before t; Karatzas–Shreve's uses the Skorokhod lemma. Same content.
+
+The picture: reflection as a pathwise map. Three curves are drawn against time t. The grey curve is beta, a path that starts at zero and drifts down in a jagged way to about minus one point four and then recovers to about minus zero point six. The red curve is L at zero, equal to the running maximum of minus beta: it starts at zero, rises in steps exactly when beta makes a new minimum, and stays flat in between, ending at about one point four. The blue curve is the absolute value of B, equal to beta plus L at zero: it sits at zero whenever beta is at a new minimum, and in between it moves exactly like beta, bouncing off zero.
+
+Two readings of the picture. L at zero grows only when the absolute value of B touches zero; between touches, the absolute value of B moves like beta. And the same picture holds for the pair S minus B and S, driven by minus B: the running maximum is the local time of S minus B at zero.
+
+Seven point four. Consequences of Lévy's theorem.
+
+First. L at zero, time t, is equal in law to S t, which is equal in law to the absolute value of B t. In particular, the expectation of L at zero, time t, is the square root of two t over pi, and the probability that L at zero, time t, exceeds x is two times the probability that B t exceeds x.
+
+Second, inverse local time. Let tau s be the first time t at which L at zero, time t, exceeds s. The process tau s, indexed by s, is equal in law to the first-passage process of Brownian motion, T tilde s, the first time Brownian motion reaches level s. That is a stable subordinator of index one half; Le Gall section 9.4, and class 14.
+
+Third, the zero set, Le Gall Proposition 9.15. The set of times when B is zero equals the set of all tau s, for s at least zero, together with the left limits tau s minus, for s in D, where D is the set of jump times of tau. The excursion intervals away from zero are the intervals from tau s minus to tau s, for s in D.
+
+Fourth, excursion theory, as a survey. The excursions e s, for s in D, indexed by local time, form a Poisson point process; this is Itô's theorem. It is beyond Le Gall's scope; the references are Revuz–Yor and Rogers–Williams, not on disk.
+
+Seven point five. Surveys: Engelbert–Schmidt and Ray–Knight.
+
+The Engelbert–Schmidt zero–one law, Karatzas–Shreve Proposition 3.6.27. For a nonnegative Borel function f, three statements are equivalent. One: under Brownian motion started at zero, the probability that the integral from zero to t of f of W s, d s, is finite for every t, is positive. Two: the same probability is one. Three: f is locally integrable. The proof of three implies two uses the occupation formula and the boundedness of the map from a to L at a, time t. This integrability is what lies behind the time-change construction of Engelbert–Schmidt solutions of d X equals sigma of X, d W; class 10 and Karatzas–Shreve section 5.5.
+
+The rules file states the Engelbert–Schmidt result in its stochastic-differential-equation form: d X equals sigma of X, d W, has a weak solution, unique in law, for every starting point, if and only if the zero set of sigma is contained in the set of points where one over sigma squared is not locally integrable; local time is the tool.
+
+Ray–Knight, statement only, as a survey; the source, Revuz–Yor, is not on disk. For Brownian motion from zero, let T 1 be the first time it hits one. Then the process L at one minus a, time T 1, indexed by a from zero to one, in Le Gall's normalisation, is a squared Bessel process of dimension two started at zero. It is a diffusion in the space variable. A check: the expectation of L at zero, time T 1, is two, by Le Gall Proposition 9.13, and this equals the expectation of a squared Bessel process of dimension two at time one, which is two.
+
+The rules file states Ray–Knight more loosely: the local time at level a, at the inverse local time tau 1, as a process in a, is a squared Bessel process in the space variable.
+
+Checklist for part seven. You should be able to state Trotter's theorem and prove that L at zero increases at every zero, naming scaling, Blumenthal and strong Markov; solve the Skorokhod problem and prove uniqueness and existence; prove Lévy's theorem in four steps; give the four consequences, including the law of L at zero and the stable index one half of inverse local time; and state the Engelbert–Schmidt law and Ray–Knight.

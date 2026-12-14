@@ -1,0 +1,1123 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 14 --- L\'evy Processes, Poisson Random Measures and SDEs with Jumps}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\usepackage{array}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\Nt}{\widetilde N}
+\newcommand{\Bh}{\hat B}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: what lies between Brownian motion and the Poisson process?
+    \item Infinite divisibility and the L\'evy--Khintchine formula; L\'evy processes and their triplets
+    \item Poisson random measures: jump counting, Poisson integrals, compensation, the $L^2$ isometry
+    \item The L\'evy--It\^o decomposition, proved by an $L^2$-martingale argument
+    \item Subordinators and subordination (gamma, inverse Gaussian, variance gamma, NIG); stable processes
+    \item Stochastic integrals against $\Nt$; It\^o's formula for L\'evy-type integrals (proof)
+    \item Dol\'eans-Dade exponential, exponential martingales, Esscher change of measure, SDEs with jumps
+    \item Worked examples, code, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 13):} local time and Tanaka: the continuous semimartingale toolbox is complete.
+    \item \textbf{This class:} the first semimartingales with jumps. L\'evy processes are the jump analogue of BM: independent
+      stationary increments, but c\`adl\`ag paths. Their structure theory (L\'evy--Khintchine, L\'evy--It\^o) and the It\^o
+      calculus built on Poisson random measures.
+    \item \textbf{Next (Class 15):} frontiers --- Malliavin calculus, rough paths, fractional BM, $G$-expectation.
+    \item \textbf{Model course:} Karatzas G7260 ``Special Topics: L\'evy processes'' (topic only). No verified Ivy weekly
+      lecture: the unit is book-driven (Applebaum, \c{C}inlar).
+    \item \textbf{Overlap:} the quant course priced with jumps (Merton, Kou); here the structure theory.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Characterise infinitely divisible laws by the L\'evy--Khintchine formula and L\'evy processes by $(b,A,\nu)$.
+    \item Build Poisson random measures and their compensated integrals; prove Campbell's formula and the $L^2$ isometry.
+    \item Prove the L\'evy--It\^o decomposition; classify paths by activity and variation.
+    \item Compute exponents of subordinated processes (VG, NIG) and simulate them exactly.
+    \item State and prove It\^o's formula for L\'evy-type stochastic integrals; use the Dol\'eans-Dade exponential.
+    \item Change measure for L\'evy processes (Esscher) and state existence/uniqueness for SDEs with jumps.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: independent stationary increments, without continuity}
+  \begin{itemize}
+    \item BM: independent stationary Gaussian increments, continuous paths. Poisson process: independent stationary
+      increments, jumps of size $1$.
+    \item Drop continuity, keep independent stationary increments and stochastic continuity. What can $X_t$ be?
+    \item Answer (today): exactly the \emph{infinitely divisible} laws, and every path is
+      \[
+        \text{drift}\ +\ \text{Brownian part}\ +\ \text{compensated small jumps}\ +\ \text{big jumps}.
+      \]
+    \item The Brownian part is the only continuous component: a continuous L\'evy process is a BM with drift.
+  \end{itemize}
+  \keyidea{A L\'evy process is classified by one deterministic object, the triplet $(b,A,\nu)$; $\nu(\dd y)$ is the expected
+  number of jumps of size in $\dd y$ per unit time.}
+\end{frame}
+
+\begin{frame}{Motivation 2: infinitely many small jumps}
+  \begin{columns}
+  \begin{column}{0.5\textwidth}
+  \begin{itemize}
+    \item Gamma process: $\nu(\dd y)=ay^{-1}e^{-by}\dd y$ on $y>0$. $\nu(0,\infty)=\infty$: infinitely many jumps in every interval,
+      yet $\sum_{s\le t}\Delta X_s<\infty$.
+    \item Stable, $\alpha\in(1,2)$: $\nu(\dd y)\propto|y|^{-1-\alpha}$; $\sum|\Delta X_s|=\infty$ --- the jumps only converge after
+      \emph{compensation}.
+    \item Which sums converge, and in which sense, is the content of the L\'evy--It\^o decomposition.
+  \end{itemize}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+  \begin{tikzpicture}[xscale=1.0,yscale=1.0]
+    \draw[->] (0,0) -- (4.4,0) node[right] {\small $t$};
+    \draw[->] (0,-1.6) -- (0,1.8) node[above] {\small jump size $y$};
+    \foreach \t/\y in {0.4/1.2,1.3/-1.1,2.6/1.5,3.5/-1.3}{\fill[warn] (\t,\y) circle (1.6pt);}
+    \foreach \t/\y in {0.2/0.5,0.7/-0.4,1.0/0.3,1.6/0.6,1.9/-0.5,2.2/0.35,2.9/-0.3,3.2/0.45,3.8/-0.55,4.1/0.4}{\fill[accent] (\t,\y) circle (1.2pt);}
+    \foreach \t/\y in {0.15/0.12,0.3/-0.1,0.55/0.08,0.85/-0.12,1.15/0.1,1.45/-0.08,1.75/0.13,2.05/-0.1,2.35/0.07,2.75/-0.13,3.05/0.1,3.35/-0.07,3.65/0.12,3.95/-0.1,4.25/0.08}{\fill[gray] (\t,\y) circle (0.8pt);}
+    \draw[dashed] (0,1) -- (4.3,1) node[right,font=\scriptsize] {$|y|=1$};
+    \draw[dashed] (0,-1) -- (4.3,-1);
+    \node[font=\scriptsize,gray] at (2.2,-1.5) {density of points $\uparrow$ as $|y|\downarrow0$};
+  \end{tikzpicture}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Motivation 3: simulation needs the structure}
+  \begin{itemize}
+    \item Variance gamma and NIG can be simulated \emph{exactly} by time-changing BM with a gamma or inverse-Gaussian clock
+      (subordination). Why is the result L\'evy, and what is its exponent?
+    \item A tempered stable (CGMY) process with $Y=1.2$ has infinite activity and infinite variation: one cannot list its jumps.
+      Truncate at $\varepsilon$: drop the small jumps or replace them by a Gaussian of variance $\int_{|y|<\varepsilon}y^2\nu(\dd y)$
+      (Asmussen--Rosi\'nski)?
+    \item Euler for $\dd X=X_{t-}(\mu\dd t+\sigma\dd W+\dd J)$: what is the right It\^o formula and what is the weak order?
+  \end{itemize}
+  All three are answered by today's theorems; all three are checked in the lab.
+\end{frame}
+
+% ------------------------------------------------------------ setup
+\section{Formal setup}
+
+\begin{frame}{L\'evy processes (Applebaum \S1.3)}
+  \begin{definition}
+    $X=(X_t)_{t\ge0}$ with values in $\R^d$ is a \emph{L\'evy process} if
+    \begin{enumerate}
+      \item[(L1)] $X_0=0$ a.s.;
+      \item[(L2)] independent and stationary increments: for $0\le t_1<\dots<t_n$ the increments $X_{t_{j+1}}-X_{t_j}$ are independent and
+        $X_t-X_s\overset d=X_{t-s}$;
+      \item[(L3)] stochastic continuity: $\lim_{t\to s}\PP(|X_t-X_s|>a)=0$ for all $a>0$, $s\ge0$.
+    \end{enumerate}
+  \end{definition}
+  \begin{itemize}
+    \item Every L\'evy process has a c\`adl\`ag modification that is itself L\'evy (AP Thm.~2.1.7). From now on paths are c\`adl\`ag.
+    \item (L3) does \emph{not} forbid jumps: it forbids jumps at fixed times ($\PP(\Delta X_t\ne0)=0$ for each fixed $t$, AP Lemma 2.3.2).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Infinite divisibility (Applebaum \S1.2)}
+  \begin{definition}
+    A law $\mu$ on $\R^d$ is \emph{infinitely divisible} if for every $n$ there is $\mu_n$ with $\mu=\mu_n^{*n}$; equivalently
+    $X\overset d=Y^{(n)}_1+\dots+Y^{(n)}_n$ with i.i.d.\ $Y^{(n)}_j$.
+  \end{definition}
+  \begin{itemize}
+    \item If $X$ is L\'evy, each $X_t$ is infinitely divisible (AP Prop.~1.3.1): $X_t=\sum_{j=1}^n(X_{jt/n}-X_{(j-1)t/n})$.
+    \item Examples: Gaussian (AP Ex.~1.2.8), Poisson (Ex.~1.2.9), compound Poisson (Ex.~1.2.10), gamma, stable.
+    \item Non-examples: any non-degenerate bounded law (e.g.\ uniform, Bernoulli).
+    \item \textbf{Compound Poisson} (AP Prop.~1.2.11): $X=Z_1+\dots+Z_{N}$, $N\sim\mathrm{Poisson}(c)$ independent of i.i.d.\ $Z_j\sim\mu_Z$:
+      \[
+        \E e^{\mathrm i(u,X)}=\exp\Bigl(\int_{\R^d}\bigl(e^{\mathrm i(u,y)}-1\bigr)c\,\mu_Z(\dd y)\Bigr).
+      \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{L\'evy measures and the L\'evy--Khintchine formula (AP Thm.~1.2.14)}
+  \begin{definition}
+    A Borel measure $\nu$ on $\R^d\setminus\{0\}$ is a \emph{L\'evy measure} if $\int(|y|^2\wedge1)\,\nu(\dd y)<\infty$.
+  \end{definition}
+  \begin{theorem}[L\'evy--Khintchine]
+    $\mu$ is infinitely divisible iff there are $b\in\R^d$, $A$ symmetric positive semidefinite and a L\'evy measure $\nu$ with
+    \[
+      \hat\mu(u)=\exp\Bigl(\mathrm i(b,u)-\tfrac12(u,Au)+\int_{\R^d\setminus\{0\}}\bigl(e^{\mathrm i(u,y)}-1-\mathrm i(u,y)\1_{\Bh}(y)\bigr)\nu(\dd y)\Bigr),
+    \]
+    $\Bh$ the open unit ball. Conversely every such map is the characteristic function of an infinitely divisible law.
+  \end{theorem}
+  \begin{itemize}
+    \item $\eta(u)=\log\hat\mu(u)$ is the \emph{L\'evy symbol}; $(b,A,\nu)$ the \emph{characteristics}.
+    \item The cut-off $\1_{\Bh}(y)$ is a convention: another cut-off changes $b$ (AP Notes after Thm.~1.2.14).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of the converse direction (AP, proof of Thm.~1.2.14)}
+  \begin{enumerate}
+    \item Let $\varepsilon_n\downarrow0$ and
+      \[
+        \phi_n(u)=\exp\Bigl(\mathrm i\Bigl(b-\int_{\{|y|\ge\varepsilon_n\}\cap\Bh}y\,\nu(\dd y),u\Bigr)-\tfrac12(u,Au)
+        +\int_{|y|\ge\varepsilon_n}\bigl(e^{\mathrm i(u,y)}-1\bigr)\nu(\dd y)\Bigr).
+      \]
+      $\nu$ restricted to $\{|y|\ge\varepsilon_n\}$ is finite: $\phi_n$ is Gaussian $*$ compound Poisson, a characteristic function.
+    \item $\phi_n(u)\to\hat\mu(u)$ pointwise (dominated convergence: $|e^{\mathrm i(u,y)}-1-\mathrm i(u,y)|\le\frac12|u|^2|y|^2$ on $\Bh$).
+    \item Continuity at $0$ of the limit:
+      $|\int(\dots)\nu|\le\frac{|u|^2}2\int_{\Bh}|y|^2\nu(\dd y)+\int_{\Bh^c}|e^{\mathrm i(u,y)}-1|\nu(\dd y)\to0$.
+    \item L\'evy's continuity theorem: $\hat\mu$ is a characteristic function. Replacing $(b,A,\nu)$ by $(b,A,\nu)/n$ gives the $n$-th root:
+      infinite divisibility. \hfill$\square$
+  \end{enumerate}
+  The direct direction is a by-product of the L\'evy--It\^o decomposition below (AP Cor.~2.4.20).
+\end{frame}
+
+\begin{frame}{From laws to processes (AP Thm.~1.3.3, Cor.~1.4.6)}
+  \begin{theorem}
+    If $X$ is a L\'evy process, then $\E e^{\mathrm i(u,X_t)}=e^{t\eta(u)}$ for all $t\ge0$, where $\eta$ is the L\'evy symbol of $X_1$.
+    Conversely, for every infinitely divisible $\mu$ there is a L\'evy process with $X_1\sim\mu$.
+  \end{theorem}
+  \textbf{Proof idea.} $\phi_t(u)=\E e^{\mathrm i(u,X_t)}$ satisfies $\phi_{t+s}=\phi_t\phi_s$ by (L2), is continuous in $t$ by (L3), and
+  $\phi_1=e^{\eta}$; the only such functions are $e^{t\eta}$ (Cauchy's functional equation). For the converse, the laws
+  $\mu_t$ with $\hat\mu_t=e^{t\eta}$ form a convolution semigroup; Kolmogorov's extension gives the process. \hfill$\square$
+  \begin{itemize}
+    \item The whole law of the process is coded by $\eta$, i.e.\ by $(b,A,\nu)$ (uniqueness: AP Cor.~2.4.21).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Examples: Poisson, compound Poisson, stable}
+  \begin{itemize}
+    \item \textbf{Poisson} rate $\lambda$: $(b,A,\nu)=(0,0,\lambda\delta_1)$ in the cut-off-free form $\eta(u)=\lambda(e^{\mathrm iu}-1)$
+      (with AP's cut-off $\1_{\Bh}$ the jump at $y=1$ is outside $\Bh$, so $b=0$).
+    \item \textbf{Compound Poisson} (AP Example 1.3.10, Prop.~1.3.11): $Y_t=Z_1+\dots+Z_{N_t}$ is L\'evy with $\eta(u)=\int(e^{\mathrm i(u,y)}-1)\lambda\mu_Z(\dd y)$.
+    \item \textbf{Stable} (AP Example 1.3.14): rotationally invariant symbol $\eta(u)=-\sigma^\alpha|u|^\alpha$, $0<\alpha\le2$;
+      self-similar: $(X_{at})\overset{d}=(a^{1/\alpha}X_t)$.
+      In $d=1$, $\nu(\dd y)=(c_+\1_{y>0}+c_-\1_{y<0})|y|^{-1-\alpha}\dd y$ for $\alpha<2$.
+    \item \textbf{Tempered stable / CGMY}: $\nu(\dd y)=C\,\dfrac{e^{-G|y|}\1_{y<0}+e^{-My}\1_{y>0}}{|y|^{1+Y}}\dd y$; all moments finite.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Subordinators (AP \S1.3.2, Thm.~1.3.15)}
+  \begin{theorem}
+    A subordinator (nondecreasing L\'evy process on $\R$) has symbol $\eta(u)=\mathrm ibu+\int_0^\infty(e^{\mathrm iuy}-1)\lambda(\dd y)$
+    with $b\ge0$, $\lambda(-\infty,0)=0$ and $\int_0^\infty(y\wedge1)\lambda(\dd y)<\infty$; conversely every such map is the symbol of a subordinator.
+  \end{theorem}
+  \begin{itemize}
+    \item Laplace exponent: $\E e^{-uT_t}=e^{-t\psi(u)}$, $\psi(u)=bu+\int_0^\infty(1-e^{-uy})\lambda(\dd y)$ (a Bernstein function, AP Thm.~1.3.23).
+    \item $\alpha$-stable subordinator, $0<\alpha<1$: $\psi(u)=u^\alpha$ (AP Example 1.3.18). The passage-time process of BM is the case $\alpha=\frac12$.
+    \item Inverse Gaussian (AP Example 1.3.21): $T_t=\inf\{s:B_s+\gamma s=\delta t\}$, $\E e^{-uT_t}=\exp(-t\delta(\sqrt{2u+\gamma^2}-\gamma))$ (with AP's scaling).
+    \item Gamma (AP Example 1.3.22): $\E e^{-uT_t}=(1+u/b)^{-at}$ --- Worked example 1.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ PRM
+\section{Poisson random measures}
+
+\begin{frame}{The jump measure of a L\'evy process (AP \S2.3)}
+  \begin{itemize}
+    \item $\Delta X_t=X_t-X_{t-}$. For a Borel $A\subset\R^d\setminus\{0\}$:
+      \[
+        N(t,A)=\#\{0\le s\le t:\Delta X_s\in A\}=\sum_{0\le s\le t}\1_A(\Delta X_s).
+      \]
+    \item $A$ is \emph{bounded below} if $0\notin\bar A$. AP Lemma 2.3.4: then $N(t,A)<\infty$ a.s. (jumps in $A$ cannot accumulate,
+      since paths are c\`adl\`ag).
+    \item Without this, $N(t,A)$ may be infinite: infinitely many small jumps.
+  \end{itemize}
+  \begin{theorem}[AP Thm.~2.3.5]
+    (1) If $A$ is bounded below, $(N(t,A))_{t\ge0}$ is a Poisson process with intensity $\nu(A):=\E N(1,A)$.
+    (2) For disjoint $A_1,\dots,A_m$, the variables $N(t,A_1),\dots,N(t,A_m)$ are independent.
+  \end{theorem}
+  Proof of (1): $N(\cdot,A)$ is a L\'evy process (increments are functionals of increments of $X$) that is increasing, integer-valued
+  with jumps of size $1$; such a process is Poisson (AP Thm.~2.2.13).
+\end{frame}
+
+\begin{frame}{Poisson random measures in general}
+  \begin{definition}
+    Let $(S,\mathcal A,\mu)$ be $\sigma$-finite. A \emph{Poisson random measure} with intensity $\mu$ is a random measure $M$ on $S$ such that
+    $M(A)\sim\mathrm{Poisson}(\mu(A))$ for $\mu(A)<\infty$, and $M(A_1),\dots,M(A_n)$ are independent for disjoint $A_j$.
+  \end{definition}
+  \begin{itemize}
+    \item Existence for every $\sigma$-finite $\mu$ (AP Thm.~2.3.6): on pieces of finite mass, throw $\mathrm{Poisson}(\mu(S_k))$ i.i.d.\ points with law
+      $\mu|_{S_k}/\mu(S_k)$, independently over $k$.
+    \item For a L\'evy process, $N$ is a PRM on $S=\R_+\times(\R^d\setminus\{0\})$ with intensity $\dd t\otimes\nu(\dd y)$.
+    \item $\widetilde N(\dd t,\dd y)=N(\dd t,\dd y)-\dd t\,\nu(\dd y)$ is the \emph{compensated} PRM: a martingale-valued measure.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Picture: a Poisson random measure on $[0,t]\times\R$}
+  \begin{center}
+  \begin{tikzpicture}[xscale=1.3,yscale=1.1]
+    \draw[->] (0,0) -- (6.3,0) node[right] {\small $s$};
+    \draw[->] (0,-1.9) -- (0,2.1) node[above] {\small $y$};
+    \fill[ok!15] (0,0.6) rectangle (6,1.6); \node[ok,font=\scriptsize] at (5.4,1.8) {$A=[0.6,1.6)$, bounded below};
+    \fill[warn!10] (0,-0.25) rectangle (6,0.25); \node[warn,font=\scriptsize] at (4.2,-0.45) {not bounded below};
+    \foreach \t/\y in {0.5/1.2,1.7/0.8,2.9/1.4,4.4/1.0,1.1/-1.3,3.6/-0.9,5.3/-1.6,2.3/1.9}{\fill[accent] (\t,\y) circle (1.6pt);}
+    \foreach \t/\y in {0.3/0.4,0.9/-0.5,1.4/0.3,2.0/-0.35,2.6/0.5,3.2/-0.6,3.9/0.35,4.7/-0.4,5.6/0.45}{\fill[accent] (\t,\y) circle (1.2pt);}
+    \foreach \x in {0.2,0.45,0.7,0.95,1.2,1.45,1.7,1.95,2.2,2.45,2.7,2.95,3.2,3.45,3.7,3.95,4.2,4.45,4.7,4.95,5.2,5.45,5.7,5.95}{\fill[gray] (\x,{0.12*sin(900*\x)}) circle (0.7pt);}
+    \draw (6,0) -- (6,-0.1) node[below] {\small $t$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Each atom $(s,y)$ is a jump of size $y$ at time $s$. $N([0,t]\times A)\sim\mathrm{Poisson}(t\nu(A))$.
+    \item Near $y=0$ the points are dense when $\nu$ is infinite: the integral $\int y\,N$ there needs compensation.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Poisson integrals (AP Thm.~2.3.8) and Campbell's formula}
+  \begin{theorem}
+    Let $A$ be bounded below and $f$ measurable. Then $\int_Af(y)N(t,\dd y)=\sum_{s\le t}f(\Delta X_s)\1_A(\Delta X_s)$ is compound Poisson with
+    \[
+      \E\exp\Bigl(\mathrm i\Bigl(u,\int_Af\,N(t,\dd y)\Bigr)\Bigr)=\exp\Bigl(t\int_A\bigl(e^{\mathrm i(u,f(y))}-1\bigr)\nu(\dd y)\Bigr);
+    \]
+    if $f\in L^1(A,\nu)$, $\E\int_Af\,N(t,\dd y)=t\int_Af\,\dd\nu$; if $f\in L^2(A,\nu)$, $\mathrm{Var}\int_Af\,N(t,\dd y)=t\int_A|f|^2\dd\nu$.
+  \end{theorem}
+  \textbf{Proof sketch.} Simple $f=\sum c_j\1_{A_j}$ with disjoint $A_j\subset A$: $\int f\,N=\sum c_jN(t,A_j)$, independent Poisson
+  variables; multiply their characteristic functions. Monotone/dominated limits give general $f$. Mean and variance: differentiate at $u=0$.
+  \begin{itemize}
+    \item Campbell (Laplace form): $\E e^{-\int f\,\dd N}=\exp\bigl(-\int(1-e^{-f})\dd\mu\bigr)$ for $f\ge0$; $\int f\,\dd N<\infty$ a.s.\ iff
+      $\int(1\wedge f)\dd\mu<\infty$ (\c{C}inlar VI).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Compensated integrals and the $L^2$ isometry}
+  For $A$ bounded below and $f\in L^2(A,\nu)$ set
+  \[
+    \int_Af(y)\,\Nt(t,\dd y)=\int_Af(y)\,N(t,\dd y)-t\int_Af(y)\,\nu(\dd y).
+  \]
+  \begin{proposition}
+    $t\mapsto\int_Af\,\Nt(t,\dd y)$ is a c\`adl\`ag centred $L^2$-martingale (a L\'evy process), and
+    \[
+      \E\Bigl[\Bigl(\int_Af\,\Nt(t,\dd y)\Bigr)^2\Bigr]=t\int_A|f|^2\,\dd\nu .
+    \]
+  \end{proposition}
+  \textbf{Proof.} A compound Poisson process minus its mean is a centred L\'evy process, hence a martingale; its variance is
+  $t\int_A|f|^2\dd\nu$ by Thm.~2.3.8(3). \hfill$\square$
+  \begin{itemize}
+    \item The isometry depends only on $\int|f|^2\dd\nu$, \emph{not} on $\nu(A)$: it survives $A\uparrow\Bh\setminus\{0\}$ even when $\nu(\Bh)=\infty$.
+      This is the engine of the L\'evy--It\^o proof.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Levy-Ito
+\section{The L\'evy--It\^o decomposition}
+
+\begin{frame}{The L\'evy--It\^o decomposition (AP Thm.~2.4.16)}
+  \begin{theorem}
+    If $X$ is a L\'evy process, there are $b\in\R^d$, a Brownian motion $B_A$ with covariance $A$, and an independent Poisson random measure
+    $N$ on $\R_+\times(\R^d\setminus\{0\})$ with intensity $\dd t\otimes\nu$, $\nu$ a L\'evy measure, such that
+    \[
+      X_t=bt+B_A(t)+\int_{|y|<1}y\,\Nt(t,\dd y)+\int_{|y|\ge1}y\,N(t,\dd y).
+    \]
+  \end{theorem}
+  \begin{itemize}
+    \item The four pieces are independent L\'evy processes: drift, Gaussian, compensated small jumps (an $L^2$-martingale), big jumps
+      (compound Poisson, finitely many on compacts).
+    \item The decomposition \emph{is} L\'evy--Khintchine: taking characteristic functions gives the formula (AP Cor.~2.4.20).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof architecture}
+  \begin{center}
+  \begin{tikzpicture}[font=\small,node distance=0.45cm and 0.6cm,
+      box/.style={draw,rounded corners,align=center,minimum height=0.85cm}]
+    \node[box,fill=accent!10] (x) {$X$ L\'evy};
+    \node[box,right=of x] (big) {remove jumps $|y|\ge1$:\\ compound Poisson};
+    \node[box,right=of big] (ya) {$Y$: bounded jumps,\\ all moments (Thm.~2.4.7)};
+    \node[box,below=0.8cm of ya] (yh) {$\hat Y=Y-\E Y$\\ centred $L^2$-martingale};
+    \node[box,left=of yh] (yd) {$Y_d=L^2\text{-}\lim M(\cdot,A_n)$\\ (Thm.~2.4.11)};
+    \node[box,left=of yd,fill=ok!10] (yc) {$Y_c=\hat Y-Y_d$\\ continuous $\Rightarrow$ BM (Thm.~2.4.15)};
+    \draw[->,thick] (x) -- (big); \draw[->,thick] (big) -- (ya); \draw[->,thick] (ya) -- (yh);
+    \draw[->,thick] (yh) -- (yd); \draw[->,thick] (yd) -- (yc);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Orthogonality of martingales without common jumps (AP Prop.~2.4.1) makes the small-jump sums a Cauchy sequence.
+    \item Independence of the pieces: characteristic-function factorisation (AP Thm.~2.4.6).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof, step 1: big jumps and moments}
+  \begin{enumerate}
+    \item $\int_{|y|\ge1}y\,N(t,\dd y)=\sum_{s\le t}\Delta X_s\1_{\{|\Delta X_s|\ge1\}}$: finitely many terms (Lemma 2.3.4), a compound Poisson
+      process (Thm.~2.3.10).
+    \item $Y_t=X_t-\int_{|y|\ge1}y\,N(t,\dd y)$ is a L\'evy process (AP Thm.~2.4.8) with jumps bounded by $1$.
+    \item \textbf{AP Thm.~2.4.7:} a L\'evy process with jumps bounded by $C$ has $\E|Y_t|^m<\infty$ for all $m$. Idea: the stopping times
+      $T_{n+1}=\inf\{t>T_n:|Y_t-Y_{T_n}|>C\}$ have i.i.d.\ increments, $\sup_{s<T_n}|Y_s|\le2nC$, and $\PP(T_n<t)\le e^t(\E e^{-T_1})^n$
+      decays geometrically.
+    \item So $\hat Y_t=Y_t-\E Y_t=Y_t-t\,\E Y_1$ is a centred c\`adl\`ag $L^2$-martingale.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof, step 2: orthogonality of jump martingales (AP Prop.~2.4.1)}
+  For $B\subset\Bh$ bounded below let $M(t,B)=\int_By\,\Nt(t,\dd y)$.
+  \begin{proposition}
+    If $M_1,M_2$ are c\`adl\`ag centred martingales, one in $L^2$ and the other of square-integrable variation, then
+    $\E[(M_1(t),M_2(t))]=\E\sum_{s\le t}(\Delta M_1(s),\Delta M_2(s))$.
+  \end{proposition}
+  \begin{itemize}
+    \item Proof idea: write $\E[(M_1(t),M_2(t))]=\E\sum_k(M_1(t_{k+1})-M_1(t_k),M_2(t_{k+1})-M_2(t_k))$ over a partition; the finite-variation
+      martingale's increments converge to its jumps as the mesh $\to0$.
+    \item Consequence: for disjoint $B_m$, $M(\cdot,B_m)$ have no common jumps, so they are \textbf{orthogonal}:
+      \[
+        \E\bigl|M(t,\textstyle\bigcup_{m\le n}B_m)\bigr|^2=\sum_{m\le n}\E|M(t,B_m)|^2=t\int_{A_n}|y|^2\nu(\dd y).
+      \]
+    \item Likewise $\hat Y-M(\cdot,A_n)$ and $M(\cdot,A_n)$ are independent (no common jumps; AP Thm.~2.4.6 argument).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof, step 3: the small jumps form a Cauchy sequence}
+  Let $\varepsilon_n\downarrow0$, $B_m=\{\varepsilon_{m+1}\le|y|<\varepsilon_m\}$, $A_n=\bigcup_{m\le n}B_m$.
+  \begin{enumerate}
+    \item Independence of $\hat Y-M(\cdot,A_n)$ and $M(\cdot,A_n)$:
+      \[
+        \mathrm{Var}\hat Y_t=\mathrm{Var}\bigl(\hat Y_t-M(t,A_n)\bigr)+\mathrm{Var}\,M(t,A_n)\ \Rightarrow\
+        \E|M(t,A_n)|^2\le\mathrm{Var}\,\hat Y_t<\infty .
+      \]
+    \item By orthogonality $\E|M(t,A_n)|^2$ is increasing in $n$ and bounded, hence convergent, and for $n_1\le n_2$
+      \[
+        \E|M(t,A_{n_2})-M(t,A_{n_1})|^2=\E|M(t,A_{n_2})|^2-\E|M(t,A_{n_1})|^2\to0 .
+      \]
+    \item Doob's $L^2$ inequality upgrades this to $\E\sup_{s\le t}|M(s,A_{n_2})-M(s,A_{n_1})|^2\le4(\cdots)\to0$: Cauchy in the space of
+      c\`adl\`ag $L^2$-martingales, which is complete (AP Lemma 2.1.10).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof, step 4: the limit and the L\'evy measure}
+  \begin{enumerate}
+    \item Define $Y_d(t)=\int_{|y|<1}y\,\Nt(t,\dd y):=L^2\text{-}\lim_nM(t,A_n)$; it is a c\`adl\`ag $L^2$-martingale and a L\'evy process.
+    \item AP Cor.~2.4.12: $\nu$ is a L\'evy measure, since $\nu(\Bh^c)<\infty$ and
+      \[
+        t\int_{|y|<1}|y|^2\nu(\dd y)=\lim_n\E|M(t,A_n)|^2=\E|Y_d(t)|^2<\infty .
+      \]
+    \item AP Cor.~2.4.13: passing to the limit in the compound Poisson characteristic functions,
+      \[
+        \E e^{\mathrm i(u,Y_d(t))}=\exp\Bigl(t\int_{|y|<1}\bigl(e^{\mathrm i(u,y)}-1-\mathrm i(u,y)\bigr)\nu(\dd y)\Bigr).
+      \]
+  \end{enumerate}
+  \keyidea{Compensation turns a divergent sum of small jumps into a convergent $L^2$-limit, and $\int|y|^2\nu<\infty$ near $0$ is exactly the
+  condition for it.}
+\end{frame}
+
+\begin{frame}{Proof, step 5: the remainder is continuous}
+  Set $Y_c=\hat Y-Y_d=L^2\text{-}\lim_n(\hat Y-M(\cdot,A_n))$, a L\'evy process in martingale space, independent of $Y_d$.
+  \begin{enumerate}
+    \item Suppose $Y_c$ had jumps with positive probability: then for some $b>0$ and stopping time $T$, $\PP(|\Delta Y_c(T)|>b)>0$.
+    \item Take $A=\{|y|>b\}$ and $f\in L^2(A,\nu)$. By Prop.~2.4.1 (common jumps only),
+      \[
+        0\ne\E\Bigl(Y_c(t),\int_{|y|>b}f\,\Nt(t,\dd y)\Bigr)=\lim_n\E\Bigl(\hat Y(t)-M(t,A_n),\int_{|y|>b}f\,\Nt(t,\dd y)\Bigr)=0 ,
+      \]
+      for a suitable $f$: the right side vanishes because $\hat Y-M(\cdot,A_n)$ has no jumps of size in $A$ once $\varepsilon_n<b$
+      (they were all removed), a contradiction.
+    \item So $Y_c$ has a continuous modification.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof, step 6: a continuous L\'evy process is Brownian (AP Thm.~2.4.15)}
+  \begin{enumerate}
+    \item $Y_c$ is a centred L\'evy process with continuous paths, so all moments exist (Thm.~2.4.7 with $C$ arbitrary) and
+      $\E e^{\mathrm iuY_c(t)}=e^{t\theta(u)}$ with $\theta\in C^\infty$, $\theta(0)=0$.
+    \item Differentiating: $\theta'(0)=\mathrm i\,\E Y_c(1)=0$, $\theta''(0)=-\E Y_c(1)^2=:-a$. One shows $\theta(u)=-\frac12au^2$
+      (AP use the martingales $e^{\mathrm iuY_c(t)-t\theta(u)}$ and continuity; equivalently L\'evy's characterisation since
+      $Y_c(t)^2-at$ is a continuous martingale).
+    \item Hence $Y_c=B_A$ with $A=a$ (covariance matrix in $d$ dimensions).
+  \end{enumerate}
+  \textbf{Conclusion.} $X_t=\underbrace{t\,\E Y_1}_{bt}+B_A(t)+Y_d(t)+\int_{|y|\ge1}y\,N(t,\dd y)$, with
+  $b=\E\bigl(X_1-\int_{|y|\ge1}y\,N(1,\dd y)\bigr)$. Independence of $B_A$ and $N$ as in Thm.~2.4.6. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Path classes read off the triplet}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.0cm}}
+    \toprule
+    Property & Condition & Example\\
+    \midrule
+    continuous paths & $\nu=0$ & BM with drift\\
+    finite activity & $\nu(\R^d\setminus\{0\})<\infty$ & compound Poisson (+ BM): Merton, Kou\\
+    infinite activity, finite variation & $A=0$, $\nu=\infty$, $\int(1\wedge|y|)\nu<\infty$ & gamma, VG, CGMY with $Y<1$\\
+    infinite variation & $A\ne0$ or $\int(1\wedge|y|)\nu=\infty$ & BM, NIG, stable $\alpha\ge1$, CGMY $Y\ge1$\\
+    increasing (subordinator) & $A=0$, $\nu(-\infty,0)=0$, $\int(1\wedge y)\nu<\infty$, $b_0\ge0$ & gamma, IG, $\alpha$-stable, $\alpha<1$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item In the finite-variation case the compensator integral converges separately and one may use the cut-off-free form with drift
+      $b_0=b-\int_{|y|<1}y\,\nu(\dd y)$.
+    \item \textbf{Interlacing} (AP \S2.5): with finite $\nu$ on $|y|\ge1$, the path is a ``small-jump'' process interrupted at the arrival times of
+      a Poisson process by the big jumps --- the device used for SDEs with jumps.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ subordination
+\section{Subordination}
+
+\begin{frame}{Subordination (AP Thm.~1.3.25, Prop.~1.3.27)}
+  \begin{theorem}
+    Let $X$ be a L\'evy process with symbol $\eta_X$ and $T$ an independent subordinator with Laplace exponent $\psi_T$. Then
+    $Z_t=X_{T_t}$ is a L\'evy process, and
+    \[
+      \eta_Z(u)=-\psi_T\bigl(-\eta_X(u)\bigr).
+    \]
+  \end{theorem}
+  \textbf{Proof.} (L2): conditioning on $(T_{t_1},T_{t_2})$ and using stationary increments of $X$,
+  $\PP(Z_{t_2}-Z_{t_1}\in A)=\int\PP(X_{s_2-s_1}\in A)p_{t_1,t_2}(\dd s_1,\dd s_2)=\PP(Z_{t_2-t_1}\in A)$; independence similarly.
+  Exponent: $\E e^{\mathrm iuZ_t}=\E\bigl[e^{T_t\eta_X(u)}\bigr]=e^{-t\psi_T(-\eta_X(u))}$, using $\mathrm{Re}\,\eta_X\le0$ and analytic continuation of
+  $s\mapsto\E e^{-sT_t}$ (AP note after Prop.~1.3.27). \hfill$\square$
+  \begin{itemize}
+    \item AP Thm.~1.3.33: the L\'evy measure of $Z$ is $\nu_Z(\dd y)=\int_0^\infty p_{X_s}(\dd y)\lambda(\dd s)$ (plus $b_T\nu_X$): jumps of $Z$ are
+      increments of $X$ over the jumps of $T$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Variance gamma and NIG (AP Examples 1.3.31--1.3.32)}
+  \begin{itemize}
+    \item \textbf{Variance gamma.} $G$ gamma subordinator with $\E G_t=t$, $\mathrm{Var}\,G_t=\kappa t$ (shape $t/\kappa$, scale $\kappa$),
+      $\psi_G(s)=\frac1\kappa\log(1+\kappa s)$. With $X_t=\theta t+\sigma W_t$, $\eta_X(u)=\mathrm i\theta u-\frac12\sigma^2u^2$:
+      \[
+        \E e^{\mathrm iuZ_t}=\bigl(1-\mathrm iu\theta\kappa+\tfrac12\sigma^2\kappa u^2\bigr)^{-t/\kappa}.
+      \]
+    \item \textbf{NIG.} $T$ inverse Gaussian with $\E T_t=\delta t/\gamma$, shape $\delta^2t^2$, $\gamma=\sqrt{\alpha^2-\beta^2}$; $Z_t=\mu t+\beta T_t+W_{T_t}$:
+      \[
+        \E e^{\mathrm iuZ_t}=\exp\Bigl(t\bigl[\mathrm iu\mu+\delta\bigl(\gamma-\sqrt{\alpha^2-(\beta+\mathrm iu)^2}\bigr)\bigr]\Bigr).
+      \]
+    \item Both are simulated \emph{exactly}: draw $T_t$, then a Gaussian with variance $T_t$. Worked example 2.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{L\'evy processes as Markov processes and semimartingales}
+  \begin{itemize}
+    \item Feller semigroup $T_tf(x)=\E f(x+X_t)$; generator on $\mathcal S(\R^d)$ (AP Thm.~3.3.3):
+      \[
+        Af(x)=b_i\partial_if(x)+\tfrac12a_{ij}\partial_{ij}f(x)+\int_{\R^d\setminus\{0\}}\bigl[f(x+y)-f(x)-y_i\partial_if(x)\1_{\Bh}(y)\bigr]\nu(\dd y),
+      \]
+      a pseudo-differential operator with symbol $\eta$ (Class 11: nonlocal term $\leftrightarrow$ jumps).
+    \item \textbf{Every L\'evy process is a semimartingale} (AP Prop.~2.6.1): $X=M+C$ with $M=B_A+\int_{|y|<1}y\,\Nt$ a martingale and
+      $C=bt+\int_{|y|\ge1}y\,N$ of finite variation.
+    \item So the general (c\`adl\`ag) semimartingale integral applies (Protter, Jacod--Shiryaev; not on disk). Applebaum builds it directly
+      from $B$ and $\Nt$, as below.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ stochastic integration
+\section{Stochastic integration and It\^o's formula}
+
+\begin{frame}{Integrands and the isometry (AP \S4.1--4.2)}
+  Let $E=\Bh\setminus\{0\}$ and $\mathcal P$ the predictable $\sigma$-field on $[0,T]\times E\times\Omega$ (generated by left-continuous adapted
+  processes).
+  \begin{itemize}
+    \item $\mathcal H^2(T,E)$: predictable $H$ with $\int_0^T\!\!\int_E\E|H(t,y)|^2\nu(\dd y)\dd t<\infty$ --- a Hilbert space (AP Lemma 4.1.3);
+      simple integrands are dense (Lemma 4.1.4).
+    \item For $H\in\mathcal H^2$, $\int_0^T\!\!\int_EH\,\Nt(\dd t,\dd y)$ is defined by isometry (AP Thm.~4.2.3):
+      \[
+        \E\Bigl|\int_0^T\!\!\int_EH(t,y)\,\Nt(\dd t,\dd y)\Bigr|^2=\int_0^T\!\!\int_E\E|H(t,y)|^2\,\nu(\dd y)\,\dd t ,
+      \]
+      and $t\mapsto\int_0^t\!\int_EH\,\Nt$ is a c\`adl\`ag $L^2$-martingale.
+    \item $\mathcal P^2(T,E)$: $\int\!\int|H|^2\nu\,\dd t<\infty$ a.s.; integral by localisation, a local martingale.
+  \end{itemize}
+  \pitfall{Predictability is not cosmetic: with $H(t,y)=\1\{\text{a jump of size }y\text{ at }t\}$ (optional, not predictable),
+  $\int H\,\Nt=N-\int H\nu\,\dd t$ is not centred.}
+\end{frame}
+
+\begin{frame}{L\'evy-type stochastic integrals (AP (4.13))}
+  \[
+    \dd Y(t)=G(t)\,\dd t+F(t)\,\dd B(t)+\int_{|y|<1}H(t,y)\,\Nt(\dd t,\dd y)+\int_{|y|\ge1}K(t,y)\,N(\dd t,\dd y),
+  \]
+  with $|G|^{1/2},F\in\mathcal P^2(T)$, $H\in\mathcal P^2(T,E)$, $K$ predictable.
+  \begin{itemize}
+    \item $Y_c$: $\dd Y_c=G\,\dd t+F\,\dd B$, the continuous part; $Y_d$: the jump part.
+    \item Examples: a L\'evy process ($G=b$, $F=\sqrt A$, $H=K=y$); $\dd S=S_{t-}\dd X$ for a L\'evy $X$; jump SDE solutions.
+    \item Brackets: $[Y]_t=\int_0^tF^2\dd s+\sum_{s\le t}(\Delta Y_s)^2$ (quadratic variation, pathwise);
+      $\br{Y}_t=\int_0^tF^2\dd s+\int_0^t\!\int H^2\nu\,\dd s+\dots$ (compensator, depends on $\nu$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{It\^o's formula with jumps (AP Thm.~4.4.7)}
+  \begin{theorem}[It\^o's theorem 2]
+    For $Y$ a L\'evy-type stochastic integral as above and $f\in C^2(\R^d)$, a.s.\ for all $t$:
+    \begin{align*}
+      f(Y_t)-f(Y_0)&=\int_0^t\partial_if(Y_{s-})\,\dd Y_c^i(s)+\frac12\int_0^t\partial_{ij}f(Y_{s-})\,\dd[Y_c^i,Y_c^j](s)\\
+      &\quad+\int_0^t\!\!\int_{|y|\ge1}\bigl[f(Y_{s-}+K(s,y))-f(Y_{s-})\bigr]N(\dd s,\dd y)\\
+      &\quad+\int_0^t\!\!\int_{|y|<1}\bigl[f(Y_{s-}+H(s,y))-f(Y_{s-})\bigr]\Nt(\dd s,\dd y)\\
+      &\quad+\int_0^t\!\!\int_{|y|<1}\bigl[f(Y_{s-}+H(s,y))-f(Y_{s-})-H^i(s,y)\partial_if(Y_{s-})\bigr]\nu(\dd y)\,\dd s .
+    \end{align*}
+  \end{theorem}
+  The last line is the compensator of the small-jump Taylor remainder: it is the jump analogue of $\frac12f''\dd\br{Y}$.
+\end{frame}
+
+\begin{frame}{Proof (1/3): pure Poisson integrals (AP Lemma 4.4.5)}
+  Let $W(t)=W(0)+\int_0^t\!\int_AK(s,y)\,N(\dd s,\dd y)$ with $A$ bounded below.
+  \begin{itemize}
+    \item $W$ is piecewise constant, jumping only at the arrival times $T^A_1<T^A_2<\dots$ of the Poisson process $N(\cdot,A)$, with
+      $T^A_n\uparrow\infty$.
+    \item Telescoping over jumps:
+      \[
+        \begin{split}f(W_t)-f(W_0)&=\sum_{s\le t}\bigl(f(W_s)-f(W_{s-})\bigr)\\
+        &=\int_0^t\!\!\int_A\bigl[f(W_{s-}+K(s,y))-f(W_{s-})\bigr]N(\dd s,\dd y).\end{split}
+      \]
+    \item No differentiability is needed: for finitely many jumps, It\^o's formula is just bookkeeping.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof (2/3): interlacing with a continuous part (AP Lemma 4.4.6)}
+  $Y=Y(0)+Y_c+\int_0^t\!\int_AK\,N(\dd s,\dd y)$, $A$ bounded below.
+  \begin{enumerate}
+    \item Between consecutive jump times $T^A_j<t<T^A_{j+1}$: $Y(t)=Y(T^A_j)+Y_c(t)-Y_c(T^A_j)$, a continuous semimartingale.
+    \item Split $f(Y_t)-f(Y_0)=\sum_j\bigl[f(Y_{t\wedge T^A_{j+1}-})-f(Y_{t\wedge T^A_j})\bigr]+\sum_j\bigl[f(Y_{t\wedge T^A_{j+1}})-f(Y_{t\wedge T^A_{j+1}-})\bigr]$.
+    \item First sum: continuous It\^o formula (Class 08) on each interval; it adds up to
+      $\int\partial_if(Y_{s-})\dd Y^i_c+\frac12\int\partial_{ij}f(Y_{s-})\dd[Y^i_c,Y^j_c]$.
+    \item Second sum: Lemma 4.4.5, giving $\int\!\int_A[f(Y_{s-}+K)-f(Y_{s-})]N(\dd s,\dd y)$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof (3/3): small jumps by approximation}
+  \begin{enumerate}
+    \item First assume $Y$ and $H$ bounded. Approximate by $Y_n$ where the small-jump integral runs over $A_n=\{\varepsilon_n\le|y|<1\}$
+      (bounded below). Rewrite $\int_{A_n}H\,\Nt=\int_{A_n}H\,N-\int_0^t\!\int_{A_n}H\,\nu\,\dd s$: the compensator goes into the drift.
+    \item Apply Lemma 4.4.6 to $Y_n$ and regroup the $N$-integral over $A_n$ as $\Nt$-integral plus compensator:
+      \[
+        \int\!\!\int_{A_n}[f(Y_{s-}+H)-f(Y_{s-})]\Nt+\int\!\!\int_{A_n}\bigl[f(Y_{s-}+H)-f(Y_{s-})-H^i\partial_if(Y_{s-})\bigr]\nu\,\dd s ,
+      \]
+      the $-H^i\partial_if$ term coming from the drift correction.
+    \item The bracketed integrands are $O(|H|)$ and $O(|H|^2)$ (mean value theorem, Taylor): they lie in $\mathcal P^2$ and $L^1(\nu\,\dd s)$.
+    \item $Y_n(t)\to Y(t)$ in probability (AP Cor.~4.3.10); pass to the limit along an a.s.\ subsequence. Remove boundedness by stopping.
+      \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Product formula and brackets (AP Thm.~4.4.13)}
+  For real L\'evy-type integrals $Y^1,Y^2$:
+  \[
+    \dd(Y^1Y^2)(t)=Y^1(t-)\,\dd Y^2(t)+Y^2(t-)\,\dd Y^1(t)+\dd[Y^1,Y^2](t),
+  \]
+  with
+  \[
+    [Y^1,Y^2]_t=\int_0^tF^1F^2\,\dd s+\int_0^t\!\!\int_{|y|<1}H^1H^2\,N(\dd s,\dd y)+\int_0^t\!\!\int_{|y|\ge1}K^1K^2\,N(\dd s,\dd y).
+  \]
+  \begin{itemize}
+    \item It\^o's formula uses $[\cdot]$ (pathwise: $\sum(\Delta Y)^2$), not $\br{\cdot}$ (which replaces $N$ by $\nu\,\dd s$).
+    \item Example: $Y=\Nt$ for a Poisson process rate $\lambda$: $[Y]_t=N_t$, $\br{Y}_t=\lambda t$; $Y^2-[Y]$ and $Y^2-\br Y$ are both martingales.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ exponentials, Esscher, SDEs
+\section{Exponentials, change of measure, SDEs}
+
+\begin{frame}{The Dol\'eans-Dade exponential (AP \S5.1)}
+  \begin{definition}
+    For a L\'evy-type integral $Y$, the stochastic exponential is
+    \[
+      \Exp_Y(t)=\exp\Bigl(Y(t)-\tfrac12[Y_c,Y_c](t)\Bigr)\prod_{0\le s\le t}\bigl(1+\Delta Y(s)\bigr)e^{-\Delta Y(s)} .
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item The product converges a.s.\ (AP Prop.~5.1.1): finitely many factors with $|\Delta Y|\ge\frac12$, and
+      $|\log((1+x)e^{-x})|\le Cx^2$ for $|x|<\frac12$ with $\sum(\Delta Y)^2<\infty$.
+    \item \textbf{AP Thm.~5.1.3:} $\dd\Exp_Y(t)=\Exp_Y(t-)\,\dd Y(t)$, $\Exp_Y(0)=1$ (It\^o's formula applied to the exponential form).
+    \item $\Exp_Y>0$ iff all $\Delta Y>-1$. Compound Poisson $Y$: $\Exp_Y(t)=\prod_{j\le N_t}(1+X_j)$ (AP Exercise 5.1.5).
+    \item $e^Y=\Exp_Y$ only for Brownian integrals (AP Exercise 5.2.8).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{When is $e^Y$ a martingale? (AP Thm.~5.2.1, Cor.~5.2.2)}
+  \begin{theorem}
+    Under AP's integrability assumptions, $e^Y$ is a local martingale iff for a.e.\ $s$, a.s.,
+    \[
+      G(s)+\tfrac12F(s)^2+\int_{|y|<1}\bigl(e^{H(s,y)}-1-H(s,y)\bigr)\nu(\dd y)+\int_{|y|\ge1}\bigl(e^{K(s,y)}-1\bigr)\nu(\dd y)=0 .
+    \]
+  \end{theorem}
+  \textbf{Proof.} It\^o (Thm.~4.4.7) with $f=\exp$: the $\dd t$ terms are exactly $e^{Y_{s-}}$ times the left side (the $N$-integral over $|y|\ge1$ is
+  split into $\Nt$ plus compensator); a semimartingale is a local martingale iff its finite-variation part vanishes (AP Thm.~5.2.1). \hfill$\square$
+  \begin{itemize}
+    \item For a L\'evy process $X$ with $\E e^{X_1}<\infty$: $e^{X_t-t\kappa(1)}$ is a martingale with $\kappa(1)=\log\E e^{X_1}=\eta(-\mathrm i)$ ---
+      Worked example 5.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Esscher transform (AP \S5.4, ``The Esscher transform'')}
+  Let $X$ be L\'evy with triplet $(b,\sigma^2,\nu)$ and $\kappa(\theta)=\log\E e^{\theta X_1}<\infty$. Define
+  $\dfrac{\dd\QQ}{\dd\PP}\Big|_{\F_t}=e^{\theta X_t-t\kappa(\theta)}$.
+  \begin{proposition}
+    Under $\QQ$, $X$ is a L\'evy process with triplet $\bigl(b+\theta\sigma^2+\int_{|y|<1}y(e^{\theta y}-1)\nu(\dd y),\ \sigma^2,\ e^{\theta y}\nu(\dd y)\bigr)$.
+  \end{proposition}
+  \textbf{Proof.} Independence and stationarity of increments under $\QQ$ follow from the product form of the density. For the exponent:
+  \[
+    \E_\QQ e^{\mathrm iuX_t}=\E e^{(\mathrm iu+\theta)X_t-t\kappa(\theta)}=\exp\bigl(t[\eta(u-\mathrm i\theta)-\eta(-\mathrm i\theta)]\bigr),
+  \]
+  and expanding $\eta(u-\mathrm i\theta)-\eta(-\mathrm i\theta)$ with the L\'evy--Khintchine form gives
+  $\mathrm iu(b+\theta\sigma^2+\int_{\Bh}y(e^{\theta y}-1)\nu)-\frac12\sigma^2u^2+\int(e^{\mathrm iuy}-1-\mathrm iuy\1_{\Bh})e^{\theta y}\nu(\dd y)$. \hfill$\square$
+  \begin{itemize}
+    \item Jumps are re-weighted ($\nu\to e^{\theta y}\nu$), $\sigma$ is unchanged.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Equivalence and singularity of L\'evy laws}
+  \begin{itemize}
+    \item \textbf{Girsanov for L\'evy-type integrals} (AP \S5.2.3, Thm.~5.2.11): with $\dd\QQ=e^{Y(T)}\dd\PP$, $e^Y$ a martingale built from
+      $F$ and $H$, the process $W(t)=B(t)-\int_0^tF(s)\dd s$ is a $\QQ$-BM; jump intensities are tilted by $e^{H}$ (the Poisson case is
+      worked in Chin--Olafsson--Nel \S5.2.3).
+    \item \textbf{Different Gaussian coefficients are singular on every $\F_t$.} Along dyadic partitions,
+      \[
+        \sum_k\bigl(X_{t_{k+1}}-X_{t_k}\bigr)^2\to[X]_t=\sigma^2t+\sum_{s\le t}(\Delta X_s)^2\quad\text{a.s.\ along a subsequence},
+      \]
+      and the jumps are read off the path. So $\sigma^2$ is a measurable function of $(X_s)_{s\le t}$: two laws with $\sigma_1\ne\sigma_2$ charge
+      disjoint sets.
+    \item Same message as Class 09: a change of measure can tilt drift and jump intensities, never the continuous quadratic variation.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{SDEs with jumps (AP \S6.2)}
+  \footnotesize
+  \begin{multline*}
+    \dd Z(t)=b(Z(t-))\dd t+\sigma(Z(t-))\dd B(t)\\
+    +\int_{|y|<c}F(Z(t-),y)\,\Nt(\dd t,\dd y)+\int_{|y|\ge c}G(Z(t-),y)\,N(\dd t,\dd y).
+  \end{multline*}
+  \begin{itemize}
+    \item \textbf{(C1) Lipschitz:} with $a(x,y)=\sigma(x)\sigma(y)^\top$,\\
+      $|b(y_1)-b(y_2)|^2+\|a(y_1,y_1)-2a(y_1,y_2)+a(y_2,y_2)\|+\int_{|x|<c}|F(y_1,x)-F(y_2,x)|^2\nu(\dd x)\le K_1|y_1-y_2|^2$.
+    \item \textbf{(C2) growth:} $|b(y)|^2+\|a(y,y)\|+\int_{|x|<c}|F(y,x)|^2\nu(\dd x)\le K_2(1+|y|^2)$.
+    \item \textbf{AP Thm.~6.2.3:} under (C1)--(C2) the \emph{modified} SDE (no big jumps) has a unique adapted c\`adl\`ag solution
+      (Picard, with the $\Nt$-isometry added to the It\^o isometry).
+    \item \textbf{AP Thm.~6.2.9:} the full SDE has a unique c\`adl\`ag adapted solution: run the modified solution between big-jump times,
+      apply $z\mapsto z+G(z,y)$ at each (interlacing). $G$ needs only continuity in $z$ (AP Assumption 6.2.8), no Lipschitz bound.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Outlook: general semimartingales (survey)}
+  \begin{itemize}
+    \item Every c\`adl\`ag semimartingale has a jump measure $\mu^X$ with predictable compensator $\nu^X(\dd t,\dd y)$ and \emph{characteristics}
+      $(B,C,\nu^X)$ --- the random, time-dependent analogue of $(b,A,\nu)$ (Jacod--Shiryaev; not on disk).
+    \item The stochastic integral w.r.t.\ a general semimartingale (Protter; not on disk) unifies Classes 07--08 and today.
+    \item L\'evy processes are exactly the semimartingales with deterministic, linear-in-time characteristics $(bt,At,\nu\,\dd t)$.
+    \item Next class: what lies beyond semimartingales (fractional BM, rough paths) and beyond a single probability ($G$-expectation).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ worked examples
+\section{Worked examples}
+
+\begin{frame}{Example 1 (AP Example 1.3.22): the gamma process --- problem}
+  \textbf{Problem.} $T_t$ has density $f_{T_t}(x)=\frac{b^{at}}{\Gamma(at)}x^{at-1}e^{-bx}$, $x>0$. Show that $T$ is a subordinator, find its
+  Laplace exponent and its L\'evy measure, and classify its paths.
+
+  \textbf{Method.}
+  \begin{enumerate}
+    \item Laplace transform of the gamma density.
+    \item Write the exponent in Bernstein form $\psi(u)=\int_0^\infty(1-e^{-uy})\lambda(\dd y)$ (AP Thm.~1.3.23).
+    \item Read activity/variation off $\lambda$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 1: steps and answer}
+  \begin{enumerate}
+    \item $\displaystyle\int_0^\infty e^{-ux}f_{T_t}(x)\,\dd x=\Bigl(1+\frac ub\Bigr)^{-at}=\exp\Bigl(-ta\log\Bigl(1+\frac ub\Bigr)\Bigr)$: so $\psi(u)=a\log(1+u/b)$, and
+      $\mathrm{Gamma}(at,b)*\mathrm{Gamma}(as,b)=\mathrm{Gamma}(a(t+s),b)$ gives a convolution semigroup.
+    \item Frullani: $\displaystyle\log\Bigl(1+\frac ub\Bigr)=\int_0^\infty\bigl(1-e^{-uy}\bigr)\frac{e^{-by}}{y}\,\dd y$. Hence
+      \[
+        \psi(u)=\int_0^\infty(1-e^{-uy})\,a\,y^{-1}e^{-by}\,\dd y,\qquad\lambda(\dd y)=a\,y^{-1}e^{-by}\,\dd y,\quad b_T=0 .
+      \]
+    \item Numerical check ($a=2$, $b=3$, $u=1.5$; \texttt{d14/nums.py}): $a\log(1+u/b)=0.810930$, quadrature of the integral $0.810930$.
+  \end{enumerate}
+  \textbf{Interpretation.} $\lambda(0,\infty)=\infty$ (infinite activity) but $\int_0^1y\,\lambda(\dd y)<\infty$ (finite variation): the gamma
+  process moves \emph{only} by jumps, infinitely many of them, and is the clock of the variance gamma process.
+\end{frame}
+
+\begin{frame}{Example 2 (AP Examples 1.3.31--1.3.32): VG and NIG by subordination}
+  \textbf{Problem.} Derive the VG characteristic function from Prop.~1.3.27 and check both VG and NIG against exact simulation.
+  \begin{enumerate}
+    \item Gamma clock with $\E G_t=t$, $\mathrm{Var}\,G_t=\kappa t$: shape $t/\kappa$, scale $\kappa$, so $\psi_G(s)=\frac1\kappa\log(1+\kappa s)$.
+    \item $\eta_X(u)=\mathrm i\theta u-\frac12\sigma^2u^2$, so
+      \[
+        \eta_Z(u)=-\psi_G(-\eta_X(u))=-\tfrac1\kappa\log\bigl(1-\mathrm i\theta\kappa u+\tfrac12\sigma^2\kappa u^2\bigr).
+      \]
+    \item Moments from the exponent: $\E Z_t=\theta t$, $\mathrm{Var}\,Z_t=(\sigma^2+\theta^2\kappa)t$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 2: numbers and interpretation}
+  Lab parameters $\sigma=0.2$, $\kappa=0.3$, $\theta=-0.1$, $t=1$; NIG $\alpha=15$, $\beta=-3$, $\delta=0.5$, $\mu=0$ (script \texttt{d14/nums.py}, seed 14).
+  \begin{center}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    Check & VG & NIG\\
+    \midrule
+    sample mean (exact) & $-0.1001$ ($-0.1000$) & $-0.10209$ ($-0.10206$)\\
+    ECF, 20 $u\in[1,20]$, Re and Im & 0/40 outside 3 SE & 0/40 outside 3 SE\\
+    $\max_u|\widehat\phi(u)-\phi(u)|$ & $3.7\times10^{-3}$ & $2.0\times10^{-3}$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item VG mean from $10^6$ draws; ECF columns from $2.5\times10^5$ draws. VG variance: sample $0.0430$, exact $(\sigma^2+\theta^2\kappa)t=0.0430$.
+    \item \textbf{Interpretation.} Subordination gives \emph{exact} samples of infinite-activity processes without ever listing a jump: the
+      jumps of $Z$ are Brownian increments over the jumps of the clock (AP Thm.~1.3.33).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 3 (Chin--Olafsson--Nel \S5.2.2, Problem 2): a pure-jump model}
+  \textbf{Problem.} $N$ Poisson with intensity $\lambda$, $\dfrac{\dd S_t}{S_{t-}}=(J_t-1)\,\dd N_t$, i.i.d.\ jump factors $J_i$ with
+  $\log J_i\sim N(\mu_J,\sigma_J^2)$, independent of $N$. Show $S_T=S_t\prod_{i=1}^{N_T-N_t}J_i$, and compute $\E[S_T\mid S_t]$.
+  (CON, book p.~282; solution given; CON assume $J_i\in(0,2]$ to expand $\log$ in a series --- not needed below.)
+
+  \textbf{Method.} It\^o's formula for a pure Poisson integral (AP Lemma 4.4.5) applied to $f=\log$: no differentiability, only bookkeeping.
+\end{frame}
+
+\begin{frame}{Example 3: steps}
+  \begin{enumerate}
+    \item $S$ is a L\'evy-type integral with $K(s,y)=S_{s-}(J-1)$; at a jump $S_s=S_{s-}J$. Lemma 4.4.5 with $f=\log$:
+      \[
+        \log S_T-\log S_t=\sum_{t<s\le T}\bigl(\log S_s-\log S_{s-}\bigr)=\sum_{i=N_t+1}^{N_T}\log J_i .
+      \]
+      So $S_T=S_t\prod_{i=N_t+1}^{N_T}J_i$ (no need for $J_i\le2$).
+    \item Given $N_T-N_t=n$: $\log(S_T/S_t)\sim N(n\mu_J,n\sigma_J^2)$, so $\E[S_T\mid S_t,n]=S_te^{n(\mu_J+\sigma_J^2/2)}$.
+    \item Mix over $n\sim\mathrm{Poisson}(\lambda(T-t))$ (probability generating function):
+      \[
+        \E[S_T\mid S_t]=S_t\exp\Bigl\{\lambda(T-t)\bigl(e^{\mu_J+\frac12\sigma_J^2}-1\bigr)\Bigr\}.
+      \]
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 3: answer and interpretation}
+  \begin{itemize}
+    \item Numbers: $\lambda=1$, $\mu_J=-0.1$, $\sigma_J=0.15$, $T-t=1$: factor $\exp(e^{-0.08875}-1)=0.918581$.
+    \item Cross-check with the Dol\'eans-Dade exponential: $S=S_0\Exp_Y$ with $Y_t=\sum_{i\le N_t}(J_i-1)$ compound Poisson, so (AP Ex.~5.1.5)
+      $S_t=S_0\prod_{i\le N_t}J_i$.
+    \item Martingale condition (AP Cor.~5.2.2 type): $e^{-\lambda\kappa t}S_t$ with $\kappa=\E J-1$ is a martingale; to make $S$ itself a martingale
+      add the drift $-\lambda\kappa$: $\dd S_t/S_{t-}=-\lambda\kappa\,\dd t+(J_t-1)\dd N_t$.
+    \item \textbf{Interpretation.} With finite activity, every jump formula is an exact finite product; compensation enters only through the drift.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 4: Dol\'eans-Dade exponential of a compensated Poisson process}
+  \textbf{Problem.} Let $N$ be Poisson with rate $\lambda$ and $Y_t=N_t-\lambda t$. Compute $\Exp_Y$ and check that it is a martingale.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item $[Y_c,Y_c]=0$; jumps $\Delta Y=1$ at the jump times of $N$. The product formula:
+      \[
+        \Exp_Y(t)=e^{Y_t}\prod_{s\le t}(1+1)e^{-1}=e^{N_t-\lambda t}\,2^{N_t}e^{-N_t}=2^{N_t}e^{-\lambda t}.
+      \]
+    \item Martingale: $\E[2^{N_t}]=e^{\lambda t(2-1)}=e^{\lambda t}$, so $\E\Exp_Y(t)=1$; increments are independent, so it is a martingale.
+    \item Check $\dd\Exp=\Exp_{-}\dd Y$: at a jump $\Exp$ doubles, $\Delta\Exp=\Exp_{t-}\cdot1$; between jumps $\dd\Exp=-\lambda\Exp\,\dd t=\Exp\,\dd Y$.
+    \item Monte Carlo ($\lambda=2$, $t=1$, $10^6$ draws): $0.9970$, SE $0.0024$.
+  \end{enumerate}
+  \textbf{Interpretation.} $\Exp_{\theta Y}=(1+\theta)^{N_t}e^{-\lambda\theta t}$ is the density that changes the Poisson rate from $\lambda$ to
+  $\lambda(1+\theta)$ (Girsanov for jumps).
+\end{frame}
+
+\begin{frame}{Example 5: when is $e^{X_t}$ a martingale? (AP Cor.~5.2.2, Exercise 5.2.7)}
+  \textbf{Problem.} $X$ L\'evy with triplet $(b,\sigma^2,\nu)$, $\int_{|y|\ge1}e^y\nu(\dd y)<\infty$. Find the condition for $e^{X}$ to be a martingale; apply
+  it to variance gamma.
+  \begin{enumerate}
+    \item Cor.~5.2.2 with $G=b$, $F=\sigma$, $H=K=y$:
+      \[
+        b+\tfrac12\sigma^2+\int_{|y|<1}(e^y-1-y)\nu(\dd y)+\int_{|y|\ge1}(e^y-1)\nu(\dd y)=0,
+      \]
+      i.e.\ $\kappa(1)=\eta(-\mathrm i)=\log\E e^{X_1}=0$. In general $e^{X_t-t\kappa(1)}$ is a martingale.
+    \item VG: $\E e^{X_1}=(1-\theta\kappa-\frac12\sigma^2\kappa)^{-1/\kappa}$ (set $u=-\mathrm i$). With the lab parameters: $0.923989$ (MC on $10^6$
+      draws: $0.923960$), so $\kappa(1)=\log0.923989<0$ and $e^{X_t}/0.923989^{\,t}$ is the martingale.
+  \end{enumerate}
+  \textbf{Interpretation.} The correction is $-t\kappa(1)$, not $-\frac12\sigma^2t$: every jump contributes through $e^y-1-y$.
+\end{frame}
+
+% ------------------------------------------------------------ code
+\section{Code and numerical verification}
+
+\begin{frame}[fragile]{Code 1: exact VG and NIG, empirical characteristic function}
+\begin{lstlisting}[language=Python]
+import numpy as np
+rng = np.random.default_rng(14)
+us = np.linspace(1, 20, 20)
+sig, kap, th, t, n = 0.2, 0.3, -0.1, 1.0, 250_000
+G = rng.gamma(t/kap, kap, n)                         # gamma clock: E G = t, Var G = kap t
+X = th*G + sig*np.sqrt(G)*rng.standard_normal(n)     # Brownian motion with drift at time G
+cf = (1 - 1j*us*th*kap + 0.5*sig**2*kap*us**2)**(-t/kap)
+c, s = np.cos(np.outer(us, X)), np.sin(np.outer(us, X))
+out = (np.abs(c.mean(1) - cf.real) > 3*c.std(1)/np.sqrt(n)).sum() \
+    + (np.abs(s.mean(1) - cf.imag) > 3*s.std(1)/np.sqrt(n)).sum()
+al, be, de = 15.0, -3.0, 0.5; ga = np.sqrt(al**2 - be**2)
+T = rng.wald(de*t/ga, de**2*t**2, n)                 # inverse-Gaussian clock
+Xn = be*T + np.sqrt(T)*rng.standard_normal(n)        # NIG with mu = 0
+\end{lstlisting}
+  \begin{itemize}
+    \item Separate SEs for real and imaginary parts, from the sample variances of $\cos uX$ and $\sin uX$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: small jumps --- drop or replace by a Gaussian}
+\begin{lstlisting}[language=Python]
+C, M, Y, P = 1.0, 5.0, 1.2, 10**5
+dens = lambda x: C*np.exp(-M*x)/x**(1+Y)              # one side of the Levy density
+for eps in [0.1, 0.05, 0.02, 0.01]:
+    lam1 = quad(dens, eps, np.inf)[0]                 # nu([eps, inf))
+    grid = np.geomspace(eps, 20, 4000)                # numerical inverse CDF of sizes
+    cdf = np.r_[0, np.cumsum(np.diff(grid)*dens(0.5*(grid[1:]+grid[:-1])))]; cdf /= cdf[-1]
+    Nj = rng.poisson(2*lam1*t, P)                     # number of jumps |x| >= eps
+    sizes = np.interp(rng.random(Nj.sum()), cdf, grid)*rng.choice([-1., 1.], Nj.sum())
+    big = np.bincount(np.repeat(np.arange(P), Nj), weights=sizes, minlength=P)
+    s2 = 2*quad(lambda x: x**2*dens(x), 0, eps)[0]    # sigma^2(eps) of the small jumps
+    ks_drop, ks_ar = ks(big), ks(big + np.sqrt(s2*t)*rng.standard_normal(P))
+\end{lstlisting}
+  \begin{itemize}
+    \item \texttt{ks} compares with the reference CDF obtained by Gil-Pelaez inversion of
+      $\varphi(u)=\exp(tC\Gamma(-Y)[(M-\mathrm iu)^Y+(M+\mathrm iu)^Y-2M^Y])$ (full script \texttt{d14/nums.py}).
+    \item Symmetric $\nu$: no compensating drift is needed for the truncated part.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 3: Euler with jumps, exact weak error}
+\begin{lstlisting}[language=Python]
+mu, sg, la, m, s, T = 0.05, 0.2, 1.0, -0.1, 0.15, 1.0
+ka = np.exp(m + s**2/2) - 1                       # E[e^Y - 1]
+ns = np.array([2, 4, 8, 16, 32, 64])
+exact  = np.exp((mu + la*ka)*T)                   # E X_T, X_0 = 1
+scheme = (1 + (mu + la*ka)*T/ns)**ns              # E of Euler: X_{k+1} = X_k(1 + mu h + sg dW + dJ)
+order = np.polyfit(np.log(T/ns), np.log(np.abs(exact - scheme)), 1)[0]
+# MC check of the scheme's mean at n = 8 (1e5 paths):
+x = np.ones(10**5); h = T/8
+for k in range(8):
+    Nk = rng.poisson(la*h, x.size); idx = np.repeat(np.arange(x.size), Nk)
+    J = np.bincount(idx, weights=np.exp(m + s*rng.standard_normal(idx.size)) - 1, minlength=x.size)
+    x *= 1 + mu*h + sg*np.sqrt(h)*rng.standard_normal(x.size) + J
+\end{lstlisting}
+  \begin{itemize}
+    \item The scheme's mean is exact because the factors $1+\mu h+\sigma\Delta W_k+\Delta J_k$ are independent with mean $1+(\mu+\lambda\kappa)h$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results (seed 14)}
+  \begin{center}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    $\varepsilon$ & $0.10$ & $0.05$ & $0.02$ & $0.01$\\
+    \midrule
+    rate $\nu(|x|\ge\varepsilon)$ & $9.5$ & $33.8$ & $138.5$ & $359.2$\\
+    $\sigma^2(\varepsilon)=\int_{|x|<\varepsilon}x^2\nu(\dd x)$ & $0.3207$ & $0.2042$ & $0.1046$ & $0.0614$\\
+    KS distance, small jumps dropped & $0.0873$ & $0.0483$ & $0.0245$ & $0.0141$\\
+    KS distance, Gaussian replacement & $0.0021$ & $0.0015$ & $0.0035$ & $0.0016$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Symmetric CGMY, $C=1$, $M=5$, $Y=1.2$, $t=1$, $10^5$ draws. With replacement the distance sits at the sampling floor
+      ($\approx1.36/\sqrt{10^5}=0.0043$ at the $5\%$ level); dropping is biased: total variance $0.6425$ is missed by $\sigma^2(\varepsilon)$.
+    \item Euler with jumps: weak errors $2.98\times10^{-4},\dots,9.21\times10^{-6}$ for $n=2,\dots,64$; fitted order $1.003$. Scheme mean at
+      $n=8$: MC $0.96588$ (SE $0.00080$) vs exact $0.96560$.
+    \item VG/NIG ECF: $0/40$ comparisons outside 3 SE each (Example 2).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: how to test L\'evy models, and threats}
+  \begin{itemize}
+    \item \textbf{Characteristic function tests} are the natural test for L\'evy laws: the exponent is known even when the density is not.
+      Use separate SEs for real and imaginary parts; expect about $0.3\%$ of comparisons outside 3 SE by chance.
+    \item \textbf{Reference CDFs by Fourier inversion} (Gil-Pelaez): check the truncation of the $u$-integral and the grid; here
+      $|\varphi(u)|<10^{-70}$ for $u>40$.
+    \item \textbf{Small-jump truncation:} dropping changes variance and kurtosis; replacing by a Gaussian is justified when
+      $\sigma(\varepsilon)/\varepsilon\to\infty$ (Asmussen--Rosi\'nski), true for $Y>0$.
+    \item \textbf{Inverse CDF of jump sizes} on a grid: the upper cut-off (here $20$) must make the omitted tail mass negligible.
+    \item \textbf{Weak errors from MC} need paths $\propto h^{-2}$; prefer exact moments where the scheme allows it.
+    \item \textbf{Heavy tails} (stable, $\alpha<2$): sample means and SEs do not exist for $\alpha\le1$ (mean) or $\alpha<2$ (variance).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfalls (1/4): the drift depends on the truncation}
+  \pitfall{Quoting ``the drift $b$'' of a L\'evy process without its cut-off function.}
+  \begin{itemize}
+    \item With $\1_{\Bh}(y)$ vs $\1_{\{|y|<\varepsilon\}}$ vs $y/(1+|y|^2)$ the same process has different $b$ (AP Note (3) after Thm.~1.2.14).
+    \item For finite-variation processes there is a cut-off-free drift $b_0$; for infinite variation there is none.
+    \item $b$ is the mean only in the Gaussian case (AP Note (5)).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (2/4): predictability and left limits}
+  \pitfall{Writing $f(Y_t)$ or $H(t,Y_t,y)$ inside jump integrals instead of $Y_{t-}$.}
+  \begin{itemize}
+    \item With $Y_t$ the integrand ``knows'' the jump it is integrating: $\int Y_s\,\dd\Nt_s$ for a Poisson process has mean $\E N_t>0$ ---
+      not a martingale.
+    \item In SDE coefficients use $Z(t-)$; in It\^o's formula every $f$, $f'$, $f''$ is evaluated at $Y_{s-}$.
+    \item In code: update with the \emph{old} state, then add the jump.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (3/4): $[\cdot]$ versus $\br{\cdot}$, and small jumps}
+  \pitfall{Using $\br{Y}$ in It\^o's formula, or dropping small jumps without compensation.}
+  \begin{itemize}
+    \item It\^o's formula uses $[Y_c]$ and the pathwise jump sum; $\br{Y}$ (with $\nu$) appears only after compensation.
+    \item Dropping jumps below $\varepsilon$ from an \emph{asymmetric} $\nu$ without adjusting the drift by $\int_{\varepsilon\le|y|<1}y\,\nu$ shifts the mean;
+      even when symmetric, it removes variance $\sigma^2(\varepsilon)$ (Numerical verification table).
+    \item $e^{X}$ is not a martingale under ``$b=-\frac12\sigma^2$'' when $\nu\ne0$: the jump term $\int(e^y-1-y\1_{\Bh})\nu$ is missing.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (4/4): stable laws and moments}
+  \pitfall{Assuming a stable process has a variance, or a mean when $\alpha\le1$.}
+  \begin{itemize}
+    \item $\E|X_t|^p<\infty$ iff $p<\alpha$ for $\alpha<2$: no variance ever, a mean only for $\alpha>1$ (AP Exercise 2.4.18).
+    \item Moment-based checks (sample mean, CLT intervals) are meaningless for such samples; use characteristic functions or quantiles.
+    \item Tempering (CGMY) restores all moments while keeping the small-jump behaviour --- that is why it is used in the lab.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ exercises
+\section{In-class exercises}
+
+\begin{frame}{Exercise 1 (AP Exercise 1.3.4)}
+  If $X$ is a L\'evy process with characteristics $(b,A,\nu)$, show that $-X$ is a L\'evy process with characteristics $(-b,A,\tilde\nu)$,
+  $\tilde\nu(B)=\nu(-B)$. Show that $X_t+tc$ is L\'evy for each $c\in\R^d$ and find its characteristics.
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \begin{itemize}
+    \item (L1)--(L3) are preserved by $x\mapsto-x$ and by adding a deterministic continuous function linear in $t$.
+    \item $\E e^{\mathrm i(u,-X_t)}=e^{t\eta(-u)}$ and
+      \[
+        \eta(-u)=\mathrm i(-b,u)-\tfrac12(u,Au)+\int\bigl(e^{\mathrm i(u,-y)}-1-\mathrm i(u,-y)\1_{\Bh}(y)\bigr)\nu(\dd y),
+      \]
+      and the substitution $y\mapsto-y$ ($\Bh$ symmetric) turns the integral into $\int(\dots)\tilde\nu(\dd y)$: characteristics $(-b,A,\tilde\nu)$.
+    \item $X_t+tc$: $\eta(u)+\mathrm i(c,u)$, characteristics $(b+c,A,\nu)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 2 (AP Exercise 2.4.18)}
+  Show that an $\alpha$-stable L\'evy process ($0<\alpha<2$, L\'evy density $(c_+\1_{y>0}+c_-\1_{y<0})|y|^{-1-\alpha}$) has a finite mean if
+  $1<\alpha<2$ and an infinite mean otherwise.
+
+  \emph{Hint:} by the L\'evy--It\^o decomposition, only the big-jump part can fail to be integrable.
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  \begin{enumerate}
+    \item $X_t=bt+\int_{|y|<1}y\,\Nt(t,\dd y)+\int_{|y|\ge1}y\,N(t,\dd y)$; the first two terms are in $L^2$.
+    \item The last term is compound Poisson with jump law $\propto\nu|_{\{|y|\ge1\}}$; by Thm.~2.3.8(2) it is integrable iff
+      \[
+        \int_{|y|\ge1}|y|\,\nu(\dd y)=(c_++c_-)\int_1^\infty y^{-\alpha}\,\dd y<\infty\iff\alpha>1 .
+      \]
+    \item For $\alpha\le1$ (and $c_++c_->0$) the big-jump part is not integrable while the rest is; a sum of an integrable and a
+      non-integrable variable is non-integrable, so $\E|X_t|=\infty$.
+  \end{enumerate}
+  \textbf{General rule.} $\E|X_t|^p<\infty$ iff $\int_{|y|\ge1}|y|^p\nu(\dd y)<\infty$: moments are decided by the big jumps only.
+\end{frame}
+
+\begin{frame}{Exercise 3: how much variance do the small jumps carry?}
+  For a one-sided stable L\'evy density $c\,y^{-1-\alpha}$ on $y>0$, $0<\alpha<2$:
+  \begin{enumerate}
+    \item compute $\sigma^2(\varepsilon)=\int_0^\varepsilon y^2\nu(\dd y)$ and the rate $\nu([\varepsilon,\infty))$;
+    \item show $\sigma(\varepsilon)/\varepsilon\to\infty$ as $\varepsilon\downarrow0$ and explain why this supports the Gaussian replacement.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \begin{enumerate}
+    \item $\sigma^2(\varepsilon)=c\int_0^\varepsilon y^{1-\alpha}\dd y=\dfrac{c\,\varepsilon^{2-\alpha}}{2-\alpha}$; \quad
+      $\nu([\varepsilon,\infty))=c\int_\varepsilon^\infty y^{-1-\alpha}\dd y=\dfrac{c\,\varepsilon^{-\alpha}}{\alpha}$.
+    \item $\sigma(\varepsilon)/\varepsilon=\sqrt{c/(2-\alpha)}\,\varepsilon^{-\alpha/2}\to\infty$.
+  \end{enumerate}
+  \begin{itemize}
+    \item The small-jump martingale is a sum of very many jumps each of size $\le\varepsilon\ll\sigma(\varepsilon)$: a Lindeberg-type CLT makes it
+      approximately $N(0,\sigma^2(\varepsilon)t)$ (Asmussen--Rosi\'nski's condition).
+    \item Cost: the number of simulated jumps grows like $\varepsilon^{-\alpha}$, while the replacement error shrinks --- the trade-off measured in
+      the lab (CGMY: rate $9.5\to359$ as $\varepsilon:0.1\to0.01$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 4: the jump Euler scheme's mean, exactly}
+  For $\dd X_t=X_{t-}(\mu\,\dd t+\sigma\,\dd W_t+\dd J_t)$, $J_t=\sum_{i\le N_t}(e^{Y_i}-1)$, $N$ Poisson($\lambda$), $Y_i\sim N(m,s^2)$:
+  \begin{enumerate}
+    \item show $\E X_T=X_0e^{(\mu+\lambda\kappa)T}$ with $\kappa=e^{m+s^2/2}-1$;
+    \item show the Euler mean is $X_0(1+(\mu+\lambda\kappa)h)^n$, $h=T/n$, and find the weak order for $f(x)=x$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \begin{enumerate}
+    \item $X=X_0\Exp_Z$ with $Z_t=\mu t+\sigma W_t+J_t$. Taking expectations in $X_t=X_0+\int_0^tX_{s-}\dd Z_s$ and using that
+      $\int X_{s-}(\sigma\dd W+\dd J-\lambda\kappa\,\dd s)$ is a martingale: $m(t)=\E X_t$ solves $m'=(\mu+\lambda\kappa)m$.
+    \item Euler factors $1+\mu h+\sigma\Delta W_k+\Delta J_k$ are independent with mean $1+(\mu+\lambda\kappa)h$ ($\E\Delta J_k=\lambda h\kappa$).
+      As in Class 10, $e^{cT}-(1+ch)^n=\frac12c^2Te^{cT}h+O(h^2)$ with $c=\mu+\lambda\kappa$: order $1$.
+  \end{enumerate}
+  \begin{itemize}
+    \item Numbers: $c=0.05+(-0.084926)=-0.034926$; fitted order $1.003$ (Numerical verification).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ closing
+\section{Wrap-up}
+
+\begin{frame}{Lab 14}
+  \labbox{\texttt{Labs/lab-14-levy-processes-jump-sdes/} --- subordination, small-jump approximation, Euler with jumps
+  \begin{enumerate}
+    \item[(a)] VG ($\sigma=0.2$, $\nu=0.3$, $\theta=-0.1$) and NIG ($\alpha=15$, $\beta=-3$, $\delta=0.5$) by exact subordination, $10^6$ draws:
+      empirical CF within 3 SE of the exponent at 20 values of $u$ (at most 2 of 80 comparisons outside).
+    \item[(b)] Symmetric CGMY ($C=1$, $M=5$, $Y=1.2$): at every $\varepsilon\in\{0.1,0.05,0.02,0.01\}$, KS distance with Gaussian replacement $<$
+      KS distance with small jumps dropped ($10^5$ draws).
+    \item[(c)] Euler with jumps: fitted weak order $1\pm0.15$; MC mean of the scheme within 3 SE of its exact mean.
+    \item[] Plus: It\^o's formula with jumps checked pathwise on $\log X_T$.
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{\textbf{P} Applebaum (1st ed.) \S1.2--1.4}{book p.\ $n$ = PDF p.\ $n+24$}
+    \reading{\textbf{P} Applebaum \S2.1--2.6 (PRM, L\'evy--It\^o, interlacing, semimartingales)}{}
+    \reading{\textbf{P} Applebaum \S4.1--4.4 (stochastic integration, It\^o's formula)}{}
+    \reading{\textbf{P} Applebaum \S5.1--5.2, \S6.2 (exponentials, Girsanov, SDEs)}{}
+    \reading{\textbf{S} \c{C}inlar VI.1--VI.5, VII.1--VII.7; Klebaner \S8.8--8.14, 9.1--9.7, 10.5}{}
+    \reading{\textbf{S} Karatzas--Shreve \S6.2.B--C; Applebaum \S3.3 (generators)}{}
+    \reading{\textbf{Ex.} Chin--Olafsson--Nel Vol.~I, Ch.~5 (Poisson processes, jump diffusions, with solutions)}{}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \begin{enumerate}
+    \item Derive the L\'evy--Khintchine exponent of a compound Poisson process and of the gamma process.
+    \item Prove Campbell's formula for simple $f$ and the $L^2$ isometry for $\Nt$.
+    \item Prove the $L^2$-Cauchy property of the compensated small-jump sums. Where is $\int_{|y|<1}y^2\nu<\infty$ used?
+    \item Compute the exponent of $W_{T_t}$ for an inverse-Gaussian subordinator $T$.
+    \item Apply the jump It\^o formula to $e^{X_t}$ and find the condition for $e^{X_t}$ to be a martingale.
+    \item Show $\Exp(N-\lambda t)=2^{N_t}e^{-\lambda t}$ from the product formula.
+    \item Why are two L\'evy laws with different Gaussian coefficients mutually singular on $\F_t$?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item L\'evy processes $\leftrightarrow$ infinitely divisible laws $\leftrightarrow$ triplets $(b,A,\nu)$; $\E e^{\mathrm i(u,X_t)}=e^{t\eta(u)}$.
+    \item The jump measure is a Poisson random measure with intensity $\dd t\otimes\nu$; compensated integrals satisfy the $L^2$ isometry.
+    \item L\'evy--It\^o: drift $+$ BM $+$ compensated small jumps ($L^2$-limit) $+$ compound Poisson big jumps; continuous L\'evy $=$ BM with drift.
+    \item Subordination gives exact simulation (VG, NIG); stable and tempered stable laws model small-jump behaviour.
+    \item It\^o's formula with jumps: continuous It\^o $+$ jump bookkeeping $+$ compensator of the Taylor remainder; Dol\'eans-Dade exponential;
+      Esscher tilts $\nu$ by $e^{\theta y}$, never $\sigma$.
+    \item SDEs with jumps: Picard with the $\Nt$-isometry, interlacing for big jumps.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class: frontiers}
+  \begin{itemize}
+    \item \textbf{Malliavin calculus:} Wiener chaos, the Malliavin derivative, Skorokhod integral, and the proof of Clark--Ocone deferred from Class 09.
+    \item \textbf{Rough paths:} integrating against paths too rough for Young integration; L\'evy area, It\^o vs Stratonovich lifts, Wong--Zakai.
+    \item \textbf{Fractional BM:} a Gaussian process with stationary increments that is \emph{not} a semimartingale for $H\ne\frac12$.
+    \item \textbf{$G$-expectation:} volatility uncertainty and the $G$-heat equation.
+    \item Today's lesson carried forward: the semimartingale class is large, but not everything --- next class looks past it.
+  \end{itemize}
+\end{frame}
+
+\end{document}

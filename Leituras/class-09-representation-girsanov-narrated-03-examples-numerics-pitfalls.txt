@@ -1,0 +1,163 @@
+Class 09, Martingale representation and Girsanov's theorem. Split file 3 of 4: worked examples, code and numerical verification, and pitfalls, parts eight to ten.
+
+Part eight. Worked examples.
+
+Example 1. The source is Chin, Ólafsson and Nel, Problems and Solutions in Mathematical Finance, volume one, section 4.2.1, Problem 2, book page 193, with a solution given there. The same functionals are Øksendal's Exercise 4.16, parts two and three.
+
+The problem. On zero to T, with the Brownian filtration, find the integrand h in F equals the expectation of F plus the integral from zero to T of h t d W t, for part c, F equal to W T cubed, and for part d, F equal to e to the sigma W T.
+
+The method, in three steps. Step one: compute M t, the conditional expectation of F given F t, as a function u of t and W t, by the Markov property. Step two: apply Itô. d M t equals the partial of u in t, d t, plus the partial of u in x, d W t, plus one half the second partial of u in x, d t. Since M is a martingale, the d t terms cancel, because, as shown in class 08, a continuous local martingale of finite variation is constant. Step three: read off h t equals the partial of u in x, evaluated at t and W t.
+
+Example 1, the steps.
+
+Part c. First, W t cubed minus three t W t is a martingale. By Itô, d of W cubed equals three W squared d W plus three W d t, and d of t W equals W d t plus t d W. So d of W cubed minus three t W equals three W squared d W minus three t d W: no d t term.
+
+Hence the conditional expectation of W T cubed given F t equals the conditional expectation of W T cubed minus three T W T, plus three T times the conditional expectation of W T. The first piece is the martingale, so it equals W t cubed minus three t W t. The second is three T W t. Adding: W t cubed plus three times T minus t times W t.
+
+So u of t and x equals x cubed plus three times T minus t times x, and the partial of u in x is three x squared plus three times T minus t.
+
+The boxed result: W T cubed equals the integral from zero to T of three times W t squared plus T minus t, d W t. There is no constant term, because the expectation of W T cubed is zero.
+
+Part d. The conditional expectation of e to the sigma W T given F t is e to the sigma W t plus one half sigma squared times T minus t. Differentiating in x gives sigma times the same exponential. The boxed result: e to the sigma W T equals e to the one half sigma squared T, plus the integral from zero to T of sigma times e to the sigma W t plus one half sigma squared times T minus t, d W t.
+
+Example 1, checks and interpretation. Four points.
+
+The Clark–Ocone check for part c. D t of W T cubed is three W T squared, and its conditional expectation given F t is three times W t squared plus T minus t. The same h.
+
+The energy check for part c. The expectation of the integral from zero to T of nine times W t squared plus T minus t, squared, d t. Expand the square: the expectation of W t to the fourth is three t squared, the cross term gives two t times T minus t, and the last term is T minus t squared. So the integrand is nine times three t squared plus two t times T minus t plus T minus t squared, which simplifies to nine times T squared plus two t squared. Integrating from zero to T gives nine times the sum of T cubed and two thirds of T cubed, which is fifteen T cubed. And the expectation of W T to the sixth is fifteen T cubed. The isometry holds.
+
+Interpretation. h t, the partial of u in x at t and W t, is the delta of the conditional expectation: the representation is a hedging strategy in the underlying W.
+
+Numerics, which is lab item c. The left-point sums, the sum over i of h at t i times W at t i plus one minus W at t i, converge to W T cubed in L two. With T equal to one, numbers of steps m from 16 to 512, and twenty thousand paths, the fitted slope of the L two error against m, on log-log scales, is minus 0.498.
+
+Example 2: a non-smooth functional, F equal to the indicator that W T is positive.
+
+The problem: represent F, and decide whether the integrand is bounded.
+
+Steps. One: M t, the conditional probability that W T is positive given F t, equals Phi of W t over the square root of T minus t, for t less than T. Two: u of t and x, equal to Phi of x over root of T minus t, solves the backward heat equation, the partial in t plus one half the second partial in x equals zero, on zero to T times the reals. So h t equals the partial of u in x at W t, which is one over root of T minus t, times small phi of W t over root of T minus t. Three: h blows up as t approaches T near W t equal to zero, so it is not bounded. Is it in L two of B?
+
+A remark: Clark–Ocone does not apply directly, because F is not in D one two: an indicator of a non-trivial event is not Malliavin differentiable. But Theorem 5.18 still applies.
+
+Example 2: the energy computation. Use that small phi of y squared equals e to the minus y squared over two pi, and that the expectation of e to the minus lambda W t squared equals one over the square root of one plus two lambda t, with lambda equal to one over T minus t.
+
+Then the expectation of h t squared equals one over two pi times T minus t, times one over the square root of one plus two t over T minus t. That inner expression is the square root of T minus t over T plus t. Simplifying, the expectation of h t squared is one over two pi times the square root of T squared minus t squared.
+
+Hence the expectation of the integral from zero to T of h t squared d t is one over two pi times the integral from zero to T of d t over the square root of T squared minus t squared. That integral is pi over two, an arcsine. So the total is one quarter, which is the variance of F.
+
+The energy identity holds: the expectation of F squared, one half, equals the square of its mean, one quarter, plus the norm of h squared, one quarter.
+
+Interpretation: the integrand of a digital claim is square-integrable in time and omega, but not bounded. The discrete hedging error concentrates near maturity and near the strike.
+
+Example 3: passage times with drift, from Karatzas and Shreve section 3.5.C and Le Gall section 5.6.
+
+The problem. Let W be a P-Brownian motion, mu a real number, b different from zero, and T b the first time W equals b. Define P mu on each F t by d P mu equals Z t d P, with Z t equal to the exponential of mu W t minus one half mu squared t. Under P mu, W is a Brownian motion with drift mu. Find the law of T b under P mu.
+
+The known input, from class 05, which is Karatzas and Shreve equations 5.9 and 5.10 of section 3.5. The P-density of T b at t is the absolute value of b over the square root of two pi t cubed, times the exponential of minus b squared over two t. And the Laplace transform: the expectation of e to the minus alpha T b equals e to the minus absolute b times root two alpha.
+
+The method. On the event T b at most t, which belongs to F at t minimum T b, optional sampling for the martingale Z replaces Z t by Z at T b, the exponential of mu b minus one half mu squared T b. That is a function of T b alone.
+
+Example 3, the steps. P mu of T b at most t equals the expectation of the indicator of T b at most t times Z t. Condition on F at t minimum T b: this equals the expectation of the indicator times the conditional expectation of Z t given F at t minimum T b, which by optional sampling is Z at t minimum T b. On the event, t minimum T b is T b, so this is the expectation of the indicator times the exponential of mu b minus one half mu squared T b. Written as an integral: the integral from zero to t of the exponential of mu b minus one half mu squared s, against the P-law of T b at d s.
+
+Differentiate in t and complete the square. The exponent minus b squared over two t, plus mu b, minus mu squared t over two, equals minus b minus mu t, squared, over two t. So the P mu density of T b at t is the absolute value of b over root of two pi t cubed, times the exponential of minus b minus mu t squared over two t.
+
+Let t tend to infinity and use the Laplace transform at alpha equal to mu squared over two. P mu of T b finite equals e to the mu b times the expectation of e to the minus mu squared T b over two, which is e to the mu b minus the absolute value of mu b.
+
+Example 3: answer, numbers, interpretation.
+
+T b is finite almost surely if and only if mu b is at least zero. Otherwise the density is defective, with total mass e to the minus two times the absolute value of mu b.
+
+The numbers, from the deck's script, where the integral of the density was checked against the closed form Phi of minus b plus mu t over root t, plus e to the two mu b times Phi of minus b minus mu t over root t. Take b equal to one. The probability that T one is at most one: with mu equal to minus 0.5 it is 0.1803; with mu equal to zero it is 0.3173; with mu equal to 0.5 it is 0.4901. The probability that T one is finite: with mu equal to minus 0.5 it is e to the minus one, 0.3679; with mu equal to zero it is one; with mu equal to 0.5 it is one.
+
+A corollary, Karatzas and Shreve Exercise 3.5.9. For mu positive and W lower star the infimum over all t of W t, the P mu probability that minus W lower star is at least c equals the P mu probability that T minus c is finite, which is e to the minus two mu c. So minus the infimum is exponential with rate two mu.
+
+The rules file states the same result for X t equal to W t plus mu t and a positive level a: the hitting probability is one if mu is at least zero, and e to the two mu a if mu is negative, with the inverse Gaussian density.
+
+Interpretation: one Girsanov density plus optional sampling turns a driftless fact into the whole drifted family. The weight depends only on the stopped value.
+
+Example 4, Karatzas and Shreve Exercise 3.5.18: an exponential that is not a martingale.
+
+The problem. W is a Brownian motion on zero to one. Let T be the first time t in zero to one at which t plus W t squared equals one. Define X t equal to minus two over one minus t squared, times W t, times the indicator that t is at most T, for t less than one, and X one equal to zero. Show three things. Part one: the probability that T is less than one is one, so the integral from zero to one of X t squared is finite. Part two: the integral from zero to one of X d W minus one half the integral of X squared d t is at most minus one. Part three: Z of X is not a martingale, but Z of X stopped at sigma n is, for sigma n equal to one minus one over root n.
+
+Part one. The map t goes to t plus W t squared is continuous, equals zero at t equal to zero, and equals one plus W one squared, which is greater than one, at t equal to one, because W one is nonzero almost surely. By the intermediate value theorem, T is less than one almost surely. On zero to T, X is continuous, so the integral of X squared from zero to one is finite.
+
+Example 4: the Itô computation. Apply Itô to Y t equal to W t squared over one minus t squared, on zero to T. d Y t equals two W t d W t over one minus t squared, plus d t over one minus t squared, plus two W t squared d t over one minus t cubed.
+
+At time T, W T squared equals one minus T, so Y T equals one over one minus T. Integrate from zero to T, using that the integral from zero to T of one over one minus t squared d t is one over one minus T minus one. The d t term with no W contributes exactly that, and Y T contributes one over one minus T, so they leave one. The result: the integral from zero to T of two W t d W t over one minus t squared equals one minus two times the integral from zero to T of W t squared over one minus t cubed d t.
+
+Now X equals minus two W over one minus t squared on zero to T, and one half X squared equals two W squared over one minus t to the fourth. So the integral of X d W minus one half the integral of X squared equals minus one, plus two times the integral of W squared over one minus t cubed, minus two times the integral of W squared over one minus t to the fourth. That is minus one minus two times the integral from zero to T of the bracket one over one minus t to the fourth minus one over one minus t cubed, times W t squared d t. The bracketed quantity is nonnegative on zero to one, so the whole is at most minus one.
+
+Example 4: conclusion and interpretation.
+
+Part three. Z one of X is the exponential of that quantity, so it is at most e to the minus one pointwise. Its expectation is at most e to the minus one, about 0.3679, which is less than one, the value of Z zero. So Z of X is a supermartingale but not a martingale.
+
+On zero to sigma n minimum T: before T, t plus W t squared is less than one, so W t squared is less than one minus t, and X t squared is at most four over one minus t cubed, which is at most four over one minus sigma n cubed, which equals four times n to the three halves. So the bracket of L at sigma n is bounded, Novikov holds, and Z of X stopped at sigma n is a martingale.
+
+Interpretation: the integrand explodes only on the interval from sigma n to one. Every localisation is fine; the limit is not. "Local martingale" is a genuinely weaker notion. And Novikov must fail on zero to one: the expectation of the exponential of one half the integral from zero to one of X t squared is infinite.
+
+Example 5: the inverse Bessel three density. Setup.
+
+The problem. B is a three-dimensional Brownian motion with B zero equal to x, of norm one. Show that D t, equal to one over the norm of B t, is a strict local martingale, and compute its expectation.
+
+Step one. In dimension three, Brownian motion does not hit zero, as in class 08 on Bessel processes, and y goes to one over the norm of y is harmonic on three-space minus the origin. Itô gives d D t equals minus B t dotted with d B t, over the norm of B t cubed. So D equals script E of L, with L t equal to minus the integral from zero to t of B s dotted with d B s over the norm of B s squared, and the bracket of L at t equal to the integral from zero to t of d s over the norm of B s squared.
+
+Step two. So D is a positive continuous local martingale with D zero equal to one.
+
+Step three. Is the expectation of D t equal to one? Compute it exactly.
+
+Example 5: exact computation. Three steps.
+
+Step one. Write B t as x plus Y, with Y normal with mean zero and covariance t times the identity, which is rotation invariant, and let R be the norm of Y. By the mean-value property of the Newtonian potential, the average of one over the norm of x plus y over the sphere of radius r is one over the maximum of the norm of x and r. So the expectation of one over the norm of B t equals the expectation of one over the maximum of one and R, which is the probability that R is at most one, plus the expectation of one over R on the event R greater than one.
+
+Step two. R over root t has the chi distribution with three degrees of freedom, with density root of two over pi, times r squared, times t to the minus three halves, times e to the minus r squared over two t, in the variable r. Then the expectation of one over R on R greater than one equals root of two over pi, times t to the minus one half, times e to the minus one over two t. And the probability that R is at most one equals two Phi of t to the minus one half, minus one, minus root of two over pi times t to the minus one half times e to the minus one over two t.
+
+Step three. The Gaussian terms cancel. The boxed result: the expectation of one over the norm of B t equals two Phi of one over root t, minus one, when the starting point has norm one.
+
+Example 5: numbers and interpretation. The closed form, two Phi of one over root t minus one, at t equal to 0.5, 1, 2 and 5, gives 0.8427, 0.6827, 0.5205 and 0.3453. Monte Carlo with four hundred thousand draws of B t gives 0.8422, 0.6830, 0.5189 and 0.3454.
+
+Four remarks. The expectation is strictly decreasing in t, so D is a supermartingale that loses mass: a strict local martingale. The would-be measure Q equal to D t times P has total mass 0.6827 at t equal to one, so Girsanov cannot be applied on zero to one. The Monte Carlo column has heavy-tailed summands, since the expectation of the norm of B t to the minus three is infinite in dimension three, so its standard errors are unreliable; the closed form is the reference. And this example is used again in the class 06 lab and in class 16, on bubbles.
+
+The rules file writes the same density as the norm of x over the norm of B t, for a general starting point, with expectation two Phi of the norm of x over root T, minus one.
+
+Checklist for part eight. You should be able to find the integrands for W T cubed and e to the sigma W T by the Markov method and check them by Clark–Ocone and by energy; represent the digital and compute its energy, one quarter; derive the drifted passage-time law and the defective mass; prove that the Liptser–Shiryaev exponential has expectation at most e to the minus one; and compute the expectation of the inverse Bessel three density.
+
+Part nine. Code and numerical verification.
+
+Code 1: importance sampling for the probability that the maximum of W up to time one is at least a. The deck shows a Python routine; here is what it does, in order. Seed the generator with 9. Set the level a to 4 and the sample size n to one hundred thousand. Set the drift under Q, theta, equal to a, so that the event of hitting a before time one becomes typical. Draw n exact passage times T a under Q, from the inverse Gaussian law with mean a over theta and shape a squared, using the generator's Wald sampler: no time grid at all. For each draw, the weight is the exponential of minus theta a plus one half theta squared T a if T a is at most one, and zero otherwise; this is d P over d Q on F at T a. The estimate is the mean of the weights, the standard error is their standard deviation over root n. Compare with the exact value two times one minus Phi of a, and pass if the gap is at most three standard errors. Finally report the variance-reduction factor: the naive Bernoulli variance, exact times one minus exact, divided by the variance of the weights.
+
+Two notes. The weight is the inverse of Z at T a, with Z the stochastic exponential of theta W, by optional sampling at T a minimum one, as in Example 3. And exact passage times avoid the bias of discrete monitoring, which is of order root delta t, as in class 05.
+
+The rules file has the same routine with a different seed, 29, one million samples, and scipy's inverse Gaussian sampler, where the trap is the parametrisation: in that library the mean is the shape parameter times the scale, so the call uses mean parameter one over a squared and scale a squared.
+
+Code 2: the representation of W T cubed along a grid. In order. Set T to one and the number of paths to twenty thousand. For each number of steps m in 16, 32, 64, 128, 256 and 512: draw the Brownian increments as standard normals times root of T over m; build W by cumulative sums; build the left-point values by prepending zero and dropping the last column; build the time grid; form the sum over steps of three times left-point W squared plus T minus t, times the increment; and record the root mean square of W at T cubed minus that sum. Then fit a least-squares line to log error against log m and report its slope, which should be about minus one half.
+
+Two notes. Left points matter: the integrand must be evaluated at t i, which is adaptedness. Right points add a bias of the sum of squared increments times the space derivative of h. And why minus one half: the error is the sum over i of the integral from t i to t i plus one of h s minus h at t i, d W s, whose L two size is of order root delta t.
+
+Numerical verification: the results, seed 9. Five checks. One: the importance-sampling estimate of the probability that the maximum up to one is at least 4 is 6.3032 times ten to the minus five, with standard error 2.74 times ten to the minus seven, against the exact 6.3342 times ten to the minus five. Two: the gap over the standard error is 1.13, against the target of at most 3. Three: the variance-reduction factor at n equal to one hundred thousand is 8.4 thousand, against a target above 100. Four: the L two slope for the representation of W one cubed is minus 0.498, against the target minus one half plus or minus 0.1. Five: the expectation of one over the norm of B one with starting norm one is 0.6830 by Monte Carlo, against 0.6827.
+
+Two notes. All numbers come from the deck's script; rerun with another seed before trusting a digit. And an order of convergence is a least-squares slope of log error on log m over at least five step sizes.
+
+Numerical verification: how to test Girsanov in practice. Three tests.
+
+The martingale test of the density: estimate the expectation of Z T by Monte Carlo and compare with one, within three standard errors. The Beneš drift theta of x equal to x passes; the inverse Bessel three density fails, by the closed-form amount.
+
+The law test: simulate W under P, reweight by Z T, and compare the weighted empirical distribution function of W T with the normal law of mean mu T and variance T. Or test unweighted samples of W tilde T under Q with a Kolmogorov–Smirnov test.
+
+The representation test: the L two error of F minus its mean minus the sum of h at t i times delta W i, and its slope.
+
+Three threats. Weight degeneracy: a poorly chosen theta gives weights with huge, even infinite, variance, and the sample variance then underestimates the error. Discretised drifts and maxima bias the estimator before any variance question arises. And a failing martingale test with heavy-tailed weights may be noise; use exact references.
+
+Checklist for part nine. You should be able to describe both routines step by step and name their traps; quote the five measured checks; and list the three practical tests and the three threats.
+
+Part ten. Pitfalls, as the deck presents them.
+
+Pitfall one: equivalence on F T versus on F infinity. The false statement: "Under Q, B t minus mu t is a Brownian motion for all t, and Q is equivalent to P." This is false on F infinity: the two laws are singular there, by the strong law, since B t over t tends to zero under one and to mu under the other. The correct statement: for each finite T, Q T is equivalent to P on F T, and the family is consistent. Consequence: a Q on F infinity extending the family cannot be equivalent to P, so the P-completion of F infinity may contain sets of positive Q-measure; work on F T for finite T. Tail events, such as the event that B t over t tends to mu, are where the singularity lives.
+
+Pitfall two: local martingale is not martingale. The false statement: "script E of L solves d Z equals Z d L, hence it is a martingale with expectation one at T." It is always a supermartingale; Examples 4 and 5 have expectation less than one. Novikov and Kazamaki are sufficient, not necessary; the Beneš linear-growth example shows that Novikov on the whole interval is not necessary. The necessary and sufficient condition is that the expectation at T equals one: test it, analytically or numerically, whenever the integrand is unbounded. And positivity of D needs P absolutely continuous with respect to Q too; with only Q absolutely continuous with respect to P the density can hit zero.
+
+Pitfall three: the representation needs the Brownian filtration. The false statement: "Every F t martingale is C plus the integral of h d B whenever B is an F t Brownian motion." False with extra randomness, as in the independent coin; the general statement is the Kunita–Watanabe orthogonal decomposition. Weak solutions of stochastic differential equations, in class 10, live on filtrations generated by X, which may be strictly larger than that of the driving Brownian motion, as in Tanaka's equation. Uniqueness of h is only d t d P almost everywhere, so do not evaluate h at a fixed time without a continuous version. And existence is not a formula: Theorem 5.18 is abstract, density plus closedness; formulas come from Markov structure, as in Examples 1 and 2, or from Clark–Ocone.
+
+Pitfall four: sign conventions and the direction of the drift. Mixing the stochastic exponential of the integral of theta d B with that of minus the integral of theta d B flips the drift. The deck's table compares two conventions, in three columns: the density, the Q-Brownian motion, and the dynamics of B under Q. First convention, used by Le Gall and by Karatzas and Shreve: density script E of the integral of theta d B, at T. The Q-Brownian motion is B minus the integral of theta d s, and under Q, d B equals theta d t plus d B tilde. Second convention, used by Shreve and by Øksendal: density script E of minus the integral of theta d B, at T. The Q-Brownian motion is B plus the integral of theta d s, and under Q, d B equals minus theta d t plus d B tilde.
+
+The rule that never fails: the new drift of a P-local martingale M is plus the bracket of M and L, where d Q over d P is script E of L. And a sanity check with one Gaussian, from Motivation 1: the density e to the mu Z minus mu squared over two moves the mean to plus mu.
+
+Checklist for part ten. You should be able to state each of the four false claims and its correction.

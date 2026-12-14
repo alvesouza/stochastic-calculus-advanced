@@ -1,0 +1,223 @@
+Class 06, part 4 of 4: the support parts for revision: pitfalls, formula sheet, implementation, reading route, self-test, glossary, and the topic in five lines.
+
+This file is one track of the full narration of class 06. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+Part fourteen: pitfalls, said as errors and corrections. This support part collects every pitfall on the deck and every pitfall in the rule file for this unit.
+
+The error is to believe that a local martingale which is integrable, or even bounded in L two, is a martingale. The correction: one over the absolute value of a three-dimensional Brownian motion is bounded in L two and is not a martingale. What does upgrade a local martingale is domination of the running supremum by an integrable variable, class DL, or a finite expected bracket at every time.
+
+The error is to use Doob's inequality on a local martingale in order to prove that it is a martingale. The correction: Doob's inequality is a statement about martingales, so the argument is circular. Le Gall stresses this after Theorem 4.13.
+
+The error is to forget that the quadratic variation limit, display 4.3, holds in probability for general partitions. The correction: almost sure convergence needs extra summability of the meshes, or a subsequence; L two convergence holds for bounded M.
+
+The error is to choose the partition points using the path itself, or using future information. The correction: the theorem is for deterministic partitions, or at least partitions not chosen using future path information.
+
+The error is to ignore drift in a realised variance at coarse sampling. The correction: the finite-variation part vanishes only in the limit; at finite n it biases the sum of squares.
+
+The error is to write the angle bracket for a semimartingale with jumps. The correction: for càdlàg processes the square bracket, which includes jumps, and the angle bracket, the predictable compensator, differ. For the compensated Poisson process the square bracket is N and the angle bracket is lambda t. Today's bracket is for continuous processes.
+
+The error is to treat the semimartingale decomposition as unique when the finite-variation part is allowed to be discontinuous or non-predictable. The correction: uniqueness needs A continuous, or more generally predictable. Otherwise N t equals N t minus lambda t plus lambda t, and also zero plus N t.
+
+The error is to apply Kunita–Watanabe to integrands that are not measurable in the pair s and omega. The correction: without joint measurability the integrals need not be random variables, so check measurability first.
+
+The error is to compute the bracket of two semimartingales as X Y minus the integral of X d Y minus the integral of Y d X, before that identity is proved. The correction: the bracket is defined as the bracket of the martingale parts; the integration by parts identity comes in class 08.
+
+The error is to infer orthogonality from zero correlation. The correction: orthogonality is the pathwise statement that the bracket of M and N is zero; zero correlation of M t and N t is a statement about one time. Even for independent Brownian motions, the proof uses joint Gaussianity.
+
+The error is to claim that a continuous local martingale of finite variation is constant without using continuity, or to apply it to processes with jumps. The correction: step three of the proof needs the largest increment to shrink with the mesh; the compensated Poisson process is a martingale of finite variation that is not constant.
+
+The error is to treat uniform integrability over deterministic times as enough. The correction: the inverse Bessel three process is uniformly integrable over deterministic times but not of class DL; uniform integrability over stopping times is what makes a local martingale a martingale.
+
+The error is to read "the bracket is finite almost surely" as "the bracket has finite mean". The correction: for one over the absolute value of B, the bracket at infinity is finite almost surely, while its expectation at any positive time is infinite.
+
+The error, in simulation, is to average the integral of X to the fourth over paths, or to trust a mean L one error dominated by a few paths near the origin. The correction: compare realised and integrated brackets path by path, and use robust metrics such as medians.
+
+Part fifteen: the spoken formula sheet. Use it for active recall: pause after the formula number, say the formula yourself, then hear the answer.
+
+Formula 1, finite variation. a of t equals mu of the interval from zero to t, for a signed measure mu; the total variation up to t equals the supremum over subdivisions of the sum of absolute increments.
+
+Formula 2, the integral against a finite-variation process. H dot A at time t is the integral from zero to t of H s against d A s; associativity: K dot, H dot A, equals K H dot A.
+
+Formula 3, the definition of a local martingale. There are stopping times T n increasing to infinity such that M stopped at T n is a uniformly integrable martingale for each n.
+
+Formula 4, the canonical reducing sequence. T n equals the infimum of times with the absolute value of M t at least n.
+
+Formula 5, the nonnegative case. A nonnegative continuous local martingale satisfies M s at least the conditional expectation of M t given F s, so its mean is nonincreasing.
+
+Formula 6, finite variation and local martingale. A continuous local martingale of finite variation starting at zero is identically zero.
+
+Formula 7, the telescoping identity 4.4. M squared at t n j, minus two X n at t n j, equals the sum over i up to j of the squared increments of M.
+
+Formula 8, the quadratic variation limit 4.3. The bracket of M at time t is the limit in probability of the sum of squared increments of M over a subdivision of the interval from zero to t, as the mesh tends to zero.
+
+Formula 9, the fourth-moment bound 4.5. The expectation of the square of the sum of squared increments is at most twelve A squared times the expectation of M K minus M zero squared, at most 48 A to the fourth.
+
+Formula 10, stopping. The bracket of M stopped at T equals the bracket of M stopped at T.
+
+Formula 11, Theorem 4.13. A continuous local martingale with M zero in L two is a true martingale bounded in L two if and only if the expectation of its bracket at infinity is finite; then the expectation of M at infinity squared equals the expectation of M zero squared plus the expectation of the bracket at infinity.
+
+Formula 12, Lenglart. The probability that the supremum of V up to T is at least epsilon is at most one over epsilon times the expectation of the minimum of delta and A T, plus the probability that A T is at least delta.
+
+Formula 13, polarisation. The bracket of M and N equals one half of the bracket of M plus N minus the bracket of M minus the bracket of N; equivalently one quarter of the bracket of M plus N minus the bracket of M minus N.
+
+Formula 14, the covariation limit. The sum of products of increments of M and N tends to the bracket of M and N in probability.
+
+Formula 15, L two bounded brackets. The expectation of M at infinity times N at infinity equals the expectation of M zero N zero plus the expectation of the bracket of M and N at infinity.
+
+Formula 16, Kunita–Watanabe. The integral of the absolute value of H times the absolute value of K against the total variation of the bracket of M and N is at most the square root of the integral of H squared against the bracket of M, times the square root of the integral of K squared against the bracket of N.
+
+Formula 17, correlated Brownian motions. For B equal to rho W one plus the square root of one minus rho squared times W two, the bracket of B at time t is t, and the bracket of W one and B at time t is rho t.
+
+Formula 18, the semimartingale bracket. For X equal to X zero plus M plus A, the bracket of X equals the bracket of M.
+
+Formula 19, the inverse Bessel three dynamics. d X t equals minus B t dot d B t over the absolute value of B t cubed, and d of the bracket of X equals X t to the fourth d t.
+
+Formula 20, the closed form. The expectation, started at x, of one over the absolute value of B t equals one over the absolute value of x, times two capital Phi of the absolute value of x over the square root of t, minus one.
+
+Formula 21, the chi-three density. R, the distance from B t to x, has density the square root of two over pi, times t to the minus three halves, times rho squared, times e to the minus rho squared over two t.
+
+Formula 22, Newton's theorem. The average of one over the absolute value of y over the sphere of radius rho around x is one over the maximum of the absolute value of x and rho.
+
+Formula 23, the exit probability in dimension three. The probability that T epsilon comes before S R equals R to the minus one minus the absolute value of x to the minus one, over R to the minus one minus epsilon to the minus one.
+
+Formula 24, the L two bound. The expectation of the absolute value of B t to the minus two is at most 4 plus two pi c, with c the supremum over t of two pi t to the minus three halves times e to the minus one over eight t.
+
+Part sixteen: implementation. The lab routines, described, never read as code.
+
+Routine one, the closed-form check. Sample B t exactly as the starting point plus the square root of t times a standard normal vector, one million times, for t in 0.5, 1, 2 and 5. Average one over the norm. Compare with the closed form and with an independent quadrature of the expectation of one over the maximum of the distance a and the chi-three radius R. Accept within 1 per cent and within 3 standard errors. The rule file's version uses seed 1; the deck's uses seed 6. The trap: no time stepping is needed, and adding it only adds error.
+
+Routine two, the realised versus integrated bracket. Simulate paths of the three-dimensional Brownian motion on a fine grid of two to the 16 steps, compute X as one over the norm, compute the trapezoid integral of X to the fourth, and for each coarser level take every k-th point, square the increments and sum, and record the absolute difference from the integral. The rule file describes the same check with cumulative sums of squared differences on coarser sub-grids. The traps: memory, so run in chunks; the fine-grid integral limits the coarsest-to-finest ratio; and the error is heavy-tailed, so use medians or relative errors.
+
+Routine three, localisation. Step the Brownian motion forward with exact Gaussian increments, track for each level n whether X has reached n, freeze the value at that moment, and at the horizon average the stopped values. Compare with X zero and with the unstopped mean. The trap: discrete detection overshoots n and biases the stopped mean upward.
+
+Part seventeen: the reading route. Addresses only.
+
+The primary source is Le Gall, chapter 4, "Continuous Semimartingales", sections 4.1 to 4.5, PDF pages 82 to 108, with Exercises 4.22 to 4.27. The section titles, as the rule file gives them: 4.1 "Finite Variation Processes"; 4.2 "Continuous Local Martingales"; 4.3 "The Quadratic Variation of a Continuous Local Martingale"; 4.4 "The Bracket of Two Continuous Local Martingales"; 4.5 "Continuous Semimartingales".
+
+The specific addresses used in class. Le Gall Exercises 4.22 and 4.23: printed page 91, PDF page 104. Le Gall Exercise 4.24: printed page 92, PDF page 105. Le Gall Exercise 4.25: printed pages 92 to 93, PDF pages 105 to 106. Le Gall Exercise 5.33, on multidimensional Brownian motion, questions 4, 5 and 8: printed page 148, PDF page 160.
+
+Second, Karatzas and Shreve, second edition, section 1.5, "Continuous, Square-Integrable Martingales", PDF pages 53 to 69, with Theorem 1.5.8, quadratic variation as a limit.
+
+Third, Kunita, Stochastic Flows and SDEs, sections 2.1 to 2.2, book pages 43 to 56; an image-only scan.
+
+Supporting: Klebaner, third edition, sections 7.5 to 7.6, 8.1 and 8.5. Steele, section 7.4.
+
+Free: van Handel's lecture notes for ACM 217.
+
+Part eighteen: self-test. Fourteen questions: the seven self-check questions from the deck, then the seven from the rule file. After each, pause and answer out loud before going on.
+
+Question 1. Why does a nonnegative continuous local martingale have nonincreasing mean?
+
+Pause the audio here and answer before you go on.
+
+Question 2. Where is path continuity used in "a local martingale of finite variation is constant"? What fails for N t minus lambda t?
+
+Pause the audio here and answer before you go on.
+
+Question 3. In Lemma 4.10, which two facts make the expectation of X n at K minus X m at K, squared, tend to zero?
+
+Pause the audio here and answer before you go on.
+
+Question 4. Why is the localisation in the existence proof consistent across n?
+
+Pause the audio here and answer before you go on.
+
+Question 5. State Theorem 4.13, part one, and explain why "martingale" cannot be weakened to "local martingale" in condition a.
+
+Pause the audio here and answer before you go on.
+
+Question 6. Prove Kunita–Watanabe for simple H and K.
+
+Pause the audio here and answer before you go on.
+
+Question 7. Why is the decomposition X equals X zero plus M plus A unique? Two lines.
+
+Pause the audio here and answer before you go on.
+
+Question 8, from the rule file. Prove that a nonnegative continuous local martingale is a supermartingale, and that it is a martingale if and only if the expectation of M t equals M zero for all t.
+
+Pause the audio here and answer before you go on.
+
+Question 9. Prove that a continuous local martingale of finite variation is constant. Where is continuity used, and what fails for N t minus lambda t?
+
+Pause the audio here and answer before you go on.
+
+Question 10. Show that the bracket of M stopped at T equals the bracket of M stopped at T, and that the bracket of M at infinity equal to zero implies M identically zero.
+
+Pause the audio here and answer before you go on.
+
+Question 11. Prove the Kunita–Watanabe inequality for simple H and K.
+
+Pause the audio here and answer before you go on.
+
+Question 12. Derive the expectation, started at x, of one over the absolute value of B t in dimension three without looking, and show that it is strictly decreasing in t.
+
+Pause the audio here and answer before you go on.
+
+Question 13. Show that the expectation of the bracket of X at time t is infinite for X equal to one over the absolute value of B, started away from zero. Hint: the density of the absolute value of B s near zero behaves like r squared, and the integral of r to the minus four times r squared, d r, diverges.
+
+Pause the audio here and answer before you go on.
+
+Question 14. Why is the semimartingale decomposition X equals X zero plus M plus A unique? Give the argument in two lines.
+
+Pause the audio here and answer before you go on.
+
+Part nineteen: glossary. One sentence per term.
+
+Finite-variation function: a continuous function, zero at zero, that is the distribution function of a signed measure without atoms.
+
+Total variation: the supremum over subdivisions of the sum of absolute increments, equal to the total mass of the variation measure.
+
+Finite-variation process: an adapted process all of whose paths are finite-variation functions.
+
+Increasing process: a finite-variation process with nondecreasing paths.
+
+Progressive process: a process whose restriction to each interval from zero to t is measurable for the product of the Borel sets and F t.
+
+Continuous local martingale: an adapted continuous process that becomes a uniformly integrable martingale when stopped along some sequence of stopping times increasing to infinity.
+
+Reducing sequence: a sequence of stopping times increasing to infinity along which the stopped processes are uniformly integrable martingales.
+
+Strict local martingale: a local martingale that is not a martingale, such as one over the absolute value of a three-dimensional Brownian motion.
+
+Class D: a process whose values at all finite stopping times form a uniformly integrable family.
+
+Class DL: a process whose values at the stopping times bounded by a form a uniformly integrable family, for every a.
+
+Bracket, or quadratic variation: the unique increasing continuous process making M squared minus it a continuous local martingale, equal to the limit in probability of sums of squared increments.
+
+Covariation bracket: the bracket of M and N, defined by polarisation, the unique finite-variation process making M N minus it a local martingale.
+
+Orthogonal local martingales: two continuous local martingales whose bracket is zero, equivalently whose product is a local martingale.
+
+H two: the Hilbert space of continuous martingales bounded in L two, normed by the square root of the expectation of the terminal value squared.
+
+Kunita–Watanabe inequality: the Cauchy–Schwarz inequality for integrals against the covariation bracket.
+
+Lenglart's inequality: a bound on the probability that a dominated process has a large supremum, in terms of the dominating increasing process.
+
+Doob–Meyer route: defining the bracket as the compensator of the submartingale M squared, rather than as a limit of sums of squares.
+
+Continuous semimartingale: a process equal to an initial value plus a continuous local martingale plus a continuous finite-variation process.
+
+Canonical decomposition: the unique splitting of a continuous semimartingale into its local martingale part and its finite-variation part.
+
+Square bracket: for processes with jumps, the sum-of-squares quadratic variation including jumps, which differs from the angle bracket.
+
+Inverse Bessel three process: one over the absolute value of a three-dimensional Brownian motion started away from the origin.
+
+Newton's theorem: the average of one over the absolute value of y, over the sphere of radius rho centred at x, equals one over the larger of the absolute value of x and rho.
+
+Realised variance: the sum of squared increments of a sampled path, the estimator of the bracket.
+
+Part twenty: the whole topic in five lines.
+
+One. A continuous local martingale is a process that becomes a martingale after stopping, and integrability alone, even boundedness in L two, does not make it a martingale.
+
+Two. A continuous local martingale of finite variation is constant, because orthogonal increments and shrinking increments force the second moment to zero, and this gives every uniqueness result of the class.
+
+Three. Every continuous local martingale has a unique bracket, the increasing process making M squared minus it a local martingale, and it is the limit in probability of the sums of squared increments.
+
+Four. The bracket controls everything: a martingale is bounded in L two exactly when its bracket at infinity has finite mean, the covariation obeys Kunita–Watanabe, and a semimartingale's bracket sees only its martingale part.
+
+Five. One over the absolute value of a three-dimensional Brownian motion is the warning example: a local martingale, bounded in L two, whose mean one over the absolute value of x times two capital Phi of the absolute value of x over the square root of t, minus one, strictly decreases, so it is not a martingale.

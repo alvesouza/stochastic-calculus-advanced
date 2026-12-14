@@ -1,0 +1,1346 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 03 --- Continuous-Time Martingales}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Mtwo}{\mathcal{M}_2}
+\newcommand{\Mtwoc}{\mathcal{M}_2^{c}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: from countable to uncountable time
+    \item Processes: modifications, indistinguishability, progressive measurability
+    \item Filtrations, usual conditions, stopping and optional times, $\F_T$
+    \item Doob's inequalities and upcrossings in continuous time
+    \item C\`adl\`ag modifications (with proof)
+    \item Convergence, closure, optional stopping (with proof)
+    \item The Doob--Meyer decomposition (with proof), compensators, the Poisson case
+    \item $\Mtwo$ and $\Mtwoc$ as complete spaces
+    \item Worked examples, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 02):} discrete martingales --- optional stopping, upcrossings,
+      Doob's inequalities, UI and closure, backward martingales.
+    \item \textbf{This class:} lift all of it to $t\in[0,\infty)$; the only new ingredient is path
+      regularity, plus the Doob--Meyer decomposition.
+    \item \textbf{Next (Class 04):} Brownian motion constructed (Kolmogorov--\v{C}entsov,
+      L\'evy--Ciesielski, Donsker). Brownian examples today assume its existence.
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L1--L5; Karatzas, Columbia G4153, L17--L19
+      (continuous-parameter processes, optional sampling, Doob--Meyer, brackets).
+    \item \textbf{Primary text:} Karatzas--Shreve (2nd ed.) \S1.1--1.5; Le Gall Ch.~3.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Distinguish modification / indistinguishable; optional / stopping time; state the
+      usual conditions and what each buys.
+    \item Prove Doob's maximal and $L^p$ inequalities for right-continuous (super)martingales from
+      the discrete ones.
+    \item Prove that a supermartingale with right-continuous mean has a c\`adl\`ag modification under
+      the usual conditions.
+    \item Prove optional stopping for right-continuous UI martingales by dyadic approximation.
+    \item State Doob--Meyer for class (DL), prove uniqueness, and follow the existence proof.
+    \item Compute compensators (Poisson), separate $\langle M\rangle$ from $[M]$, and test both by
+      Monte Carlo.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: uncountable time breaks ``a.s.''}
+  \small
+  For each fixed $t$, $M_t=\E[\xi\mid\F_t]$ is defined only up to a null set $N_t$.
+  \begin{itemize}
+    \item $\bigcup_{t\ge0}N_t$ is an uncountable union: it need not be null, or even measurable.
+    \item Quantities we need --- $\sup_{s\le t}M_s$, $M_T$ at a random time,
+      $\lim_{t\to\infty}M_t$ --- depend on \emph{all} $t$.
+    \item Fix: choose versions so that the paths are right-continuous with left limits. Then
+      sups and limits are determined by a countable dense set.
+  \end{itemize}
+  \keyidea{Continuous-time martingale theory = discrete theory on dyadic grids + one regularity
+  theorem (c\`adl\`ag modification) + a limiting argument.}
+\end{frame}
+
+\begin{frame}{Motivation 2: the fair game, sampled at random times}
+  \small
+  Karatzas--Shreve (\S1.3.C, printed p.~19): ``if $X_t$ represents the fortune, at time $t$, of an
+  indefatigable gambler (who plays continuously!) engaged in a `fair' game, can he hope to improve
+  his expected fortune by judicious choice of the time to quit?''
+  \begin{itemize}
+    \item If quitting rules see no future (stopping times) and the game is UI: no
+      (optional sampling).
+    \item Without UI: Brownian motion stopped at $T_1=\inf\{t:W_t=1\}$ has $W_{T_1}=1$ but
+      $\E W_0=0$.
+    \item Without the stopping-time property: quit at the time of the maximum on $[0,1]$ ---
+      a ``random time'' that sees the future.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation 3: separating trend from noise}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      A Poisson process $N$ (rate $\lambda$) only increases: it is a submartingale. Write
+      \[
+        N_t=\underbrace{(N_t-\lambda t)}_{\text{martingale}}+\underbrace{\lambda t}_{\text{predictable,
+        increasing}} .
+      \]
+      \begin{itemize}
+        \item Doob--Meyer: every submartingale of class (DL) splits this way, uniquely if the
+          increasing part is \emph{natural}.
+        \item Applied to $M^2$ it defines $\langle M\rangle$, the object stochastic integration is
+          built on (Classes 06--07).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.7cm,y=0.42cm]
+        \draw[-Latex] (0,0) -- (3.2,0) node[right] {\small $t$};
+        \draw[-Latex] (0,0) -- (0,8.6);
+        \foreach \a/\b/\k in {0/0.683/0,0.683/0.74/1,0.74/1.785/2,1.785/1.953/3,1.953/2.351/4,
+                              2.351/2.37/5,2.37/2.401/6,2.401/2.41/7,2.41/3/8}
+          {\draw[very thick,accent] (\a,\k) -- (\b,\k); \fill[accent] (\a,\k) circle (1.2pt);}
+        \draw[thick,warn,dashed] (0,0) -- (3,6) node[right] {\small $\lambda t$};
+        \node[accent] at (0.6,4.2) {\small $N_t$};
+        \foreach \y in {2,4,6,8} \node[left,font=\scriptsize] at (0,\y) {$\y$};
+        \foreach \x in {1,2,3} \node[below,font=\scriptsize] at (\x,0) {$\x$};
+      \end{tikzpicture}\\
+      {\scriptsize One Poisson path, $\lambda=2$ (jump times from \texttt{d03.py}, seed 31), and its
+      compensator $\lambda t$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ Setup
+\section{Processes and filtrations}
+
+\begin{frame}{Modifications and indistinguishability}
+  \small
+  Let $X,Y$ be processes on $(\Omega,\F,\P)$ indexed by $[0,\infty)$.
+  \begin{itemize}
+    \item $Y$ is a \textbf{modification} of $X$ if $\P(X_t=Y_t)=1$ for every $t$ (KS Def.~1.1.1).
+    \item Same \textbf{finite-dimensional distributions} if all vectors $(X_{t_1},\dots,X_{t_n})$ and
+      $(Y_{t_1},\dots,Y_{t_n})$ agree in law (KS Def.~1.1.2).
+    \item \textbf{Indistinguishable} if $\P(X_t=Y_t\ \forall t)=1$ (KS Def.~1.1.3).
+  \end{itemize}
+  indistinguishable $\Rightarrow$ modification $\Rightarrow$ same f.d.d.; neither converse holds.
+
+  \textbf{Example.} $U\sim\mathrm{Unif}(0,1)$, $X_t=0$, $Y_t=\1_{\{t=U\}}$. For each $t$,
+  $\P(Y_t\ne0)=\P(U=t)=0$: a modification. But $\sup_tY_t=1$ surely: not indistinguishable.
+  \begin{block}{Proposition (KS Problem 1.1.5)}
+    If $Y$ is a modification of $X$ and both have a.s.\ right-continuous paths, they are
+    indistinguishable.
+  \end{block}
+  Proof: agree a.s.\ on $\mathbb{Q}_+$ (countable union of null sets); right-continuity extends to
+  all $t$.
+\end{frame}
+
+\begin{frame}{Measurability of processes}
+  \small
+  \textbf{Definitions} (KS Defs.~1.1.6, 1.1.9, 1.1.11; LG Defs.~3.2--3.3).
+  \begin{itemize}
+    \item \textbf{Measurable}: $(t,\omega)\mapsto X_t(\omega)$ is $\mathcal{B}([0,\infty))\otimes\F$-measurable.
+    \item \textbf{Adapted}: $X_t$ is $\F_t$-measurable for each $t$.
+    \item \textbf{Progressive}: for each $t$, $(s,\omega)\mapsto X_s(\omega)$ on $[0,t]\times\Omega$ is
+      $\mathcal{B}([0,t])\otimes\F_t$-measurable.
+  \end{itemize}
+  \textbf{Why progressive.} It is exactly what makes
+  \begin{itemize}
+    \item $\int_0^tX_s\,\dd s$ adapted (Fubini on $[0,t]\times\Omega$);
+    \item $X_T\1_{\{T<\infty\}}$ $\F_T$-measurable for a stopping time $T$ (LG Thm.~3.7).
+  \end{itemize}
+  Every stochastic integrand from Class 07 on is progressive.
+\end{frame}
+
+\begin{frame}{Right-continuous adapted $\Rightarrow$ progressive}
+  \begin{block}{Proposition (KS Prop.~1.1.13; LG Prop.~3.4)}
+    If $X$ is adapted and every path is right-continuous (or every path left-continuous), then
+    $X$ is progressively measurable.
+  \end{block}
+  \small
+  \textbf{Proof} (right-continuous case). Fix $t$. For $n\ge1$ define on $[0,t]$
+  \[
+    X^{(n)}_s=X_{(k+1)t/2^n}\ \text{ for } s\in\bigl(kt/2^n,(k+1)t/2^n\bigr],\qquad X^{(n)}_0=X_0 .
+  \]
+  \begin{enumerate}
+    \item $(s,\omega)\mapsto X^{(n)}_s(\omega)$ is a finite sum of (interval indicator)$\times$(an
+      $\F_t$-measurable variable), so $\mathcal{B}([0,t])\otimes\F_t$-measurable.
+    \item For $s\in[0,t]$, the right endpoint $\downarrow s$ as $n\to\infty$; right-continuity gives
+      $X^{(n)}_s\to X_s$ pointwise.
+    \item Pointwise limits of measurable maps are measurable. \hfill$\square$
+  \end{enumerate}
+  The grid uses \emph{right} endpoints $\le t$: values at times after $t$ would not be
+  $\F_t$-measurable.
+\end{frame}
+
+\begin{frame}{Filtrations and the usual conditions}
+  \small
+  Filtration $(\F_t)_{t\ge0}$: increasing sub-$\sigma$-algebras of $\F$. Define
+  \[
+    \F_{t+}=\bigcap_{s>t}\F_s,\qquad \F_{t-}=\sigma\Bigl(\bigcup_{s<t}\F_s\Bigr),\qquad
+    \F_\infty=\sigma\Bigl(\bigcup_t\F_t\Bigr).
+  \]
+  \begin{block}{Usual conditions (KS Def.~1.2.25)}
+    $(\F_t)$ is \textbf{right-continuous} ($\F_t=\F_{t+}$ for all $t$) and $\F_0$ contains all
+    $\P$-null sets of $\F$.
+  \end{block}
+  \begin{itemize}
+    \item Right-continuity: optional times become stopping times; hitting times of open sets are
+      stopping times.
+    \item Completeness: modifications of adapted processes stay adapted.
+    \item Augmentation $\F_t^{\P}=\sigma(\F_{t+}\cup\mathcal{N})$ satisfies them; for Brownian
+      motion this costs nothing (Blumenthal 0-1 law, Class 05).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Stopping times and optional times}
+  \small
+  \textbf{Definitions} (KS Def.~1.2.1). $T:\Omega\to[0,\infty]$ is
+  \begin{itemize}
+    \item a \textbf{stopping time} if $\{T\le t\}\in\F_t$ for all $t$;
+    \item an \textbf{optional time} if $\{T<t\}\in\F_t$ for all $t$.
+  \end{itemize}
+  \begin{block}{Proposition (KS Cor.~1.2.4)}
+    $T$ is optional for $(\F_t)$ iff it is a stopping time for $(\F_{t+})$. Under the usual
+    conditions the two notions coincide.
+  \end{block}
+  \textbf{Proof.} $\{T<t\}=\bigcup_n\{T\le t-1/n\}$, so stopping $\Rightarrow$ optional. Conversely
+  $\{T\le t\}=\bigcap_{n\ge m}\{T<t+1/n\}\in\F_{t+1/m}$ for every $m$, so $\{T\le t\}\in\F_{t+}$.
+  \hfill$\square$
+
+  \textbf{Closure} (KS Lemma 1.2.9, 1.2.11): $S\wedge T$, $S\vee T$, $S+T$ are stopping times; $\sup_nT_n$
+  is a stopping time; $\inf_nT_n$ is optional.
+\end{frame}
+
+\begin{frame}{Hitting times}
+  \small
+  For $X$ adapted with values in a metric space and $A$ a set, $H_A=\inf\{t\ge0:X_t\in A\}$.
+  \begin{block}{Proposition (KS Problems 1.2.6--1.2.7; LG Prop.~3.9)}
+    \begin{enumerate}
+      \item $X$ right-continuous, $A$ open $\Rightarrow$ $H_A$ is optional.
+      \item $X$ continuous, $A$ closed $\Rightarrow$ $H_A$ is a stopping time.
+    \end{enumerate}
+  \end{block}
+  \textbf{Proof.} (1) $\{H_A<t\}=\bigcup_{q\in\mathbb{Q}\cap[0,t)}\{X_q\in A\}$: if $X_s\in A$ for some
+  $s<t$, openness and right-continuity give a rational $q\in[s,t)$ with $X_q\in A$.\\
+  (2) With $d$ the distance to $A$:
+  $\{H_A\le t\}=\bigl\{\inf_{q\in\mathbb{Q}\cap[0,t]\cup\{t\}}d(X_q,A)=0\bigr\}\in\F_t$, by
+  continuity and compactness of $[0,t]$. \hfill$\square$
+
+  General Borel $A$: $H_A$ is a stopping time under the usual conditions (d\'ebut theorem; not proved
+  here).
+\end{frame}
+
+\begin{frame}{The $\sigma$-algebra $\F_T$}
+  \small
+  \textbf{Definition} (KS Def.~1.2.12). For a stopping time $T$,
+  \[
+    \F_T=\{A\in\F_\infty:\ A\cap\{T\le t\}\in\F_t\ \ \forall t\ge0\}.
+  \]
+  ``Events decided by time $T$.''
+  \begin{itemize}
+    \item $T$ is $\F_T$-measurable; $S\le T\Rightarrow\F_S\subset\F_T$.
+    \item $\F_{S\wedge T}=\F_S\cap\F_T$; $\{S\le T\}\in\F_S\cap\F_T$ (KS Lemmas 1.2.15--1.2.16).
+    \item $T\equiv t$ gives $\F_T=\F_t$.
+  \end{itemize}
+  \begin{block}{Theorem (LG Thm.~3.7; KS Prop.~1.2.18)}
+    If $X$ is progressive and $T$ a stopping time, then $X_T\1_{\{T<\infty\}}$ is $\F_T$-measurable,
+    and the stopped process $X^T_t=X_{t\wedge T}$ is progressive.
+  \end{block}
+  Proof idea: $(s,\omega)\mapsto(s\wedge T(\omega),\omega)$ is measurable from
+  $\mathcal{B}[0,t]\otimes\F_t$ into itself; compose with $X$ on $[0,t]\times\Omega$.
+\end{frame}
+
+\begin{frame}{Dyadic approximation of a stopping time}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      \textbf{(LG Prop.~3.8.)} For a stopping time $T$ let
+      \[
+        T_n=\sum_{k\ge0}\frac{k+1}{2^n}\1_{\{k2^{-n}<T\le(k+1)2^{-n}\}}+\infty\,\1_{\{T=\infty\}}
+      \]
+      (and $T_n=0$ on $\{T=0\}$ is harmless). Then
+      \begin{itemize}
+        \item $T_n$ takes values in $2^{-n}\N\cup\{\infty\}$ and is a stopping time:
+          $\{T_n=(k+1)2^{-n}\}\in\F_{(k+1)2^{-n}}$;
+        \item $T_n\ge T$, and $T_n\downarrow T$.
+      \end{itemize}
+      Rounding \emph{up} is essential: rounding down would need information from the future.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.3cm]
+        \draw[-Latex] (0,0) -- (4.3,0) node[right] {\small $t$};
+        \foreach \x in {0,1,2,3,4} \draw (\x,0.08) -- (\x,-0.08);
+        \foreach \x in {0.5,1.5,2.5,3.5} \draw (\x,0.05) -- (\x,-0.05);
+        \node[below,font=\scriptsize] at (0,-0.1) {$0$};
+        \node[below,font=\scriptsize] at (4,-0.1) {$1$};
+        \fill[warn] (1.7,0) circle (2pt) node[above=2pt,font=\small] {$T$};
+        \draw[-Latex,accent] (1.7,-0.5) -- (2,-0.5) node[right,font=\scriptsize] {$T_2$};
+        \draw[-Latex,ok] (1.7,-0.9) -- (2.0,-0.9) node[right,font=\scriptsize] {$T_3$};
+        \draw[-Latex,gray] (1.7,-1.3) -- (1.75,-1.3) node[right,font=\scriptsize] {$T_n\downarrow T$};
+      \end{tikzpicture}\\[4pt]
+      {\scriptsize $T_n$ = next grid point at or after $T$ on the grid $2^{-n}\N$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ Martingales
+\section{Martingales in continuous time}
+
+\begin{frame}{Definition and first examples}
+  \small
+  $X$ adapted, $X_t\in L^1$ for all $t$, is a \textbf{martingale} (resp.\ super-, sub-) if
+  $\E[X_t\mid\F_s]=X_s$ (resp.\ $\le$, $\ge$) for $s\le t$ (LG Def.~3.10; KS Def.~1.3.1).
+
+  \textbf{Examples} (LG \S3.3, printed pp.~50--51):
+  \begin{itemize}
+    \item Processes with independent centred increments: $X_t-X_s\perp\!\!\!\perp\F_s$, $\E(X_t-X_s)=0$.
+    \item Brownian motion: $B_t$, $B_t^2-t$, $\exp(\theta B_t-\theta^2t/2)$.
+    \item Poisson process of rate $\lambda$ (canonical filtration):
+      \[
+        N_t-\lambda t,\qquad(N_t-\lambda t)^2-\lambda t,\qquad
+        \exp\bigl(\theta N_t-\lambda t(e^\theta-1)\bigr).
+      \]
+      These have no continuous modification.
+  \end{itemize}
+  \textbf{Convex functions} (LG Prop.~3.12): $X$ martingale, $f$ convex, $f(X_t)\in L^1$
+  $\Rightarrow$ $f(X)$ submartingale. Proof: conditional Jensen (Class 01).
+\end{frame}
+
+\begin{frame}{Orthogonal increments}
+  \begin{block}{Proposition (LG Prop.~3.14)}
+    Let $M$ be a square-integrable martingale and $s=t_0<t_1<\dots<t_p=t$. Then
+    \[
+      \E\Bigl[\sum_{i=1}^p(M_{t_i}-M_{t_{i-1}})^2\Bigm|\F_s\Bigr]=\E[M_t^2-M_s^2\mid\F_s]
+      =\E[(M_t-M_s)^2\mid\F_s].
+    \]
+  \end{block}
+  \small
+  \textbf{Proof.} For each $i$, tower over $\F_{t_{i-1}}$ and expand the square:
+  \[
+    \E[(M_{t_i}-M_{t_{i-1}})^2\mid\F_{t_{i-1}}]=\E[M_{t_i}^2\mid\F_{t_{i-1}}]
+    -2M_{t_{i-1}}\E[M_{t_i}\mid\F_{t_{i-1}}]+M_{t_{i-1}}^2=\E[M_{t_i}^2-M_{t_{i-1}}^2\mid\F_{t_{i-1}}].
+  \]
+  Condition on $\F_s$ and sum: the right side telescopes. \hfill$\square$
+
+  \keyidea{The sum of squared increments has the same conditional mean on \emph{every} partition.
+  Class 06 shows the sums themselves converge (in probability) to $\langle M\rangle_t$.}
+\end{frame}
+
+\begin{frame}{Doob's inequalities in continuous time}
+  \begin{block}{Proposition (LG Prop.~3.15; KS Thm.~1.3.8)}
+    \begin{enumerate}
+      \item[(i)] $X$ supermartingale with right-continuous paths, $t>0$, $\lambda>0$:
+        \[
+          \lambda\,\P\Bigl(\sup_{0\le s\le t}|X_s|>\lambda\Bigr)\le\E|X_0|+2\E|X_t| .
+        \]
+      \item[(ii)] $X$ martingale with right-continuous paths, $p>1$:
+        \[
+          \E\Bigl[\sup_{0\le s\le t}|X_s|^p\Bigr]\le\Bigl(\frac p{p-1}\Bigr)^p\E|X_t|^p .
+        \]
+    \end{enumerate}
+  \end{block}
+  \small
+  For $p=2$ the constant is $4$: $\E[\sup_{s\le t}M_s^2]\le4\E[M_t^2]$ --- the inequality behind the
+  completeness of $\Mtwoc$ at the end of today and the BDG inequalities in Class 08.
+\end{frame}
+
+\begin{frame}{Proof of Doob's inequalities: discrete $\to$ continuous}
+  \small
+  \textbf{Step 1 (finite sets).} Let $D\ni0,t$ be countable dense, and $D\cap[0,t]=\bigcup_mD_m$ with
+  $D_m=\{0=t_0^m<\dots<t_m^m=t\}$ increasing finite sets. $Y_k=X_{t_k^m}$ is a discrete
+  supermartingale for $\G_k=\F_{t_k^m}$; the discrete maximal inequality (Class 02; LG App.~A2) gives
+  \[
+    \lambda\,\P\Bigl(\max_{s\in D_m}|X_s|>\lambda\Bigr)\le\E|X_0|+2\E|X_t| .
+  \]
+  \textbf{Step 2 (countable set).} $\{\max_{D_m}|X_s|>\lambda\}\uparrow\{\sup_{D\cap[0,t]}|X_s|>\lambda\}$;
+  continuity from below.
+
+  \textbf{Step 3 (all of $[0,t]$).} Right-continuity and $t\in D$:
+  $\sup_{s\in D\cap[0,t]}|X_s|=\sup_{s\in[0,t]}|X_s|$. \hfill$\square$
+
+  (ii) is identical with the discrete $L^p$ inequality and monotone convergence in Step 2.
+
+  \keyidea{Every continuous-time inequality in this class is proved by these three steps. Only
+  Step 3 uses the paths.}
+\end{frame}
+
+\begin{frame}{Upcrossings}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      For $f:I\to\R$, $I\subset[0,\infty)$, $a<b$: $M^f_{ab}(I)$ is the largest $k$ such that
+      $s_1<t_1<\dots<s_k<t_k$ in $I$ with $f(s_i)\le a$, $f(t_i)\ge b$ (LG \S3.3).
+      \begin{block}{Upcrossing inequality (LG \S3.3; KS Thm.~1.3.8(iii))}
+        For a supermartingale $X$, finite $F\subset[0,T]$ with $T\in F$:
+        \[
+          \E\bigl[M^X_{ab}(F)\bigr]\le\frac{\E[(X_T-a)^-]}{b-a} .
+        \]
+      \end{block}
+      Finite $F\uparrow D\cap[0,T]$, monotone convergence: the same bound for $D\cap[0,T]$.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.55cm,y=0.9cm]
+        \draw[-Latex] (0,-1.6) -- (9.6,-1.6) node[right,font=\scriptsize] {$t$};
+        \draw[dashed,gray] (0,-0.6) -- (9.4,-0.6) node[right,font=\scriptsize] {$a$};
+        \draw[dashed,gray] (0,0.9) -- (9.4,0.9) node[right,font=\scriptsize] {$b$};
+        \draw[thick] (0,0.2) -- (0.8,-0.3) -- (1.4,-0.8) -- (2.0,0.1) -- (2.6,1.1) -- (3.2,0.5)
+          -- (3.8,-0.2) -- (4.4,-0.9) -- (5.0,-0.1) -- (5.6,0.6) -- (6.2,1.2) -- (6.8,0.4)
+          -- (7.4,-0.4) -- (8.0,0.3) -- (8.6,0.7) -- (9.2,0.2);
+        \draw[very thick,ok] (1.4,-0.8) -- (2.0,0.1) -- (2.6,1.1);
+        \draw[very thick,ok] (4.4,-0.9) -- (5.0,-0.1) -- (5.6,0.6) -- (6.2,1.2);
+        \node[ok,font=\scriptsize] at (2.0,1.4) {1};
+        \node[ok,font=\scriptsize] at (5.4,1.4) {2};
+      \end{tikzpicture}\\
+      {\scriptsize Schematic path with $M_{ab}=2$ completed upcrossings; the last rise from below
+      $a$ does not reach $b$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Limits along a countable dense set}
+  \small
+  \textbf{Analytic lemma (LG Lemma 3.16, no proof).} If $f:D\to\R$ is bounded on $D\cap[0,T]$ and
+  $M^f_{ab}(D\cap[0,T])<\infty$ for all rationals $a<b$ and all $T\in D$, then $f(t+)=\lim_{s\downarrow\downarrow
+  t,s\in D}f(s)$ exists for all $t\ge0$, $f(t-)$ for all $t>0$, and $t\mapsto f(t+)$ is c\`adl\`ag.
+
+  \begin{block}{Theorem (LG Thm.~3.17)}
+    Let $X$ be a supermartingale, $D$ countable dense.
+    \begin{enumerate}
+      \item[(i)] For a.e.\ $\omega$, $s\mapsto X_s(\omega)$ on $D$ has right limits $X_{t+}$ at every
+        $t\ge0$ and left limits at every $t>0$.
+      \item[(ii)] $X_{t+}\in L^1$ and $X_t\ge\E[X_{t+}\mid\F_t]$, with equality if $t\mapsto\E X_t$ is
+        right-continuous. $(X_{t+})$ is an $(\F_{t+})$-supermartingale (martingale if $X$ is).
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Proof of LG Theorem 3.17 (i)}
+  \small
+  \begin{enumerate}
+    \item By the countable form of Doob's inequality (remark after LG Prop.~3.15), for each
+      $T\in D$: $\sup_{s\in D\cap[0,T]}|X_s|<\infty$ a.s.
+    \item Upcrossings: $\E[M^X_{ab}(D\cap[0,T])]\le\E[(X_T-a)^-]/(b-a)<\infty$, so
+      $M^X_{ab}(D\cap[0,T])<\infty$ a.s.
+    \item The exceptional set
+      \[
+        \mathcal{N}=\bigcup_{T\in D}\Bigl(\Bigl\{\sup_{D\cap[0,T]}|X_s|=\infty\Bigr\}\cup
+        \bigcup_{a<b\in\mathbb{Q}}\{M^X_{ab}(D\cap[0,T])=\infty\}\Bigr)
+      \]
+      is a \emph{countable} union of null sets: $\P(\mathcal{N})=0$.
+    \item Off $\mathcal{N}$ the path restricted to $D$ satisfies the analytic lemma. \hfill$\square$
+  \end{enumerate}
+  The proof never looks at $X_t$ for $t\notin D$: that is why it works for \emph{any}
+  supermartingale, with no path assumption.
+\end{frame}
+
+\begin{frame}{Proof of LG Theorem 3.17 (ii)}
+  \small
+  \begin{enumerate}
+    \item Set $X_{t+}=\lim_{s\downarrow\downarrow t,s\in D}X_s$ where the limit exists, $0$ otherwise:
+      $\F_{t+}$-measurable.
+    \item Take $t_n\in D$, $t_n\downarrow\downarrow t$. $Y_{-n}=X_{t_n}$ is a \emph{backward}
+      supermartingale for $\mathcal{H}_{-n}=\F_{t_n}$, and $\sup_n\E|X_{t_n}|<\infty$ (LG Prop.~3.13).
+    \item Backward supermartingale convergence (Class 02): $X_{t_n}\to X_{t+}$ a.s.\ \textbf{and in
+      $L^1$}. Hence $X_{t+}\in L^1$.
+    \item Pass to the limit in $X_t\ge\E[X_{t_n}\mid\F_t]$ using $L^1$-continuity of $\E[\cdot\mid\F_t]$:
+      $X_t\ge\E[X_{t+}\mid\F_t]$.
+    \item If $\E X$ is right-continuous: $\E X_t=\lim\E X_{t_n}=\E X_{t+}$, so the nonnegative
+      variable $X_t-\E[X_{t+}\mid\F_t]$ has mean $0$: equality.
+  \end{enumerate}
+  Le Gall stresses: ``an a.s.\ convergence would not be sufficient to warrant this passage to the
+  limit'' (step 4). The supermartingale property of $(X_{t+})$ follows the same way.
+\end{frame}
+
+\begin{frame}{C\`adl\`ag modifications}
+  \begin{block}{Theorem (LG Thm.~3.18; KS Thm.~1.3.13)}
+    Assume $(\F_t)$ is right-continuous and complete. If $X$ is a supermartingale and $t\mapsto\E X_t$
+    is right-continuous, then $X$ has a modification with c\`adl\`ag paths which is again an
+    $(\F_t)$-supermartingale.
+  \end{block}
+  \small
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Put $Y_t=X_{t+}$ off $\mathcal{N}$ and $Y_t=0$ on $\mathcal{N}$. By the analytic lemma $Y$ is
+      c\`adl\`ag.
+    \item $X_{t+}$ is $\F_{t+}=\F_t$-measurable (right-continuity); $\mathcal{N}\in\F_0$ (completeness):
+      $Y$ is adapted.
+    \item Thm.~3.17(ii): $X_t=\E[X_{t+}\mid\F_t]=X_{t+}=Y_t$ a.s.: $Y$ is a modification.
+    \item The supermartingale inequality is a statement about each pair $(s,t)$, so it transfers to the
+      modification. \hfill$\square$
+  \end{enumerate}
+  Every martingale has constant mean, so under the usual conditions \textbf{every martingale has a
+  c\`adl\`ag modification}. From now on martingales are taken c\`adl\`ag.
+\end{frame}
+
+\begin{frame}{Why both hypotheses are needed (LG remarks after Thm.~3.18)}
+  \small
+  \textbf{Right-continuous filtration.} $\Omega=\{-1,1\}$, $\P(\{\pm1\})=1/2$, $\varepsilon(\omega)=\omega$,
+  \[
+    X_t=0\ (0\le t\le1),\qquad X_t=\varepsilon\ (t>1).
+  \]
+  $X$ is a martingale in its canonical filtration (complete: no nonempty null sets), but no modification
+  is right-continuous at $t=1$, because $X_1=0$ while $X_{1+}=\varepsilon$. Here
+  $\F^X_{1+}\ne\F^X_1$.
+
+  \textbf{Right-continuous mean.} $X_t=f(t)$ with $f$ deterministic, nonincreasing, not
+  right-continuous: a supermartingale with no right-continuous modification.
+
+  \pitfall{``Take a c\`adl\`ag version'' is a theorem with hypotheses, not a convention. In this
+  course they hold because we always work under the usual conditions.}
+\end{frame}
+
+\begin{frame}{Convergence and closure}
+  \begin{block}{Theorem (LG Thm.~3.19; KS Thm.~1.3.15)}
+    A right-continuous supermartingale bounded in $L^1$ converges a.s.\ to some $X_\infty\in L^1$.
+  \end{block}
+  \small
+  Proof: $\E[M^X_{ab}(D)]\le\sup_t\E[(X_t-a)^-]/(b-a)<\infty$ for all rational $a<b$; a.s.\ finitely
+  many upcrossings $\Rightarrow$ limit along $D$; Fatou $\Rightarrow$ $X_\infty\in L^1$;
+  right-continuity removes ``along $D$''.
+  \begin{block}{Theorem (LG Thm.~3.21; KS Problem 1.3.20)}
+    For a right-continuous martingale $X$ the following are equivalent:
+    (i) closed: $X_t=\E[Z\mid\F_t]$ for some $Z\in L^1$; (ii) $(X_t)_{t\ge0}$ is UI; (iii) $X_t$ converges
+    a.s.\ and in $L^1$. Then $X_t=\E[X_\infty\mid\F_t]$.
+  \end{block}
+  Proof: (i)$\Rightarrow$(ii) is Class 01 (UI of $\{\E[Z\mid\G]\}$); (ii)$\Rightarrow$(iii) Thm.~3.19 +
+  Vitali; (iii)$\Rightarrow$(i) pass to the limit in $X_s=\E[X_t\mid\F_s]$ in $L^1$.
+\end{frame}
+
+\begin{frame}{Optional stopping theorem}
+  \begin{block}{Theorem (LG Thm.~3.22; KS Thm.~1.3.22)}
+    Let $X$ be a UI martingale with right-continuous paths, and $S\le T$ stopping times. Then
+    $X_S,X_T\in L^1$ and
+    \[
+      X_S=\E[X_T\mid\F_S],
+    \]
+    where $X_T:=X_\infty$ on $\{T=\infty\}$. In particular $\E X_T=\E X_\infty=\E X_0$.
+  \end{block}
+  \small
+  \textbf{Plan.} (1) Discretise $S,T$ on dyadic grids; (2) apply the discrete UI optional stopping
+  theorem (Class 02); (3) pass to the limit using right-continuity for a.s.\ convergence and a
+  backward-martingale argument for UI.
+\end{frame}
+
+\begin{frame}{Proof of optional stopping, steps 1--2}
+  \small
+  \textbf{Step 1.} Let $S_n,T_n$ be the dyadic upper approximations (LG Prop.~3.8). They are stopping
+  times, $S_n\le T_n$, $S_n\downarrow S$, $T_n\downarrow T$.
+
+  \textbf{Step 2.} Fix $n$. $Y^{(n)}_k=X_{k2^{-n}}$ is a discrete UI martingale for
+  $\mathcal{H}^{(n)}_k=\F_{k2^{-n}}$, closed by $X_\infty$, and $2^nS_n\le2^nT_n$ are discrete stopping
+  times. The discrete theorem gives
+  \[
+    X_{S_n}=\E[X_{T_n}\mid\F_{S_n}],\qquad X_{S_n}=\E[X_\infty\mid\F_{S_n}].
+  \]
+  (One checks $\mathcal{H}^{(n)}_{2^nS_n}=\F_{S_n}$.)
+
+  \textbf{Consequence.} For $A\in\F_S\subset\F_{S_n}$ (since $S\le S_n$):
+  \[
+    \E[\1_AX_{S_n}]=\E[\1_AX_{T_n}] .\tag{$*$}
+  \]
+\end{frame}
+
+\begin{frame}{Proof of optional stopping, step 3}
+  \small
+  \textbf{Step 3a (a.s.).} Right-continuity: $X_{S_n}\to X_S$ and $X_{T_n}\to X_T$ a.s.
+  (On $\{S=\infty\}$, $S_n=\infty$ and both sides equal $X_\infty$.)
+
+  \textbf{Step 3b (UI).} $X_{S_n}=\E[X_\infty\mid\F_{S_n}]$: conditional expectations of one
+  integrable variable, hence a UI family (Class 01). Same for $X_{T_n}$.
+
+  \textbf{Step 3c (limit).} Vitali: $X_{S_n}\to X_S$ and $X_{T_n}\to X_T$ in $L^1$; so $X_S,X_T\in L^1$
+  and $(*)$ passes to the limit: $\E[\1_AX_S]=\E[\1_AX_T]$ for all $A\in\F_S$.
+
+  \textbf{Step 3d.} $X_S$ is $\F_S$-measurable (progressive $X$, LG Thm.~3.7, plus
+  $\1_{\{S=\infty\}}X_\infty$). Hence $X_S=\E[X_T\mid\F_S]$. \hfill$\square$
+
+  \keyidea{Right-continuity gives the a.s.\ limit; closure gives UI; Vitali converts one into the
+  other. No step uses anything beyond Classes 01--02.}
+\end{frame}
+
+\begin{frame}{Corollaries: bounded times and stopped martingales}
+  \small
+  \begin{block}{Corollary (LG Cor.~3.23)}
+    $X$ right-continuous martingale, $S\le T\le a$ bounded stopping times: $X_S=\E[X_T\mid\F_S]$.
+  \end{block}
+  Proof: apply the theorem to $(X_{t\wedge a})_t$, closed by $X_a$.
+  \begin{block}{Corollary (LG Cor.~3.24)}
+    $X$ right-continuous martingale, $T$ a stopping time: $X^T=(X_{t\wedge T})$ is a martingale. If $X$
+    is UI, so is $X^T$, and $X_{t\wedge T}=\E[X_T\mid\F_t]$.
+  \end{block}
+  Proof of the UI case: fix $A\in\F_t$.
+  \begin{itemize}
+    \item On $\{T\le t\}$: $X_T=X_{t\wedge T}$ trivially.
+    \item $A\cap\{T>t\}\in\F_t\cap\F_T=\F_{t\wedge T}$, and $X_{t\wedge T}=\E[X_T\mid\F_{t\wedge T}]$
+      by the theorem.
+    \item Add the two pieces: $\E[\1_AX_T]=\E[\1_AX_{t\wedge T}]$. \hfill$\square$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Nonnegative supermartingales}
+  \begin{block}{Theorem (LG Thm.~3.25)}
+    Let $Z\ge0$ be a supermartingale with right-continuous paths, $U\le V$ stopping times. Then
+    $Z_U,Z_V\in L^1$ and $Z_U\ge\E[Z_V\mid\F_U]$ (with $Z_\infty=\lim Z_t$, which exists by Thm.~3.19).
+  \end{block}
+  \small
+  \begin{itemize}
+    \item No UI needed: nonnegativity plus Fatou does the work.
+    \item Proof (LG): bounded $U,V$ first via dyadic approximation and backward supermartingales;
+      then $U_A\wedge p$, $V_A\wedge p$ and $p\to\infty$.
+    \item Use: $Z=$ a positive exponential martingale stopped at a hitting time --- the Laplace
+      transforms of passage times (worked example 4).
+    \item Strict local martingales (Class 06) are nonnegative supermartingales that are \emph{not}
+      martingales: only this inequality survives for them.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Doob-Meyer
+\section{Doob--Meyer}
+
+\begin{frame}{Discrete Doob decomposition (recall)}
+  \small
+  A discrete submartingale $(X_n,\F_n)$ decomposes uniquely as $X_n=M_n+A_n$ with $M$ a
+  martingale, $A_0=0$, $A$ \textbf{predictable} ($A_n$ is $\F_{n-1}$-measurable) and increasing:
+  \[
+    A_n=\sum_{k=1}^n\E[X_k-X_{k-1}\mid\F_{k-1}],\qquad M_n=X_n-A_n .
+  \]
+  \begin{itemize}
+    \item Uniqueness: $M-M'=A'-A$ is a predictable martingale, hence constant (Resnick 10.17 Ex.~15).
+    \item In continuous time ``predictable'' is subtle. KS use the equivalent (for increasing
+      processes) notion \textbf{natural}; KS Prop.~1.4.3 proves the discrete equivalence.
+  \end{itemize}
+  \pitfall{``Increasing'' in KS means nondecreasing, right-continuous, $A_0=0$, $\E A_t<\infty$ (KS
+  Def.~1.4.4). Integrable: $\E A_\infty<\infty$.}
+\end{frame}
+
+\begin{frame}{Natural increasing processes; class D and DL}
+  \small
+  \textbf{Natural} (KS Def.~1.4.5). An increasing $A$ is natural if for every bounded right-continuous
+  martingale $M$,
+  \[
+    \E\int_{(0,t]}M_s\,\dd A_s=\E\int_{(0,t]}M_{s-}\,\dd A_s,\qquad 0<t<\infty .
+  \]
+  Equivalently (KS Lemma 1.4.7) $\E[M_tA_t]=\E\int_{(0,t]}M_{s-}\,\dd A_s$. Every
+  \emph{continuous} increasing process is natural (KS Remark 1.4.6(ii)).
+
+  \textbf{Class D / DL} (KS Def.~1.4.8). A right-continuous $X$ is of class D if $\{X_T:T\text{ finite
+  stopping time}\}$ is UI; of class DL if $\{X_T:T\le a\}$ is UI for every $a>0$.
+  \begin{itemize}
+    \item (KS Problem 1.4.9) A right-continuous submartingale is DL if it is $\ge0$, or of the form
+      martingale $+$ increasing. A UI martingale is of class D.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Doob--Meyer decomposition}
+  \begin{block}{Theorem (KS Thm.~1.4.10)}
+    Let $(\F_t)$ satisfy the usual conditions. If the right-continuous submartingale $X$ is of
+    class DL, then
+    \[
+      X_t=M_t+A_t,\qquad0\le t<\infty,
+    \]
+    with $M$ a right-continuous martingale and $A$ an increasing process. $A$ can be taken
+    natural; under this condition the decomposition is unique up to indistinguishability. If $X$
+    is of class D, $M$ is UI and $A$ is integrable.
+  \end{block}
+  \small
+  \begin{block}{Theorem (KS Thm.~1.4.14)}
+    Under the same hypotheses, the natural $A$ is continuous iff $X$ is \textbf{regular}: $\E X_{T_n}\to
+    \E X_T$ whenever $T_n\uparrow T$ are stopping times bounded by some $a$ (KS Def.~1.4.12).
+  \end{block}
+  Continuous nonnegative submartingales are regular (KS Problem 1.4.13): for $X=M^2$ with $M$
+  continuous, $A=\langle M\rangle$ is continuous.
+\end{frame}
+
+\begin{frame}{Proof of uniqueness}
+  \small
+  Suppose $X=M'+A'=M''+A''$ with $A',A''$ natural. Then $B=A'-A''=M''-M'$ is a martingale with
+  paths of bounded variation.
+  \begin{enumerate}
+    \item Let $\xi$ be bounded and $L_s$ a right-continuous version of $\E[\xi\mid\F_s]$ (exists by
+      the c\`adl\`ag theorem). Naturality of $A'$ and $A''$:
+      \[
+        \E[\xi(A'_t-A''_t)]=\E[L_tB_t]=\E\int_{(0,t]}L_{s-}\,\dd B_s .
+      \]
+    \item Approximate by Riemann sums along refining partitions $\Pi_n$ of $[0,t]$:
+      \[
+        \E\int_{(0,t]}L_{s-}\,\dd B_s=\lim_n\E\sum_jL_{t_{j-1}}(B_{t_j}-B_{t_{j-1}}) .
+      \]
+    \item Each term has mean $0$: $L_{t_{j-1}}$ is $\F_{t_{j-1}}$-measurable and $B$ is a martingale.
+    \item So $\E[\xi(A'_t-A''_t)]=0$ for all bounded $\xi$: $A'_t=A''_t$ a.s.; right-continuity gives
+      indistinguishability. \hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of existence (KS), part 1: dyadic Doob decompositions}
+  \small
+  Fix $a>0$; it suffices to work on $[0,a]$ (uniqueness glues the intervals).
+  \begin{enumerate}
+    \item $Y_t=X_t-\E[X_a\mid\F_t]$ (right-continuous version) is a nonpositive submartingale with
+      $Y_a=0$, still of class DL.
+    \item On $\Pi_n=\{ja2^{-n}\}$, the discrete Doob decomposition $Y_{t_j}=M^{(n)}_{t_j}+A^{(n)}_{t_j}$
+      with
+      \[
+        A^{(n)}_{t_j}=\sum_{k=0}^{j-1}\E\bigl[Y_{t_{k+1}}-Y_{t_k}\bigm|\F_{t_k}\bigr].
+      \]
+    \item Since $Y_a=0$: $Y_{t_j}=A^{(n)}_{t_j}-\E[A^{(n)}_a\mid\F_{t_j}]$.
+  \end{enumerate}
+  \textbf{Goal:} a limit $A_a$ of $A^{(n)}_a$, then $A_t:=Y_t+\E[A_a\mid\F_t]$.
+\end{frame}
+
+\begin{frame}{Proof of existence, part 2: uniform integrability of $A^{(n)}_a$}
+  \small
+  \begin{enumerate}
+    \setcounter{enumi}{3}
+    \item For $\lambda>0$ define $T^{(n)}_\lambda=a\wedge\min\{t_{j-1}:A^{(n)}_{t_j}>\lambda\}$, a stopping
+      time (predictability of $A^{(n)}$). On $\{T^{(n)}_\lambda<a\}$, $A^{(n)}_{T}\le\lambda$, so by step 3
+      \[
+        Y_{T^{(n)}_\lambda}\le\lambda-\E[A^{(n)}_a\mid\F_{T^{(n)}_\lambda}] .
+      \]
+    \item Integrating over $\{A^{(n)}_a>\lambda\}=\{T^{(n)}_\lambda<a\}$ and comparing levels $\lambda$ and
+      $\lambda/2$ yields (KS (4.10))
+      \[
+        \int_{\{A^{(n)}_a>\lambda\}}A^{(n)}_a\,\dd\P\le-2\int_{\{T^{(n)}_{\lambda/2}<a\}}Y_{T^{(n)}_{\lambda/2}}\,\dd\P
+        -\int_{\{T^{(n)}_\lambda<a\}}Y_{T^{(n)}_\lambda}\,\dd\P .
+      \]
+    \item $\P(T^{(n)}_\lambda<a)\le\E A^{(n)}_a/\lambda=-\E Y_0/\lambda\to0$ uniformly in $n$, and
+      $\{Y_T\}_{T\le a}$ is UI (class DL). So the right side $\to0$ uniformly in $n$: $\{A^{(n)}_a\}_n$ is UI.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of existence, part 3: weak limit and naturality}
+  \small
+  \begin{enumerate}
+    \setcounter{enumi}{6}
+    \item \textbf{Dunford--Pettis:} a UI sequence has a subsequence converging \emph{weakly in $L^1$}:
+      $\E[\xi A^{(n_k)}_a]\to\E[\xi A_a]$ for all bounded $\xi$.
+    \item Define $A_t=Y_t+\E[A_a\mid\F_t]$ (right-continuous version). Weak convergence passes through
+      conditional expectations (KS Problem 1.4.11), so $A^{(n_k)}_t\to A_t$ weakly for dyadic $t$.
+    \item \textbf{Increasing:} for dyadic $s<t$ and $\xi\ge0$ bounded,
+      $\E[\xi(A_t-A_s)]=\lim\E[\xi(A^{(n_k)}_t-A^{(n_k)}_s)]\ge0$; take $\xi=\1_{\{A_s>A_t\}}$; extend by
+      right-continuity. $A_0=0$.
+    \item \textbf{Natural:} for a bounded right-continuous martingale $\xi$, the discrete identity
+      $\E[\xi_aA^{(n)}_a]=\E\sum_j\xi_{t_{j-1}}(A^{(n)}_{t_j}-A^{(n)}_{t_{j-1}})$ passes to the limit
+      to give $\E[\xi_aA_a]=\E\int_{(0,a]}\xi_{s-}\,\dd A_s$.
+    \item $M_t=\E[X_a-A_a\mid\F_t]$ is a martingale and $X=M+A$. \hfill$\square$
+  \end{enumerate}
+  \keyidea{Discrete decomposition on a grid + compactness (UI $\Rightarrow$ weakly compact) + a limit
+  characterised by a martingale identity. Class 06 builds $\langle M\rangle$ by a more hands-on route.}
+\end{frame}
+
+\begin{frame}{Compensators; the Poisson case; $\langle M\rangle$ vs $[M]$}
+  \small
+  The natural increasing $A$ in $X=M+A$ is the \textbf{compensator} of $X$.
+  \begin{itemize}
+    \item $N$ Poisson, rate $\lambda$: $N_t=(N_t-\lambda t)+\lambda t$; $A_t=\lambda t$ is continuous hence
+      natural (KS Remark 1.3.5).
+    \item $M=N-\lambda t$, $M^2$ is a submartingale; $M_t^2-\lambda t$ is a martingale, so
+      $\langle M\rangle_t=\lambda t$.
+    \item The \emph{realised} sum of squared jumps is $[M]_t=\sum_{s\le t}(\Delta M_s)^2=N_t$; $N_t-\lambda t$
+      is a martingale too, so $\langle M\rangle$ is the compensator of $[M]$.
+    \item Inhomogeneous rate $\lambda(t)$: $\Lambda_t=\int_0^t\lambda(u)\,\dd u$ replaces $\lambda t$
+      everywhere.
+  \end{itemize}
+  \pitfall{For continuous martingales $\langle M\rangle=[M]$ (Class 06). With jumps they differ:
+  $[M]$ is a path functional, $\langle M\rangle$ is its predictable compensator.}
+\end{frame}
+
+\begin{frame}{The spaces $\Mtwo$ and $\Mtwoc$}
+  \small
+  \textbf{Definition} (KS Def.~1.5.1). $\Mtwo$: right-continuous martingales with $X_0=0$ and
+  $\E X_t^2<\infty$ for all $t$; $\Mtwoc$: the continuous ones. For $X\in\Mtwo$, $X^2$ is a nonnegative
+  submartingale (class DL), so Doob--Meyer gives $X^2=M+\langle X\rangle$ (KS Def.~1.5.3).
+
+  \textbf{Metric} (KS Def.~1.5.22). $\|X\|_t=\sqrt{\E X_t^2}$ and
+  \[
+    \|X\|=\sum_{n\ge1}2^{-n}\bigl(\|X\|_n\wedge1\bigr).
+  \]
+  Nondecreasing in $t$ ($X^2$ submartingale); $\|X-Y\|=0\Rightarrow$ $X_n=Y_n$ a.s.\ for all $n$
+  $\Rightarrow$ $X_t=\E[X_n\mid\F_t]=Y_t$ $\Rightarrow$ indistinguishable (right-continuity).
+  \begin{block}{Proposition (KS Prop.~1.5.23)}
+    $\Mtwo$ is a complete metric space and $\Mtwoc$ is a closed subspace.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Proof of KS Proposition 1.5.23}
+  \small
+  \textbf{Completeness.} Let $(X^{(n)})$ be Cauchy. For each $t$, $(X^{(n)}_t)$ is Cauchy in $L^2$ with
+  limit $X_t$.
+  \begin{enumerate}
+    \item For $s<t$, $A\in\F_s$: $L^2$ convergence and Cauchy--Schwarz give
+      $\E[\1_AX_s]=\lim\E[\1_AX^{(n)}_s]=\lim\E[\1_AX^{(n)}_t]=\E[\1_AX_t]$: $X$ is a martingale.
+    \item Take its right-continuous modification; $\|X^{(n)}-X\|\to0$.
+  \end{enumerate}
+  \textbf{$\Mtwoc$ closed.} Let $X^{(n)}\in\Mtwoc$, $X^{(n)}\to X$ in $\Mtwo$. Doob (first submartingale
+  inequality) applied to $(X^{(n)}-X)^2$:
+  \[
+    \P\Bigl(\sup_{t\le T}|X^{(n)}_t-X_t|>\varepsilon\Bigr)\le\varepsilon^{-2}\E|X^{(n)}_T-X_T|^2\to0 .
+  \]
+  Borel--Cantelli along a subsequence: uniform a.s.\ convergence on $[0,T]$; uniform limits of
+  continuous functions are continuous. \hfill$\square$
+
+  This is the Hilbert-space structure in which the stochastic integral is built (Class 07).
+\end{frame}
+
+% ------------------------------------------------------------ Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (KS Problem 1.3.4): problem and method}
+  \small
+  \textbf{Source:} Karatzas--Shreve, \S1.3, Definition 3.3 and Problem 3.4, printed p.~12 [PDF p.~35];
+  KS print solutions to selected problems in \S1.6 (not checked for this one).
+
+  \textbf{Statement.} KS Def.~3.3: ``A Poisson process with intensity $\lambda>0$ is an adapted,
+  integer-valued RCLL process $N=\{N_t,\F_t;0\le t<\infty\}$ such that $N_0=0$ a.s., and for $0\le
+  s<t$, $N_t-N_s$ is independent of $\F_s$ and is Poisson distributed with mean $\lambda(t-s)$.''
+  The compensated process is $M_t=N_t-\lambda t$. Problem 3.4: ``Prove that a compensated Poisson
+  process $\{M_t,\F_t;t\ge0\}$ is a martingale.''
+
+  \textbf{Extension (Lab 03).} Show also that $M_t^2-\lambda t$ is a martingale, and identify
+  $\langle M\rangle$ and $[M]$.
+
+  \textbf{Method.} Independent increments + freezing lemma (Class 01).
+\end{frame}
+
+\begin{frame}{Worked example 1: steps}
+  \small
+  \textbf{Step 1 (integrability, adaptedness).} $\E|M_t|\le\E N_t+\lambda t=2\lambda t$; $M_t$ is
+  $\F_t$-measurable.
+
+  \textbf{Step 2 (martingale).} For $s<t$: $\E[M_t-M_s\mid\F_s]=\E[N_t-N_s]-\lambda(t-s)=0$ (increment
+  independent of $\F_s$, mean $\lambda(t-s)$).
+
+  \textbf{Step 3 (square).} $M_t^2=M_s^2+2M_s(M_t-M_s)+(M_t-M_s)^2$; condition on $\F_s$:
+  \[
+    \E[M_t^2\mid\F_s]=M_s^2+0+\operatorname{Var}(N_t-N_s)=M_s^2+\lambda(t-s).
+  \]
+  So $M_t^2-\lambda t$ is a martingale and, by uniqueness in Doob--Meyer (continuous $\Rightarrow$
+  natural), $\langle M\rangle_t=\lambda t$.
+
+  \textbf{Step 4 ($[M]$).} Jumps of $M$ are those of $N$, of size 1: $[M]_t=\sum_{s\le t}(\Delta N_s)^2=N_t$;
+  $[M]-\langle M\rangle=N_t-\lambda t$ is a martingale.
+\end{frame}
+
+\begin{frame}{Worked example 1: computed check and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d03.py}, seed 3, $2\times10^5$ paths, $\lambda=2$, $s=1$, $t=3$):
+  \begin{itemize}
+    \item $t$-statistics of $\E[(M_t-M_s)\1_A]$ for $A=\{N_s=k\}$, $k=0,\dots,4$, and $A=\{N_s\ge5\}$:
+      $-1.09,\ 1.26,\ 0.13,\ 0.07,\ 0.32,\ 0.97$ (all within 3).
+    \item $\overline{M_t^2-\lambda t}=0.018$ ($t=0.90$); $\overline{M_t^2}=6.018$, $\overline{N_t}=6.011$,
+      $\lambda t=6$: $\E M_t^2=\E[M]_t=\E\langle M\rangle_t$.
+    \item Inhomogeneous rate $\lambda(u)=1+u$ by thinning ($5\times10^4$ paths): $\overline{N_3}=7.498$
+      vs $\Lambda_3=7.5$; $t$-statistics $0.46$ (martingale test on $\{N_1=1\}$) and $0.06$
+      ($M_t^2-\Lambda_t$).
+  \end{itemize}
+  \textbf{Interpretation.} $\langle M\rangle$ and $[M]$ have the same mean but are different processes:
+  $\langle M\rangle$ is deterministic here, $[M]=N$ is random. A test of
+  ``$M^2-A$ is a martingale'' cannot tell them apart; a pathwise comparison can.
+\end{frame}
+
+\begin{frame}{Worked example 2 (LG \S3.4, applications (a)--(b)): exit from an interval}
+  \small
+  \textbf{Source:} Le Gall, \S3.4, ``Applications'' (a) and (b), printed pp.~62--63 [PDF pp.~75--76];
+  solved in the text.
+
+  \textbf{Problem.} $B$ a Brownian motion from $0$, $T_x=\inf\{t:B_t=x\}$, $a<0<b$,
+  $U_a=\inf\{t:|B_t|=a\}$ ($a>0$). Show $\P(T_a<T_b)=\dfrac{b}{b-a}$ and $\E U_a=a^2$.
+
+  \textbf{Method.} Stop a martingale at the exit time; check UI by boundedness; apply optional
+  stopping.
+  \begin{enumerate}
+    \item $T=T_a\wedge T_b$, $M_t=B_{t\wedge T}$: a martingale (Cor.~3.24), $|M|\le b\vee|a|$: UI.
+    \item $0=\E M_0=\E M_T=b\,\P(T_b<T_a)+a\,\P(T_a<T_b)$, and the two probabilities sum to $1$
+      ($T<\infty$ a.s.). Solve.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Worked example 2: second moment, and a check}
+  \small
+  \textbf{(b)} $B_t^2-t$ is a martingale; stopped at $U_a$ it stays one: $\E[B_{t\wedge U_a}^2]=\E[t\wedge U_a]$.
+  \begin{itemize}
+    \item Left side $\to\E B_{U_a}^2=a^2$ by dominated convergence ($B^2_{t\wedge U_a}\le a^2$).
+    \item Right side $\to\E U_a$ by monotone convergence.
+  \end{itemize}
+  So $\E U_a=a^2$. Le Gall contrasts this with $\E T_a=\infty$ (one-sided level).
+
+  \textbf{Computed} (\texttt{d03.py}, Euler paths with step $\Delta$, $2\times10^4$ paths):
+  \begin{center}
+    \begin{tabular}{lcc}
+      \toprule
+      $\Delta$ & $\widehat\P(T_{-1}<T_2)$ (exact $0.6667$) & $\widehat{\E}U_1$ (exact $1$)\\
+      \midrule
+      $10^{-2}$ & $0.6595\pm0.0034$ & $1.1200\pm0.0064$\\
+      $10^{-3}$ & $0.6615\pm0.0033$ & $1.0310\pm0.0059$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \textbf{Interpretation.} The bias in $\E U_1$ is discretisation, not Monte Carlo noise: a discrete path
+  detects the exit late and overshoots. Class 05 quantifies the overshoot ($\approx0.5826\sqrt\Delta$;
+  Broadie--Glasserman--Kou, Glasserman \S6.4); here $(1+0.5826\sqrt\Delta)^2-1\approx0.12$ and $0.037$.
+\end{frame}
+
+\begin{frame}{Worked example 3 (LG Exercise 3.26, part 1): problem}
+  \small
+  \textbf{Source:} Le Gall, Exercise 3.26, printed pp.~65--66 [PDF pp.~78--79]; no solution in the book.
+
+  \textbf{Statement.} (Standing assumption of LG's exercises: a probability space with a complete
+  filtration.) ``1. Let $M$ be a martingale with continuous sample paths such that $M_0=x\in\R_+$.
+  We assume that $M_t\ge0$ for every $t\ge0$, and that $M_t\to0$ when $t\to\infty$, a.s. Show that,
+  for every $y>x$,
+  \[
+    P\Bigl(\sup_{t\ge0}M_t\ge y\Bigr)=\frac xy .
+  \]
+  2. Give the law of $\sup_{t\le T_0}B_t$ when $B$ is a Brownian motion started from $x>0$ and
+  $T_0=\inf\{t\ge0:B_t=0\}$. 3. Assume now that $B$ is a Brownian motion started from $0$, and let
+  $\mu>0$. Using an appropriate exponential martingale, show that $\sup_{t\ge0}(B_t-\mu t)$ is
+  exponentially distributed with parameter $2\mu$.''
+
+  Parts 1--2 here; part 3 is in-class exercise 2.
+\end{frame}
+
+\begin{frame}{Worked example 3: solution}
+  \small
+  \textbf{Part 1.} Let $T_y=\inf\{t:M_t=y\}$ (stopping time: $M$ continuous, $\{y\}$ closed).
+  \begin{enumerate}
+    \item $M^{T_y}$ is a martingale (Cor.~3.24) with $0\le M^{T_y}\le y$: UI.
+    \item Its limit: on $\{T_y<\infty\}$ it is $M_{T_y}=y$; on $\{T_y=\infty\}$ it is $\lim M_t=0$.
+    \item Optional stopping at $\infty$: $x=\E M_0=y\,\P(T_y<\infty)+0$.
+    \item $\{T_y<\infty\}=\{\sup_tM_t\ge y\}$ by continuity. Hence $\P(\sup M\ge y)=x/y$.
+  \end{enumerate}
+  \textbf{Part 2.} $M_t=B_{t\wedge T_0}$ is a continuous nonnegative martingale from $x$ with $M_t\to0$
+  a.s.\ (BM hits $0$ a.s.). For $y\ge x$: $\P(\sup_{t\le T_0}B_t\ge y)=x/y$. So $\sup_{t\le T_0}B_t$ has the
+  law of $x/V$ with $V\sim\mathrm{Unif}(0,1)$: density $x/y^2$ on $[x,\infty)$, infinite mean.
+
+  \textbf{Interpretation.} Each sample of $\sup M$ is finite, yet $\E\sup M=\infty$, while $\E M_t=x$
+  for every $t$. $M$ is not UI: its a.s.\ limit $0$ has mean $0\ne x$, so optional stopping at
+  $T=\infty$ fails for $M$ itself and works only for the bounded $M^{T_y}$.
+\end{frame}
+
+\begin{frame}{Worked example 4 (KS Problem 1.3.21): an exponential martingale}
+  \small
+  \textbf{Source:} Karatzas--Shreve, \S1.3, Problem 3.21, printed p.~19 [PDF p.~42].
+
+  \textbf{Statement.} ``Let $\{N_t,\F_t;0\le t<\infty\}$ be a Poisson process with parameter $\lambda>0$. For
+  $u\in\mathbb{C}$ and $i=\sqrt{-1}$, define the process $X_t=\exp[iuN_t-\lambda t(e^{iu}-1)]$; $0\le
+  t<\infty$. (i) Show that $\{\mathrm{Re}(X_t),\F_t;0\le t<\infty\}$, $\{\mathrm{Im}(X_t),\F_t;0\le
+  t<\infty\}$ are martingales. (ii) Consider $X$ with $u=-i$. Does this martingale satisfy the equivalent
+  conditions of Problem 3.20?'' (Problem 3.20: UI; $L^1$ convergence; a.s.\ convergence to a last element;
+  closure by some $Y$.)
+
+  \textbf{(i)} For $s<t$, independence of $N_t-N_s$ and the Poisson characteristic function
+  $\E e^{iu(N_t-N_s)}=e^{\lambda(t-s)(e^{iu}-1)}$ give $\E[X_t\mid\F_s]=X_s$; take real and imaginary
+  parts (conditional expectation is real-linear).
+\end{frame}
+
+\begin{frame}{Worked example 4: part (ii), with numbers}
+  \small
+  \textbf{(ii)} $u=-i$: $X_t=\exp\bigl(N_t-\lambda t(e-1)\bigr)>0$, $\E X_t=1$.
+  \begin{enumerate}
+    \item SLLN: $N_t/t\to\lambda$ a.s., so $\frac1t\log X_t\to\lambda-\lambda(e-1)=\lambda(2-e)<0$:
+      $X_t\to0$ a.s.
+    \item If $X$ were UI, $X_t\to0$ in $L^1$, contradicting $\E X_t=1$. \textbf{Answer: no.}
+  \end{enumerate}
+  \textbf{Computed} ($\lambda=1$, $2\times10^5$ draws per $t$):
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      $t$ & 1 & 5 & 10 & 20\\
+      \midrule
+      sample mean of $X_t$ & 0.9921 & 1.2577 & 0.6582 & 0.0497\\
+      median of $X_t$ & 0.488 & 0.0276 & 0.00076 & $5.8\times10^{-7}$\\
+      $\widehat\P(X_t<0.01)$ & 0.000 & 0.265 & 0.792 & 0.978\\
+      $\operatorname{Var}X_t=e^{\lambda t(e-1)^2}-1$ & 18.2 & $2.6\times10^6$ & $6.7\times10^{12}$ &
+      $4.4\times10^{25}$\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  The mean $1$ is carried by events too rare to sample: a Monte Carlo mean of a non-UI martingale is
+  biased low in practice even though it is unbiased in theory.
+\end{frame}
+
+\begin{frame}{Worked example 5 (LG \S3.4, application (c)): Laplace transform of $T_a$}
+  \small
+  \textbf{Source:} Le Gall, \S3.4, application (c), printed p.~63 [PDF p.~76]; solved in the text.
+
+  \textbf{Problem.} $B$ BM from $0$, $a>0$, $T_a=\inf\{t:B_t=a\}$. Show $\E e^{-\lambda T_a}=e^{-a\sqrt{2\lambda}}$,
+  $\lambda>0$.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item $N^\theta_t=\exp(\theta B_t-\theta^2t/2)$ is a martingale. For $\theta>0$, $N^\theta_{t\wedge T_a}\le
+      e^{\theta a}$: bounded, UI.
+    \item Optional stopping at $T_a$ ($<\infty$ a.s.): $1=\E N^\theta_{T_a}=e^{\theta a}\E e^{-\theta^2T_a/2}$.
+    \item Put $\theta=\sqrt{2\lambda}$.
+  \end{enumerate}
+  \textbf{Interpretation and warning} (Le Gall's own): with $\theta<0$ the same computation gives
+  $\E e^{-\theta^2T_a/2}=e^{-\theta a}>1$ --- ``an absurd result'' because $N^\theta_{t\wedge T_a}$ is not UI
+  for $\theta<0$. ``When applying Theorem 3.22, it is crucial to always verify the uniform integrability.''
+\end{frame}
+
+% ------------------------------------------------------------ Code
+\section{Computation}
+
+\begin{frame}[fragile]{Code: Poisson martingale tests}
+\begin{lstlisting}[language=Python]
+import numpy as np
+rng = np.random.default_rng(3); n = 200_000; lam, s, t = 2.0, 1.0, 3.0
+Ns = rng.poisson(lam*s, n); Nt = Ns + rng.poisson(lam*(t-s), n)  # independent increments
+M, Ms = Nt - lam*t, Ns - lam*s
+def tstat(x):
+    """t-statistic of H0: E[x] = 0 (iid sample x)."""
+    return x.mean() / (x.std(ddof=1) / np.sqrt(len(x)))
+for k in range(5):                                # events A = {N_s = k} in F_s
+    print(k, tstat((M - Ms) * (Ns == k)))         # martingale property on A
+print(tstat(M**2 - lam*t))                        # <M>_t = lam t
+print((M**2).mean(), Nt.mean())                   # E[M]_t = E N_t = lam t
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Only two time points are simulated: the martingale property is a two-time statement.
+    \item $\{N_s=k\}$ generate $\sigma(N_s)$, not all of $\F_s$; for a Poisson process
+      $\E[M_t-M_s\mid\F_s]$ depends on $\F_s$ only through independence, so this is a fair but partial test.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: a stopping time, and thinning}
+\begin{lstlisting}[language=Python]
+k, T = 4, 3.0                                     # tau = inf{t: N_t = k} ^ T
+arr = np.cumsum(rng.exponential(1/lam, size=(n, k)), axis=1)   # first k arrivals
+tau = np.minimum(arr[:, k-1], T)
+Ntau = np.where(arr[:, k-1] <= T, k, (arr <= T).sum(1))
+print(tstat(Ntau - lam*tau))                      # optional stopping: E[M_tau] = 0
+
+def inhom_counts(rate, rmax, T, s, rng):
+    """One path of a Poisson process with intensity rate(u) <= rmax on [0,T] by thinning;
+    returns (N_s, N_T)."""
+    u = np.sort(rng.random(rng.poisson(rmax*T)) * T)
+    u = u[rng.random(u.size) < rate(u)/rmax]
+    return (u <= s).sum(), u.size
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item $\tau\le T$ is bounded, so Cor.~3.23 applies with no UI check.
+    \item Computed: $\overline{N_\tau-\lambda\tau}=-0.0046$, SE $0.0043$ ($t=-1.05$).
+    \item Thinning is exact if $\mathrm{rate}\le\mathrm{rmax}$ on $[0,T]$; violating the bound biases
+      every test silently.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: exit problem by Euler paths}
+\begin{lstlisting}[language=Python]
+def exit_mc(a, b, dt, n, rng):
+    """Discretely monitored BM from 0 until it leaves (a, b).
+    Returns (hit_a: bool array, exit time array). Bias O(sqrt(dt))."""
+    x = np.zeros(n); alive = np.ones(n, bool)
+    hit_a = np.zeros(n, bool); time = np.zeros(n)
+    while alive.any():
+        idx = np.flatnonzero(alive)
+        x[idx] += np.sqrt(dt) * rng.standard_normal(idx.size); time[idx] += dt
+        ha, hb = x[idx] <= a, x[idx] >= b
+        hit_a[idx[ha]] = True; alive[idx[ha | hb]] = False
+    return hit_a, time
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Verify: halving the bias needs $4\times$ smaller $\Delta$; check the ratio of biases at two
+      values of $\Delta$ rather than one comparison with the exact value.
+    \item The loop terminates a.s.\ because the exit time is a.s.\ finite (and here has mean $|a|b$).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: theorem $\to$ test}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.3\textwidth}p{0.31\textwidth}p{0.29\textwidth}}
+      \toprule
+      Statement & Estimator & Test / target\\
+      \midrule
+      Martingale property & $\overline{(M_t-M_s)\1_A}$, $A\in\F_s$ & $|t|\le3$ over a family of $A$\\
+      Compensator $\langle M\rangle=\Lambda$ & $\overline{M_t^2-\Lambda_t}$ & $|t|\le3$\\
+      $[M]=N$ & pathwise $\sum(\Delta M)^2$ vs $N$ & exact equality per path\\
+      Optional stopping & $\overline{M_\tau}$, $\tau$ bounded & $|t|\le3$\\
+      Doob $L^2$ inequality & $\overline{\sup M^2}/\overline{M_t^2}$ & ratio $\le4$\\
+      Non-UI martingale & mean, median, tail of $X_t$ & mean drifts from 1 as $t$ grows\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Lab 03 implements rows 1--4 for homogeneous and inhomogeneous Poisson processes.
+\end{frame}
+
+\begin{frame}{Numerical verification: results summary}
+  \small
+  All from \texttt{d03.py} (seeds fixed in the script):
+  \begin{itemize}
+    \item Martingale property, 6 events in $\sigma(N_1)$: $\max|t|=1.26$.
+    \item $\langle M\rangle_t=\lambda t$: $t=0.90$; inhomogeneous $\Lambda$: $t=0.06$.
+    \item Optional stopping at $\tau=\inf\{N=4\}\wedge3$: $t=-1.05$.
+    \item Exit probability $\P(T_{-1}<T_2)$: within $3$ SE of $\frac23$ at both steps ($2.1$ SE at $\Delta=10^{-2}$;
+      $0.6615$ vs $0.6667$, $1.6$ SE, at $\Delta=10^{-3}$). Exit time $\E U_1$: outside $3$ SE at both, the
+      discretisation bias being $0.12$ ($19$ SE) at $\Delta=10^{-2}$ and still $0.031$ ($5.3$ SE) at $\Delta=10^{-3}$.
+    \item Non-UI exponential martingale: sample mean $0.0497$ at $t=20$ against the true $1$.
+  \end{itemize}
+  \keyidea{A passing 3-SE test says the bias is below the noise level for this sample size, nothing
+  more. Always report the SE next to the estimate.}
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{Partial test families.} Events in $\sigma(N_s)$ only probe conditioning on $N_s$;
+      a process that is a martingale for its own filtration but not for a larger one passes.
+    \item \textbf{Discrete monitoring.} Hitting and exit times on a grid are late; the bias decays like
+      $\sqrt\Delta$, not $\Delta$.
+    \item \textbf{Non-UI martingales.} Heavy right tails make the sample mean of $X_\tau$ or $X_t$
+      biased low; the CLT SE is meaningless when the variance is $10^{25}$.
+    \item \textbf{Unbounded stopping times.} Simulations truncate at a horizon; report
+      $\P(\tau>\text{horizon})$ alongside the result.
+    \item \textbf{Shared randomness.} Re-using the same draws for several tests makes them dependent;
+      count exceedances with that in mind.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: optional stopping without UI}
+  \small
+  \begin{itemize}
+    \item $B$ from $0$, $T_1=\inf\{t:B_t=1\}<\infty$ a.s.: $\E B_{T_1}=1\ne0=\E B_0$. $B^{T_1}$ is a
+      martingale but not UI.
+    \item LG application (c) with $\theta<0$ gives $\E e^{-\lambda T_a}>1$.
+    \item Safe routes: (1) bounded stopping times (Cor.~3.23); (2) a bounded stopped martingale;
+      (3) $\E\sup_t|X_{t\wedge T}|<\infty$; (4) nonnegative supermartingales give an inequality only.
+  \end{itemize}
+  \pitfall{``$T<\infty$ a.s.'' is never enough for $\E X_T=\E X_0$.}
+\end{frame}
+
+\begin{frame}{Pitfall 2: modifications and uncountable suprema}
+  \small
+  \begin{itemize}
+    \item $X_t=0$ and $Y_t=\1_{\{t=U\}}$ are modifications of each other with
+      $\sup_tX_t=0\ne1=\sup_tY_t$. Quantities like $\sup_t$, $\inf\{t:X_t\in A\}$, $X_T$ are \emph{not}
+      determined by the finite-dimensional distributions.
+    \item Doob's inequality, upcrossings and optional stopping all use right-continuity in Step 3. For a
+      non-regularised version they can fail.
+    \item Kolmogorov extension (Class 01) produces a law on $\R^{[0,\infty)}$, on which ``the path is
+      continuous'' is not even an event (Class 04).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 3: optional vs stopping time; $X_T$ on $\{T=\infty\}$}
+  \small
+  \begin{itemize}
+    \item The hitting time of an \emph{open} set by a continuous process is optional, not in general
+      a stopping time for the raw filtration: deciding $\{H_A\le t\}$ needs a peek past $t$ when the path
+      touches $\partial A$ at $t$.
+    \item Under the usual conditions the distinction disappears; KS state many results for optional
+      times and $\F_{S+}$ (KS Thm.~1.3.22) precisely because they do not always assume them.
+    \item $X_T$ needs a value on $\{T=\infty\}$: $X_\infty$ if the limit exists, otherwise restrict to
+      $\{T<\infty\}$. ``$\E X_T$'' with $\P(T=\infty)>0$ and no convention is meaningless.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfall 4: compensator, bracket, quadratic variation}
+  \small
+  \begin{itemize}
+    \item $\langle M\rangle$ (Doob--Meyer compensator of $M^2$) and $[M]$ (limit of sums of squared
+      increments; sum of squared jumps for pure-jump $M$) coincide only for \emph{continuous} $M$.
+    \item Uniqueness in Doob--Meyer needs the increasing part to be \emph{natural}. Without it, for
+      the Poisson martingale both $\lambda t$ and $N_t$ make $M^2-A$ a martingale.
+    \item Class D vs DL: Brownian motion is DL, not D. Its $B^2=(B^2-t)+t$ has a non-integrable
+      $A_\infty=\infty$.
+  \end{itemize}
+  \pitfall{``The quadratic variation of a martingale is its compensator'' is true for continuous
+  martingales and false in general.}
+\end{frame}
+
+% ------------------------------------------------------------ Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1: a stopping-time lemma}
+  \small
+  \textbf{Source:} KS Lemma 1.2.9, printed p.~7 [PDF p.~30] (proof left to the reader in part).
+
+  Show that if $S,T$ are stopping times then $S\wedge T$ and $S\vee T$ are stopping times, and that
+  $S+T$ is a stopping time.
+  \pause
+  \begin{block}{Answer}
+    $\{S\wedge T\le t\}=\{S\le t\}\cup\{T\le t\}$, $\{S\vee T\le t\}=\{S\le t\}\cap\{T\le t\}$. For the sum,
+    $\{S+T>t\}=\{S=0,T>t\}\cup\{S>t,T=0\}\cup\{S\ge t,T>0\}\cup\bigcup_{r\in\mathbb{Q}\cap(0,t)}\{t>S>r,\
+    T>t-r\}$; each set is in $\F_t$ (the first three using $\{S>t\},\{S\ge t\}\in\F_t$ and
+    $\{T=0\}=\{T\le0\}$; the last because $\{r<S<t\}\in\F_t$). Complement.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2 (LG Exercise 3.26, part 3)}
+  \small
+  \textbf{Source:} Le Gall, Exercise 3.26(3), printed p.~66 [PDF p.~79]; no solution in the book.
+
+  \textbf{Statement.} ``Assume now that $B$ is a Brownian motion started from $0$, and let $\mu>0$.
+  Using an appropriate exponential martingale, show that $\sup_{t\ge0}(B_t-\mu t)$ is exponentially
+  distributed with parameter $2\mu$.''
+  \pause
+  \begin{block}{Answer}
+    Take $M_t=\exp\bigl(2\mu B_t-2\mu^2t\bigr)=\exp\bigl(2\mu(B_t-\mu t)\bigr)$ (exponential martingale
+    with $\theta=2\mu$). $M\ge0$, continuous, $M_0=1$, and $B_t-\mu t\to-\infty$ a.s.\ (SLLN for BM), so
+    $M_t\to0$. Part 1 with $x=1$, $y=e^{2\mu z}$: $\P(\sup_tM_t\ge e^{2\mu z})=e^{-2\mu z}$, i.e.\
+    $\P(\sup_t(B_t-\mu t)\ge z)=e^{-2\mu z}$, $z\ge0$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3: optional stopping for a Poisson process}
+  \small
+  Let $N$ be Poisson with rate $\lambda$, $T>0$ fixed, and $\tau=\inf\{t:N_t=1\}\wedge T$ (first jump,
+  capped). Compute $\E[N_\tau]$ in two ways.
+  \pause
+  \begin{block}{Answer}
+    Directly: $N_\tau=\1_{\{\text{first jump}\le T\}}$, so $\E N_\tau=1-e^{-\lambda T}$.\\
+    Optional stopping (bounded $\tau$): $\E N_\tau=\lambda\E\tau$, and
+    $\E\tau=\int_0^T\P(\tau>u)\,\dd u=\int_0^Te^{-\lambda u}\,\dd u=(1-e^{-\lambda T})/\lambda$. Both give
+    $1-e^{-\lambda T}$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4 (KS Problem 1.4.9, last part)}
+  \small
+  \textbf{Source:} KS Problem 1.4.9, printed p.~24 [PDF p.~47].
+
+  \textbf{Statement (last sentence).} ``Show also that if $X$ is a uniformly integrable martingale,
+  then it is of class D.''
+  \pause
+  \begin{block}{Answer}
+    $X$ is right-continuous (convention of KS Def.~1.4.8), UI, so closed by $X_\infty$
+    (LG Thm.~3.21). For any finite stopping time $T$, optional stopping gives $X_T=\E[X_\infty\mid\F_T]$.
+    The family $\{\E[X_\infty\mid\G]:\G\subset\F\}$ is UI (Class 01), hence so is $\{X_T\}_T$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 5: Doob $L^2$ for the Poisson martingale}
+  \small
+  Let $M_t=N_t-\lambda t$. Give an upper bound for $\E[\sup_{s\le t}M_s^2]$ and a lower bound, in terms
+  of $\lambda t$.
+  \pause
+  \begin{block}{Answer}
+    Upper: Doob with $p=2$: $\E\sup_{s\le t}M_s^2\le4\E M_t^2=4\lambda t$. Lower: trivially
+    $\E\sup_{s\le t}M_s^2\ge\E M_t^2=\lambda t$. So the ratio $R_2=\E\sup M^2/\E\langle M\rangle_t\in[1,4]$
+    --- the $p=2$ case of the BDG ratio tested in Lab 08.
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------ Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{In-class exercise 6: Doob--Meyer of $N^2$ by hand}
+  \small
+  Let $N$ be Poisson with rate $\lambda$. Find the compensator $A$ of the submartingale $N_t^2$ and check
+  $\E[N_t^2-A_t]=0$.
+  \pause
+  \begin{block}{Answer}
+    For $h>0$, with $\Delta=N_{t+h}-N_t\sim\mathrm{Poisson}(\lambda h)$ independent of $\F_t$:
+    $\E[N_{t+h}^2-N_t^2\mid\F_t]=\E[2N_t\Delta+\Delta^2\mid\F_t]=2N_t\lambda h+\lambda h+\lambda^2h^2$. The rate is
+    $\lambda(2N_t+1)$, so $A_t=\int_0^t\lambda(2N_{s-}+1)\,\dd s$ (continuous, hence natural; $N_{s-}=N_s$ for a.e.\ $s$).
+    Check: $\E A_t=\int_0^t\lambda(2\lambda s+1)\,\dd s=\lambda^2t^2+\lambda t=\E N_t^2$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Lab 03}
+  \labbox{\texttt{Labs/lab-03-continuous-time-martingales/} --- Poisson $N$, homogeneous and inhomogeneous,
+  $\Lambda_t=\int_0^t\lambda$, $M=N-\Lambda$, $s=2$, $t=5$.
+  \begin{enumerate}
+    \item[(a)] $|\widehat\E[(M_t-M_s)\1_A]|\le3$ SE for at least 9 of 10 events $A\in\F_s$ (path events such as
+      $\{N_1=0\}$, $\{\text{first jump}<0.5\}$, $\{N_s-N_{s/2}\text{ even}\}$), both intensities.
+    \item[(b)] $M^2-\Lambda$ and $M^2-N$: mean and orthogonality checks within 3 SE ($\langle M\rangle=\Lambda$, $[M]=N$).
+    \item[(c)] $\tau=\inf\{t:N_t=k\}\wedge T$, $k\in\{3,5,10\}$: $|\widehat\E[N_\tau-\Lambda_\tau]|\le3$ SE.
+    \item[(d)] Doob--Meyer of $N^2$: $|\widehat\E[N_t^2-A_t]|\le3$ SE with $A_t=\int_0^t\lambda(2N_{s-}+1)\dd s$.
+  \end{enumerate}}
+  \small
+  Seeded NumPy/SciPy; report every $t$-statistic, not only pass/fail.
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Karatzas--Shreve (2nd ed.) \S1.1--1.4}{PDF pp.~24--52, primary}
+    \reading{Karatzas--Shreve \S1.5 (continuous square-integrable martingales)}{PDF p.~53 ff.}
+    \reading{Le Gall \S3.1--3.4}{PDF pp.~54--81}
+    \reading{\c{C}inlar, \emph{Probability and Stochastics}, V.5, V.7}{supporting}
+    \reading{Klebaner, 3rd ed., 7.1--7.4, 8.2--8.3, 8.9}{supporting}
+    \reading{Schilling--Partzsch, \emph{Brownian Motion}, Ch.~5}{supporting}
+  \end{itemize}
+  \small
+  Exercises: KS Problems 1.2.6--1.2.7, 1.3.4, 1.3.21, 1.3.23--1.3.24, 1.4.9, 1.4.13; Le Gall Exercises
+  3.26--3.28.
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Give two processes with the same finite-dimensional distributions and different
+      $\sup_{t\le1}$.
+    \item Which step of the proof of Doob's inequality uses right-continuity of paths?
+    \item In the c\`adl\`ag theorem, what is each of the two usual conditions used for?
+    \item Why does the dyadic approximation of $T$ round up?
+    \item In the optional stopping proof, where does UI enter, and what replaces it for nonnegative
+      supermartingales?
+    \item Why is uniqueness in Doob--Meyer false without ``natural''? Give the Poisson counterexample.
+    \item For the Poisson martingale, compute $\langle M\rangle$ and $[M]$; which is predictable?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item Usual conditions $\Rightarrow$ optional = stopping times, c\`adl\`ag modifications exist,
+      modifications stay adapted.
+    \item Doob maximal, $L^p$ and upcrossing inequalities: discrete version $\to$ countable dense set
+      $\to$ right-continuity.
+    \item Convergence: $L^1$-bounded $\Rightarrow$ a.s.; UI $\Leftrightarrow$ closed $\Leftrightarrow$
+      $L^1$ convergence.
+    \item Optional stopping for UI right-continuous martingales: dyadic approximation + discrete theorem
+      + Vitali. Bounded times and stopped martingales as corollaries.
+    \item Doob--Meyer (class DL): $X=M+A$, $A$ natural increasing, unique; continuous iff regular.
+    \item Poisson: $\langle M\rangle=\lambda t$, $[M]=N$. $\Mtwo$ complete, $\Mtwoc$ closed.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Class 04 --- Constructing Brownian motion}
+  \begin{itemize}
+    \item Gaussian vectors, Gaussian spaces and white noise;
+    \item Kolmogorov consistency and the Kolmogorov--\v{C}entsov continuity theorem;
+    \item the L\'evy--Ciesielski (Schauder) construction;
+    \item Wiener measure on $C[0,\infty)$; tightness and Donsker's invariance principle;
+    \item Brownian bridge; $d$-dimensional BM.
+  \end{itemize}
+  \small
+  Today's tools that reappear: modifications and indistinguishability (the continuous modification),
+  Doob's inequality (uniform convergence of the series), $\Mtwoc$.
+\end{frame}
+
+\end{document}

@@ -1,0 +1,209 @@
+Class 03, part 2 of 7: motivation, processes, filtrations, stopping times and script F T.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. This is part two of the deep narration of class 03, continuous-time martingales. Part one rebuilt the background. This part covers the start of the deck: where the class sits, its goals, the three motivations, and then the measurability layer of continuous time: modifications, progressive measurability, filtrations and the usual conditions, stopping and optional times, hitting times, the sigma-algebra script F T, and the dyadic approximation of a stopping time.
+
+Where this class sits. The previous class, class 02, was on discrete martingales: optional stopping, upcrossings, Doob's inequalities, uniform integrability and closure, and backward martingales. This class lifts all of it to continuous time, t in the half-line from zero to infinity. The only new ingredient is path regularity, plus the Doob-Meyer decomposition. The next class, class 04, constructs Brownian motion, by Kolmogorov-Čentsov, by Lévy-Ciesielski, and by Donsker. The Brownian examples of today assume that Brownian motion exists.
+
+The model courses are CMU 21-880, Iyer, 2013, lectures 1 to 5; and Karatzas, Columbia G4153, lectures 17 to 19, on continuous-parameter processes, optional sampling, Doob-Meyer and brackets. The primary text is Karatzas and Shreve, second edition, sections 1.1 to 1.5, and Le Gall, chapter 3. On the slides these are abbreviated K S and L G; the narration says the names.
+
+The learning goals. Six of them. One: distinguish a modification from an indistinguishable process, and an optional time from a stopping time; state the usual conditions and what each one buys. Two: prove Doob's maximal and L p inequalities for right-continuous supermartingales and martingales from the discrete ones. Three: prove that a supermartingale with right-continuous mean has a càdlàg modification under the usual conditions. Four: prove optional stopping for right-continuous uniformly integrable martingales by dyadic approximation. Five: state Doob-Meyer for class D L, prove uniqueness, and follow the existence proof. Six: compute compensators, in the Poisson case; separate angle M from square bracket M; and test both by Monte Carlo.
+
+The rule file states its goals in nearly the same words, with one difference: it says Doob-Meyer "for class D submartingales", while the deck states it for the larger class D L. The narration follows the deck.
+
+Deck section one: motivation.
+
+Motivation one: uncountable time breaks "almost surely". For each fixed t, M t, the conditional expectation of xi given script F t, is defined only up to a null set, call it N t. Three consequences. First, the union of the N t over all t at least zero is an uncountable union: it need not be null, or even measurable. Second, the quantities we need, the supremum of M s over s up to t, M at a random time T, and the limit of M t as t tends to infinity, depend on all t at once. Third, the fix: choose versions so that the paths are right-continuous with left limits. Then suprema and limits are determined by a countable dense set of times.
+
+Key idea: continuous-time martingale theory equals the discrete theory on dyadic grids, plus one regularity theorem, the càdlàg modification, plus a limiting argument.
+
+Motivation two: the fair game, sampled at random times. Karatzas and Shreve, section 1.3 C, printed page 19, ask: "if X t represents the fortune, at time t, of an indefatigable gambler (who plays continuously!) engaged in a 'fair' game, can he hope to improve his expected fortune by judicious choice of the time to quit?"
+
+Three answers. If the quitting rules see no future, that is, they are stopping times, and the game is uniformly integrable: no, by optional sampling. Without uniform integrability: Brownian motion stopped at T 1, the first time W t equals 1, has W at T 1 equal to 1, but the expectation of W zero is zero. Without the stopping-time property: quit at the time of the maximum on the interval from zero to 1, a "random time" that sees the future.
+
+Motivation three: separating trend from noise. A Poisson process N, of rate lambda, only increases, so it is a submartingale. Write N t as the sum of two pieces: N t minus lambda t, which is a martingale, plus lambda t, which is predictable and increasing.
+
+Two remarks. Doob-Meyer: every submartingale of class D L splits this way, uniquely if the increasing part is natural. And applied to M squared, it defines angle M, the object stochastic integration is built on, in classes 06 and 07.
+
+The picture beside it: one Poisson path with lambda equal to 2, its jump times taken from the script d03.py with seed 31, drawn as a staircase together with its compensator, the dashed line lambda t. Time runs from zero to 3. The path is at zero until about 0.683, jumps to 1, then to 2 at 0.74, to 3 at 1.785, to 4 at 1.953, and then four quick jumps at 2.351, 2.37, 2.401 and 2.41 take it to 8, where it stays until time 3. The line lambda t reaches 6 at time 3. The staircase wanders above and below the line: the martingale part is the gap between them.
+
+A deeper look at the motivation picture. An illustration, not from the book, with the numbers of the picture. On the drawn Poisson path, N at time 3 is 8 while lambda t is 6, so the martingale part, M at 3, equals 2. The area under the staircase, the integral from zero to 3 of N s d s, equals 8 times 3 minus the sum of the eight jump times; the jump times sum to 14.693, so the area is 9.307. Its expected value is lambda t squared over 2, which is 9. Keep the number 9.307: it returns in part five, where the compensator of N squared on this same path is computed.
+
+Checklist for deck section one. You should be able to explain why an uncountable union of null sets breaks pathwise statements, and how right-continuity reduces them to a countable dense set; give the two counterexamples to "you cannot beat a fair game", one without uniform integrability and one without the stopping-time property; and write the Poisson process as a martingale plus a predictable increasing process.
+
+Think-aloud checks for the motivation.
+
+Check one. Why can't we define the supremum over s up to t of M s, path by path, for any choice of versions of the conditional expectations M s? Pause here and think it through before you go on.
+
+The answer. Each M s is fixed only up to its own null set. Changing M s on its null set, for uncountably many s, can change the supremum on a set of positive probability, or make it non-measurable. Only once the versions are chosen jointly, so that the paths are right-continuous, is the supremum equal to a supremum over a countable set, which is a random variable and is insensitive to the choice.
+
+Check two. The gambler quits at the time of the maximum of Brownian motion on the interval from zero to 1. Why is that not a stopping time? Pause here and think it through before you go on.
+
+The answer. To know at time t that the maximum has occurred at time t, you need to know that the path never again exceeds its current value before time 1: that is information from the interval after t. The event "the quitting time is at most t" is therefore not in script F t. And this time does beat the game: B at that time is the maximum, which has positive mean.
+
+Deck section two: processes and filtrations.
+
+Two point one, modifications and indistinguishability. Let X and Y be processes on omega, script F, P, indexed by the half-line from zero to infinity. Three definitions. Y is a modification of X if the probability that X t equals Y t is 1 for every t; Karatzas and Shreve definition 1.1.1. X and Y have the same finite-dimensional distributions if all the vectors X t 1 up to X t n and Y t 1 up to Y t n agree in law; definition 1.1.2. And X and Y are indistinguishable if the probability that X t equals Y t for all t simultaneously is 1; definition 1.1.3.
+
+The order: indistinguishable implies modification, which implies the same finite-dimensional distributions. Neither converse holds.
+
+The example. Let U be uniform on zero to 1, X t equal to zero, and Y t equal to the indicator that t equals U. For each fixed t, the probability that Y t is not zero equals the probability that U equals t, which is zero: so Y is a modification of X. But the supremum over t of Y t is 1, surely: so they are not indistinguishable.
+
+Proposition, Karatzas and Shreve problem 1.1.5. If Y is a modification of X and both have almost surely right-continuous paths, they are indistinguishable.
+
+Proof. X and Y agree almost surely at every nonnegative rational, because the exceptional set is a countable union of null sets. Right-continuity then extends the equality to all t: any t is a limit from the right of rationals, and both paths are right-continuous there. End of proof.
+
+A deeper look at modifications and indistinguishability.
+
+First, the proof once more, with its two ingredients named. Ingredient one is countability: the event that X q equals Y q for every nonnegative rational q is a countable intersection of events of probability 1, so it has probability 1. Ingredient two is regularity: on that event, intersected with the two events of right-continuous paths, any time t is the limit of rationals q n decreasing to t, and X t equals the limit of X at q n, which equals the limit of Y at q n, which equals Y t. List L-03, exercise 1, which is Karatzas and Shreve problem 1.1.5, printed page 2, PDF page 25, writes out exactly these two steps, and adds one subtlety: the set where the paths agree contains an event of probability 1, and is itself an event when the space is complete.
+
+A second example, an illustration, not from the book, which shows that right-continuity of both processes is needed, not just of one. Let U be uniform on the interval from zero to 1. Let X t be the indicator that t is strictly greater than U, and Y t the indicator that t is at least U. For each fixed t, X t and Y t differ only on the event U equals t, which has probability zero: they are modifications of each other. Y is right-continuous: it jumps up at U and the value at U is already 1. X is left-continuous: at time U its value is still zero. And they differ, on every path, at the single time U. So two modifications, one right-continuous and one left-continuous, need not be indistinguishable.
+
+Why it matters. Every quantity this class cares about, the supremum of a path, the first time it enters a set, its value at a random time, is a function of the whole path. Modifications share the finite-dimensional distributions, and those distributions do not see any of these quantities. The deck's example makes the point with a supremum: zero for X, 1 for Y. So the theory has two jobs. Choose a version with regular paths, which is the càdlàg modification theorem of part three. And then show that regular versions are unique up to indistinguishability, which is this proposition.
+
+A common confusion. "Same finite-dimensional distributions" is a statement about laws, and the two processes may live on different probability spaces. "Modification" requires the same probability space and compares values outcome by outcome at each time. "Indistinguishable" compares whole paths. Each step to the right adds strength.
+
+What if we change right-continuity to continuity in the hypothesis? The proposition is then a special case, and the proof is identical. What if only one process is right-continuous? The illustration above shows the conclusion can fail.
+
+Where it is used later. Class 04 constructs Brownian motion as a continuous modification of a process given by its finite-dimensional distributions, via the Kolmogorov-Čentsov theorem; this proposition makes that modification unique. Class 07 defines the stochastic integral as an element of script M two c, and again uniqueness up to indistinguishability is this proposition.
+
+Two point two, measurability of processes. Definitions, Karatzas and Shreve definitions 1.1.6, 1.1.9 and 1.1.11, and Le Gall definitions 3.2 and 3.3. Three of them. A process X is measurable if the map from t and omega to X t of omega is measurable for the product of the Borel sigma-algebra of the half-line with script F. It is adapted if X t is script F t measurable for each t. It is progressive, or progressively measurable, if for each t the map from s and omega to X s of omega, restricted to the interval from zero to t times omega, is measurable for the product of the Borel sigma-algebra of the interval from zero to t with script F t.
+
+Why progressive. It is exactly what makes two things work. First, the integral from zero to t of X s d s is adapted, by Fubini on the interval from zero to t times omega. Second, X T times the indicator that T is finite is script F T measurable for a stopping time T; Le Gall theorem 3.7. Every stochastic integrand from class 07 on is progressive.
+
+Two point three, right-continuous and adapted implies progressive. Proposition, Karatzas and Shreve proposition 1.1.13, Le Gall proposition 3.4. If X is adapted and every path is right-continuous, or every path is left-continuous, then X is progressively measurable.
+
+Proof, in the right-continuous case. Fix t. For n at least 1 define a process X n on the interval from zero to t: X n at time s equals X at the time k plus 1 times t over 2 to the n, for s in the half-open interval from k t over 2 to the n, excluded, to k plus 1 times t over 2 to the n, included; and X n at time zero equals X zero. So on each grid cell the approximation takes the value of X at the right endpoint of the cell.
+
+Step one. The map from s and omega to X n at s, of omega, is a finite sum of terms, each an interval indicator times an script F t measurable variable. So it is measurable for the Borel sets of the interval from zero to t, times script F t.
+
+Step two. For s in the interval from zero to t, the right endpoint of the cell containing s decreases to s as n tends to infinity; right-continuity gives that X n at s converges to X s pointwise.
+
+Step three. Pointwise limits of measurable maps are measurable. End of proof.
+
+The grid uses right endpoints that are at most t. Values at times after t would not be script F t measurable, which is why the grid is built on the interval from zero to t, not on a fixed global grid.
+
+A deeper look at progressive measurability.
+
+An illustration, not from the book, with the deck's grid. Take t equal to 1 and n equal to 2, so the grid on the interval from zero to 1 is a quarter, a half, three quarters and 1. The approximation X 2 takes the value X at one quarter on the interval from zero, excluded, to one quarter; X at one half on the next cell; X at three quarters; and X at 1 on the last cell. Each of the four values is a random variable measurable with respect to script F 1, and each indicator is a Borel function of time. So X 2, as a function of time and outcome together, is a finite sum of products of a Borel set in time and an script F 1 measurable variable: jointly measurable. At s equal to 0.3, the right endpoint of the cell is one half when n is 2, three eighths when n is 3, and it decreases to 0.3; right-continuity makes X n at 0.3 converge to X at 0.3.
+
+Why right endpoints, and why the interval from zero to t. If you used left endpoints, the approximation would converge to the left limit, which is not X s for a right-continuous process with a jump at s. If you used a grid that extends beyond t, the values after t would not be script F t measurable. Right endpoints inside the interval from zero to t are the only choice that works for every right-continuous adapted process.
+
+Why the definition is needed at all. Adapted plus measurable is not enough for the two uses on the slide. Karatzas and Shreve proposition 1.1.12, printed page 5, PDF page 28, states that a measurable adapted process has a progressively measurable modification, and they refer to Meyer for its "lengthy, and rather demanding" proof. So for regular processes, which are all we use, progressive measurability comes for free from this slide; for general measurable adapted ones, only up to a modification.
+
+Two uses, with a concrete instance. On the Poisson path of the motivation picture, the integral from zero to t of N s d s is 9.307 at t equal to 3. Is the process "integral of N up to t" adapted? Yes, because N is right-continuous and adapted, hence progressive, and Fubini on the interval from zero to t times omega with the product sigma-algebra of Borel sets and script F t makes the integral script F t measurable. This integral is the compensator of N squared, up to constants, as you will see in part five.
+
+Where it is used later. Class 07 builds the stochastic integral for progressive integrands; class 10 needs progressive coefficients for stochastic differential equations; and the theorem on script F T, later in this part, needs progressive X.
+
+Two point four, filtrations and the usual conditions. A filtration, script F t for t at least zero, is an increasing family of sub-sigma-algebras of script F. Define three derived sigma-algebras. Script F t plus is the intersection over s greater than t of script F s. Script F t minus is the sigma-algebra generated by the union over s less than t of script F s. Script F infinity is the sigma-algebra generated by the union of all script F t.
+
+The usual conditions, Karatzas and Shreve definition 1.2.25. The filtration is right-continuous, meaning script F t equals script F t plus for all t; and script F zero contains all P-null sets of script F.
+
+What each buys. Right-continuity: optional times become stopping times, and hitting times of open sets are stopping times. Completeness: modifications of adapted processes stay adapted. And the augmentation, script F t superscript P, the sigma-algebra generated by script F t plus together with the null sets, written script N, satisfies both conditions; for Brownian motion this costs nothing, by the Blumenthal zero-one law of class 05. The rule file cites Karatzas and Shreve section 2.7 for the same fact about the augmented Brownian filtration.
+
+A deeper look at the usual conditions.
+
+An illustration, not from the book, of a filtration that is not right-continuous. Let xi be a fair sign, plus 1 or minus 1, and let X t equal t times xi: a straight line through the origin with a random slope. Take the canonical filtration, script F t generated by X s for s up to t. At time zero, X zero equals zero whatever xi is, so script F zero is trivial: it contains only the empty set and everything. At any time t greater than zero, X t reveals xi. So script F zero plus, the intersection of all script F t for t greater than zero, contains the event "xi equals plus 1", while script F zero does not. The filtration is not right-continuous at zero: an instant after zero, you know something you did not know at zero.
+
+Now the first time X enters the open set of positive numbers: it is zero if xi is plus 1, and infinite if xi is minus 1. The event "this time is at most zero" is the event "xi equals plus 1", which is not in script F zero: so this hitting time is not a stopping time for the canonical filtration. But for every t greater than zero, the event "this time is strictly less than t" is again "xi equals plus 1", which is in script F t: so it is an optional time. Passing to the right-continuous filtration script F t plus makes it a stopping time. That is the whole content of the next proposition, in one example.
+
+What each condition buys, with the reason. Right-continuity buys the identity of optional and stopping times, and hence the stopping-time property of hitting times of open sets, and it makes the right limits X t plus, which are script F t plus measurable, adapted. Completeness buys that changing a process on a null set does not destroy adaptedness: the modification built in part three changes the process on an exceptional null set that is in script F, but you need it to be in script F zero.
+
+Why we can afford them. The augmentation adds the null sets and takes the right-continuous version. For a general filtration this may change which processes are martingales, so it is not free. For Brownian motion it is free: the Blumenthal zero-one law, class 05, says that script F zero plus contains only events of probability zero or 1, so adding it changes nothing up to null sets. Karatzas and Shreve section 2.7 proves that the augmented Brownian filtration satisfies the usual conditions.
+
+A common confusion. "Complete" here means that script F zero contains the null sets of script F; a complete probability space is not enough, because the null sets must be known at time zero.
+
+Two point five, stopping times and optional times. Definitions, Karatzas and Shreve definition 1.2.1. A map T from omega into the closed half-line from zero to infinity, infinity included, is a stopping time if the event T at most t is in script F t for all t; and it is an optional time if the event T strictly less than t is in script F t for all t.
+
+Proposition, Karatzas and Shreve corollary 1.2.4. T is optional for script F t if and only if it is a stopping time for script F t plus. Under the usual conditions the two notions coincide.
+
+Proof. First, stopping implies optional: the event T less than t is the union over n of the events T at most t minus 1 over n, and each of these is in script F t minus 1 over n, hence in script F t. Conversely, for an optional T: the event T at most t is the intersection over n at least m of the events T less than t plus 1 over n, and each of these is in script F t plus 1 over m; so the event T at most t is in script F t plus 1 over m for every m, hence in script F t plus. End of proof.
+
+Closure, Karatzas and Shreve lemmas 1.2.9 and 1.2.11. If S and T are stopping times, then S minimum T, S maximum T and S plus T are stopping times. The supremum of a sequence of stopping times T n is a stopping time. The infimum of a sequence of stopping times is optional, not necessarily a stopping time. In-class exercise one asks you to prove the first part of this.
+
+A deeper look at stopping and optional times.
+
+An illustration, not from the book, of three random times on one Poisson path, the path of the motivation picture. First, the time of the third jump, 1.785: to know at time t whether it has happened you only need the path up to t, so it is a stopping time. Second, the last jump before time 3, at 2.41: at time 2.41 you cannot know that no further jump will come before 3, so "the last jump before 3" is not a stopping time; it is a last-exit-type time, and it sees the future. Third, the first jump time plus 1, here 1.683: you know at time t whether the first jump happened before t minus 1, so it is a stopping time. In general, adding a nonnegative constant to a stopping time keeps the property; subtracting one destroys it.
+
+The closure facts, with the one subtle point. Minimum and maximum: the events are unions and intersections, and nothing more is needed. The sum S plus T is a stopping time; its proof, in-class exercise one, is the one place where the rationals enter, through a countable union over rational splitting points. The supremum of a sequence of stopping times is a stopping time, because "the supremum is at most t" is the countable intersection of "T n at most t". The infimum is only optional, because "the infimum is strictly less than t" is the countable union of "T n strictly less than t", while "the infimum is at most t" may need a peek just past t. Under the usual conditions, all of these are stopping times.
+
+Where it is used later. Every localisation argument in classes 06 to 08 uses stopping times T n equal to the first time the absolute value of a process exceeds n; closure under minimum is what lets you stop at the smaller of two such times.
+
+Two point six, hitting times. For X adapted with values in a metric space and a set A, the hitting time H A is the infimum of the times t at least zero with X t in A.
+
+Proposition, Karatzas and Shreve problems 1.2.6 and 1.2.7, and Le Gall proposition 3.9. Part one: if X is right-continuous and A is open, H A is optional. Part two: if X is continuous and A is closed, H A is a stopping time.
+
+Proof of part one. The event H A less than t equals the union over rationals q in the interval from zero to t, with t excluded, of the events X q in A. Why: if X s is in A for some s less than t, then openness of A and right-continuity of the path give a rational q in the interval from s to t, t excluded, with X q in A. A countable union of events in script F t is in script F t.
+
+Proof of part two. Let d be the distance to A. The event H A at most t equals the event that the infimum of d of X q and A, over q in the rationals of the interval from zero to t together with t itself, equals zero. This is in script F t. The equality holds by continuity of the path and compactness of the interval from zero to t: if the infimum is zero, a sequence of times has distances tending to zero, a subsequence converges to some s at most t, continuity gives d of X s and A equal to zero, and since A is closed, X s is in A. End of proof.
+
+For a general Borel set A, H A is a stopping time under the usual conditions; this is the début theorem, not proved here.
+
+A deeper look at hitting times. List L-03, exercise 4, is Karatzas and Shreve problem 1.2.7, printed page 7, PDF page 30: a continuous adapted process and a closed set Gamma give a stopping time. The list solves it in three steps worth hearing.
+
+Step one: the infimum is attained. If the hitting time H is finite, there are times decreasing to H, or equal to H, at which the path is in Gamma; by continuity the path at H is their limit, and since Gamma is closed, the path at H is in Gamma.
+
+Step two: the key identity. The event "H at most t" equals the event "the infimum, over the rationals of the interval from zero to t together with t itself, of the distance from X s to Gamma, is zero". If H is at most t, the distance is zero at H, and the distance along the path is a continuous function of time, so its infimum over a dense set equals its minimum, zero. Conversely, if the infimum over the dense set is zero, the continuous distance function attains zero somewhere on the compact interval, and the path is in Gamma there.
+
+Step three: measurability. Each distance at a time s up to t is script F t measurable, and a countable infimum of measurable variables is measurable. So the event is in script F t. No right-continuity of the filtration and no completion is used.
+
+The list compares this with the book's own solution, printed page 39, PDF page 62, which approximates Gamma by the open sets of points within 1 over n of it, uses that their hitting times are optional, and lets n grow.
+
+Why each hypothesis. Closed: for an open set the infimum need not be attained, and "H at most t" can depend on the path just after t; the example in the usual-conditions block is exactly this. Continuous paths: with a jump, the path can jump over a closed set's neighbourhood, and the infimum of distances along the rationals may miss the time of entry. For right-continuous paths and closed sets, the hitting time is still a stopping time under the usual conditions, but the proof needs the début theorem.
+
+Where it is used later. Every exit time of Brownian motion from an interval, part six and class 05, every localising time in class 06, and the first passage times in class 12's Dirichlet problem are hitting times of closed sets by continuous processes, and this proposition is why they are stopping times.
+
+Two point seven, the sigma-algebra script F T. Definition, Karatzas and Shreve definition 1.2.12. For a stopping time T, script F T is the set of events A in script F infinity such that A intersected with the event T at most t is in script F t for all t at least zero. In words: the events decided by time T.
+
+Three properties. One: T is script F T measurable; and if S is at most T, then script F S is contained in script F T. Two: script F of S minimum T equals script F S intersected with script F T, and the event S at most T belongs to both script F S and script F T; Karatzas and Shreve lemmas 1.2.15 and 1.2.16. Three: for the constant time T identically equal to t, script F T is script F t.
+
+Theorem, Le Gall theorem 3.7, Karatzas and Shreve proposition 1.2.18. If X is progressive and T is a stopping time, then X T times the indicator that T is finite is script F T measurable, and the stopped process, X superscript T at time t equal to X at t minimum T, is progressive.
+
+Proof idea. The map sending s and omega to the pair s minimum T of omega, and omega, is measurable from the Borel sets of the interval from zero to t times script F t into itself. Compose it with X on the interval from zero to t times omega: the result is measurable, which is the progressive measurability of the stopped process, and evaluating at s equal to t gives the measurability of X at t minimum T, from which the first claim follows.
+
+A deeper look at script F T. List L-03, exercise 2, is Karatzas and Shreve problem 1.2.13, printed page 8, PDF page 31: verify that script F T is a sigma-algebra, that T is script F T measurable, and that a constant time t gives script F t. The list's solution.
+
+Sigma-algebra. Omega is in it, because omega intersected with "T at most t" is "T at most t", which is in script F t. Complements: the complement of A, intersected with "T at most t", is "T at most t" minus "A and T at most t", a difference of two events of script F t. Countable unions: the union of the A n, intersected with "T at most t", is the union of the pieces, each in script F t.
+
+T is script F T measurable. It suffices to check the events "T at most s". Intersected with "T at most t", they give "T at most s minimum t", which is in script F of s minimum t, hence in script F t.
+
+Constant times. If T is identically t zero, then "T at most t" is empty for t below t zero and everything for t at least t zero. So A is in script F T exactly when A is in every script F t with t at least t zero, which, since the filtration increases, means A is in script F t zero.
+
+An illustration, not from the book. Let T be the first jump time of a Poisson process. Is the event "the second jump comes within one unit of time after the first" in script F T? No: at the time of the first jump you do not yet know when the second comes. Is the event "the first jump happened before time 1" in script F T? Yes: intersected with "T at most t", it is "T at most 1 minimum t", which is in script F t. Script F T contains what is decided by time T, not what happens after.
+
+Where it is used later. Optional stopping, part four, conditions on script F S; the strong Markov property of Brownian motion, class 05, says that the post-T process is independent of script F T.
+
+Two point eight, the dyadic approximation of a stopping time. Le Gall proposition 3.8. For a stopping time T, let T n be the sum over k at least zero of k plus 1 over 2 to the n, times the indicator that T lies in the half-open interval from k times 2 to the minus n, excluded, to k plus 1 times 2 to the minus n, included; plus infinity times the indicator that T is infinite. Setting T n equal to zero on the event T equals zero is harmless.
+
+Two facts. First, T n takes values in the grid of multiples of 2 to the minus n, together with infinity, and it is a stopping time: the event T n equals k plus 1 times 2 to the minus n is in script F at time k plus 1 times 2 to the minus n. Second, T n is at least T, and T n decreases to T.
+
+Rounding up is essential. Rounding down would need information from the future: to know that T n equals the grid point below T, you would have to know at that grid point that T is about to occur.
+
+The picture: a time axis from zero to 1 with ticks at quarters and eighths. T sits at a point between the grid points; the arrow for T 2 runs from T to the next quarter, the arrow for T 3 to the next eighth, and a short gray arrow shows T n decreasing to T. Caption: T n is the next grid point at or after T on the grid of multiples of 2 to the minus n.
+
+The rule file writes the same approximation as tau n equal to the ceiling of 2 to the n times tau, divided by 2 to the n: the smallest grid point at or above tau. It calls this the bridge to discrete theorems.
+
+A deeper look at the dyadic approximation, with numbers. An illustration, not from the book. Take T equal to 0.3. For n equal to 1, the grid is the halves, and the next grid point at or after 0.3 is 0.5. For n equal to 2, the quarters: again 0.5. For n equal to 3, the eighths: 0.375. For n equal to 4 and 5 and 6: 0.3125. For n equal to 7: 0.3046875. For n equal to 8, 9 and 10: 0.30078125. The sequence never increases and decreases to 0.3, sometimes staying put for several steps. It never goes below 0.3.
+
+Now round down instead: at n equal to 2, the grid point below 0.3 is 0.25. The event "the rounded-down time equals 0.25" is the event "T lies in the interval from 0.25 to 0.5", and at time 0.25 you do not know whether T will occur before 0.5. So the rounded-down time is not a stopping time. That is the spoken reason the deck gives: rounding down needs information from the future.
+
+Why T n is a stopping time, said once more in words. T n equals the grid point k plus 1 over 2 to the n exactly when T lies in the cell ending at that grid point; that event is "T at most the grid point" minus "T at most the previous grid point", and both are known at the grid point. For a general time t, the event "T n at most t" equals "T at most the largest grid point not exceeding t", which is in script F t.
+
+Where it is used later. In part four, optional stopping in continuous time is proved by applying the discrete theorem to T n and letting n grow. In class 07, the same idea of approximating from the right by grid values is how simple integrands approximate progressive ones.
+
+Checklist for deck section two. You should be able to define a modification, the same finite-dimensional distributions, and indistinguishability, and give the uniform-time example that separates them; prove that two right-continuous modifications are indistinguishable; define measurable, adapted and progressive processes and prove that right-continuous adapted processes are progressive with the right-endpoint grid; state the usual conditions and what each one buys; prove that optional for script F t is the same as stopping for script F t plus; prove the two hitting-time results; define script F T and state its properties; and build the dyadic approximation from above and say why it rounds up.
+
+Think-aloud checks for part two.
+
+Check one. On the probability space with two outcomes, xi equal to plus or minus 1, and X t equal to t times xi with its canonical filtration: is the first time X enters the closed set of numbers at least 1 a stopping time? Pause here and think it through before you go on.
+
+The answer. Yes. X is continuous and adapted and the set is closed, so the proposition on hitting times applies. Concretely, the time is 1 if xi is plus 1, and infinite otherwise, and the event "it is at most t" is empty for t below 1 and equals "xi equals plus 1" for t at least 1, which is in script F t for every t greater than zero. The trouble in the usual-conditions example came only from the open set of positive numbers, whose boundary point zero is touched at time zero.
+
+Check two. If X is a modification of Y and Y is a modification of Z, is X a modification of Z? If X and Y are indistinguishable and Y and Z are indistinguishable, are X and Z? Pause here and think it through before you go on.
+
+The answer. Yes to both. For each t, the event "X t differs from Z t" is contained in the union of two null events, so it is null. For whole paths, the union of the two exceptional null sets is null. Both relations are equivalence relations.
+
+Check three. A stopping time T takes only the values 1 and 2. What is script F T, in words? Pause here and think it through before you go on.
+
+The answer. An event A is in script F T exactly when A intersected with "T equals 1" is in script F 1 and A intersected with "T equals 2" is in script F 2. So on the part of omega where you stop at 1 you know what script F 1 knows, and on the part where you stop at 2 you know what script F 2 knows. Script F T is a patchwork of the two sigma-algebras, glued along the event "T equals 1", which is itself in script F 1.

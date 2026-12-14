@@ -1,0 +1,187 @@
+Class 10, Stochastic differential equations: strong and weak solutions. Split file 3 of 4: worked examples, numerical verification, pitfalls and in-class exercises, parts nine to eleven.
+
+Part nine. Worked examples.
+
+Example 1: Picard iteration for d X equals X d W. Problem and method.
+
+The problem. Compute the Picard iterates for X t equals one plus the integral from zero to t of X s d W s, and the exact L two error, the expectation of the squared difference between the n-th iterate and X at t. Compare with the factorial bound of the proof.
+
+The method uses the Hermite polynomials H k of x and t, defined by the generating function: e to the lambda x minus lambda squared t over two equals the sum over k from zero of lambda to the k over k factorial, times H k of x and t. The first four are: H zero equals one; H one equals x; H two equals x squared minus t; H three equals x cubed minus three t x.
+
+Three facts. The left side, at x equal to W t, is the stochastic exponential of lambda W at t, and it solves d Z equals lambda Z d W. Matching powers of lambda on both sides of that equation gives: d of H k of W t and t equals k times H k minus one of W t and t, d W t. Hence the integral from zero to t of H k minus one of W s and s over k minus one factorial, d W s, equals H k of W t and t over k factorial.
+
+Example 1: the steps. Three steps.
+
+Step one. The zeroth iterate is one, which is H zero. If the n minus first iterate at t is the sum over k from zero to n minus one of H k of W t and t over k factorial, then the n-th iterate is one plus the integral from zero to t of the n minus first iterate d W s, which by the fact above is one plus the sum over k from one to n of H k over k factorial, which is the sum over k from zero to n of H k of W t and t over k factorial.
+
+Step two. The limit is the generating function at lambda equal to one: X t equals e to the W t minus t over two, the stochastic exponential of W.
+
+Step three. The H k of W t and t are orthogonal in L two, with the expectation of H k squared equal to k factorial times t to the k, by the iterated Itô isometry. So the expectation of the squared difference between X t and the n-th iterate is the sum over k greater than n of the expectation of H k squared over k factorial squared, which is the sum over k greater than n of t to the k over k factorial, which is e to the t minus the sum over k from zero to n of t to the k over k factorial.
+
+The answer at t equal to one, from the deck's script. For n equal to 0, the error is 1.718. For n equal to 1, 0.718. For n equal to 2, 0.218. For n equal to 3, 5.16 times ten to the minus two. For n equal to 5, 1.62 times ten to the minus three. For n equal to 8, 3.06 times ten to the minus six.
+
+Example 1: interpretation. Four points.
+
+The error is the tail of the exponential series: exactly the shape C t to the n over n factorial of the bound in Itô's proof, g n of t at most C prime T times C T t to the n minus one over n minus one factorial.
+
+Picard iteration for a linear equation is the Wiener chaos expansion: the n-th iterate is the projection of X t on the first n chaoses. That is class 15.
+
+The iterates are polynomials in W t: for odd n they are not positive on all paths, while X is positive. Convergence is in L two and almost surely uniform on compacts, not monotone.
+
+And Picard is a proof device, not a numerical method: each iterate needs a stochastic integral of the previous one over the whole path.
+
+Example 2, Karatzas and Shreve Exercise 5.2.17: uncountably many strong solutions.
+
+The problem. Show that X t equals three times the integral from zero to t of X s to the one third d s plus three times the integral from zero to t of X s to the two thirds d W s has the strong solutions X theta, equal to zero for t less than beta theta and equal to W t cubed for t at least beta theta. Here theta is between zero and infinity, beta theta is the first time s at least theta at which W s equals zero, and the cube roots are real cube roots.
+
+The method: Itô on W cubed, and glue at a stopping time where both pieces vanish.
+
+Example 2: steps and interpretation. Four steps.
+
+Step one. Itô: d of W t cubed equals three W t squared d W t plus three W t d t. With x equal to W cubed, x to the one third is W and x to the two thirds is W squared. So W cubed solves the equation on any interval, from any starting point where it equals the solution.
+
+Step two. X identically zero solves it trivially.
+
+Step three. Beta theta is a stopping time of the filtration of W, and W at beta theta is zero. So the glued path is continuous, adapted to the filtration of W, and on the interval from beta theta onward, X t equals X at beta theta plus the integral from beta theta to t of three X to the one third d s plus three X to the two thirds d W, with X at beta theta equal to zero.
+
+Step four. Different theta give different processes, because Brownian motion leaves zero immediately after beta theta.
+
+Interpretation. Sigma of x equal to three x to the two thirds satisfies the Yamada–Watanabe condition, since two thirds is at least one half. The culprit is the drift three x to the one third, which violates even the Osgood condition of Karatzas and Shreve Remark 5.2.16. It is exactly the ordinary differential equation phenomenon of Motivation 1.
+
+Example 3, Le Gall section 8.4.3: squared Bessel processes, existence and uniqueness.
+
+The problem. For m at least zero, show that the squared Bessel equation, d X t equals two times the square root of X t d B t plus m d t, with X zero equal to x at least zero, has a unique strong solution, and decide when it hits zero.
+
+Uniqueness and strong existence, in four points.
+
+First. Replace the square root of x by the square root of the absolute value of x. The absolute value of two root of the absolute value of x minus two root of the absolute value of y is at most two times the square root of the absolute value of x minus y. That is Hölder one half, so pathwise uniqueness holds, by Karatzas and Shreve Proposition 5.2.13 with h of u equal to two root u, or Le Gall Exercise 8.14.
+
+Second, weak existence. For integer m equal to d, the squared norm of a d-dimensional Brownian motion beta solves it, Le Gall Exercise 5.33. For general m, in sketch: Skorokhod's theorem, Karatzas and Shreve Theorem 5.4.22, for bounded continuous coefficients, which is class 11, applied to the truncation two times the square root of the absolute value of x minimum n; then let n tend to infinity using linear growth.
+
+Third. Yamada–Watanabe gives a unique strong solution. Comparison, Karatzas and Shreve Proposition 5.2.18, with the solution started at zero with m equal to zero, which is identically zero, gives X at least zero.
+
+Fourth. Comparison in m: if m is at most m prime, then the squared Bessel process of dimension m is pathwise at most that of dimension m prime.
+
+Example 3: hitting zero. Take m positive, x positive, T r the first time X equals r, and epsilon less than x less than A. By Itô, M t equal to X t to the power one minus m over two, when m is not two, or the logarithm of X t, when m equals two, is a continuous local martingale up to T epsilon, bounded on the interval up to T epsilon minimum T A, and T A is finite almost surely. Optional stopping gives:
+
+The probability that T epsilon comes before T A equals A to the one minus m over two, minus x to the one minus m over two, over A to the one minus m over two, minus epsilon to the one minus m over two, when m is not two. When m equals two it equals log A minus log x, over log A minus log epsilon.
+
+Three consequences. For m at least two, let epsilon tend to zero: the probability that T zero is finite is zero. For m greater than two, let A tend to infinity: the probability that T epsilon is finite is epsilon over x, to the power m over two minus one, and X t tends to infinity. For m equal to two, the probability that T epsilon is finite is one for every positive epsilon, but T zero is infinite: the process is neighbourhood-recurrent, and points are polar.
+
+The CIR link. For d X equals kappa times theta minus X, d t, plus sigma root X d W, the derivative of the scale function p prime of x is proportional to x to the minus two kappa theta over sigma squared, times e to the two kappa x over sigma squared. So p at zero plus is minus infinity if and only if two kappa theta is at least sigma squared, which is Feller's condition. Then v at zero plus and at infinity are infinite, Karatzas and Shreve Problem 5.5.27, and zero is never reached.
+
+Example 4, Karatzas and Shreve Exercise 5.5.31: boundary behaviour of geometric Brownian motion.
+
+The problem. X t equals x plus mu times the integral of X s d s plus nu times the integral of X s d W s, with x positive, on the interval zero to infinity. Use the scale function and Feller's test to show X t stays in zero to infinity for all t, and: case one, if mu is less than nu squared over two, then X t tends to zero and its supremum over all time is finite; case two, if mu is greater than nu squared over two, then its infimum is positive and X t tends to infinity; case three, if mu equals nu squared over two, its infimum is zero and its supremum is infinite.
+
+The method. With c equal to one and gamma equal to two mu over nu squared: p prime of y equals the exponential of minus two times the integral from one to y of mu z over nu squared z squared d z, which is y to the minus gamma. So p of x equals x to the one minus gamma, minus one, over one minus gamma, when gamma is not one, and log x when gamma equals one.
+
+Example 4: steps, answer, interpretation. Four steps.
+
+Step one. Gamma less than one, which is mu less than nu squared over two: p at zero plus is minus one over one minus gamma, which is finite, and p at infinity is infinite. By Karatzas and Shreve Proposition 5.5.22, case b, X t tends to zero and its supremum is finite.
+
+Step two. Gamma greater than one: p at zero plus is minus infinity and p at infinity is one over gamma minus one, finite. Case c: X t tends to infinity and its infimum is positive.
+
+Step three. Gamma equal to one: p is the logarithm, infinite at both ends. Case a: recurrent, with infimum zero and supremum infinity.
+
+Step four. No exit in finite time: v at zero plus and v at infinity are infinite. Check it with the speed measure m of d y equal to two y to the gamma minus two d y over nu squared, or use Karatzas and Shreve Problem 5.5.27 at an end where p is infinite. By Feller's test, the probability that S is infinite is one.
+
+The check with the explicit solution, X t equals x times the exponential of mu minus one half nu squared, times t, plus nu W t. The sign of mu minus one half nu squared is the drift of log X. Brownian motion with drift tends to plus or minus infinity, and with zero drift it oscillates.
+
+Interpretation. The scale function reads the long-run behaviour off the coefficients without solving the equation. That is the method that works when no explicit solution exists, as for CIR and Bessel processes.
+
+Checklist for part nine. You should be able to compute the Picard iterates of d X equals X d W as Hermite sums and the exact error; build the family of strong solutions of Example 2 and name the culprit; prove existence, uniqueness and positivity of squared Bessel processes and compute their hitting probabilities; and classify geometric Brownian motion's boundaries by the scale function.
+
+Part ten. Numerical verification and pitfalls.
+
+Schemes and convergence orders, from Kloeden and Platen. Take a grid t n equal to n h, with h equal to T over N, and delta W n equal to W at t n plus one minus W at t n, for the scalar equation d X equals a of X d t plus b of X d W. Note the change of letters: here a is the drift and b the diffusion coefficient.
+
+Euler–Maruyama: Y n plus one equals Y n plus a of Y n times h plus b of Y n times delta W n.
+
+Milstein: the same, plus one half b of Y n times b prime of Y n, times delta W n squared minus h.
+
+Definition. The strong order is gamma if the expectation of the absolute value of X T minus Y N is at most C times h to the gamma. The weak order is beta if the absolute value of the expectation of f of X T minus the expectation of f of Y N is at most C f times h to the beta, for smooth f.
+
+Three theorems. Kloeden and Platen Theorem 10.2.2: under Lipschitz, linear growth, and one half Hölder in t coefficients, Euler has strong order gamma equal to 0.5. Kloeden and Platen Theorem 10.3.5: under the corresponding conditions on a, b and L one b, Milstein has strong order gamma equal to 1.0. Kloeden and Platen Theorem 14.1.5: under smoothness and growth conditions, Euler has weak order beta equal to 1.0.
+
+Where the Milstein term comes from: the Itô–Taylor expansion. On the interval from t n to t n plus one, expand b of X s by Itô around X at t n: b of X s equals b of X at t n plus the integral from t n to s of b prime of X u times b of X u d W u, plus terms of order s minus t n. Insert this into the integral from t n to t n plus one of b of X s d W s. It is approximately b of X at t n times delta W n, plus b of X at t n times b prime of X at t n times the double integral from t n to t n plus one of the integral from t n to s of d W u, d W s. The double integral equals one half of delta W n squared minus h, from class 07, where the integral of W d W is one half of W squared minus t.
+
+Two remarks. Euler drops a term of L two size h per step; summing N independent such errors gives root N times h, which is the square root of T h: order one half. And in dimension two or more, with non-commuting noise, the double integrals of d W i d W j involve the Lévy area. Kloeden and Platen equations 10.3.17 and 10.3.18: replacing it by one half delta W one times delta W two falls back to order 0.5, which is the Clark–Cameron result.
+
+Code 1: strong errors for geometric Brownian motion. The deck shows a Python routine; in order, it does this. Seed the generator with 10. Set mu to 0.5, sigma to 1, T to 1, twenty thousand paths, and step counts N equal to the powers of two from 8 to 512. Use a fine grid with four times the largest N. Draw one fine path of Brownian increments per sample. Compute the exact solution at T, the exponential of mu minus one half sigma squared, times T, plus sigma times the sum of the fine increments: the same W. For each N, coarsen the same increments by summing blocks of the fine ones, and run Euler and Milstein side by side from one. Record the mean absolute error of each at T against the exact value. Finally fit the slope of log error on log h.
+
+The one trap, stated on the slide: the strong error needs the exact solution driven by the same Brownian increments, so coarsen one fine path; never compare with an independent path.
+
+The rules file has the same routine with seed 31, mu 0.05, sigma 0.4, and step counts from 8 to 256.
+
+Code 2: CIR, exact transition versus full-truncation Euler. Two routines.
+
+The exact step: given X t equal to x, X at t plus h is c times a non-central chi-squared variable with d degrees of freedom and non-centrality lambda, where c is sigma squared times one minus e to the minus kappa h, over four kappa; d is four kappa theta over sigma squared; and lambda is x times e to the minus kappa h, over c. Draw the non-central chi-squared from the generator and multiply by c.
+
+The full-truncation Euler step: replace x by its positive part, the maximum of x and zero, in both coefficients: the new value is x plus kappa times theta minus the positive part, times h, plus sigma times the square root of the positive part, times delta W.
+
+Two notes. A check of the sampler with kappa, theta, sigma and X zero all equal to one, and T equal to one: the expectation of e to the minus X one equals one plus two c, to the minus d over two, times e to the minus lambda c over one plus two c, which is 0.436566. One million exact draws give 0.43653, plus or minus 0.00022. And the weak error of full truncation for f of x equal to e to the minus x: fit the slope against h in the lab, with a target of at least 0.9 when two kappa theta is at least sigma squared, as in Glasserman section 3.4.
+
+The rules file writes the non-centrality in the equivalent form four kappa e to the minus kappa times t minus s, over sigma squared times one minus e to the minus kappa times t minus s, times r s.
+
+Numerical verification: results for geometric Brownian motion, mu 0.5, sigma 1, T 1, twenty thousand paths. Three rows, each over N equal to 8, 16, 32, 64, 128, 256 and 512.
+
+The Euler–Maruyama strong error: 0.3185, 0.2329, 0.1666, 0.1156, 0.0812, 0.0583, 0.0411.
+
+The Milstein strong error: 0.0918, 0.0496, 0.0262, 0.0132, 0.0066, 0.0033, 0.0017.
+
+The Euler weak error for f of x equal to x: 2.46 times ten to the minus two, 1.26 times ten to the minus two, 6.36 times ten to the minus three, 3.20 times ten to the minus three, 1.61 times ten to the minus three, 8.04 times ten to the minus four, 4.02 times ten to the minus four.
+
+Fitted slopes in h: Euler strong 0.497, Milstein strong 0.967, Euler weak 0.990, against targets 0.5 plus or minus 0.05, 1.0 plus or minus 0.05, and 1.0 plus or minus 0.1. The weak row is exact, not Monte Carlo: the expectation of Y N is one plus mu h, to the N, and the expectation of X T is e to the mu T, as in Exercise 4.
+
+Numerical verification: threats. Five of them.
+
+Monte Carlo noise in weak errors: the bias at small h is below the Monte Carlo standard error unless the number of paths grows like h to the minus two. Use exact means where available, or common random numbers or Richardson extrapolation, and report standard errors.
+
+The range of h: slopes are asymptotic. Fit on at least five step sizes in the asymptotic range, and show the log-log plot.
+
+Non-Lipschitz coefficients: CIR, Bessel and square-root models break the Kloeden–Platen hypotheses. Euler may leave the domain, and the observed order can degrade near the boundary, when two kappa theta is less than sigma squared.
+
+Multidimensional noise: Milstein without the Lévy area is only order 0.5 when the noise does not commute.
+
+Coupling mistakes: comparing with an exact solution driven by different increments measures nothing.
+
+Now the deck's four pitfalls.
+
+Pitfall one: weak versus strong. The error is to say "the equation has a unique solution" without saying in which sense. Tanaka's equation is unique in law, not pathwise unique, and has no strong solution. Girsanov's construction gives weak solutions only; strong existence needs pathwise uniqueness on top, by Yamada–Watanabe; for bounded measurable drift with additive noise that is a separate theorem, Zvonkin–Veretennikov, not covered here. And strong convergence of a scheme only makes sense for strong solutions.
+
+Pitfall two: local Lipschitz is not enough. Local Lipschitz gives uniqueness up to explosion, not global existence. X t equals one plus the integral of X s squared d s explodes at t equal to one, and adding noise does not automatically prevent it. Linear growth is a sufficient condition; Feller's test is the sharp one-dimensional criterion. And super-linear drifts, such as minus X cubed, are fine for the equation, with no explosion, but make explicit Euler diverge in moments: "the equation is well posed" does not mean "Euler converges".
+
+Pitfall three: the Hölder one half criterion is one-dimensional. The error is to use it for a multidimensional equation. The proof uses psi n approximating the absolute value on the real line and the scalar Itô formula; Le Gall's notes say the weakening "is no longer the case in higher dimensions". The condition is on sigma; the drift still needs Lipschitz or Osgood control, as in Example 2. For alpha less than one half, uniqueness fails even in law, as in Girsanov's example with the absolute value of X to the alpha.
+
+Pitfall four: discretising square roots. The error is to run plain Euler on CIR: X goes negative and its square root is undefined. The fixes are absorption, reflection, partial or full truncation, or the exact non-central chi-squared transition. Each fix is a different scheme with its own bias; report which one you used. And Feller's condition, two kappa theta at least sigma squared, concerns the equation, where zero is inaccessible, not the scheme: the discrete chain can still cross zero.
+
+Checklist for part ten. You should be able to write both schemes in words, derive the Milstein term from the Itô–Taylor expansion, explain the orders one half and one, quote the measured slopes, describe both code routines and their traps, and state the four pitfalls.
+
+Part eleven. In-class exercises. Each is read as a question; pause and try it, then hear the answer.
+
+Exercise 1, Karatzas and Shreve Exercise 5.2.27. Solve explicitly the one-dimensional equation: d X t equals the square root of one plus X t squared, plus one half X t, all times d t, plus the square root of one plus X t squared, d W t. The hint: look for X t equal to the hyperbolic sine of Y t, with Y a Brownian motion with drift.
+
+Pause here and try it.
+
+The answer. Try d Y equals d t plus d W, and X equals sinh Y. By Itô, d X equals cosh Y times d t plus d W, plus one half sinh Y d t. Since cosh Y equals the square root of one plus sinh squared Y, which is the square root of one plus X squared, this is the square root of one plus X squared plus one half X, times d t, plus the square root of one plus X squared d W: the given equation. So X t equals the hyperbolic sine of the inverse hyperbolic sine of X zero, plus t, plus W t. The coefficients are Lipschitz with linear growth, so this is the strong solution. The method is the Lamperti transform: Y equal to the integral of d x over sigma of x makes the noise additive.
+
+Exercise 2, Karatzas and Shreve Exercise 5.2.28, part two. Find the unique strong solution of d X t equals two X t over one plus t, plus a times one plus t squared, all times d t, plus a times one plus t squared d W t, for t from zero to infinity. The hint: the equation is linear; use the integrating factor Phi of t equal to the exponential of the integral from zero to t of two over one plus s, d s.
+
+Pause here and try it.
+
+The answer. Phi of t equals one plus t squared. Set Z equal to X over one plus t squared. Since Phi has finite variation, d Z equals d X over one plus t squared, minus two X over one plus t cubed, d t, which is a d t plus a d W t. Hence X t equals one plus t squared, times X zero plus a t plus a W t. Check against the linear formula with a of t equal to two over one plus t, and beta of t and gamma of t both equal to a times one plus t squared: Phi inverse beta and Phi inverse gamma both equal a.
+
+Exercise 3, Karatzas and Shreve Example 5.2.4. Let b, from zero to infinity times the reals to the reals, be bounded, Borel, and nonincreasing in x. Show that strong uniqueness holds for d X t equals b of t and X t d t plus d W t. The hint: the difference of two solutions has no martingale part.
+
+Pause here and try it.
+
+The answer, in three steps. One: for two solutions with the same W and X zero, Delta t equals the integral from zero to t of b of s and X one s minus b of s and X two s, d s, which is absolutely continuous. Two: by the ordinary chain rule, with no Itô correction, Delta t squared equals two times the integral from zero to t of Delta s times that same difference of drifts, d s. Three: monotonicity gives x minus y times b of s and x minus b of s and y at most zero, so Delta t squared is at most zero, and Delta is identically zero. The remark: no continuity of b is needed; additive noise plus a one-sided Lipschitz, or dissipative, drift is enough.
+
+Exercise 4: Euler's weak error for geometric Brownian motion, exactly. For d X equals mu X d t plus sigma X d W, with X zero equal to one, Euler with h equal to T over N gives Y n plus one equals Y n times one plus mu h plus sigma delta W n. Part one: compute the expectation of Y N and the weak error e of h, equal to e to the mu T minus the expectation of Y N, for f of x equal to x. Part two: find the leading term of e of h as h tends to zero.
+
+Pause here and try it.
+
+The answer. One: the factors are independent, so the expectation of Y N is the product of the expectations of one plus mu h plus sigma delta W n, which is one plus mu h, to the N. Two: N times log of one plus mu h equals mu T minus one half mu squared T h, plus order h squared. So e of h equals e to the mu T times one minus e to the minus mu squared T h over two plus order h squared, which is one half mu squared T e to the mu T times h, plus order h squared. The weak order is exactly one. With mu equal to 0.5 and T equal to one, the constant is one eighth of e to the 0.5, about 0.206, and 0.206 times one over 512 is about 4.0 times ten to the minus four, matching the last entry of the results table. Sigma does not enter: for f of x equal to x the noise averages out exactly at each step.
+
+Checklist for part eleven. You should be able to solve all four exercises without notes.

@@ -1,0 +1,221 @@
+Class 07, part 4 of 4: the support parts for revision: pitfalls, formula sheet, implementation, reading route, self-test, glossary, and the topic in five lines.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part thirteen: pitfalls, said as errors and corrections. This support part collects every pitfall on the deck and every pitfall in the rule file for this unit.
+
+One. The error is to look for a pathwise formula, the integral of H of omega against d M of omega for a fixed omega. The correction is that the integral is an element of H two, or a local martingale, defined up to indistinguishability, as a limit in L two or in probability; changing H on a null set of d P times d of the bracket of M does not change it.
+
+Two. The error is to trust Riemann sums with any evaluation point. The correction is that only left-point sums with adapted integrands converge to the Itô integral; right-point sums converge to the Itô integral plus the bracket, and the theta-weighted sums to one half W t squared plus theta minus one half, times t.
+
+Three. The error is to approximate with right-endpoint sums and call the limit Itô. The correction is that the right-endpoint limit is the backward integral, which differs from Itô by the bracket of X at t. This is a rule-file pitfall.
+
+Four. The error is to use an integrand that is merely measurable and adapted. The correction is that the integrand must be progressive, or predictable; and when M has jumps, in unit 14, predictable is required. This combines the deck and the rule file.
+
+Five. The error is to treat an anticipating integrand, such as W one on the interval from zero to one, as an Itô integrand, and write the integral as W one squared. The correction is that W one is not in L two of W; that expression has mean 1, so it is not an Itô integral, and the Skorokhod integral of unit 15 gives a different answer.
+
+Six. The error is to build elementary processes on intervals closed at the left and open at the right, with F t i plus one measurable coefficients. The correction is intervals open at the left and closed at the right, with F t i measurable coefficients, so the integrand is known before the increment.
+
+Seven. The error is to write that the expectation of the integral from zero to t of H against d W is zero without checking that the expectation of the integral from zero to t of H squared d s is finite. The correction is to check condition 5.13, or to localise; without it only the inequality 5.14 survives, and the integral may be a strict local martingale. The rule file's counterexample: one over the absolute value of B t, for a three-dimensional Brownian motion, equals one over the absolute value of B zero minus the integral from zero to t of B s, dotted with d B s, over the absolute value of B s cubed. It is a stochastic integral and a strict local martingale, from unit 06. The deck's example: e to the W s squared on the interval from zero to one.
+
+Eight. The error is to expect positivity to save the mean. The correction is that a nonnegative local martingale is a supermartingale, by Fatou, so its mean can only decrease.
+
+Nine. The error is to convert between Itô and Stratonovich when Y is not a semimartingale. The correction is that the Stratonovich integral needs the bracket of Y and X; so Y equal to f prime of X requires f twice continuously differentiable at least, and three times for the clean chain rule. This is from the rule file and from pitfall four of the deck.
+
+Ten. The error is to compare a smooth-noise simulation with an Itô closed form. The correction is that smoothed noise selects Stratonovich, by Wong–Zakai; the drift mismatch is exactly one half sigma sigma prime. And d X equals sigma X d W, Itô, gives X zero times e to the sigma W t minus sigma squared t over two, while the Stratonovich version gives X zero times e to the sigma W t.
+
+Eleven. The error is to weight L two of M by d t. The correction is that the bracket of M need not be absolutely continuous: L two of M is weighted by d of the bracket of M, not d t. This is a rule-file pitfall.
+
+Twelve. The error, in simulation, is to evaluate H after the increment, or to update a stopping indicator before using it. The correction is to compute H at the left point, use it, and only then update the path and the indicator; the isometry and mean-zero tests catch the bug, the L two rate test may not.
+
+Thirteen. The error is to report means and standard errors for one over B t times the integral of H against d B. The correction is medians and exceedance probabilities, because the ratio has no mean.
+
+Fourteen. The error is to celebrate a zero error from an exact algebraic identity, such as the trapezoidal sum for the Stratonovich integral of W against d W. The correction is that such tests verify the code, not the theorem.
+
+Part fourteen: the spoken formula sheet. Use it for active recall: pause after the formula number, say the formula yourself, then hear the answer.
+
+Formula 1, the theta sums. S theta of Pi is the sum over i of one minus theta times W at t i plus theta times W at t i plus one, times the increment of W; its limit in L two is one half W t squared plus theta minus one half, times t.
+
+Formula 2, the H two scalar product. The scalar product of M and N is the expectation of the bracket of M and N at infinity, which equals the expectation of M infinity times N infinity; the squared norm of M is the expectation of the bracket of M at infinity, which equals the expectation of M infinity squared.
+
+Formula 3, the Doob bound. The expectation of the supremum over t of M t squared is at most four times the expectation of M infinity squared.
+
+Formula 4, the L two of M norm. The squared norm of H is the expectation of the integral from zero to infinity of H s squared against d of the bracket of M at s.
+
+Formula 5, an elementary process. H s equals the sum, for i from zero to p minus 1, of H i times the indicator that s lies in the interval from t i, open, to t i plus one, closed, with H i bounded and F t i measurable.
+
+Formula 6, the elementary integral. H dot M at time t equals the sum over i of H i times M at the minimum of t i plus one and t, minus M at the minimum of t i and t.
+
+Formula 7, the isometry. The H two norm of H dot M equals the L two of M norm of H.
+
+Formula 8, the characterisation 5.2. The bracket of H dot M and N equals H dot the bracket of M and N, for every N in H two.
+
+Formula 9, stopping 5.3. The indicator of the interval from zero to T times H, integrated against M, equals H dot M stopped at T, equals H integrated against M stopped at T.
+
+Formula 10, Kunita–Watanabe. The integral of the absolute value of H times the absolute value of K against the total variation of the bracket of M and N is at most the square root of the integral of H squared against d of the bracket of M, times the square root of the integral of K squared against d of the bracket of N.
+
+Formula 11, the brackets of integrals. The bracket of the integral of H against d M is the integral of H squared against d of the bracket of M; the bracket of the integral of H against d M and the integral of K against d N is the integral of H times K against d of the bracket of M and N.
+
+Formula 12, the moment identities in H two. The mean of the integral is zero; its second moment is the expectation of the integral of H squared against d of the bracket of M; the expected product of two integrals is the expected integral of H K against d of the bracket of M and N; and the conditional expectation given F s of the integral up to t is the integral up to s.
+
+Formula 13, associativity. K dot, H dot M, equals K H dot M.
+
+Formula 14, L two loc of M. Progressive H with the integral from zero to t of H squared against d of the bracket of M finite for every t, almost surely.
+
+Formula 15, the localising sequence. T n is the infimum of times at which the integral from zero to t of one plus H s squared, against d of the bracket of M, is at least n.
+
+Formula 16, the inequality 5.14. The expectation of the square of the integral from zero to t of H against d M is at most the expectation of the integral from zero to t of H squared against d of the bracket of M.
+
+Formula 17, the Wiener integral. For deterministic h, the integral from zero to t of h against d B is normal with mean zero and variance the integral from zero to t of h squared d s; for example, the integral from zero to t of s against d B s is normal with mean zero and variance t cubed over three.
+
+Formula 18, the semimartingale integral. H dot X equals H dot M plus H dot V.
+
+Formula 19, left-point Riemann sums. The sum over i of H at t i times the increment of X converges in probability to the integral from zero to t of H against d X.
+
+Formula 20, the right-point identity. X t squared minus X zero squared equals two times the integral from zero to t of X against d X, plus the bracket of X at t.
+
+Formula 21, Stratonovich. The Stratonovich integral of Y, circle, d X, equals the Itô integral of Y against d X plus one half the bracket of Y and X at t; and the Stratonovich integral from zero to t of W, circle, d W, equals one half W t squared.
+
+Formula 22, the Wong–Zakai drift. The Stratonovich equation with coefficients b and sigma is the Itô equation with drift b plus one half sigma prime sigma.
+
+Formula 23, the Wald identities. If the expectation of T is finite, the expectation of W T is zero and the expectation of W T squared equals the expectation of T.
+
+Formula 24, the Riemann-sum error. On a uniform grid of n cells on the interval from zero to one, the L two error of the left and right sums is one over the square root of two n; on the interval from zero to t, the rule file gives t over the square root of two n.
+
+Part fifteen: implementation. The lab routines, described, never read as code.
+
+Routine one, Riemann-sum errors. Simulate fresh paths for each n on a grid with twice as many steps as cells, so that time midpoints are available. Form the left, right, time-midpoint and trapezoidal sums, subtract their closed-form limits, take root mean squares, and fit the log of the error against the log of n. The target slope is minus 0.5, plus or minus 0.05; the trapezoid must match W one squared over two to within ten to the minus twelve. The trap: reusing one set of paths for every n measures something other than L two convergence.
+
+Routine two, the martingale property of the sums. Compute the left sum L n and the right sum R n on the same paths, and check that the mean of L n is zero and the mean of R n is 1, each within 3 standard errors. The trap: confusing the two, since only the left sum is a martingale transform.
+
+Routine three, the isometry for the stopped sine integrand. March the path forward; at each step compute H at the left point as the sine of W times the alive flag, add H times the increment to the integral and H squared d t to the second accumulator, then move W, then update the flag. Form the paired difference of the squared integral and the accumulated H squared, and its t statistic. The lab uses n equal to two to the twelve steps and 100,000 paths; the deck's run used n equal to 1000. The trap: updating the flag or evaluating H after the increment.
+
+Routine four, the Stratonovich conversion. For f equal to the sine, compute the Itô sum of the sine of W against d W, add one half the integral of the cosine of W d t, and compare with the trapezoidal sum and with one minus the cosine of W one. The trap: forgetting that the grid identity, trapezoid minus Itô equals one half the sum of products of increments, is exact, so the theorem lies in the limit.
+
+The rule file's code pattern does the Riemann-sum routine with left, average and right sums: seed 17, 20,000 paths, t equal to 1, and n equal to 16, 32, 64, 128, 256 and 512. For each n it draws increments, builds the path, forms the three sums and their limits, records the root mean square errors, and fits the slope of the log of the left error against the log of one over n, expecting about 0.5; the average-sum error is at machine precision. Note that the rule file calls the theta equal to one half average "mid", whereas the deck reserves "mid" for the true time midpoint and calls the average "avg". The deck's numbers come from d07.py with seed 7 and n up to 2048. The rule file's second pattern is the isometry with the stopped sine integrand: compute both sides on the same paths and report the difference with its standard error.
+
+Part sixteen: the reading route. Addresses only.
+
+The primary source is Le Gall, section 5.1, "The Construction of Stochastic Integrals", subsections 5.1.1 to 5.1.4, PDF pages 109 to 124.
+
+Second, Karatzas and Shreve, second edition, section 3.2, "Construction of the Stochastic Integral", PDF pages 152 to 170.
+
+Supporting: Schilling and Partzsch, Brownian Motion, chapters 14 to 15. Steele, chapters 6 to 7. Øksendal, sixth edition, sections 3.1 to 3.3, PDF pages 52 to 73. Kunita, Stochastic Flows and SDEs, section 2.3, an image-only scan. Optional: Friz and Hairer, sections 5.1 to 5.2, the rough-path view.
+
+The specific addresses used in class. KS Problem 3.2.29: printed page 148, PDF page 171, with a solution in KS section 3.8. KS Problem 3.2.12 and Exercise 3.2.13: printed page 141, PDF page 164. Le Gall Exercise 5.25: printed page 141, PDF page 153, no solution in the book. Øksendal section 3.3, on Wong–Zakai: printed pages 35 to 37, PDF pages 66 to 68.
+
+The exercises, as addresses: KS Problems 3.2.12, 3.2.27 to 3.2.29, and Exercise 3.2.13; Le Gall Exercise 5.25; Øksendal Exercises 3.1 to 3.5.
+
+Part seventeen: self-test. Fourteen questions: the seven self-check questions from the deck, then the seven from the rule file. After each, pause and answer out loud before going on.
+
+Question 1. Which two completeness and density facts make the isometric extension possible?
+
+Pause the audio here and answer before you go on.
+
+Question 2. Why are elementary processes defined with intervals from t i, open, to t i plus one, closed, and with F t i measurable coefficients?
+
+Pause the audio here and answer before you go on.
+
+Question 3. How does the characterisation 5.2 imply both stopping identities in 5.3?
+
+Pause the audio here and answer before you go on.
+
+Question 4. In the localisation proof, why are the integrals H dot M stopped at T n consistent?
+
+Pause the audio here and answer before you go on.
+
+Question 5. Which moment identities survive for H in L two loc of M, and under what condition?
+
+Pause the audio here and answer before you go on.
+
+Question 6. State the stochastic dominated convergence theorem, and explain why the conclusion is only "in probability".
+
+Pause the audio here and answer before you go on.
+
+Question 7. Why does the right-point Riemann sum of the integral of X against d X converge to the integral of X against d X plus the bracket of X?
+
+Pause the audio here and answer before you go on.
+
+Question 8. Prove the isometry for elementary integrands. Which step uses the F t i measurability of H i?
+
+Pause the audio here and answer before you go on.
+
+Question 9. Show that the characterisation, the bracket of H dot M and N equals H dot the bracket of M and N, implies associativity.
+
+Pause the audio here and answer before you go on.
+
+Question 10. Why does the midpoint-average sum give one half W t squared for every partition, while the true midpoint sum, the sum of W at the midpoint of each cell times the increment, only converges to it?
+
+Pause the audio here and answer before you go on.
+
+Question 11. Give an H in L two loc of W but not in L two of W, on the interval from zero to one, such that the integral from zero to one of H against d W is well defined.
+
+Pause the audio here and answer before you go on.
+
+Question 12. State the stochastic dominated convergence theorem and use it to prove the Riemann-sum approximation for continuous adapted H.
+
+Pause the audio here and answer before you go on.
+
+Question 13. Convert the Stratonovich integral from zero to t of W s squared, circle, d W s, to Itô form, and compute its expectation.
+
+Pause the audio here and answer before you go on.
+
+Question 14. Why does the construction for a general bracket of M need progressive, not just adapted, integrands, as in Karatzas and Shreve section 3.2?
+
+Pause the audio here and answer before you go on.
+
+Part eighteen: glossary. One sentence per term.
+
+H two: the Hilbert space of continuous martingales bounded in L two and started at zero, with norm the square root of the expected bracket at infinity.
+
+L two of M: the space of progressive integrands whose square has finite expected integral against d of the bracket of M.
+
+L two loc of M: the space of progressive integrands whose square has a finite integral against d of the bracket of M on every bounded interval, almost surely.
+
+Progressive process: a process whose restriction to each time interval from zero to t is measurable for the product of F t and the Borel sets of that interval.
+
+Progressive sigma-field: the sigma-field on Omega times the half-line generated by the progressive processes.
+
+Elementary process: a step process with bounded F t i measurable coefficients on intervals open at the left and closed at the right.
+
+Itô isometry: the identity saying that the H two norm of H dot M equals the L two of M norm of H.
+
+Bracket characterisation: the property that H dot M is the unique element of H two whose bracket with every N equals H dot the bracket of M and N.
+
+Associativity: the rule K dot, H dot M, equals K H dot M.
+
+Localisation: extending a result from bounded or square-integrable objects to local ones by stopping along times increasing to infinity.
+
+Strict local martingale: a local martingale that is not a true martingale.
+
+Locally bounded process: a progressive process whose running supremum is finite at every time, almost surely.
+
+Continuous semimartingale: the sum of a continuous local martingale and a continuous finite-variation process.
+
+Wiener integral: the stochastic integral of a deterministic square-integrable function, which is Gaussian.
+
+Stochastic dominated convergence theorem: integrands converging pointwise under a suitable dominating process give integrals converging in probability.
+
+Left-point Riemann sum: a sum of integrand values at the left end of each cell times the increment of the integrator, which converges to the Itô integral.
+
+Backward integral: the limit of right-point sums, equal to the Itô integral plus the bracket.
+
+Stratonovich integral: the Itô integral plus one half the bracket of the integrand and the integrator, the limit of trapezoidal sums.
+
+Wong–Zakai theorem: ordinary differential equations driven by smooth approximations of Brownian motion converge to the Stratonovich equation.
+
+Wald identities: for a stopping time of finite mean, the expectation of W T is zero and the expectation of W T squared equals the expectation of T.
+
+Rough-path theory: the theory that makes stochastic integrals pathwise by supplying the iterated integral as extra data.
+
+Part nineteen: the whole topic in five lines.
+
+One. Brownian paths have infinite variation, so the integral is not pathwise: Riemann sums depend on the evaluation point, and Itô fixes the left point.
+
+Two. For M in H two, the integral is the unique isometric extension from elementary processes, which are dense in L two of M, into the complete space H two.
+
+Three. The integral is characterised by its bracket with every N, and every rule, stopping, associativity, the bracket of the integral, follows from that characterisation.
+
+Four. Localisation extends the integral to continuous local martingales and semimartingales, but the mean-zero and isometry identities then need the expected integral of H squared against d of the bracket to be finite.
+
+Five. Left-point sums converge in probability by stochastic dominated convergence, right-point sums add the bracket, and Stratonovich, Itô plus one half the bracket, obeys the ordinary chain rule and is what smoothed noise selects.

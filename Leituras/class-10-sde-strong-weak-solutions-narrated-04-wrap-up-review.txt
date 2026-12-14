@@ -1,0 +1,195 @@
+Class 10, Stochastic differential equations: strong and weak solutions. Split file 4 of 4: wrap-up and the support parts, parts twelve to nineteen.
+
+Part twelve. Wrap-up: the lab, the readings, the summary and the next class.
+
+Lab 10 lives in the folder Labs, lab-10-sde-strong-weak-solutions: strong and weak orders, Milstein, exact simulation. Four items.
+
+Item a: geometric Brownian motion. Euler–Maruyama strong order 0.5 plus or minus 0.05, Milstein strong order 1.0 plus or minus 0.05, and Euler weak order 1.0 plus or minus 0.1, following Kloeden and Platen sections 9.6 and 9.7, 10.2 and 10.3, and 14.1.
+
+Item b: CIR. The exact transition, a scaled non-central chi-squared, from Glasserman section 3.4, against full-truncation Euler; the weak error for f of x equal to e to the minus x, with fitted slope at least 0.9 when two kappa theta is at least sigma squared.
+
+Item c: the comparison theorem, with zero ordering violations in one hundred thousand coupled paths.
+
+Item d: Tanaka. X and minus X are both weak solutions of d X equals the sign of X d W, with the same law, passing a Kolmogorov–Smirnov test with p greater than 0.01; while W cannot be recovered pathwise from the absolute value of X alone, which you demonstrate with a coupling.
+
+Readings. Primary: Karatzas and Shreve, second edition, sections 5.1 to 5.3, PDF pages 304 to 333, and sections 5.5 and 5.6, PDF pages 352 to 385. Secondary: Le Gall sections 8.1, 8.2 and 8.4, PDF pages 221 to 231 and 237 to 245. Øksendal sections 5.1 to 5.3, PDF pages 95 to 114. Klebaner sections 5.4, 5.7 and 6.6; Arguin section 7.5. Kunita section 3.4 and chapter 4, a scan, on flows. Numerical: Kloeden and Platen sections 4.5 to 4.7, 9.6 and 9.7, 10.2 and 10.3, and 14.1; Glasserman sections 3.4 and 6.1.
+
+The seven self-check questions of the deck reappear in the self-test below with pause cues.
+
+The summary, in six points. Two kinds of solution, strong, with X equal to F of X zero and W, and weak, with the space chosen with the solution; and two kinds of uniqueness, pathwise and in law. Lipschitz plus linear growth gives a unique strong solution with moments; Picard converges factorially; the solution is a continuous functional of x and W. Tanaka: weak existence and uniqueness in law without strong existence. Yamada–Watanabe: weak existence plus pathwise uniqueness gives strong; Hölder one half suffices for sigma in dimension one, for CIR and squared Bessel; and the comparison theorem. Scale, speed and Feller's test classify boundaries and explosions in one dimension. Numerics: Euler strong one half and weak one, Milstein strong one; exact simulation for linear, Ornstein–Uhlenbeck and CIR.
+
+Next class: Markov processes, generators and the martingale problem. Transition kernels, Feller semigroups, generators and resolvents; the Hille–Yosida theorem, as a statement. Dynkin's formula; the strong Markov property of Feller processes. The Stroock–Varadhan martingale problem; weak solutions are equivalent to solutions of the martingale problem, Karatzas and Shreve section 5.4.B; well-posedness gives the strong Markov property. One-dimensional diffusions: today's scale and speed reappear as the generator's natural coordinates. Read ahead: Le Gall chapter 6 and section 8.3, and Karatzas and Shreve section 5.4.
+
+Checklist for part twelve. You should be able to state the four lab targets and the primary readings.
+
+Part thirteen. Pitfalls, in error and correction form.
+
+One. The error is to apply Gronwall to a function not known to be finite. The correction is to localise first, so the function is bounded.
+
+Two. The error is to say "unique in law, so pathwise unique". The correction is Tanaka's counterexample; the valid direction is pathwise uniqueness implies uniqueness in law, which is Yamada–Watanabe.
+
+Three. The error is to claim a unique solution without saying in which sense. The correction is to name it: strong existence, weak existence, pathwise uniqueness, or uniqueness in law.
+
+Four. The error is to expect global existence from local Lipschitz coefficients. The correction is linear growth, or Feller's test in one dimension.
+
+Five. The error is to use the Hölder one half criterion in several dimensions, or to put it on the drift. The correction is that it is a one-dimensional condition on sigma, with a Lipschitz or Osgood drift.
+
+Six. The error is to run plain Euler on CIR and take the square root of a negative number. The correction is full truncation with the positive part, or the exact non-central chi-squared transition, and saying which.
+
+Seven. The error is to measure a strong order against a reference computed on an independent Brownian path. The correction is to refine and coarsen the same path.
+
+Eight. The error is to quote Milstein order one for multidimensional non-commuting noise without Lévy areas. The correction is that it falls back to one half.
+
+Nine. The error is to read "the equation is well posed" as "Euler converges". The correction is that super-linear drifts can make explicit Euler diverge in moments.
+
+Part fourteen. Spoken formula sheet. Pause after each item's name, say the formula, then hear it.
+
+Gronwall. If g of t is at most a plus b times the integral of g, then g of t is at most a e to the b t.
+
+Lipschitz and linear growth. The difference of the coefficients is at most K times the difference of the arguments; the squared coefficients are at most K squared times one plus the squared argument.
+
+The moment bound. The expectation of the squared norm of X t is at most C times one plus the expectation of xi squared, times e to the C t.
+
+The Picard recursion, equation 8.1. g n plus one of t is at most C T times the integral of g n; hence g n of t is at most C prime T times C T t to the n minus one over n minus one factorial.
+
+Tanaka's equation. X t equals the integral of the sign of X s d W s; and W t equals the absolute value of X t minus the local time at zero.
+
+The Yamada–Watanabe condition. The difference of the sigmas is at most h of the difference of the arguments, with the integral of one over h squared near zero infinite.
+
+The key bound. Psi n second times the squared difference of sigmas is at most two over n.
+
+The scale function. p of x equals the integral from c to x of the exponential of minus two times the integral of b over sigma squared.
+
+The speed measure. m of d x equals two d x over p prime times sigma squared.
+
+The explosion function. v of x equals the integral from c to x of p of x minus p of y against m of d y.
+
+Exit probability. The probability of exiting at a equals p of b minus p of x, over p of b minus p of a.
+
+Feller's test. No explosion if and only if v is infinite at both ends.
+
+The linear equation. X t equals Phi of t times X zero plus the integral of Phi inverse beta d s plus the integral of Phi inverse gamma d W.
+
+Ornstein–Uhlenbeck. X t is normal with mean x e to the minus lambda t and variance one minus e to the minus two lambda t over two lambda.
+
+Geometric Brownian motion. X t equals X zero times the exponential of mu minus one half sigma squared times t plus sigma W t.
+
+Squared Bessel hitting. The probability that T epsilon is finite, for m greater than two, is epsilon over x to the m over two minus one.
+
+Euler. Y n plus one equals Y n plus a of Y n h plus b of Y n delta W n.
+
+Milstein. Euler plus one half b b prime times delta W n squared minus h.
+
+Euler's weak error for geometric Brownian motion. One half mu squared T e to the mu T times h.
+
+Picard error for d X equals X d W. e to the t minus the sum from zero to n of t to the k over k factorial.
+
+Part fifteen. Implementation routines, described in words.
+
+Routine one, strong orders on a common path. Draw one fine Brownian path per sample; compute the exact solution from its sum; coarsen the same increments for each step count; run Euler and Milstein from the same start; record mean absolute errors; fit the slope of log error on log h over at least five step sizes. The trap is an independent reference path.
+
+Routine two, the exact weak error of Euler for geometric Brownian motion. Use the closed forms, one plus mu h to the N against e to the mu T, so there is no Monte Carlo noise. The trap is estimating a tiny bias by simulation with too few paths.
+
+Routine three, exact CIR transition. Compute c, the degrees of freedom and the non-centrality from kappa, theta, sigma, h and the current value; draw a non-central chi-squared; multiply by c. Check against the exact Laplace transform. The trap is the parametrisation of the non-centrality.
+
+Routine four, full-truncation Euler for CIR. Use the positive part of the state in both drift and diffusion. The trap is forgetting the positive part in the drift, which defines a different scheme.
+
+Routine five, the comparison check. Run two equations with ordered drifts and ordered starts on the same increments and count ordering violations; the target is zero.
+
+Routine six, the Tanaka check. Simulate X as a Brownian motion, build W as the cumulative sum of the sign of X times its increments, compare the laws of X and minus X with a Kolmogorov–Smirnov test, and show by coupling that the absolute value of X does not determine W's past sign information.
+
+Part sixteen. Reading route and exercises, addresses only.
+
+First, Karatzas and Shreve chapter 5, sections 5.1 to 5.3, PDF pages 304 to 333: Definitions 5.2.3, 5.3.1 and 5.3.2; Theorems 5.2.5 and 5.2.9; Proposition 5.2.13 with Example 5.2.14, Example 5.2.15 and Remark 5.2.16; Proposition 5.2.18; Propositions 5.3.6, 5.3.10 and 5.3.20 and Corollary 5.3.23; Example 5.3.5. Exercises 5.2.17, 5.2.27 and 5.2.28; Example 5.2.4. Second, sections 5.5 and 5.6, PDF pages 352 to 385: Theorem 5.5.29, Lemma 5.5.26, Proposition 5.5.22, Examples 5.5.30, Problem 5.5.27 and Exercise 5.5.31. Third, Le Gall sections 8.1, 8.2 and 8.4: Definitions 8.1 and 8.2, Lemma 8.4, Theorems 8.3 and 8.5, Exercises 5.33 and 8.14. Then Øksendal sections 5.1 to 5.3; Kloeden and Platen Theorems 10.2.2, 10.3.5 and 14.1.5; Glasserman section 3.4.
+
+Part seventeen. Self-test. Pause after each question.
+
+Question one. Define pathwise uniqueness and uniqueness in law, and give an equation with the second but not the first. Pause.
+
+Answer: pathwise, two solutions on one space with one Brownian motion and the same start are indistinguishable; in law, all solutions have the same law. Tanaka's equation has uniqueness in law without pathwise uniqueness.
+
+Question two. Where in Itô's proof is the Burkholder–Davis–Gundy inequality used, and where Gronwall? Why must g be bounded in Gronwall? Pause.
+
+Answer: Burkholder–Davis–Gundy in the recursive bound for the supremum of consecutive Picard differences; Gronwall in uniqueness, with a equal to zero. Boundedness makes the iterated remainder vanish; it is obtained by stopping at the exit time of a ball.
+
+Question three. Why does Tanaka's equation have no strong solution? Which filtration inclusion fails? Pause.
+
+Answer: Tanaka's formula makes W a functional of the absolute value of X, so a strong solution would make X a functional of its own absolute value, impossible since the sign is independent of the absolute values. The inclusion of the filtration of X in that of W fails.
+
+Question four. State the Yamada–Watanabe theorem. What does it give that weak existence alone does not? Pause.
+
+Answer: weak existence plus pathwise uniqueness gives a strong solution, X equal to h of X zero and W, and uniqueness in law. It gives a solution on any prescribed space driven by any prescribed Brownian motion.
+
+Question five. Why is one half the critical Hölder exponent? Pause.
+
+Answer: the integral near zero of u to the minus two alpha diverges exactly when alpha is at least one half, which is what lets the second-order Itô term be made smaller than two over n.
+
+Question six. What do p at zero plus and v at zero plus tell you about the boundary zero? Pause.
+
+Answer: p at zero plus finite means zero is attracting in the scale sense, the process can tend to it; p infinite there means it cannot. v at zero plus finite means it can be reached in finite time; infinite means it cannot.
+
+Question seven. Why is Euler's strong order one half and Milstein's one? When does Milstein fall back to one half? Pause.
+
+Answer: Euler drops the double stochastic integral, of L two size h per step, and N such independent errors add to the square root of T h. Milstein keeps it. It falls back with multidimensional non-commuting noise if the Lévy area is dropped.
+
+Question eight, from the rules file. Why does Euler's weak order, one, exceed its strong order, one half? Pause.
+
+Answer: the dropped double integrals have mean zero, so they cancel in expectation, while pathwise their squares add.
+
+Question nine, from the rules file. Solve d X equals minus kappa X d t plus sigma d W, and identify d X equals b minus X over one minus t, d t, plus d W, on zero to one. Pause.
+
+Answer: the first is Ornstein–Uhlenbeck, X t equals e to the minus kappa t X zero plus sigma times the integral of e to the minus kappa times t minus s d W s. The second is the Brownian bridge to b, solved with the integrating factor one over one minus t.
+
+Question ten, from the rules file. Why does uniqueness of the zero solution of d X equals the square root of the absolute value of X d W from zero not contradict sigma of zero equal to zero? Pause.
+
+Answer: Hölder one half gives pathwise uniqueness, and the zero process is a solution, so it is the only one; a vanishing diffusion coefficient at the start does not create other solutions when the exponent is at least one half.
+
+Part eighteen. Glossary.
+
+Strong solution: a solution adapted to the completed filtration of the initial value and the given Brownian motion.
+
+Weak solution: a solution together with its own space, filtration and Brownian motion.
+
+Pathwise uniqueness: indistinguishability of two solutions on the same space with the same Brownian motion and start.
+
+Uniqueness in law: all solutions with the same initial law have the same law.
+
+Picard iteration: the sequence obtained by substituting the previous iterate into the coefficients.
+
+Gronwall's lemma: a linear integral inequality forces exponential growth at most, and zero when the constant term is zero.
+
+Tanaka's equation: d X equals the sign of X d W; the standard counterexample.
+
+Yamada–Watanabe theorem: weak existence plus pathwise uniqueness gives strong existence and uniqueness in law.
+
+Hölder one half criterion: a one-dimensional sufficient condition for pathwise uniqueness on the diffusion coefficient.
+
+Comparison theorem: same sigma, ordered drifts and ordered starts give ordered paths.
+
+Scale function: the function p making p of X a local martingale.
+
+Speed measure: two d x over p prime sigma squared.
+
+Feller's test: the one-dimensional necessary and sufficient criterion for non-explosion through the function v.
+
+Gauss–Markov process: the solution of a linear equation with additive noise and Gaussian start.
+
+Euler–Maruyama: the first-order explicit scheme; strong order one half, weak order one.
+
+Milstein scheme: Euler plus the double-integral correction; strong order one in one dimension.
+
+Lévy area: the antisymmetric part of the double integral of two Brownian components.
+
+Full truncation: an Euler variant for CIR using the positive part of the state.
+
+Part nineteen. The whole topic in five lines.
+
+One. A solution can be strong, a functional of the start and the given noise, or weak, built with its own noise; uniqueness can be pathwise or in law.
+
+Two. Lipschitz and linear growth give a unique strong solution with moments, by Gronwall for uniqueness and factorially convergent Picard iterates for existence.
+
+Three. Tanaka's equation has a weak solution and uniqueness in law but no pathwise uniqueness and no strong solution, because the noise is a functional of the absolute value.
+
+Four. Yamada–Watanabe: weak existence plus pathwise uniqueness gives a strong solution; a Hölder one half diffusion coefficient suffices in one dimension, covering CIR and squared Bessel; comparison, scale and Feller's test handle order, boundaries and explosion.
+
+Five. Numerically, Euler has strong order one half and weak order one, Milstein strong order one, and square-root models need truncation or exact transitions.

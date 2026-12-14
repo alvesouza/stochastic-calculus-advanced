@@ -1,0 +1,267 @@
+Class 16, Arbitrage and the fundamental theorem of asset pricing. Split file 1 of 4: the finite market, Harrison–Pliska and completeness, parts one to five.
+
+Class 16. Arbitrage and the fundamental theorem of asset pricing. A narrated study script for Advanced Stochastic Calculus, the measure-theoretic course.
+
+How to listen.
+
+This is the listening version of class 16 of the self-study course Advanced Stochastic Calculus, the last class of the course. It carries the same content as the lecture deck and the unit's rules file: the motivation, the finite market with its strategies and the two lemmas on self-financing, the Harrison–Pliska theorem with its full proof, including the lemma that admissibility comes for free and the separating-hyperplane lemma, the second fundamental theorem on completeness and uniqueness with its full proof, the statements of Dalang–Morton–Willinger and Kreps–Yan, the continuous-time market, the doubling strategy with its full proof, the proposition that an equivalent local martingale measure excludes admissible arbitrage, suicide strategies, no free lunch with vanishing risk and the Delbaen–Schachermayer theorem, Brownian markets with the market price of risk and completeness through martingale representation, strict local martingales and bubbles with the full computation for the inverse Bessel process, superreplication, five worked examples, four code routines described in words, the numerical verification, five pitfalls, four in-class exercises with their answers, the lab, the readings, and the self-check questions.
+
+The script has twenty-one parts. Parts one to fourteen follow the deck, section by section. Part one places the class; part two is the motivation; part three is the finite market; part four is the Harrison–Pliska theorem; part five is completeness and the theorems beyond a finite sample space; part six is continuous time and the doubling strategy; part seven is no free lunch with vanishing risk and Brownian markets; part eight is bubbles and superreplication; parts nine and ten are the worked examples; part eleven is the code and the numerical verification; part twelve is the deck's own pitfalls; part thirteen holds the in-class exercises, read as questions with a pause, then answered; part fourteen is the wrap-up, with the lab, the readings, the self-check questions, the summary and where to go next. Parts fifteen to twenty-one are the support parts: pitfalls in error and correction form, a spoken formula sheet, the implementation routines, the reading route, a self-test, a glossary, and the whole topic in five lines.
+
+All mathematics is spoken in words. A few conventions, said once now.
+
+Omega is the sample space, and "omega one", "omega two" are its states. In the finite market, the dates are zero, one, up to capital N, and "B n" is the sigma-field of information at date n; the deck uses the letter B for these sigma-fields because it follows Resnick. In continuous time, "F t" is the sigma-field at time t, and B is a Brownian motion. "S i n" is the price of asset i at date n. Asset zero is the numeraire, and its price at date n is called "the numeraire price at date n". "S tilde" is the discounted price, the price divided by the numeraire price, and "d tilde n" is the discounted increment at date n, S tilde at n minus S tilde at n minus one. "Phi n" is the portfolio held over the period from n minus one to n, and "phi n dot S n" is the inner product, the sum over assets of shares held times prices. "V n of phi" is the value of the strategy at date n, and "V tilde" is its discounted value.
+
+"P star" is an equivalent martingale measure, and "E star" is expectation under it. "Q equivalent to P" means the two measures have the same null sets. In continuous time, "H dot S" is the gains process, the stochastic integral of the strategy H against the price S. "The bracket of V" is the quadratic variation of V. "Phi", capital, is the standard normal distribution function. "x plus" is the positive part of x, and "x minus" its negative part.
+
+Several acronyms, each said in full the first few times: an equivalent martingale measure, the deck's EMM; an equivalent local martingale measure, the deck's ELMM; no arbitrage, the deck's NA; no free lunch with vanishing risk, the deck's NFLVR; no unbounded profit with bounded risk, the deck's NUPBR; and the fundamental theorem of asset pricing, the deck's FTAP. Linear programming is said in full too.
+
+Three scope notes. First, this is the only finance in the course: the arbitrage theorem is treated as a theorem about martingales, separation and stochastic integrals. No pricing formulas, no Greeks. Second, several deep theorems are stated, not proved: Dalang–Morton–Willinger, Kreps–Yan, the two Delbaen–Schachermayer theorems, and the superhedging duality; the script says so each time. Third, every number in the worked examples and the numerical verification comes from the deck's scripts, which the deck calls d16 examples dot py, d16 exercises dot py, d16 ftap lp dot py and d16 sims dot py, in the course-build scratch folder. The deck's diagrams are described in words where they occur, and its tables are walked row by row.
+
+When the deck and the rules file differ, this script follows the deck and says once what the rules file has instead.
+
+Part one. Where this class sits, the agenda, and the learning goals.
+
+The agenda has nine items. One: motivation, what "no free lunch" must mean, and why continuous time is harder. Two: the finite sample space, with the market, strategies, self-financing and arbitrage. Three: Harrison–Pliska, no arbitrage if and only if there is an equivalent martingale measure, with the full proof. Four: completeness if and only if the equivalent martingale measure is unique, with the full proof. Five: beyond a finite sample space: Dalang–Morton–Willinger and Kreps–Yan, as statements. Six: continuous time: the doubling strategy, admissibility, no free lunch with vanishing risk, and Delbaen–Schachermayer. Seven: Brownian markets, where completeness is equivalent to martingale representation. Eight: strict local martingales and bubbles; superreplication. Nine: worked examples, code, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 15, covered the frontiers: Malliavin calculus, rough paths, fractional Brownian motion, and the G-expectation. Fractional Brownian motion with H different from one half is not a semimartingale, and that is exactly the kind of price model this class rules out.
+
+This class uses class 09, for Girsanov, Novikov and martingale representation; class 08, for Dambis–Dubins–Schwarz; class 06, for strict local martingales and one over the modulus of B in three-dimensional space; and class 02, for martingale transforms.
+
+This class is the only finance in the course: the arbitrage theorem as a theorem about martingales. No pricing formulas, no Greeks.
+
+Next: none. This is the last class. The final frame lists where to go next.
+
+The model courses: Karatzas's Columbia course G4153, lecture 8, "fundamental theorem of asset pricing"; and Karatzas's W6505, weeks 1 to 4 and week 8, on arbitrage and completeness. The rules file adds Karatzas's G7260, on arbitrage and completeness in mathematical finance, and dates W6505 to spring 2001.
+
+Eight learning goals. By the end of the class you can do the following.
+
+One. Define self-financing, admissible, and arbitrage strategies in discrete and in continuous time.
+
+Two. Prove the fundamental theorem of asset pricing on a finite sample space with the separating-hyperplane argument.
+
+Three. Prove that a viable finite market is complete if and only if its equivalent martingale measure is unique.
+
+Four. Build the continuous-time doubling strategy, and prove that it reaches 1 almost surely from 0 while its credit line is unbounded.
+
+Five. Prove that an equivalent local martingale measure excludes admissible arbitrage.
+
+Six. State no free lunch with vanishing risk and the Delbaen–Schachermayer theorem precisely, and say what is not proved.
+
+Seven. Derive the expectation, starting from x, of one over the modulus of B t in three-dimensional space, and use it to exhibit a bubble.
+
+Eight. Check the theorems numerically: linear-programming certificates, a doubling simulation, and a bubble Monte Carlo.
+
+The rules file groups the goals in four: prove Harrison–Pliska and state Dalang–Morton–Willinger and Kreps–Yan; explain why continuous time needs admissibility and exhibit the doubling arbitrage without it; state the Delbaen–Schachermayer theorem and the second fundamental theorem, completeness, uniqueness and martingale representation; and recognise strict local martingale prices as bubbles and state the superreplication duality with the optional decomposition. It names two proofs to write out: Harrison–Pliska on a finite sample space, and the doubling arbitrage without an admissibility bound. All of this is covered below.
+
+Checklist for part one. You should be able to say which earlier classes this one draws on and for what; say why the class is the only finance in the course and what it leaves out; and list the questions it answers, from the finite theorem to bubbles.
+
+Part two. Motivation.
+
+Motivation one: a mispriced one-period market.
+
+One period. The sample space has two states, omega one and omega two. The interest rate is zero. A stock costs 1 today, and tomorrow it is worth 1.2 in state omega one and 1.1 in state omega two.
+
+Borrow 1 and buy one share. The cost today is zero. The payoff tomorrow is S one minus 1, which is 0.2 in the first state and 0.1 in the second: strictly positive in every state. A free lunch.
+
+Equivalently: there is no q strictly between zero and one with q times 1.2 plus one minus q times 1.1 equal to 1. In other words, there is no probability equivalent to P under which S is a martingale.
+
+Change the second price to 0.9. Now q equal to one third works, since one third of 1.2 plus two thirds of 0.9 is 0.4 plus 0.6, which is 1, and the free lunch disappears.
+
+The key idea of this slide: "no arbitrage" and "prices are martingales under some equivalent measure" are the same statement. The class turns this observation into a theorem, then shows how it breaks in continuous time.
+
+Motivation two: from 0 to 1 with certainty.
+
+Continuous time, interest rate zero, and d S t equals sigma S t d B t, which is a true martingale under P. Hold a t, equal to one over sigma S t times T minus t, shares on the interval from zero to T, open at T. Then d V t equals a t d S t, which is d B t over T minus t.
+
+Three facts. First, V is a Brownian motion run with the clock given by its bracket, the bracket of V at time t, equal to t over T times T minus t, which increases to infinity as t increases to T. Second, Brownian motion hits 1 in finite time almost surely, so V hits 1 before T almost surely: stop there. Third, we start from V zero equal to zero and end with V T equal to 1 almost surely. Yet S is a martingale: no "equivalent martingale measure" condition fails.
+
+The pitfall box: the finite-sample-space theorem cannot hold word for word in continuous time. Something about the class of strategies must be restricted. Steele, section 14.5, calls this "A wild self-financing portfolio".
+
+Motivation three: the questions of the class. Five of them.
+
+One, the finite sample space. Is "no arbitrage" equivalent to the existence of an equivalent martingale measure? Yes: Harrison–Pliska.
+
+Two, uniqueness. When is the equivalent martingale measure unique, and what does uniqueness buy? Completeness.
+
+Three, continuous time. Which strategies may we allow so that doubling is excluded but hedging is not? Admissibility: a credit line.
+
+Four, the right "no free lunch". Which no-arbitrage notion is equivalent to an equivalent local, or sigma-, martingale measure? No free lunch with vanishing risk: Delbaen–Schachermayer.
+
+Five, local against true martingales. If prices are only local martingales under Q, what goes wrong? Bubbles.
+
+Checklist for part two. You should be able to exhibit the free lunch in the two-state market and show that no martingale probability exists; find q equal to one third after the change to 0.9; describe the doubling strategy and its exploding clock; and list the five questions of the class with their one-word answers.
+
+Part three. The formal setup on a finite sample space.
+
+Setup one: the finite market, Resnick, section 10.16.1.
+
+The probability space is omega, B, P, with omega finite, B the set of all subsets of omega, and P of each single state strictly positive. Hence Q is equivalent to P if and only if Q of each single state is strictly positive.
+
+The dates are zero, one, up to N. The filtration runs from B zero, which is the trivial sigma-field of the empty set and omega, through B one and so on, up to B N, which is B.
+
+The assets are numbered i from zero to d, with adapted prices S i n at least zero. Asset zero is the numeraire: its price is strictly positive at every date, and equal to 1 at date zero.
+
+The discounted prices are S tilde n, equal to S n divided by the numeraire price at date n; so the discounted numeraire is identically 1. The discounted increments are d tilde n, equal to S tilde n minus S tilde n minus one, and the discounted increment of the numeraire is zero.
+
+The key idea of this slide: everything is a finite-dimensional vector. A random variable is a point of the real space whose dimension is the number of states. This is what makes the separating-hyperplane proof work.
+
+Setup two: strategies and value.
+
+Definition, trading strategy. A strategy phi is a predictable process with values in d plus one dimensional space, phi n for n from 1 to N: phi n is measurable with respect to B n minus one, and phi zero is set equal to phi one. The component phi i n is the number of shares of asset i held over the period from n minus one, open, to n, closed.
+
+The value at date n is V n of phi, equal to phi n dot S n, the sum over i from zero to d of phi i n times S i n. The discounted value is V tilde n of phi, equal to phi n dot S tilde n.
+
+Negative entries are short positions; nothing yet bounds them.
+
+Definition, self-financing. Phi is self-financing if phi n dot S n equals phi n plus one dot S n, for n from zero to N minus one. In words: rebalancing at date n, at the prices S n, neither adds nor removes wealth.
+
+The diagram: the rebalancing timeline. A horizontal time axis carries ticks at zero, one, two, dots, and N. Braces above the axis mark the holding periods: "hold phi one" over the period from zero to one, "hold phi two" from one to two, and "hold phi N" over the last period, up to N. Below the tick at date one, a box says: prices S one revealed; value phi one dot S one; rebalance to phi two, which is measurable with respect to B one. A second box says: self-financing means phi n dot S n equals phi n plus one dot S n. The caption: predictability means that the portfolio for the period from n minus one to n is chosen with the information B n minus one.
+
+Lemma: self-financing in discounted terms, Resnick, Lemma 10.16.1.
+
+For a trading strategy phi, three statements are equivalent. One: phi is self-financing. Two: V n of phi equals V zero of phi plus the sum for j from 1 to n of phi j dot d j, where d j is the undiscounted price increment. Three: V tilde n of phi equals V zero of phi plus the sum for j from 1 to n of phi j dot d tilde j, for n from 1 to N.
+
+Proof that one and three are equivalent. Multiply the self-financing identity by beta n, which is one over the numeraire price at date n, and is positive. That gives phi n dot S tilde n equals phi n plus one dot S tilde n. Hence V tilde n plus one minus V tilde n equals phi n plus one dot S tilde n plus one, minus phi n plus one dot S tilde n, which is phi n plus one dot d tilde n plus one. Summing gives statement three. Conversely, differencing statement three gives back the identity in discounted form, and dividing by beta n gives statement one. Statement two is the same computation without discounting. End of proof.
+
+The consequence. Because the discounted increment of the numeraire is identically zero, the discounted value depends only on V zero and on the risky positions, phi one up to phi d.
+
+Lemma: the cash account closes any strategy, Resnick, Lemma 10.16.2.
+
+Given predictable risky positions, phi one n up to phi d n for n from 1 to N, and a starting value V zero that is B zero measurable, there is a unique predictable cash position phi zero making phi self-financing with initial value V zero.
+
+Proof. If phi is self-financing, statement three, together with the identity that V tilde n equals phi zero n plus the sum over i at least one of phi i n times S tilde i n, forces phi zero n to equal V zero, plus the sum for j from 1 to n minus one of the sum over i from 1 to d of phi i j times d tilde i j, minus the sum over i from 1 to d of phi i n times S tilde i n minus one. This uses that S tilde n minus d tilde n equals S tilde n minus one. Every term is B n minus one measurable, so phi zero is predictable. Conversely, this choice satisfies statement three, hence statement one. End of proof.
+
+The consequence: the set of attainable discounted gains is a linear space.
+
+Setup three: admissibility, arbitrage, viability, and the equivalent martingale measure.
+
+Four definitions. First, phi is admissible if it is self-financing and V n of phi is at least zero for all n. Second, an arbitrage is an admissible phi with V zero of phi equal to zero and the expectation of V N of phi strictly positive; equivalently, V N is positive in some state. Third, the market is viable if no arbitrage exists. Fourth, an equivalent martingale measure is a probability P star equivalent to P such that S tilde n, with the filtration B n, is a martingale under P star, component by component.
+
+Two remarks. On a finite sample space, P star equivalent to P means that P star gives positive weight to every state. And Lemma 10.16.3, below, shows that requiring V n at least zero at intermediate dates costs nothing.
+
+The rules file sets up the finite case more simply, in one period: prices S zero in d-dimensional space, payoffs S one of omega, the riskless asset normalised to 1, and an arbitrage defined as a vector theta with theta dot delta S at least zero almost surely and positive with positive probability, where delta S is S one minus S zero. For several periods it applies the one-period theorem period by period and pastes the densities. The deck proves the multi-period theorem in one go, as follows.
+
+Checklist for part three. You should be able to define the finite market, a predictable strategy, its value and discounted value, and self-financing; describe the timeline diagram; prove that self-financing is equivalent to the discounted value being V zero plus a martingale-transform sum; derive the cash position that closes any risky positions; and define admissible, arbitrage, viable, and equivalent martingale measure.
+
+Part four. The Harrison–Pliska theorem.
+
+Theorem, the first fundamental theorem on a finite sample space; Harrison–Pliska, Resnick Theorem 10.16.1. In the finite market of setup one, the market is viable if and only if there is a probability P star equivalent to P under which the discounted price process S tilde n, for n from zero to N, is a martingale.
+
+The plan. The direction from an equivalent martingale measure to viability is a one-line martingale-transform argument. The direction from viability to an equivalent martingale measure needs two ingredients: one, an arbitrage that is merely self-financing can be made admissible, Lemma 10.16.3; two, a finite-dimensional separating hyperplane produces P star.
+
+Proof that an equivalent martingale measure implies viability.
+
+Let P star be an equivalent martingale measure and phi self-financing. By Lemma 10.16.1, statement three, V tilde n of phi equals V zero of phi plus the sum for j from 1 to n of phi j dot d tilde j. That is a martingale transform of the P star martingale differences d tilde j by the predictable phi j, which is bounded because omega is finite. Hence V tilde of phi is a P star martingale, and the expectation under P star of V tilde N of phi equals V zero of phi.
+
+If phi were an arbitrage: V zero equal to zero gives the expectation under P star of V tilde N equal to zero; admissibility gives V tilde N at least zero; so V tilde N is zero P star almost surely. Since P star gives positive weight to every state, V N is identically zero, which contradicts the expectation of V N being positive. End of proof.
+
+Lemma 10.16.3: admissibility comes for free. Resnick, Lemma 10.16.3.
+
+If a self-financing phi, not necessarily admissible, has V zero of phi equal to zero, V N of phi at least zero, and the expectation of V N of phi positive, then an arbitrage exists.
+
+Proof, step one: the last date of debt. If V n of phi is at least zero for all n, then phi itself is an arbitrage. Otherwise let n zero be the largest date k at which the probability that V k of phi is negative is positive, and let A be the event that V at n zero of phi is negative, an event in B n zero. Then n zero is between 1 and N minus 1, the probability of A is positive, and V n of phi is at least zero for all n after n zero up to N.
+
+Define a new strategy psi. For k at most n zero, psi k is zero. For k after n zero, psi k is the indicator of A times the vector phi k minus V at n zero of phi over the numeraire price at n zero, times e zero, where e zero is the unit vector with a 1 in the numeraire coordinate and zeros elsewhere.
+
+In words: on A, at date n zero, take over phi's book, which has negative value, and put the debt, minus V at n zero, which is positive, into the cash account.
+
+Proof, step two: verification. Three checks.
+
+Predictable. For k after n zero, the indicator of A and the ratio of V at n zero of phi to the numeraire price at n zero are B n zero measurable, and B n zero is contained in B k minus one.
+
+Self-financing. For k after n zero it is inherited from phi, because the added cash leg is constant. At k equal to n zero: psi n zero dot S n zero is zero, and, using that phi n zero plus one dot S n zero equals V at n zero of phi, the value of psi n zero plus one at the prices S n zero is the indicator of A times V at n zero of phi minus V at n zero of phi, which is zero.
+
+Value. For k after n zero, V k of psi equals the indicator of A times the quantity V k of phi minus V at n zero of phi times the numeraire price at k over the numeraire price at n zero. That is at least zero, since V k of phi is at least zero and minus V at n zero of phi is positive on A. So psi is admissible, V zero of psi is zero, and V N of psi is positive on A, which has positive probability: an arbitrage. End of proof.
+
+The separating hyperplane in finite-dimensional space.
+
+Lemma. Let script V be a linear subspace of m-dimensional space, and let script K be a compact convex set that does not meet script V. Then there is a vector lambda with lambda dot v equal to zero for every v in script V, and lambda dot x strictly positive for every x in script K.
+
+Proof. Let script C be script K minus script V, the set of differences. It is convex, and it is closed, because a compact set minus a closed set is closed. And zero is not in script C, since script K and script V are disjoint. Let z be the point of script C of minimal norm; z is not zero. For w in script C and s in the interval from zero to one, the point z plus s times w minus z is in script C by convexity, so the squared norm of z plus s times w minus z is at least the squared norm of z. Letting s decrease to zero gives z dot w at least the squared norm of z.
+
+Now take x in script K, v in script V, and any real c. Then x minus c v is in script C, so z dot x minus c times z dot v is at least the squared norm of z, for all c. Letting c run to plus and minus infinity forces z dot v to be zero, and then z dot x is at least the squared norm of z, which is positive. Take lambda equal to z. End of proof.
+
+The remark: compactness of script K is what makes script C closed. In infinite dimensions this closedness is the whole difficulty: that is where Kreps–Yan and Delbaen–Schachermayer come in.
+
+The diagram: the hyperplane that defines P star. Two axes, the value of a random variable X in state omega one horizontally and in state omega two vertically. The closed positive quadrant is shaded and labelled capital Gamma, the set of X at least zero with positive expectation. Across the quadrant runs a thick segment from a point on the horizontal axis to a point on the vertical axis: script K, the simplex. A line through the origin, sloping down from the upper left to the lower right, is labelled script V, the attainable gains; it passes through the origin but enters the quadrant nowhere else. A short arrow from the origin into the quadrant is lambda, perpendicular to script V. The note: lambda is perpendicular to script V, lambda dot X is positive on script K, and therefore lambda of omega is positive in each state. The caption: with two states, no arbitrage means that the line of attainable zero-cost gains meets the closed positive quadrant only at zero; its normal lambda, normalised, is P star.
+
+Proof that viability implies an equivalent martingale measure. Step one: two disjoint sets.
+
+Assume viability. Identify random variables with points of the space whose dimension is the number of states. Let capital Gamma be the set of X at least zero with positive expectation, and let script V be the set of V tilde N of phi, over self-financing phi with V zero of phi equal to zero.
+
+Three facts. First, script V is a linear subspace: if phi and phi prime are self-financing with zero initial value, so is a phi plus b phi prime, and V tilde N is linear in phi by Lemma 10.16.1, statement three. Second, capital Gamma and script V are disjoint: a point in both would be a self-financing phi with V zero equal to zero, V N at least zero and positive expectation of V N, and Lemma 10.16.3 would then give an arbitrage. Third, script K, the set of X in capital Gamma whose values sum to 1 over the states, is contained in capital Gamma and is compact and convex.
+
+By the separating lemma, there is lambda with the sum over omega of lambda of omega times X of omega strictly positive on script K, and the sum over omega of lambda of omega times V tilde N of phi at omega equal to zero on script V.
+
+Step two: the measure.
+
+Lambda is strictly positive. If lambda at some state omega zero were at most zero, then the indicator of that single state would lie in script K, but the sum of lambda times X would be lambda of omega zero, at most zero, a contradiction.
+
+Define P star of each state as lambda of that state divided by the sum of lambda over all states. It is positive in every state, so P star is equivalent to P.
+
+Zero expected gains. The second property of lambda now reads: for every self-financing phi with V zero of phi equal to zero, the expectation under P star of the sum for j from 1 to N of phi j dot d tilde j, which is the expectation under P star of V tilde N of phi, is zero.
+
+Step three: the martingale property.
+
+Fix an asset i from 1 to d, a date n from 1 to N, and an event A in B n minus one. Take the risky positions phi i j equal to the indicator of A times the indicator that j equals n, with all other risky positions zero, and close the strategy with the cash account, by Lemma 10.16.2, with V zero equal to zero. Then zero equals the expectation under P star of the sum over j of phi j dot d tilde j, which is the expectation under P star of the indicator of A times S tilde i n minus S tilde i n minus one.
+
+As A in B n minus one is arbitrary, and S tilde i is adapted and bounded, the conditional expectation under P star of S tilde i n given B n minus one equals S tilde i n minus one. So S tilde is a P star martingale. End of proof.
+
+This is Resnick's appeal to his Lemma 10.5.1, "a process is a martingale if and only if every martingale transform of it has zero mean", done by hand with the simplest predictable test process.
+
+The rules file gives the one-period version of the same proof: the set of theta dot delta S is a linear subspace, no arbitrage means it meets the nonnegative orthant only at zero, and separating it from the simplex gives a strictly positive q, which, normalised, is Q.
+
+Corollary: value processes and the price of an attainable claim. Resnick, Corollary 10.16.1.
+
+If P star is an equivalent martingale measure and phi is self-financing, then V tilde of phi is a P star martingale. The proof: Lemma 10.16.1, statement three, writes V tilde of phi as a martingale transform.
+
+The consequence, which is the only "pricing" used today. If a claim X at least zero equals V N of phi for a self-financing phi, then V n of phi equals the numeraire price at date n times the conditional expectation under P star of X over the numeraire price at date N, given B n. In particular V n of phi is at least zero: a replicating self-financing strategy is automatically admissible in a viable market; Resnick, Remark 10.16.1.
+
+And the right side does not depend on phi: two replicating strategies have the same value process.
+
+Checklist for part four. You should be able to state Harrison–Pliska; prove the easy direction by the martingale transform, and say where the positivity of every state's weight is used; prove Lemma 10.16.3 by the last date of debt, with its three checks; prove the separating lemma by the minimal-norm point; describe the two-state diagram; carry out the three steps of the hard direction, including strict positivity of lambda and the indicator test strategy; and state the corollary on value processes and replication.
+
+Part five. Completeness, and beyond a finite sample space.
+
+Completeness: definitions, Resnick, section 10.16.4.
+
+A contingent claim is a random variable X at least zero, measurable with respect to B N, which is B. X is attainable if X equals V N of phi for some admissible phi. The market is complete if every contingent claim is attainable.
+
+Two heuristics. The counting heuristic for one period: completeness needs the payoff matrix of the date-one prices, of the numeraire and the d risky assets, to have rank equal to the number of states. With three states and two assets, cash plus one stock, completeness fails. The uniqueness heuristic: the equivalent martingale measures solve for as many unknowns as there are states, subject to one plus d linear equations; when the equations are independent, the solution set is a polytope of dimension the number of states minus one minus d.
+
+Theorem, the second fundamental theorem on a finite sample space, Resnick Theorem 10.16.2. Suppose the market is viable. It is complete if and only if the equivalent martingale measure is unique.
+
+Proof that completeness implies uniqueness. Let P star one and P star two be equivalent martingale measures, and let A be any event. By completeness, X equal to the numeraire price at date N times the indicator of A is V N of phi for an admissible phi. By the corollary, V tilde of phi is a martingale under both measures, and B zero is trivial. So P star k of A equals the expectation under P star k of X over the numeraire price at date N, which is the expectation under P star k of V tilde N of phi, which is V zero of phi, for k equal to one and two. Hence P star one of A equals P star two of A, for every A. End of proof.
+
+Proof that incompleteness produces a second equivalent martingale measure.
+
+Let X at least zero be not attainable, and let P star be an equivalent martingale measure. In L two of P star, which is just the finite-dimensional space of random variables, consider the subspace script H of all U zero plus the double sum, over n from 1 to N and i from 1 to d, of phi i n times d tilde i n, with U zero a real number and phi predictable.
+
+First. X over the numeraire price at date N is not in script H. Otherwise, by Lemma 10.16.2, a self-financing phi replicates X, and it is admissible by Remark 10.16.1, contradicting non-attainability.
+
+Second. Script H is closed, because the dimension is finite, so there is a nonzero xi orthogonal to script H. Since the constant 1 is in script H, the expectation under P star of xi is zero.
+
+Third. Set P star star of each state equal to one plus xi of that state over two times the supremum norm of xi, times P star of that state. The weights are positive, because the ratio is at most one half in absolute value. The total mass is one plus the expectation under P star of xi over two times the supremum norm of xi, which is one. So P star star is equivalent to P.
+
+Fourth. For every gain G, the sum of phi n dot d tilde n, which lies in script H: the expectation under P star star of G equals the expectation under P star of G plus the expectation under P star of xi times G over two times the supremum norm of xi, which is zero plus zero.
+
+By step three of the Harrison–Pliska proof, S tilde is a P star star martingale; and P star star differs from P star, since xi is not zero. End of proof.
+
+The diagram: the set of equivalent martingale measures in a trinomial market. A triangle, the simplex of probabilities on three states. Its lower-left corner is the point where q u equals 1, its lower-right corner where q m equals 1, and its top corner where q d equals 1. A thick segment runs from the lower-right corner, where q m is 1, to a point on the left edge, where q u is one third and q d is two thirds. The label: the equivalent martingale measures satisfy q d equals two q u, with q u strictly between zero and one third; it is an open segment. The caption: S zero equal to 1, S one in 1.2, 1.0 or 0.9, interest rate zero: one martingale equation, three unknowns, and positivity constraints. The endpoints are not equivalent to P, because each gives zero weight to some state. Worked Example 1 computes on this segment.
+
+Dalang–Morton–Willinger, 1990: stated, not proved.
+
+Theorem. Let omega, F, the filtration F n for n up to N, and P be arbitrary, with N finite, and let S tilde be a d-dimensional adapted discounted price process. There is no arbitrage, with arbitrary predictable strategies, if and only if there is Q equivalent to P with a bounded density d Q d P, under which S tilde is a Q martingale.
+
+Three remarks. First, no integrability of S tilde is assumed; the bounded density makes S tilde integrable under Q. Second, where the finite proof breaks: capital Gamma has no compact base, and script V need not be closed. The key step of the general proof is that, under no arbitrage, the cone script V minus the nonnegative random variables, L zero plus, is closed in L zero, that is, under convergence in probability. Third, in discrete time with a finite horizon, plain no arbitrage suffices. In continuous time it does not.
+
+Kreps–Yan, stated, and "no free lunch".
+
+Theorem, the Kreps–Yan separation, stated. Let script C, inside L infinity of P, be a convex cone, closed in the weak-star topology, sigma of L infinity and L one, that contains minus the nonnegative bounded variables and meets the nonnegative bounded variables only at zero. Then there is Q equivalent to P with the expectation under Q of f at most zero for every f in script C.
+
+Three remarks. First, apply it to script C equal to the attainable zero-cost gains minus nonnegative random variables, intersected with L infinity. Then the expectation under Q of the gains is at most zero for all strategies, and at least zero by symmetry when the strategies form a linear space; so prices are Q martingales. Second, Kreps, in 1981, called the condition "no free lunch": the weak-star closure of script C meets the nonnegative bounded variables only at zero. It is correct but economically opaque, because weak-star limits are not limits of trading outcomes. Third, Delbaen and Schachermayer replace the weak-star closure by the norm closure, "vanishing risk", and prove that it is enough: the hard part.
+
+The rules file states Kreps–Yan in a general L p setting as "no free lunch, closure of the cone in the weak-star topology, if and only if an equivalent martingale measure exists"; the deck states the separation theorem itself in L infinity.
+
+Checklist for part five. You should be able to define contingent claims, attainability and completeness; give the two counting heuristics; prove both directions of the second fundamental theorem, including the construction of P star star from a vector orthogonal to the gains and to the constants; describe the trinomial segment; and state Dalang–Morton–Willinger and Kreps–Yan, saying exactly where the finite proof breaks and what closedness has to replace it.

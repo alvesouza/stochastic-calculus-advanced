@@ -1,0 +1,221 @@
+Class 03, part 6 of 7: five worked examples, the computation routines, and numerical verification.
+
+This is one track of the deep narration of this class. Mathematics is spoken in words, and every question comes with a pause cue before its answer.
+
+Where we are. This is part six of the deep narration of class 03. The theory is complete: càdlàg versions, Doob's inequalities, optional stopping, Doob-Meyer, and the spaces script M two and script M two c. This part applies it. Five worked examples from Karatzas and Shreve and from Le Gall, each with a deeper look; then the three code frames of the deck, described as routines; then the numerical verification: which estimator tests which theorem, the computed results, and the threats to every such test.
+
+Deck section five: worked examples. Five of them.
+
+Worked example one, Karatzas and Shreve problem 1.3.4: problem and method. Source: Karatzas and Shreve, section 1.3, definition 3.3 and problem 3.4, printed page 12, PDF page 35. Karatzas and Shreve print solutions to selected problems in section 1.6; whether this one is among them was not checked.
+
+The statement. Karatzas and Shreve definition 3.3: "A Poisson process with intensity lambda greater than zero is an adapted, integer-valued R C L L process N, equal to N t, script F t, for t from zero to infinity, such that N zero equals zero a.s., and for zero at most s less than t, N t minus N s is independent of script F s and is Poisson distributed with mean lambda times t minus s." R C L L means right-continuous with left limits. The compensated process is M t equal to N t minus lambda t. Problem 3.4: "Prove that a compensated Poisson process, M t, script F t, t at least zero, is a martingale."
+
+The extension, from lab 03: show also that M t squared minus lambda t is a martingale, and identify angle M and square bracket M.
+
+The method: independent increments, plus the freezing lemma from class 01.
+
+The steps. Step one, integrability and adaptedness. The expectation of the absolute value of M t is at most the expectation of N t plus lambda t, which is 2 lambda t; and M t is script F t measurable.
+
+Step two, the martingale property. For s less than t, the conditional expectation of M t minus M s given script F s equals the expectation of N t minus N s, minus lambda times t minus s, which is zero; because the increment is independent of script F s with mean lambda times t minus s.
+
+Step three, the square. M t squared equals M s squared, plus 2 M s times M t minus M s, plus M t minus M s squared. Condition on script F s: the conditional expectation of M t squared equals M s squared, plus zero, plus the variance of N t minus N s, which is M s squared plus lambda times t minus s. So M t squared minus lambda t is a martingale, and by uniqueness in Doob-Meyer, since a continuous increasing process is natural, angle M at time t equals lambda t.
+
+Step four, square bracket M. The jumps of M are those of N, of size 1. So square bracket M at time t is the sum over s up to t of the jump of N at s squared, which is N t; and square bracket M minus angle M, which is N t minus lambda t, is a martingale.
+
+The computed check, with the script d03.py, seed 3, two hundred thousand paths, lambda equal to 2, s equal to 1 and t equal to 3. Three results.
+
+First. The t-statistics of the expectation of M t minus M s times the indicator of A, for the events A equal to "N s equals k", for k from zero to 4, and A equal to "N s at least 5", are: minus 1.09, 1.26, 0.13, 0.07, 0.32 and 0.97. All are within 3.
+
+Second. The sample mean of M t squared minus lambda t is 0.018, with a t-statistic of 0.90. The sample mean of M t squared is 6.018, the sample mean of N t is 6.011, and lambda t is 6. This is the statement that the expectation of M t squared equals the expectation of square bracket M at t, which equals the expectation of angle M at t.
+
+Third. With an inhomogeneous rate lambda of u equal to 1 plus u, simulated by thinning with fifty thousand paths: the sample mean of N 3 is 7.498, against capital Lambda 3 equal to 7.5. The t-statistics are 0.46, for the martingale test on the event N 1 equals 1, and 0.06, for M t squared minus capital Lambda t.
+
+The interpretation. Angle M and square bracket M have the same mean but are different processes: angle M is deterministic here, and square bracket M, equal to N, is random. A test of "M squared minus A is a martingale" cannot tell them apart; a pathwise comparison can.
+
+A deeper look at worked example one.
+
+The bare problem, Karatzas and Shreve problem 1.3.4, is also list L-03, exercise 3, which adds one remark: N equals M plus lambda t is the Doob-Meyer decomposition of N, with the continuous, hence predictable, compensator lambda t, by Karatzas and Shreve remark 3.5.
+
+An illustration, not from the book, on the path of the motivation picture, lambda equal to 2. At time 1 the path has made one jump, so M 1 is 1 minus 2, which is minus 1. At time 3 it has made eight, so M 3 is 8 minus 6, which is 2. The martingale property says that, given that N 1 equals 1, the expected value of M 3 is minus 1; on this path M rose by 3, which is a large but not extraordinary deviation for an increment whose variance is lambda times 2, which is 4: one and a half standard deviations. The square bracket at time 3 is 8 on this path and angle M is 6: the realised and predicted quadratic variation differ by 2, and over many paths that difference, N t minus lambda t, has mean zero.
+
+Why each step of the proof needs what it uses. Step one needs integrability, so that conditional expectations exist. Step two needs independence of the increment from all of script F s, not merely from N s: if the filtration contained information about future jumps, for instance the time of the next jump, the increment would not be independent of it and M would not be a martingale for that filtration. Step three needs square-integrability, which the Poisson law provides. Step four is pathwise and needs no probability at all.
+
+What if the intensity depends on time? Then lambda times t minus s becomes the integral of lambda over the interval from s to t, and every step goes through with capital Lambda in place of lambda t; the deck's thinning check, with lambda of u equal to 1 plus u, gives capital Lambda at 3 equal to 3 plus 4.5, which is 7.5, against the simulated 7.498. What if the intensity is random, depending on the past of N? Then the compensator is the integral of the random intensity, and the structure is the same: that is a point process with stochastic intensity, which class 14 meets through Lévy systems.
+
+Worked example two, Le Gall section 3.4, applications a and b: exit from an interval. Source: Le Gall, section 3.4, "Applications", parts a and b, printed pages 62 to 63, PDF pages 75 to 76; solved in the text.
+
+The problem. B is a Brownian motion started from zero; T x is the first time B t equals x; a is less than zero, which is less than b; and, with a greater than zero, U a is the first time the absolute value of B t equals a. Show that the probability that T a comes before T b is b over b minus a, and that the expectation of U a is a squared. Note that the letter a is negative in the first question and positive in the second.
+
+The method: stop a martingale at the exit time, check uniform integrability by boundedness, and apply optional stopping.
+
+Step one. Let T be T a minimum T b and M t equal to B at t minimum T. M is a martingale, by corollary 3.24, and its absolute value is at most the larger of b and the absolute value of a: so it is uniformly integrable.
+
+Step two. Zero, the expectation of M zero, equals the expectation of M T, which equals b times the probability that T b comes before T a, plus a times the probability that T a comes before T b. The two probabilities sum to 1, because T is finite almost surely. Solve: the probability that T a comes first is b over b minus a.
+
+Part b, the second moment. B t squared minus t is a martingale; stopped at U a it stays one, so the expectation of B at t minimum U a, squared, equals the expectation of t minimum U a. Two limits. The left side tends to the expectation of B at U a squared, which is a squared, by dominated convergence, since B squared at t minimum U a is at most a squared. The right side tends to the expectation of U a by monotone convergence. So the expectation of U a is a squared. Le Gall contrasts this with the expectation of T a being infinite, for a one-sided level.
+
+The computed check, with d03.py, Euler paths with step delta, twenty thousand paths. The target values: the probability that T minus 1 comes before T 2 is exactly 0.6667, and the expectation of U 1 is exactly 1. With delta equal to ten to the minus 2: the probability estimate is 0.6595 plus or minus 0.0034, and the exit-time estimate is 1.1200 plus or minus 0.0064. With delta equal to ten to the minus 3: the probability estimate is 0.6615 plus or minus 0.0033, and the exit-time estimate is 1.0310 plus or minus 0.0059.
+
+The interpretation. The bias in the expectation of U 1 is discretisation, not Monte Carlo noise: a discrete path detects the exit late and overshoots. Class 05 quantifies the overshoot, about 0.5826 times the square root of delta; Broadie, Glasserman and Kou, and Glasserman section 6.4. Here 1 plus 0.5826 times the square root of delta, squared, minus 1, is about 0.12 and 0.037, for the two step sizes.
+
+A deeper look at worked example two.
+
+The discrete twin first. Part one solved the same problem for a simple random walk: exit from the interval from minus 1 to 2, with probability 2 over 3 at minus 1 and mean exit time 2. Brownian motion gives the same numbers, and the same argument, because both are martingales whose squares minus time are martingales.
+
+The mean exit time from an asymmetric interval, an illustration with the deck's numbers. The code frame says the exit time from the interval from a to b has mean the absolute value of a times b. Derive it like part b. Let T be the exit time. B squared minus t, stopped at T, is a martingale; the expectation of B at t minimum T, squared, equals the expectation of t minimum T. As t grows, the left side tends to the expectation of B T squared by dominated convergence, since the stopped path is bounded, and the right side tends to the expectation of T by monotone convergence. B T is a with probability b over b minus a, and b with probability minus a over b minus a. So the expectation of B T squared is a squared b minus b squared a, over b minus a, which is minus a b, the absolute value of a times b. For a equal to minus 1 and b equal to 2: 1 times 2 over 3, plus 4 times 1 over 3, which is 2.
+
+A further step, list L-03, exercise 9, which is Le Gall exercise 3.27, printed page 66, PDF page 79, with no answer in the book. It computes the Laplace transform of the exit time T from the interval from a to b. The list's solution uses the martingale 2 times the hyperbolic cosine of c times B t minus alpha, times e to the minus lambda t, with c equal to the square root of 2 lambda and alpha the midpoint of a and b. Stopped at T it is bounded, by 2 times the hyperbolic cosine of c times half the length of the interval, so optional stopping applies; at time T the distance from B T to the midpoint is half the length whichever end is hit. The result: the expectation of e to the minus lambda T is the hyperbolic cosine of the midpoint times the square root of 2 lambda, over the hyperbolic cosine of half the length times the square root of 2 lambda. With a equal to minus 1, b equal to 2 and lambda equal to one half, this is the hyperbolic cosine of 0.5 over the hyperbolic cosine of 1.5, which is 0.479349. Splitting by the exit side with the hyperbolic sine martingale gives 0.362039 for the exit at minus 1, and 0.117310 for the exit at 2; the two add up to 0.479349. Letting lambda tend to zero in the first piece recovers the exit probability b over b minus a: 2 over 3. The list's check script reproduces these numbers from the boundary-value problem one half u second derivative equals lambda u on the interval, and by simulation.
+
+How to read the computed table, with the standard errors. For the exit probability, the estimate at delta equal to ten to the minus 2, 0.6595, is 2.1 standard errors below 2 over 3, and at delta equal to ten to the minus 3, 0.6615, is 1.6 standard errors below. Both are within 3 standard errors, so with twenty thousand paths the probability bias is not detectable. For the expected exit time, the bias of 0.12 at delta equal to ten to the minus 2 is 19 standard errors, and the bias of 0.031 at delta equal to ten to the minus 3 is still 5.3 standard errors. Both are detected. The overshoot formula predicts biases of about 0.1199 and 0.0372; the observed ratio of the two biases is 3.87, close to the square root of 10, about 3.16, which is what a bias proportional to the square root of delta predicts when delta shrinks tenfold, given the noise in the second bias.
+
+Why the exit probability is less biased than the exit time. A late detection moves the exit time, every time, in the same direction: later. It changes the exit side only when the path crosses one barrier between grid points and comes back without being seen, then exits at the other side, which is rarer. Both biases are of order the square root of delta, but with very different constants.
+
+Worked example three, Le Gall exercise 3.26, part 1: the problem. Source: Le Gall, exercise 3.26, printed pages 65 to 66, PDF pages 78 to 79; no solution in the book.
+
+The statement, under the standing assumption of Le Gall's exercises: a probability space with a complete filtration. "1. Let M be a martingale with continuous sample paths such that M zero equals x in R plus. We assume that M t is at least zero for every t at least zero, and that M t tends to zero when t tends to infinity, a.s. Show that, for every y greater than x, P of the supremum over t at least zero of M t at least y equals x over y. 2. Give the law of the supremum over t up to T zero of B t when B is a Brownian motion started from x greater than zero and T zero equals the infimum of t at least zero with B t equal to zero. 3. Assume now that B is a Brownian motion started from zero, and let mu be greater than zero. Using an appropriate exponential martingale, show that the supremum over t at least zero of B t minus mu t is exponentially distributed with parameter 2 mu."
+
+Parts 1 and 2 are solved here; part 3 is in-class exercise two.
+
+Part 1. Let T y be the first time M t equals y; it is a stopping time, since M is continuous and the single point y is closed. Four steps. One: M stopped at T y is a martingale, by corollary 3.24, and it lies between zero and y: so it is uniformly integrable. Two: its limit is M at T y, which is y, on the event T y finite; and the limit of M t, which is zero, on the event T y infinite. Three: optional stopping at infinity gives x, the expectation of M zero, equal to y times the probability that T y is finite, plus zero. Four: the event T y finite equals the event that the supremum of M t is at least y, by continuity. Hence the probability that the supremum of M is at least y is x over y.
+
+Part 2. M t equal to B at t minimum T zero is a continuous nonnegative martingale started from x, with M t tending to zero almost surely, because Brownian motion hits zero almost surely. For y at least x, the probability that the supremum of B t over t up to T zero is at least y is x over y. So the supremum of B t over t up to T zero has the law of x over V, with V uniform on zero to 1: density x over y squared on the half-line from x to infinity, and infinite mean.
+
+The interpretation. Each sample of the supremum of M is finite, yet the expectation of the supremum of M is infinite, while the expectation of M t is x for every t. M is not uniformly integrable: its almost sure limit, zero, has mean zero, not x. So optional stopping at T equal to infinity fails for M itself, and works only for the bounded process M stopped at T y.
+
+A deeper look at worked example three, list L-03, exercise 7, which reproduces Le Gall exercise 3.26 in full and solves all three parts.
+
+One refinement the list adds to part 1. The equality of the events "the supremum of M is at least y" and "M reaches y" needs a word. If M reaches y, its supremum is at least y. Conversely, if the supremum is at least y, then, since the path tends to zero, beyond some time R it stays below y over 2, so the supremum is a maximum over the compact interval from zero to R, attained by continuity, and M reaches y. The list also uses the hitting time of the closed set of values at least y, which is a stopping time by the hitting-time proposition of part two.
+
+Numbers. An illustration with the formula. For M starting at x equal to 1, the probability that its supremum reaches 2 is one half, and that it reaches 10 is 0.1. For Brownian motion started at 1 and stopped at zero, the probability of climbing to 10 before hitting zero is 1 in 10, the gambler's ruin probability. The density x over y squared on the half-line beyond x has a tail of order 1 over y, so its mean is infinite.
+
+Part 3, with mu equal to 1. The supremum of B t minus t is exponential with parameter 2: its survival function at z equal to 0.25, 0.5 and 1 is 0.6065, 0.3679 and 0.1353, and its mean is 0.5. The list's check script simulates it on a fine grid, with the Brownian bridge correction for the maximum between grid points, and compares the survival function at those three points with e to the minus 2 z.
+
+Why each hypothesis of part 1. Continuity: without it, M can jump over y, and the stopped value at the hitting time exceeds y, so the identity becomes an inequality. Nonnegativity: it makes the stopped process bounded between zero and y. Convergence to zero: it fixes the limit on the event "never reaches y". If instead M t tended to some L with positive mean on that event, the formula would change to x minus the expectation of L on that event, over y.
+
+Worked example four, Karatzas and Shreve problem 1.3.21: an exponential martingale. Source: Karatzas and Shreve, section 1.3, problem 3.21, printed page 19, PDF page 42.
+
+The statement. "Let N t, script F t, for t from zero to infinity, be a Poisson process with parameter lambda greater than zero. For u in C and i equal to the square root of minus 1, define the process X t equal to the exponential of i u N t minus lambda t times e to the i u minus 1, for t from zero to infinity. (i) Show that the real part of X t, script F t, and the imaginary part of X t, script F t, for t from zero to infinity, are martingales. (ii) Consider X with u equal to minus i. Does this martingale satisfy the equivalent conditions of Problem 3.20?" Problem 3.20 lists the conditions: uniform integrability; L one convergence; almost sure convergence to a last element; and closure by some Y.
+
+Part i. For s less than t, the independence of N t minus N s from script F s, and the Poisson characteristic function, the expectation of e to the i u times N t minus N s equal to e to the lambda times t minus s times e to the i u minus 1, give the conditional expectation of X t given script F s equal to X s. Take real and imaginary parts: conditional expectation is real-linear.
+
+Part ii. With u equal to minus i, X t equals the exponential of N t minus lambda t times e minus 1. It is positive, with expectation 1. Two steps. One: by the strong law of large numbers, N t over t tends to lambda almost surely, so 1 over t times the log of X t tends to lambda minus lambda times e minus 1, which is lambda times 2 minus e, a negative number: X t tends to zero almost surely. Two: if X were uniformly integrable, X t would tend to zero in L one, contradicting the expectation of X t being 1. The answer: no.
+
+The computed check, with lambda equal to 1 and two hundred thousand draws for each t, at t equal to 1, 5, 10 and 20. The sample mean of X t: 0.9921, 1.2577, 0.6582 and 0.0497. The median of X t: 0.488, 0.0276, 0.00076, and 5.8 times ten to the minus 7. The estimated probability that X t is below 0.01: 0.000, 0.265, 0.792 and 0.978. And the variance of X t, which equals e to the lambda t times e minus 1 squared, minus 1: 18.2, then 2.6 times ten to the 6, then 6.7 times ten to the 12, then 4.4 times ten to the 25.
+
+The mean 1 is carried by events too rare to sample. A Monte Carlo mean of a non-uniformly-integrable martingale is biased low in practice, even though it is unbiased in theory.
+
+A deeper look at worked example four.
+
+Why the medians in the table are what they are. An illustration, computed by the narration's script. The median of a Poisson variable with an integer mean t equal to 1, 5, 10 or 20 is t itself, so the median of X t is the exponential of t minus lambda t times e minus 1, with lambda equal to 1, which is the exponential of t times 2 minus e. That is 0.488 at t equal to 1, 0.0276 at t equal to 5, 0.00076 at t equal to 10, and 5.77 times ten to the minus 7 at t equal to 20, matching the deck's table. The exponent 2 minus e is minus 0.71828: the typical path decays exponentially at that rate, while the mean stays at 1. The variance at t equal to 1, e to the e minus 1 squared, minus 1, is 18.15, which the deck rounds to 18.2.
+
+A related exercise with a sharp threshold, list L-03, exercise 10, Le Gall exercise 3.28, printed pages 66 to 67, PDF pages 79 to 80, with no answer in the book. Brownian motion is stopped at sigma a, the first time it falls to the moving line t minus a. The exponential martingale with parameter mu, stopped at sigma a, is closed if and only if mu is at most 1. The list computes the Laplace transform of sigma a, e to the minus a times the square root of 1 plus 2 lambda minus 1, and then the expectation of the stopped martingale at sigma a: exactly 1 when mu is at most 1, and e to the minus 2 a times mu minus 1 when mu exceeds 1. With a equal to 1, the expectation of e to the minus sigma 1 is 0.480922, and for mu equal to 2 the expectation of the martingale at sigma 1 is e to the minus 2, which is 0.135335, well below 1: not closed. The list's interpretation: under the measure with density M, the Brownian motion acquires drift mu, and with mu greater than 1 it escapes above the line with positive probability; that is Girsanov's theorem, class 09.
+
+Why the Monte Carlo mean is biased low in practice. The mean 1 is the sum of a huge value times a tiny probability. In two hundred thousand draws at t equal to 20, the events that carry the mean almost never occur, so the sample mean, 0.0497, reflects the bulk. An unbiased estimator with infinite-looking variance behaves, for any feasible sample, like a biased one.
+
+Worked example five, Le Gall section 3.4, application c: the Laplace transform of T a. Source: Le Gall, section 3.4, application c, printed page 63, PDF page 76; solved in the text.
+
+The problem. B is a Brownian motion from zero, a is greater than zero, and T a is the first time B t equals a. Show that the expectation of e to the minus lambda T a equals e to the minus a times the square root of 2 lambda, for lambda greater than zero.
+
+The steps. One: N theta at time t, the exponential of theta B t minus theta squared t over 2, is a martingale. For theta greater than zero, N theta at t minimum T a is at most e to the theta a: bounded, hence uniformly integrable. Two: optional stopping at T a, which is finite almost surely: 1 equals the expectation of N theta at T a, which equals e to the theta a times the expectation of e to the minus theta squared T a over 2. Three: put theta equal to the square root of 2 lambda.
+
+The interpretation and warning, Le Gall's own. With theta less than zero, the same computation gives the expectation of e to the minus theta squared T a over 2 equal to e to the minus theta a, which is greater than 1: "an absurd result", because N theta at t minimum T a is not uniformly integrable for theta less than zero. Le Gall: "When applying Theorem 3.22, it is crucial to always verify the uniform integrability."
+
+A deeper look at worked example five. An illustration with the formula. With a equal to 1 and lambda equal to one half, the expectation of e to the minus T 1 over 2 is e to the minus 1, which is 0.3679. With the forbidden choice theta equal to minus 1, the same computation would claim that the expectation of e to the minus T 1 over 2 is e to the plus 1, which is 2.7183, larger than 1, impossible for the expectation of a variable between zero and 1.
+
+Why theta must be positive. For theta greater than zero, the stopped martingale is the exponential of theta B minus a positive multiple of time, and B stopped at T a never exceeds a, so the martingale is at most e to the theta a. For theta less than zero, B can go far below zero before reaching a, which makes theta B large and positive, so the stopped martingale is unbounded, and in fact not uniformly integrable.
+
+What if a is negative? By symmetry of Brownian motion, the Laplace transform is e to the minus the absolute value of a times the square root of 2 lambda. And letting lambda tend to zero gives the probability that T a is finite, which is 1: Brownian motion reaches every level. Differentiating at lambda equal to zero would give the mean, but the derivative of e to the minus a times the square root of 2 lambda is infinite at zero: the expected passage time is infinite, Le Gall's contrast with the two-sided exit time.
+
+Where these examples are used later. Class 05 derives the law of T a from this Laplace transform, the Lévy density, and proves the reflection principle; class 12 turns optional stopping of such martingales into the probabilistic solution of the Dirichlet problem.
+
+Checklist for deck section five. You should be able to prove that the compensated Poisson process and its square minus lambda t are martingales, identify angle M as lambda t and square bracket M as N, and read the computed t-statistics; solve the exit problem and the expected exit time with each limit justified, and explain the discretisation bias in the table; prove the x over y law for the supremum of a nonnegative continuous martingale tending to zero, and derive the law of the Brownian supremum before hitting zero; show that the Poisson exponential martingale with u equal to minus i is not uniformly integrable and read the table of means, medians and variances; and derive the Laplace transform of the passage time, with Le Gall's warning about theta less than zero.
+
+Think-aloud checks for the worked examples.
+
+Check one. In worked example two, part b, why can't you apply optional stopping directly to B squared minus t at the unbounded time U a? Pause here and think it through before you go on.
+
+The answer. B squared minus t stopped at U a is not bounded: the term minus t at minimum U a grows with t, and U a is unbounded. So the uniform integrability of the stopped martingale is not obvious. The proof avoids the question: it applies optional stopping at the bounded time t minimum U a, and then passes to the limit separately in the two terms, by dominated convergence for the bounded B squared and by monotone convergence for the time.
+
+Check two. In worked example three, M is a nonnegative martingale converging to zero. Is M stopped at T y uniformly integrable, and is M itself? Pause here and think it through before you go on.
+
+The answer. M stopped at T y lies between zero and y, so it is bounded, hence uniformly integrable. M itself is not: its almost sure limit is zero, with mean zero, while its mean is x at every time. Optional stopping at infinity works for the bounded stopped process and fails for M.
+
+Check three. In the computed table of worked example two, would doubling the number of paths make the exit-time bias at delta equal to ten to the minus 2 go away? Pause here and think it through before you go on.
+
+The answer. No. The bias is discretisation, a property of the estimator at that step size, not of the sample. Doubling the paths shrinks the standard error by the square root of 2, so the bias, already 19 standard errors, becomes about 26.5 standard errors. Only a smaller delta, or a correction for the overshoot, reduces it.
+
+Deck section six: computation. Three code frames, described as routines.
+
+Routine one, the Poisson martingale tests. Inputs: a generator seeded with 3, two hundred thousand samples, lambda equal to 2, s equal to 1 and t equal to 3. The order of operations. First, draw N s from a Poisson law with mean lambda s. Second, build N t as N s plus an independent Poisson draw with mean lambda times t minus s: this is the independent-increments property, coded directly. Third, form M t as N t minus lambda t, and M s as N s minus lambda s. A small helper computes the t-statistic for the null hypothesis that a sample has mean zero: the sample mean divided by the sample standard deviation, with one degree of freedom removed, over the square root of the sample size. Fourth, for k from zero to 4, compute the t-statistic of M t minus M s, times the indicator that N s equals k: these events lie in script F s, and this is the martingale property on each event. Fifth, the t-statistic of M t squared minus lambda t, which tests angle M at time t equal to lambda t. Sixth, print the sample mean of M t squared next to the sample mean of N t: both estimate the expectation of square bracket M at time t, which equals lambda t.
+
+Two remarks from the slide. Only two time points are simulated: the martingale property is a two-time statement. And the events N s equals k generate sigma of N s, not all of script F s. For a Poisson process the conditional expectation of M t minus M s given script F s depends on script F s only through independence, so this is a fair but partial test.
+
+Routine two, a stopping time, and thinning. First half, the stopping time. Inputs: k equal to 4 and a horizon T equal to 3. The random time tau is the first time N t equals k, capped at T. The order of operations: draw, for each path, k exponential inter-arrival times with mean 1 over lambda, and take cumulative sums to get the first k arrival times. Tau is the smaller of the k-th arrival and T. N at tau is k if the k-th arrival is at most T, and otherwise the number of arrivals that are at most T. Then compute the t-statistic of N at tau minus lambda tau, which tests optional stopping: the expectation of M at tau equal to zero.
+
+Second half, thinning. A helper produces one path of a Poisson process whose intensity, rate of u, is at most a bound r max on the interval from zero to T, and returns the pair N s and N T. The order: draw a Poisson number of points with mean r max times T; place them uniformly on the interval from zero to T and sort them; keep each point independently with probability rate of u over r max; return the number of kept points at most s, and the total number kept.
+
+Three remarks from the slide. Tau is at most T, so it is bounded, and corollary 3.23 applies with no uniform integrability check. The computed result: the sample mean of N at tau minus lambda tau is minus 0.0046, with standard error 0.0043, a t-statistic of minus 1.05. And the trap: thinning is exact only if rate is at most r max on the whole interval from zero to T; violating the bound biases every test silently.
+
+Routine three, the exit problem by Euler paths. The routine takes a, b, the step d t, the number of paths n, and a generator. It simulates discretely monitored Brownian motion from zero until it leaves the open interval from a to b, and returns a boolean array saying whether each path left through a, and the array of exit times. Its bias is of order the square root of d t. The order of operations. Start every position at zero, every path alive, every "hit a" flag false, every clock at zero. While any path is alive: find the alive paths; add the square root of d t times a standard normal draw to each of their positions, and add d t to their clocks; flag those now at or below a, and those at or above b; set "hit a" for the first group; and mark both groups as no longer alive. Return the flags and the clocks.
+
+Two remarks from the slide. To verify: halving the bias needs a step delta 4 times smaller, so check the ratio of the biases at two values of delta, rather than one comparison with the exact value. And the loop terminates almost surely, because the exit time is almost surely finite; here it has mean equal to the absolute value of a times b.
+
+Deck section seven: numerical verification.
+
+Seven point one, from theorem to test. The slide is a table with three columns, the statement, the estimator, and the test or target. Six rows.
+
+First, the martingale property. Estimator: the sample mean of M t minus M s times the indicator of A, for A in script F s. Test: a t-statistic of absolute value at most 3, over a family of events A.
+
+Second, the compensator, angle M equal to capital Lambda. Estimator: the sample mean of M t squared minus capital Lambda t. Test: absolute t-statistic at most 3.
+
+Third, square bracket M equal to N. Estimator: the pathwise sum of squared jumps of M, against N. Target: exact equality, path by path.
+
+Fourth, optional stopping. Estimator: the sample mean of M at tau, with tau bounded. Test: absolute t-statistic at most 3.
+
+Fifth, Doob's L two inequality. Estimator: the sample mean of the supremum of M squared, over the sample mean of M t squared. Target: a ratio at most 4.
+
+Sixth, a non-uniformly-integrable martingale. Estimators: the mean, the median and the tail of X t. Target: the mean drifts away from 1 as t grows.
+
+Lab 03 implements rows one to four, for homogeneous and inhomogeneous Poisson processes.
+
+Seven point two, the results summary. All from d03.py, with the seeds fixed in the script. Five results.
+
+One. The martingale property, on 6 events in sigma of N 1: the largest absolute t-statistic is 1.26.
+
+Two. Angle M at time t equal to lambda t: a t-statistic of 0.90; with the inhomogeneous capital Lambda: 0.06.
+
+Three. Optional stopping at tau equal to the first time N reaches 4, capped at 3: a t-statistic of minus 1.05.
+
+Four. The exit from the interval from minus 1 to 2, with Euler paths. The exit probability, the probability that T minus 1 comes before T 2, is within 3 standard errors of its exact value 2 over 3 at both step sizes: 2.1 standard errors away at delta equal to ten to the minus 2, and at delta equal to ten to the minus 3, 0.6615 against 0.6667, 1.6 standard errors. The expected exit time, the expectation of U 1, is outside 3 standard errors at both step sizes: the discretisation bias is 0.12, which is 19 standard errors, at delta equal to ten to the minus 2, and still 0.031, which is 5.3 standard errors, at delta equal to ten to the minus 3.
+
+Five. The non-uniformly-integrable exponential martingale: a sample mean of 0.0497 at t equal to 20, against the true value 1.
+
+Key idea: a passing 3-standard-error test says the bias is below the noise level for this sample size, nothing more. Always report the standard error next to the estimate.
+
+Seven point three, threats. Five of them.
+
+Partial test families. Events in sigma of N s only probe conditioning on N s; a process that is a martingale for its own filtration, but not for a larger one, passes.
+
+Discrete monitoring. Hitting and exit times on a grid are late; the bias decays like the square root of delta, not like delta.
+
+Non-uniformly-integrable martingales. Heavy right tails make the sample mean of X at tau, or of X t, biased low; the central-limit standard error is meaningless when the variance is ten to the 25.
+
+Unbounded stopping times. Simulations truncate at a horizon; report the probability that tau exceeds the horizon alongside the result.
+
+Shared randomness. Re-using the same draws for several tests makes them dependent; count exceedances with that in mind.
+
+Checklist for deck sections six and seven. You should be able to describe the two-time Poisson test and say why it is partial; build the capped stopping time from exponential arrivals and say why no uniform integrability check is needed; describe thinning and its one condition; describe the Euler exit routine and how to diagnose a square-root-of-delta bias with two step sizes; map each theorem to its estimator and target; recite the results summary with its numbers; and name the five threats.
+
+Think-aloud checks for computation and verification.
+
+Check one. The martingale test of routine one uses only events of the form "N s equals k". Describe a process that passes this test but is not a martingale for its full filtration. Pause here and think it through before you go on.
+
+The answer. Take a filtration that, at time s, also knows whether a jump will occur in the next instant after s, or knows the time of the next jump. Then the increment of N after s is not independent of script F s, and M is not a martingale for that filtration. But the events "N s equals k" do not carry that extra information, and on each of them the increment still has its unconditional mean, so the test passes. The test only probes the sigma-algebra generated by N s.
+
+Check two. Why does the capped stopping time of routine two need no uniform integrability check, while worked example five does? Pause here and think it through before you go on.
+
+The answer. The capped time is bounded by T equal to 3, and optional stopping at bounded times holds for every right-continuous martingale, Le Gall corollary 3.23. The passage time of worked example five is unbounded, so the theorem needs uniform integrability of the stopped martingale, which holds for theta positive and fails for theta negative.
+
+Check three. You run the exit-time simulation at delta equal to ten to the minus 2 and ten to the minus 3 and see biases of 0.12 and 0.031. If the bias were of order delta rather than the square root of delta, what ratio would you expect? Pause here and think it through before you go on.
+
+The answer. Ten, because delta shrinks tenfold. The observed ratio, 3.87, is much closer to the square root of 10, about 3.16, which is the signature of a square-root-of-delta bias, the overshoot of a discretely monitored barrier. That is the comparison the code frame recommends: the ratio of biases at two step sizes, not one comparison with the exact value.

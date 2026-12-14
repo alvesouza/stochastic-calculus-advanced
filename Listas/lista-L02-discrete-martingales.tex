@@ -1,0 +1,544 @@
+% =============================================================================
+% L02 --- Discrete-time martingales: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L02-discrete-martingales.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L02-discrete-martingales-gabarito
+%                         "\def\buildkey{}\input{lista-L02-discrete-martingales.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L02-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L02 --- Discrete-time martingales}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L02\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Eleven exercises on Class 02 (\texttt{rules/02\_discrete-martingales.md},
+deck \texttt{Aula/class-02/}\allowbreak\texttt{class-02-discrete-martingales.tex}): predictable processes and the
+martingale transform, the Doob decomposition, optional stopping (gambler's ruin, Lundberg's ruin bound), the
+doubling strategy, a.s.\ and $L^p$ convergence (P\'olya urn, product martingales, Kolmogorov's criterion, Doob's
+$L^p$ inequality), Azuma--Hoeffding, and reversed martingales (U-statistics). Ten are book exercises (Resnick,
+\textit{A Probability Path}; Klebaner, \textit{Introduction to Stochastic Calculus with Applications}; \c{C}inlar,
+\textit{Probability and Stochastics}), reproduced verbatim after a source line; anything a statement refers to follows
+it in a \emph{Referenced material} block. One (Question~10) is original and marked as such. Difficulty: Questions 1--3
+basic, 4--9 medium, 10--11 hard. Solutions are written as full proofs; every number in the answer key is reproduced by
+\texttt{Listas/check/L02-check.py} (exact computation and seeded simulation). Show every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{A predictable martingale is constant.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Birkh\"auser (Modern Birkh\"auser Classics reprint 2014), Ch.~10,
+\S10.17, Exercise 15, printed p.~431 [PDF p.~443]; no answer in the book (the \textit{Solution Manual}, 1998, is on disk as
+an image-only scan and was not used). Basic.}
+\textbf{15.} Suppose $\{(X_n,\mathcal B_n),n\ge0\}$ is a martingale which is predictable. Show $X_n=X_0$ almost surely.
+\begin{refmaterial}
+Resnick, \S10.6.1 (printed p.~360 [PDF p.~372]): ``\textbf{Definition.} Given a process $\{U_n,n\ge0\}$ and $\sigma$-fields
+$\{\mathcal B_n,n\ge0\}$. We call $\{U_n,n\ge0\}$ \emph{predictable} if $U_0\in\mathcal B_0$, and for $n\ge0$, we have
+$U_{n+1}\in\mathcal B_n$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $U\in\B_n$ means $U$ is $\B_n$-measurable.
+\end{notacao}
+\passo{1}{Fix $n\ge0$. Predictability gives $X_{n+1}\in\B_n$, so $E(X_{n+1}\mid\B_n)=X_{n+1}$ a.s.\ (a $\B_n$-measurable
+integrable variable is its own conditional expectation). The martingale property gives $E(X_{n+1}\mid\B_n)=X_n$ a.s.
+Hence $X_{n+1}=X_n$ a.s.}
+\passo{2}{By induction $X_n=X_0$ a.s.\ for every $n$, and since $\N$ is countable, $P(X_n=X_0\ \forall n)=1$.}
+\passo{3 --- answer and meaning}{A predictable martingale is a.s.\ constant. This is the uniqueness half of the Doob
+decomposition: if $X=M+A=M'+A'$ with $A,A'$ predictable, then $M-M'=A'-A$ is a predictable martingale with value $0$ at
+time $0$, hence $0$. Its continuous-time analogue is ``a continuous FV local martingale is constant'' (Class 06).}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Doob decomposition''; RE \S10.6.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Doob decomposition of a counting process of events.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 46, printed p.~438 [PDF p.~450]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Basic.}
+\textbf{46.} Suppose $\{B_n,n\ge0\}$ is a sequence of events with $B_n\in\mathcal B_n$. What is the Doob decomposition of
+$X_n=\sum_{i=0}^n1_{B_i}$?
+\begin{refmaterial}
+Resnick, \S10.6.1 (printed p.~360 [PDF p.~372]): ``Call a process $\{A_n,n\ge0\}$ an \emph{increasing} process if $\{A_n\}$
+is predictable and almost surely $0=A_0\le A_1\le A_2\le\cdots$.'' ``\textbf{Theorem 10.6.1 (Doob Decomposition)} Any
+submartingale $\{(X_n,\mathcal B_n),n\ge0\}$ can be written in a unique way as the sum of a martingale
+$\{(M_n,\mathcal B_n),n\ge0\}$ and an increasing process $\{A_n,n\ge0\}$; that is $X_n=M_n+A_n$, $n\ge0$.''
+(Predictable: see Question~1.)
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $p_i:=P(B_i\mid\B_{i-1})=E(1_{B_i}\mid\B_{i-1})$, $i\ge1$, a version with values in $[0,1]$.
+\end{notacao}
+\passo{1 --- $X$ is a submartingale}{$X_n$ is $\B_n$-measurable, $0\le X_n\le n+1$, and
+$E(X_{n+1}-X_n\mid\B_n)=p_{n+1}\ge0$.}
+\passo{2 --- the candidate}{Put $A_0=0$, $A_n=\sum_{i=1}^np_i$ and $M_n=X_n-A_n=1_{B_0}+\sum_{i=1}^n(1_{B_i}-p_i)$. Then
+$A_{n+1}=A_n+p_{n+1}$ is $\B_n$-measurable (predictable) and nondecreasing with $A_0=0$, and $M$ is adapted, integrable and
+$E(M_{n+1}-M_n\mid\B_n)=E(1_{B_{n+1}}\mid\B_n)-p_{n+1}=0$.}
+\passo{3 --- uniqueness}{If $X=M'+A'$ is another such decomposition, $M-M'=A'-A$ is a predictable martingale with value $0$
+at $n=0$, hence identically $0$ by Question~1.}
+\passo{4 --- answer}{
+\[
+X_n=\underbrace{1_{B_0}+\sum_{i=1}^n\bigl(1_{B_i}-P(B_i\mid\B_{i-1})\bigr)}_{M_n}\;+\;\underbrace{\sum_{i=1}^nP(B_i\mid\B_{i-1})}_{A_n}.
+\]
+The compensator of the number of events is the sum of their one-step-ahead conditional probabilities; the
+continuous-time analogue is $N_t-\int_0^t\lambda(s)\,ds$ for a point process (Class 03). Since $|M_{n+1}-M_n|\le1$, the
+classical consequence is L\'evy's extension of Borel--Cantelli: $\{\sum1_{B_n}=\infty\}=\{\sum P(B_n\mid\B_{n-1})=\infty\}$ a.s.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Doob decomposition''; RE \S10.6.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{The doubling strategy.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 23, printed p.~433 [PDF p.~445]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Basic.}
+\textbf{23.} Consider a game of repeatedly tossing a fair coin where the result $\xi_k$ at round $k$ has
+$P[\xi_k=1]=P[\xi_k=-1]=1/2$. Suppose a player stakes one unit in the first round and doubles the stake each time he loses
+and returns to the unit stake each time he wins. Assume the player has unlimited funds. Let $X_n$ be the players net gain
+after the $n$th round. Show $\{X_n\}$ is a martingale.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\B_n=\sigma(\xi_1,\dots,\xi_n)$, $\B_0$ trivial; $L_n$: number of consecutive losses ending at round $n$
+($L_n=0$ if $\xi_n=1$ or $n=0$).
+\item $s_k$: stake at round $k$; $X_0=0$, $X_n=\sum_{k=1}^ns_k\xi_k$.
+\end{notacao}
+\passo{1 --- the stake is predictable and bounded}{By the rule of the game $s_k=2^{L_{k-1}}$, a function of
+$\xi_1,\dots,\xi_{k-1}$, so $s_k\in\B_{k-1}$, and $1\le s_k\le2^{k-1}$.}
+\passo{2 --- martingale transform}{$X_n$ is $\B_n$-measurable and $|X_n|\le\sum_{k\le n}2^{k-1}<\infty$, so integrable.
+Since $s_{n+1}$ is bounded and $\B_n$-measurable and $\xi_{n+1}$ is independent of $\B_n$ with mean $0$,
+\[
+E(X_{n+1}-X_n\mid\B_n)=s_{n+1}E(\xi_{n+1}\mid\B_n)=s_{n+1}E\xi_{n+1}=0 .
+\]
+So $\{X_n\}$ is a martingale: a bounded predictable strategy against a fair game.}
+\passo{3 --- a closed form and a check}{Each win closes a run of $\ell$ losses followed by a win, worth
+$-(1+2+\dots+2^{\ell-1})+2^\ell=+1$; an unfinished run of $L_n$ losses costs $2^{L_n}-1$. Hence
+$X_n=W_n-(2^{L_n}-1)$ with $W_n$ the number of wins. Check of $E X_n=0$: $E W_n=n/2$, and $P(L_n=\ell)=2^{-(\ell+1)}$ for
+$\ell<n$, $P(L_n=n)=2^{-n}$, so $E2^{L_n}=\sum_{\ell<n}\tfrac12+1=\tfrac n2+1$ and $E X_n=\tfrac n2-\tfrac n2=0$.}
+\passo{4 --- answer and the warning}{$\{X_n\}$ is a martingale with $E X_n=0$ for every $n$. If the player instead stops at the
+first win $\tau$, then $X_\tau=1$ a.s.\ although $\tau<\infty$ a.s.: optional stopping fails because $\tau$ is unbounded and
+$\{X_{n\wedge\tau}\}$ is not uniformly integrable ($E[X_{n\wedge\tau};\tau>n]=-(2^n-1)2^{-n}\to-1$). \texttt{L02-check.py}
+verifies $E X_n=0$ exactly for $n\le12$ by enumeration.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Martingale transform'', ``Optional stopping'' (iii), ``Code patterns''; RE \S10.17.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{Expected duration of gambler's ruin.}
+\fonte{F.~C.~Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed., Imperial College Press 2012,
+Ch.~7, Exercise 7.7, printed p.~211 [PDF p.~226]; no answer in the book. Medium.}
+\textbf{Exercise 7.7:} Find the expected length of the game in gambler's ruin, when
+\begin{enumerate}[label=\arabic*.]
+\item Betting is done on a fair coin.
+\item Betting is done on a biased coin.
+\end{enumerate}
+\begin{refmaterial}
+Klebaner, \S7.4, ``Gambler's Ruin'' (printed pp.~194--195 [PDF pp.~209--210]): ``Consider a game played by two people
+betting on the outcomes of tosses of a coin. You win \$1 if heads come up and lose \$1 if tails come up. The game stops
+when one party has no money left. You start with $x$, and your opponent with $b$ dollars. Then $S_n$, the amount of money
+you have at time $n$, is a random walk [\dots] Consider first the case of the fair coin. Then
+$S_n=x+\sum_{i=1}^n\xi_i$, $P(\xi_i=1)=\frac12$, $P(\xi_i=-1)=\frac12$, is a martingale [\dots]. Let $\tau$ be the time when
+the game stops, the first time the amount of money you have is equal to $0$ (your ruin) or $x+b$ (your opponent's ruin).
+[\dots] Denote by $u$ the probability of your ruin. [\dots] $u=\frac{b}{x+b}$, (7.17) [\dots] We now consider the case when
+the random walk is biased, $p\neq q$. $S_n=x+\sum_{i=1}^n\xi_i$, $P(\xi_i=1)=p$, $P(\xi_i=-1)=q=1-p$. In this case, the
+exponential martingale of the random walk $M_n=(q/p)^{S_n}$ is used [\dots]. Stopping this martingale, we obtain the ruin
+probability
+\[
+u=\frac{(q/p)^{b+x}-(q/p)^x}{(q/p)^{b+x}-1}.\text{''}\qquad(7.20)
+\]
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\F_n=\sigma(\xi_1,\dots,\xi_n)$; $\tau=\inf\{n:S_n\in\{0,x+b\}\}$; $N:=x+b$; $u$ as in (7.17)/(7.20).
+\end{notacao}
+\passo{1 --- $E\tau<\infty$}{From any state in $\{1,\dots,N-1\}$, $N$ consecutive up-steps end the game. Splitting time into
+blocks of length $N$, $P(\tau>kN)\le(1-p^N)^k$, so $\tau$ has a geometric tail and $E\tau<\infty$ (for both $p=\frac12$ and
+$p\ne\frac12$).}
+\passo{2 --- fair coin}{$S_n^2-n$ is a martingale: $E(S_{n+1}^2-S_n^2\mid\F_n)=2S_nE\xi_{n+1}+E\xi_{n+1}^2=1$. For the bounded
+stopping time $\tau\wedge n$, $E S_{\tau\wedge n}^2=x^2+E(\tau\wedge n)$. As $n\to\infty$, $S_{\tau\wedge n}^2\le N^2$ converges to
+$S_\tau^2$ (bounded convergence) and $E(\tau\wedge n)\uparrow E\tau$ (monotone convergence). With $P(S_\tau=N)=1-u=x/N$,
+\[
+E\tau=E S_\tau^2-x^2=N^2\cdot\frac xN-x^2=x(N-x)=xb .
+\]}
+\passo{3 --- biased coin}{$S_n-n(p-q)$ is a martingale since $E\xi_i=p-q$. Optional stopping at $\tau\wedge n$ gives
+$E S_{\tau\wedge n}=x+(p-q)E(\tau\wedge n)$; letting $n\to\infty$ as in Step~2, $E S_\tau=x+(p-q)E\tau$, with
+$E S_\tau=N(1-u)$:
+\[
+E\tau=\frac{(x+b)(1-u)-x}{p-q},\qquad u=\frac{(q/p)^{b+x}-(q/p)^x}{(q/p)^{b+x}-1}.
+\]
+Equivalently, with $r=q/p$, $E\tau=\dfrac{x}{q-p}-\dfrac{x+b}{q-p}\cdot\dfrac{1-r^x}{1-r^{x+b}}$.}
+\passo{4 --- numbers}{For $x=3$, $b=5$: fair coin $E\tau=15$; with $p=0.45$, $u=0.79250$ and $E\tau=13.3999$. Both are
+reproduced in \texttt{L02-check.py} by solving the first-step linear system $m_i=1+pm_{i+1}+qm_{i-1}$, $m_0=m_N=0$.}
+\passo{5 --- answer}{1.\ $E\tau=xb$. 2.\ $E\tau=\bigl((x+b)(1-u)-x\bigr)/(p-q)$ with $u$ from (7.20).}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Optional stopping'' and Self-check 7; KL \S7.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The P\'olya urn.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 17, printed p.~431 [PDF p.~443]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{17. Polya urn.} (a) An urn contains $b$ black and $r$ red balls. A ball is drawn at random. It is replaced and moreover
+$c$ balls of the color drawn are added. Let $X_0=b/(b+r)$ and let $X_n$ be the proportion of black balls attained at stage
+$n$; that is, just after the $n$th draw and replacement. Show $\{X_n\}$ is a martingale.
+
+(b) For this Polya urn model, show $X_n$ converges to a limit almost surely and in $L_p$ for $p\ge1$.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $B_n$: number of black balls after stage $n$; $T_n=b+r+nc$ total balls; $X_n=B_n/T_n$; $\B_n$: $\sigma$-field of the
+first $n$ draws.
+\end{notacao}
+\passo{1 --- (a)}{Given $\B_n$, the $(n+1)$st draw is black with probability $X_n$, and then $B_{n+1}=B_n+c$; otherwise
+$B_{n+1}=B_n$. So
+\[
+\begin{aligned}
+E(X_{n+1}\mid\B_n)&=X_n\frac{B_n+c}{T_n+c}+(1-X_n)\frac{B_n}{T_n+c}=\frac{X_n(B_n+c)+B_n-X_nB_n}{T_n+c}\\
+&=\frac{B_n+cX_n}{T_n+c}=\frac{X_n(T_n+c)}{T_n+c}=X_n,
+\end{aligned}
+\]
+using $B_n=X_nT_n$. $X_n$ is $\B_n$-measurable with $0\le X_n\le1$, so $\{X_n\}$ is a martingale.}
+\passo{2 --- (b), a.s.\ convergence}{$\{X_n\}$ is a martingale bounded in $L^1$ ($E|X_n|\le1$), so by the martingale
+convergence theorem (upcrossing inequality) $X_n\to X_\infty$ a.s., with $0\le X_\infty\le1$.}
+\passo{3 --- (b), $L_p$ convergence}{$|X_n-X_\infty|^p\le1$ and $|X_n-X_\infty|^p\to0$ a.s., so bounded convergence gives
+$E|X_n-X_\infty|^p\to0$ for every $p\ge1$. (Equivalently: a bounded martingale is uniformly integrable and $L^p$-bounded for
+every $p$, and $X_n=E(X_\infty\mid\B_n)$.)}
+\passo{4 --- the limit law (complement)}{For $b=r=c=1$, the number of black additions after $n$ draws is uniform on
+$\{0,\dots,n\}$ (induction: $P(k\text{ black additions})=\frac{k!\,(n-k)!}{(n+1)!}\binom nk=\frac1{n+1}$), so $X_\infty\sim$
+Uniform$[0,1]$. In general $X_\infty\sim\mathrm{Beta}(b/c,r/c)$. \texttt{L02-check.py} simulates $2\times10^5$ seeded urns
+($b=r=c=1$, $n=2000$) and checks $E X_n=\frac12$ and $E X_n^2\approx\frac13$ within 3 standard errors.}
+\passo{5 --- answer}{$\{X_n\}$ is a $[0,1]$-valued martingale; it converges a.s.\ and in every $L_p$, $p\ge1$, to $X_\infty$ with
+$E X_\infty=b/(b+r)$.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``P\'olya urn'', ``Upcrossing inequality'', ``$L^p$ convergence and UI''; RE \S10.10.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Product martingales: a.s.\ convergence without $L^1$ convergence.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 28, printed p.~434 [PDF p.~446]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{28.} Suppose that $\{Y_n,n\ge1\}$ are independent, positive random variables with $E(Y_n)=1$. Put $X_n=\prod_{i=1}^nY_i$.
+
+(a) Show $\{X_n\}$ is an integrable martingale which converges a.s.\ to an integrable $X$.
+
+(b) Suppose specifically that $Y_n$ assumes the values $1/2$ and $3/2$ with probability $1/2$ each. Show that $P[X=0]=1$.
+This gives an example where
+\[
+E\Bigl(\prod_{i=1}^\infty Y_i\Bigr)\neq\prod_{i=1}^\infty E(Y_i),
+\]
+for independent, positive random variables. Show, however, that
+\[
+E\Bigl(\prod_{i=1}^\infty Y_i\Bigr)\le\prod_{i=1}^\infty E(Y_i)
+\]
+always holds.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\B_n=\sigma(Y_1,\dots,Y_n)$, $X_0=1$.
+\end{notacao}
+\passo{1 --- (a), martingale}{By independence $E X_n=\prod_{i\le n}E Y_i=1$, so $X_n\in L^1$; $X_n$ is $\B_n$-measurable and
+$E(X_{n+1}\mid\B_n)=X_nE(Y_{n+1}\mid\B_n)=X_nE Y_{n+1}=X_n$ (pull out $X_n\ge0$; $Y_{n+1}$ independent of $\B_n$).}
+\passo{2 --- (a), convergence}{$X$ is a nonnegative martingale, so $\sup_nE|X_n|=1$ and the martingale convergence theorem
+gives $X_n\to X$ a.s.\ with $X\in[0,\infty)$. By Fatou, $E X=E\liminf X_n\le\liminf E X_n=1$, so $X$ is integrable.}
+\passo{3 --- (b)}{Here $\log X_n=\sum_{i\le n}\log Y_i$ with iid summands of mean
+$\mu=\frac12(\log\frac12+\log\frac32)=\frac12\log\frac34=-0.143841<0$. By the strong law, $\frac1n\log X_n\to\mu$ a.s., so
+$\log X_n\to-\infty$ and $X=0$ a.s. Hence $E\prod_{i=1}^\infty Y_i=E X=0\ne1=\prod_{i=1}^\infty E Y_i$: the martingale is not
+uniformly integrable, and it converges a.s.\ but not in $L^1$ ($E|X_n-X|=1$ for all $n$).}
+\passo{4 --- the inequality}{In the setting of (a), $\prod_{i=1}^\infty Y_i:=\lim_nX_n=X$ exists a.s., and Fatou (Step~2) gives
+$E\prod_{i=1}^\infty Y_i\le1=\prod_{i=1}^\infty E Y_i$. The same Fatou argument works for independent positive $Y_i$ with arbitrary
+means whenever both infinite products converge: $E\lim_n\prod_{i\le n}Y_i\le\liminf_n\prod_{i\le n}E Y_i$.}
+\passo{5 --- answer}{(a) $X_n\to X$ a.s.\ with $E X\le1$; (b) $X=0$ a.s., so equality of expectations fails, while
+$E\prod Y_i\le\prod E Y_i$ always holds by Fatou. Equality holds iff $\{X_n\}$ is uniformly integrable (Kakutani:
+iff $\prod E\sqrt{Y_i}>0$; here $E\sqrt{Y_1}=\frac12(\sqrt{1/2}+\sqrt{3/2})=0.965926<1$, so the product is $0$).}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Upcrossing inequality'' (convergence theorem), ``Common pitfalls''
+(a.s.\ convergence does not give UI); RE \S10.10.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{Kolmogorov's convergence criterion via martingales.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 31, printed p.~435 [PDF p.~447]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Medium.}
+\textbf{31.} Use martingale theory to prove the Kolmogorov convergence criterion: Suppose $\{Y_n\}$ is independent, $EY_n=0$,
+$EY_n^2<\infty$. Then, if $\sum_kEY_k^2<\infty$, we have $\sum_kY_k$ converges almost surely. Extend this result to the case
+where $\{Y_n\}$ is a martingale difference sequence.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\B_n=\sigma(Y_1,\dots,Y_n)$ (or any filtration to which $Y$ is adapted, in the MDS case); $X_n=\sum_{k\le n}Y_k$.
+\item Martingale difference sequence (MDS): $Y_n\in\B_n$, $E|Y_n|<\infty$, $E(Y_{n+1}\mid\B_n)=0$.
+\end{notacao}
+\passo{1 --- independent case is an MDS}{If the $Y_k$ are independent with mean $0$, $E(Y_{n+1}\mid\B_n)=EY_{n+1}=0$; so it
+suffices to treat a square-integrable MDS.}
+\passo{2 --- orthogonality of increments}{For $j<k$, $Y_jY_k\in L^1$ and $E[Y_jY_k]=E[Y_jE(Y_k\mid\B_{k-1})]=0$. Hence
+\[
+E X_n^2=\sum_{k\le n}EY_k^2\le\sum_{k=1}^\infty EY_k^2=:C<\infty .
+\]}
+\passo{3 --- $L^2$-bounded martingale converges}{$X$ is a martingale with $\sup_nE|X_n|\le\sup_n(EX_n^2)^{1/2}\le\sqrt C$, so the
+martingale convergence theorem gives $X_n\to X_\infty$ a.s. Moreover $E(X_m-X_n)^2=\sum_{n<k\le m}EY_k^2\to0$, so the
+convergence also holds in $L^2$ and $EX_\infty^2=C$. (Doob's $L^2$ inequality gives the a.s.\ statement directly as well:
+$P(\sup_{k>n}|X_k-X_n|>\epsilon)\le\epsilon^{-2}\sum_{k>n}EY_k^2\to0$.)}
+\passo{4 --- answer}{If $\{Y_n\}$ is a square-integrable martingale difference sequence with $\sum EY_k^2<\infty$ (in particular,
+independent, centred, with summable variances), then $\sum_kY_k$ converges a.s.\ and in $L^2$. Example: $\sum\pm1/k$ with
+random signs converges a.s.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Upcrossing inequality'' (convergence theorem), ``$L^p$ convergence and
+UI''; RE \S10.10.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Lundberg's bound for ruin in a discrete-time insurance model.}
+\fonte{F.~C.~Klebaner, \textit{Introduction to Stochastic Calculus with Applications}, 3rd ed., Ch.~7, Exercises 7.9 and
+7.10, printed p.~212 [PDF p.~227]; no answer in the book. Medium.}
+\textbf{Exercise 7.9:} (Ruin probability in insurance) A discrete time risk model for the surplus $U_n$ of an insurance company
+at the end of year $n$, $n=1,2,\dots$ is given by $U_n=U_0+cn-\sum_{k=1}^nX_k$, where $c$ is the total annual premium and
+$X_k$ is the total (aggregate) claim in year $k$. The time of ruin $T$ is the first time when the surplus becomes negative,
+$T=\min\{n:U_n<0\}$, with $T=\infty$ if $U_n\ge0$ for all $n$. Assume that $\{X_k,k=1,2,\cdots\}$ are i.i.d.\ random
+variables, and there exists a constant $R>0$ such that $\mathrm E\bigl(e^{-R(c-X_1)}\bigr)=1$. Show that for all $n$,
+$\mathrm P_x(T\le n)\le e^{-Rx}$, where $U_0=x$ the initial funds, and the ruin probability $\mathrm P_x(T<\infty)\le e^{-Rx}$.
+Hint: show that $M_n=e^{-RU_n}$ is a martingale, and use the optional stopping theorem.
+
+\textbf{Exercise 7.10:} (Ruin probability in insurance continued) Find the bound on the ruin probability when the aggregate claims
+have $N(\mu,\sigma^2)$ distribution. Give the initial amount $x$ required to keep the ruin probability below level $\alpha$.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\F_n=\sigma(X_1,\dots,X_n)$; $x=U_0\ge0$ deterministic; $\alpha\in(0,1)$.
+\end{notacao}
+\passo{1 --- $M$ is a martingale}{$M_{n+1}=M_ne^{-R(c-X_{n+1})}$ with $e^{-R(c-X_{n+1})}$ independent of $\F_n$ and of mean $1$, so
+$E(M_{n+1}\mid\F_n)=M_n$; $E M_n=e^{-Rx}$, so each $M_n$ is integrable.}
+\passo{2 --- optional stopping at a bounded time}{$T$ is a stopping time ($\{T\le n\}=\bigcup_{k\le n}\{U_k<0\}\in\F_n$) and
+$T\wedge n\le n$, so $E M_{T\wedge n}=M_0=e^{-Rx}$. On $\{T\le n\}$, $U_T<0$, hence $M_{T\wedge n}=e^{-RU_T}>1$; and $M\ge0$.
+Therefore
+\[
+e^{-Rx}=E M_{T\wedge n}\ \ge\ E\bigl[M_T\ind_{\{T\le n\}}\bigr]\ \ge\ P_x(T\le n).
+\]}
+\passo{3 --- letting $n\to\infty$}{$\{T\le n\}\uparrow\{T<\infty\}$, so $P_x(T<\infty)=\lim_nP_x(T\le n)\le e^{-Rx}$. No uniform
+integrability is needed: optional stopping was used only at bounded times.}
+\passo{4 --- 7.10, normal claims}{If $X_1\sim N(\mu,\sigma^2)$, then $E e^{RX_1}=e^{R\mu+R^2\sigma^2/2}$ and the adjustment
+equation $E e^{-R(c-X_1)}=1$ reads $-Rc+R\mu+\frac12R^2\sigma^2=0$, whose positive root exists iff $c>\mu$:
+\[
+R=\frac{2(c-\mu)}{\sigma^2},\qquad P_x(T<\infty)\le\exp\Bigl(-\frac{2(c-\mu)x}{\sigma^2}\Bigr).
+\]
+The bound is $\le\alpha$ as soon as $x\ge\dfrac{\sigma^2\log(1/\alpha)}{2(c-\mu)}$.}
+\passo{5 --- numbers}{$c=1.2$, $\mu=1$, $\sigma=1$: $R=0.4$; for $x=2$ the bound is $e^{-0.8}=0.44933$; for $\alpha=0.01$ the
+required capital is $x\ge\log(100)/0.4=11.5129$. \texttt{L02-check.py} simulates the model ($2\times10^5$ seeded paths, horizon
+$2000$ years) and confirms that the empirical ruin frequency for $x=2$ lies below $0.44933$.}
+\passo{6 --- answer}{7.9: $P_x(T\le n)\le P_x(T<\infty)\le e^{-Rx}$. 7.10: bound $e^{-2(c-\mu)x/\sigma^2}$ (needs $c>\mu$);
+capital $x\ge\sigma^2\log(1/\alpha)/(2(c-\mu))$.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Optional stopping'' (i); KL \S7.4; RE \S10.17, Exercise 51 (same bound).}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{Dominated convergence in $L^p$ and Doob's inequality.}
+\fonte{E.~\c{C}inlar, \textit{Probability and Stochastics}, GTM 261, Springer 2011, Ch.~V, \S4, Exercise 4.48, printed p.~211
+[PDF p.~226]; no answer in the book. Medium.}
+\textbf{4.48} \emph{Dominated convergence in $L^p$.} Let $X$ be a martingale that is $L^p$-bounded for some $p>1$. Define
+\[
+X^*=\sup_n|X_n|.
+\]
+a) Show that $X^*\in L^p$ and that $(X_n)$ is dominated by $X^*$.
+
+b) Show that $X$ converges almost surely and in $L^p$ to a random variable $X_\infty$, and $|X_\infty|\le X^*$.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $K:=\sup_n\|X_n\|_p<\infty$; $q=p/(p-1)$; $X^*_n=\max_{k\le n}|X_k|$, so $X^*_n\uparrow X^*$.
+\end{notacao}
+\passo{1 --- weak-type maximal inequality}{$|X|$ is a nonnegative submartingale (conditional Jensen). Let $\lambda>0$ and
+$\sigma=\min\{k\le n:|X_k|\ge\lambda\}$, $A=\{X^*_n\ge\lambda\}=\{\sigma\le n\}$. On $\{\sigma=k\}\in\F_k$, $\lambda\le|X_k|\le E(|X_n|\mid\F_k)$, so
+\[
+\lambda P(A)=\sum_{k\le n}\lambda P(\sigma=k)\le\sum_{k\le n}E\bigl[|X_n|\ind_{\{\sigma=k\}}\bigr]=E\bigl[|X_n|\ind_{\{X_n^*\ge\lambda\}}\bigr].
+\]}
+\passo{2 --- Doob's $L^p$ inequality}{By the layer-cake formula, Tonelli, and Step~1,
+\[
+E(X^*_n)^p=\int_0^\infty p\lambda^{p-1}P(X^*_n\ge\lambda)\,d\lambda\le\int_0^\infty p\lambda^{p-2}E\bigl[|X_n|\ind_{\{X_n^*\ge\lambda\}}\bigr]d\lambda
+=\frac p{p-1}E\bigl[|X_n|(X^*_n)^{p-1}\bigr].
+\]
+H\"older with exponents $p,q$ gives $E(X^*_n)^p\le q\|X_n\|_p\,\|X^*_n\|_p^{p-1}$. Since $X^*_n\le\sum_{k\le n}|X_k|\in L^p$, we may
+divide by $\|X^*_n\|_p^{p-1}$ (if it is $0$ there is nothing to prove): $\|X^*_n\|_p\le q\|X_n\|_p\le qK$.}
+\passo{3 --- a)}{Monotone convergence: $\|X^*\|_p=\lim_n\|X^*_n\|_p\le qK<\infty$, so $X^*\in L^p$, and trivially $|X_n|\le X^*$
+for all $n$.}
+\passo{4 --- b), a.s.\ convergence}{$\sup_nE|X_n|\le K$ (Lyapunov), so the martingale convergence theorem gives $X_n\to X_\infty$
+a.s.; then $|X_\infty|=\lim|X_n|\le X^*$.}
+\passo{5 --- b), $L^p$ convergence}{$|X_n-X_\infty|^p\le(2X^*)^p\in L^1$ and $|X_n-X_\infty|^p\to0$ a.s.; dominated convergence gives
+$E|X_n-X_\infty|^p\to0$. (Consequently $X_n=E(X_\infty\mid\F_n)$: pass to the limit $m\to\infty$ in $X_n=E(X_m\mid\F_n)$ using $L^1$
+continuity of conditional expectation.)}
+\passo{6 --- answer and the role of $p>1$}{$\|X^*\|_p\le\frac p{p-1}\sup_n\|X_n\|_p$, $X_n\to X_\infty$ a.s.\ and in $L^p$, $|X_\infty|\le X^*$.
+At $p=1$ the constant $q$ blows up and the statement is false: the product martingale of Question~6 is $L^1$-bounded, converges
+a.s.\ to $0$, but not in $L^1$, and $E X^*=\infty$ there (otherwise dominated convergence would give $L^1$ convergence).}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Doob's maximal inequalities'', ``$L^p$ convergence and UI'', ``Proofs to write out''; CI \S V.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Azuma--Hoeffding.}
+\origem{original exercise on the Azuma--Hoeffding inequality, built on \texttt{rules/02\_discrete-martingales.md},
+``Azuma--Hoeffding'' and Self-check 6; deck class 02.}
+Let $(M_n)_{n\ge0}$ be a martingale with $|M_k-M_{k-1}|\le c_k$ a.s.\ for constants $c_k>0$.
+\begin{enumerate}[label=(\alph*)]
+\item (Hoeffding's lemma.) Let $D$ satisfy $|D|\le c$ and $E(D\mid\G)=0$. Show $E(e^{\theta D}\mid\G)\le e^{\theta^2c^2/2}$ for all
+$\theta\in\R$. (Use convexity of $x\mapsto e^{\theta x}$ on $[-c,c]$ and $\cosh y\le e^{y^2/2}$.)
+\item Deduce $P(|M_n-M_0|\ge\lambda)\le2\exp\bigl(-\lambda^2/(2\sum_{k\le n}c_k^2)\bigr)$.
+\item Let $S_n$ be the simple symmetric random walk. Evaluate the bound for $P(|S_{100}|\ge30)$ and compare with the exact value.
+\item Let $f:\{-1,1\}^n\to\R$ change by at most $1$ when one coordinate is flipped, and $\xi_1,\dots,\xi_n$ iid uniform signs. Show
+$P(|f(\xi)-Ef(\xi)|\ge\lambda)\le2e^{-\lambda^2/(2n)}$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $D_k=M_k-M_{k-1}$; $\F_k$ the filtration; $V_n=\sum_{k\le n}c_k^2$.
+\end{notacao}
+\passo{1 --- (a)}{For $x\in[-c,c]$ write $x=\frac{c+x}{2c}c+\frac{c-x}{2c}(-c)$; convexity gives
+$e^{\theta x}\le\frac{c+x}{2c}e^{\theta c}+\frac{c-x}{2c}e^{-\theta c}$. Insert $x=D$ and take $E(\cdot\mid\G)$, using $E(D\mid\G)=0$:
+$E(e^{\theta D}\mid\G)\le\cosh(\theta c)$. Finally $\cosh y=\sum y^{2k}/(2k)!\le\sum y^{2k}/(2^kk!)=e^{y^2/2}$ because
+$(2k)!\ge2^kk!$.}
+\passo{2 --- (b), iterate}{By (a) with $\G=\F_{k-1}$ and the tower property,
+\[
+E e^{\theta(M_n-M_0)}=E\bigl[e^{\theta(M_{n-1}-M_0)}E(e^{\theta D_n}\mid\F_{n-1})\bigr]\le e^{\theta^2c_n^2/2}E e^{\theta(M_{n-1}-M_0)}\le\dots\le e^{\theta^2V_n/2}.
+\]}
+\passo{3 --- (b), Chernoff}{For $\theta>0$, Markov gives $P(M_n-M_0\ge\lambda)\le e^{-\theta\lambda+\theta^2V_n/2}$; the choice
+$\theta=\lambda/V_n$ gives $e^{-\lambda^2/(2V_n)}$. The same bound for $-(M-M_0)$ (also a martingale with the same $c_k$) and a
+union bound give the factor $2$.}
+\passo{4 --- (c)}{$c_k=1$, $n=100$, $\lambda=30$: bound $2e^{-900/200}=2e^{-4.5}=0.022218$. Exactly, $S_{100}=2K-100$ with
+$K\sim\mathrm{Bin}(100,\frac12)$, so $P(|S_{100}|\ge30)=2P(K\ge65)=0.0035176$. The bound is valid and of the right exponential
+order (CLT tail $\approx2(1-\Phi(3))=0.0027$) but loses a constant factor.}
+\passo{5 --- (d), the Doob martingale}{Let $\F_k=\sigma(\xi_1,\dots,\xi_k)$, $M_k=E(f(\xi)\mid\F_k)$, so $M_0=Ef(\xi)$, $M_n=f(\xi)$. By
+the freezing lemma, $M_k=g_k(\xi_1,\dots,\xi_k)$ with $g_k(x_1..x_k)=E f(x_1,\dots,x_k,\xi_{k+1},\dots,\xi_n)$, and
+$M_{k-1}=\frac12\bigl(g_k(\xi_{1..k-1},1)+g_k(\xi_{1..k-1},-1)\bigr)$. Since the two values of $g_k$ differ by at most $1$ (flip of
+coordinate $k$ inside the expectation), $|M_k-M_{k-1}|\le\frac12$. (b) with $c_k=\frac12$ gives
+$2e^{-\lambda^2/(2\cdot n/4)}=2e^{-2\lambda^2/n}\le2e^{-\lambda^2/(2n)}$, which is (d) (with a better constant).}
+\passo{6 --- answer}{(a) $E(e^{\theta D}\mid\G)\le e^{\theta^2c^2/2}$; (b) $P(|M_n-M_0|\ge\lambda)\le2e^{-\lambda^2/(2\sum c_k^2)}$;
+(c) bound $0.022218$ vs exact $0.0035176$; (d) holds, even with $2e^{-2\lambda^2/n}$. Numbers in \texttt{L02-check.py}.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Azuma--Hoeffding''; deck class 02.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q11
+\questao{U-statistics are reversed martingales.}
+\fonte{S.~I.~Resnick, \textit{A Probability Path}, Ch.~10, \S10.17, Exercise 47, printed p.~438 [PDF p.~450]; no answer
+in the book (image-only \textit{Solution Manual} on disk, not used). Hard.}
+\textbf{47. U-statistics.} Let $\{\xi_n,n\ge1\}$ be iid and suppose $\phi:\R^m\mapsto\R$ is a symmetric function of $m$ variables
+satisfying
+\[
+E\bigl(|\phi(\xi_1,\dots,\xi_m)|\bigr)<\infty.
+\]
+Define $\{U_{m,n},n\ge m\}$ by
+\[
+U_{m,n}:=\sum_{1\le i_1<\dots<i_m\le n}\phi(\xi_{i_1},\dots,\xi_{i_m})\Big/\binom nm
+\]
+and set $\mathcal B_n:=\sigma(U_{m,j},j\ge n)$. Some special cases of interest are
+\[
+m=1,\ \phi(x)=x,\qquad m=2,\ \phi(x_1,x_2)=(x_1-x_2)^2/2.
+\]
+(a) Show $\{U_{m,n},n\ge m\}$ is a reversed martingale.
+
+(b) Prove
+\[
+\lim_{n\to\infty}U_{m,n}=E\bigl(\phi(\xi_1,\dots,\xi_m)\bigr),
+\]
+almost surely and in $L_1$.
+\begin{refmaterial}
+Resnick, \S10.15 (printed p.~412 [PDF p.~424]): ``Suppose that $\{\mathcal B_n,n\ge0\}$ is a \emph{decreasing} family of
+$\sigma$-fields; that is, $\mathcal B_n\supset\mathcal B_{n+1}$. Call $\{(X_n,\mathcal B_n),n\ge0\}$ a \emph{reversed martingale} if
+$X_n\in\mathcal B_n$ and $E(X_n|\mathcal B_{n+1})=X_{n+1}$, $n\ge0$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $Z:=\phi(\xi_1,\dots,\xi_m)$; $\mathcal I_n$: the $m$-subsets of $\{1,\dots,n\}$; $\phi_I:=\phi(\xi_{i_1},\dots,\xi_{i_m})$ for $I\in\mathcal I_n$.
+\item $\G_n:=\sigma\bigl(\xi_{(1:n)},\dots,\xi_{(n:n)},\xi_{n+1},\xi_{n+2},\dots\bigr)$: order statistics of the first $n$ variables together with all later ones.
+\end{notacao}
+\passo{1 --- $\B_n\subseteq\G_n$ and $\G_n$ decreases}{For $j\ge n$, $U_{m,j}$ is a symmetric function of $(\xi_1,\dots,\xi_n)$
+jointly with $\xi_{n+1},\dots,\xi_j$, hence a function of the order statistics of the first $n$ and of the later variables:
+$U_{m,j}\in\G_n$. So $\B_n\subseteq\G_n$. Also $\G_{n+1}\subseteq\G_n$, since the order statistics of $n+1$ variables are a function
+of those of the first $n$ and of $\xi_{n+1}$.}
+\passo{2 --- exchangeability}{Let $\pi$ be a permutation of $\{1,\dots,n\}$ and $A\in\G_n$. Then $\ind_A=h(\xi_1,\xi_2,\dots)$ with $h$
+invariant under permuting its first $n$ arguments, and $(\xi_{\pi(1)},\dots,\xi_{\pi(n)},\xi_{n+1},\dots)\overset d=(\xi_1,\xi_2,\dots)$
+(iid). For $I,J\in\mathcal I_n$ choose $\pi$ mapping $I$ onto $J$; by symmetry of $\phi$, $E[\phi_I\ind_A]=E[\phi_J\ind_A]$. Hence
+$E(\phi_I\mid\G_n)$ does not depend on $I\in\mathcal I_n$, and averaging over $I$,
+\[
+E(\phi_I\mid\G_n)=E(U_{m,n}\mid\G_n)=U_{m,n}\qquad(I\in\mathcal I_n),
+\]
+the last step because $U_{m,n}\in\G_n$ (Step~1). In particular $E(Z\mid\G_n)=U_{m,n}$ for every $n\ge m$.}
+\passo{3 --- (a)}{$U_{m,n}\in\B_n\subseteq\G_n$, so by the tower property $E(Z\mid\B_n)=E\bigl(E(Z\mid\G_n)\mid\B_n\bigr)=E(U_{m,n}\mid\B_n)=U_{m,n}$.
+Thus $U_{m,n}=E(Z\mid\B_n)$ with $\B_n$ decreasing, which is a reversed martingale: $E(U_{m,n}\mid\B_{n+1})=E(Z\mid\B_{n+1})=U_{m,n+1}$.}
+\passo{4 --- (b), convergence}{By the reversed martingale convergence theorem (no UI hypothesis needed: $U_{m,n}=E(Z\mid\B_n)$ is
+automatically UI, L01 Question~10), $U_{m,n}\to E(Z\mid\B_\infty)$ a.s.\ and in $L_1$, with $\B_\infty=\bigcap_n\B_n$.}
+\passo{5 --- (b), identification of the limit}{$\B_\infty\subseteq\bigcap_n\G_n=:\mathcal E$, and every event in $\mathcal E$ is invariant
+under finite permutations of $(\xi_1,\xi_2,\dots)$ (it is in $\G_n$ for every $n$), i.e.\ exchangeable. By the Hewitt--Savage 0-1 law
+(iid sequence), $\mathcal E$ is trivial, hence so is $\B_\infty$, and $E(Z\mid\B_\infty)=EZ$ a.s.}
+\passo{6 --- answer}{(a) $U_{m,n}=E(\phi(\xi_1,\dots,\xi_m)\mid\B_n)$, a reversed martingale; (b) $U_{m,n}\to E\phi(\xi_1,\dots,\xi_m)$ a.s.\
+and in $L_1$. Special cases: $m=1$ is the strong law of large numbers with $L_1$ convergence; $m=2$, $\phi=(x_1-x_2)^2/2$ gives
+$U_{2,n}=\frac1{n-1}\sum_{i\le n}(\xi_i-\bar\xi_n)^2\to\Var\xi_1$ (when $E\xi_1^2<\infty$), the unbiased sample variance.
+\texttt{L02-check.py} verifies the algebraic identity for $m=2$ on seeded data.}
+\refbib{\texttt{rules/02\_discrete-martingales.md}, ``Backward (reversed) martingales''; RE \S10.15; Hewitt--Savage 0-1 law:
+CI Ch.~II (PDF p.~102).}
+\end{sol}
+
+\end{document}

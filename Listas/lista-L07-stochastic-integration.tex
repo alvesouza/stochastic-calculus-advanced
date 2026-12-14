@@ -1,0 +1,481 @@
+% =============================================================================
+% L07 --- Stochastic integration with respect to continuous semimartingales: exercise list with answer key
+% (one source, two PDFs).
+%
+%   List:        pdflatex -interaction=nonstopmode -halt-on-error lista-L07-stochastic-integration.tex   (2x)
+%   Answer key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L07-stochastic-integration-gabarito
+%                         "\def\buildkey{}\input{lista-L07-stochastic-integration.tex}"                    (2x)
+%   Check:       pdffonts <pdf>  (Type 1, uni = yes);  python check/L07-check.py (every number)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\listatema}{L07 --- Stochastic integration with respect to continuous semimartingales}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List L07\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags, e.g. (22.1).
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\emergencystretch=2em
+
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+
+% Course macros
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\ind}{\mathbb 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Ten exercises on Class 07 (\texttt{rules/07\_stochastic-integration.md}, deck
+\texttt{Aula/class-07/}\allowbreak\texttt{class-07-stochastic-integration.tex}): the It\^o integral from its definition (elementary
+approximations and $L^2$ limits), martingale checks, $\F_s$-measurable factors, the dependence of Riemann sums on the evaluation point
+(It\^o, Stratonovich, backward), the bracket characterisation and linearity in the integrator, the behaviour of $\int_0^tH\,dB$ for small
+$t$, integrands in $L^2_{\rm loc}\setminus L^2$, and the stochastic dominated convergence theorem. It\^o's formula is the subject of Class
+08 and is not used. Eight are book exercises (\O ksendal, \textit{Stochastic Differential Equations}, 6th ed.; Karatzas--Shreve,
+\textit{Brownian Motion and Stochastic Calculus}, 2nd ed.; Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}),
+reproduced verbatim after a source line; anything a statement refers to follows it in a \emph{Referenced material} block. Two (Questions~9
+and~10) are original and marked as such. Difficulty: Questions 1--3 basic, 4--8 medium, 9--10 hard. Every number in the answer key is
+reproduced by \texttt{Listas/check/L07-check.py} (exact computation and seeded simulation). Show every step.\par}
+
+% ---------------------------------------------------------------- Q1
+\questao{$\int_0^ts\,dB_s$ from the definition.}
+\fonte{B.~\O ksendal, \textit{Stochastic Differential Equations: An Introduction with Applications}, 6th ed., Universitext, Springer 2003
+(sixth corrected printing 2013), Ch.~3, Exercise 3.1, printed p.~37 [PDF p.~68]; answer sketched in the book's ``Solutions and Additional
+Hints'', printed p.~334 [PDF p.~360]. Basic.}
+\emph{Unless otherwise stated $B_t$ denotes Brownian motion in $\R$, $B_0=0$.}
+
+\textbf{3.1.*} Prove directly from the definition of It\^o integrals (Definition 3.1.6) that
+\[
+\int_0^ts\,dB_s=tB_t-\int_0^tB_s\,ds .
+\]
+(Hint: Note that
+\[
+\sum_j\Delta(s_jB_j)=\sum_js_j\Delta B_j+\sum_jB_{j+1}\Delta s_j .)
+\]
+\begin{refmaterial}
+\O ksendal, p.~25 [PDF p.~56]: ``\textbf{Definition 3.1.4} Let $\mathcal V=\mathcal V(S,T)$ be the class of functions $f(t,\omega):[0,\infty)\times\Omega\to\R$
+such that (i) $(t,\omega)\to f(t,\omega)$ is $\mathcal B\times\F$-measurable, where $\mathcal B$ denotes the Borel $\sigma$-algebra on $[0,\infty)$. (ii)
+$f(t,\omega)$ is $\F_t$-adapted. (iii) $E\bigl[\int_S^Tf(t,\omega)^2dt\bigr]<\infty$.'' \O ksendal, p.~29 [PDF p.~60]: ``\textbf{Definition 3.1.6 (The It\^o
+integral)} Let $f\in\mathcal V(S,T)$. Then the \emph{It\^o integral of $f$} (from $S$ to $T$) is defined by
+\[
+\int_S^Tf(t,\omega)\,dB_t(\omega)=\lim_{n\to\infty}\int_S^T\phi_n(t,\omega)\,dB_t(\omega)\qquad(\text{limit in }L^2(P))\qquad(3.1.12)
+\]
+where $\{\phi_n\}$ is a sequence of elementary functions such that
+\[
+E\Bigl[\int_S^T(f(t,\omega)-\phi_n(t,\omega))^2dt\Bigr]\to0\quad\text{as }n\to\infty.\text{''}\qquad(3.1.13)
+\]
+(Elementary functions, \O ksendal p.~26: $\phi(t,\omega)=\sum_je_j(\omega)\cdot\mathcal X_{[t_j,t_{j+1})}(t)$ with $e_j$ $\F_{t_j}$-measurable, and
+$\int\phi\,dB=\sum_je_j[B_{t_{j+1}}-B_{t_j}]$.)
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item Partitions $0=s_0<s_1<\dots<s_m=t$ with mesh $\|\Pi\|\to0$; $B_j=B_{s_j}$, $\Delta B_j=B_{j+1}-B_j$, $\Delta s_j=s_{j+1}-s_j$.
+\item $\phi(s)=\sum_js_j\ind_{[s_j,s_{j+1})}(s)$, an elementary approximation of $f(s)=s$.
+\end{notacao}
+\passo{1 --- the elementary approximations are admissible}{$f(s)=s$ is deterministic, so $f\in\mathcal V(0,t)$, and
+$E\int_0^t(s-\phi(s))^2ds=\sum_j\int_{s_j}^{s_{j+1}}(s-s_j)^2ds=\frac13\sum_j\Delta s_j^3\le\frac t3\|\Pi\|^2\to0$. By (3.1.12),
+$\int_0^ts\,dB_s=\lim\sum_js_j\Delta B_j$ in $L^2(P)$.}
+\passo{2 --- summation by parts}{$\Delta(s_jB_j)=s_{j+1}B_{j+1}-s_jB_j=s_j\Delta B_j+B_{j+1}\Delta s_j$; summing, $tB_t=\sum_js_j\Delta B_j+\sum_jB_{j+1}\Delta s_j$.}
+\passo{3 --- the Riemann sum}{$\sum_jB_{j+1}\Delta s_j\to\int_0^tB_s\,ds$ for every $\omega$ (continuity of $B$), and
+$|\sum_jB_{j+1}\Delta s_j-\int_0^tB_s\,ds|\le t\,\sup_{|u-v|\le\|\Pi\|}|B_u-B_v|\le2t\sup_{s\le t}|B_s|\in L^2$, so the convergence also holds in
+$L^2(P)$ by dominated convergence.}
+\passo{4 --- answer}{From Steps 2--3, $\sum_js_j\Delta B_j=tB_t-\sum_jB_{j+1}\Delta s_j\to tB_t-\int_0^tB_s\,ds$ in $L^2$, and by Step~1 the left side tends to
+$\int_0^ts\,dB_s$. Hence $\int_0^ts\,dB_s=tB_t-\int_0^tB_s\,ds$ a.s. (Consistency: both sides are $N(0,t^3/3)$; the left by the isometry, the
+right by a direct covariance computation, checked in \texttt{L07-check.py}.)}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Elementary integrands'', ``Wiener integral as special case''; OK \S3.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{Which of these processes are martingales?}
+\fonte{B.~\O ksendal, \textit{Stochastic Differential Equations}, 6th ed., Ch.~3, Exercise 3.4, printed p.~38 [PDF p.~69]; answer in the book's
+``Solutions and Additional Hints'', printed pp.~334--335 [PDF pp.~360--361]. Basic.}
+\textbf{3.4.*} Check whether the following processes $X_t$ are martingales w.r.t.\ $\{\F_t\}$:
+\begin{enumerate}[label=(\roman*)]
+\item $X_t=B_t+4t$
+\item $X_t=B_t^2$
+\item $X_t=t^2B_t-2\int_0^ts B_s\,ds$
+\item $X_t=B_1(t)B_2(t)$, where $(B_1(t),B_2(t))$ is 2-dimensional Brownian motion.
+\end{enumerate}
+\begin{refmaterial}
+\O ksendal, p.~25 [PDF p.~56], Definition 3.1.2: $\F_t=\F_t^{(n)}$ is the $\sigma$-algebra generated by $\{B_i(s)\}_{1\le i\le n,0\le s\le t}$ (all sets of measure
+zero included).
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $0\le t<s$; $B_s-B_t$ is independent of $\F_t$, $N(0,s-t)$ (componentwise in (iv)).
+\end{notacao}
+\passo{1 --- (i), (ii)}{$E X_t=4t$, resp.\ $E X_t=t$, is not constant, so neither is a martingale (a martingale has constant expectation).}
+\passo{2 --- (iii)}{$X_t$ is adapted and integrable ($E\int_0^ts|B_s|ds<\infty$). Using $E[B_r\mid\F_t]=B_t$ for $r\ge t$ and the conditional Fubini theorem
+(the integrand is jointly measurable and integrable),
+\[
+E[X_s\mid\F_t]=s^2B_t-2\int_0^trB_r\,dr-2\int_t^srB_t\,dr=s^2B_t-(s^2-t^2)B_t-2\int_0^trB_r\,dr=X_t .
+\]
+So $X$ is a martingale. (By Question~1's summation by parts with $s^2$ in place of $s$, $X_t=\int_0^ts^2\,dB_s$.)}
+\passo{3 --- (iv)}{$E|B_1(t)B_2(t)|\le t$. Write $B_i(s)=B_i(t)+\Delta_i$; $\Delta_1,\Delta_2$ are independent of each other and of $\F_t$, with mean $0$:
+$E[B_1(s)B_2(s)\mid\F_t]=B_1(t)B_2(t)+B_1(t)E\Delta_2+B_2(t)E\Delta_1+E\Delta_1E\Delta_2=B_1(t)B_2(t)$. A martingale.}
+\passo{4 --- answer}{(i) no; (ii) no; (iii) yes; (iv) yes. Agrees with the book's answer. In bracket language: $B_1B_2$ is a martingale because
+$\langle B_1,B_2\rangle=0$, while $B^2$ needs the compensator $t$ (Class 06).}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Wiener integral''; rules 06, ``Brackets''; OK \S3.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q3
+\questao{An $\F_s$-measurable factor goes through the integral.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~3, \S3.2, Exercise 2.30, printed p.~148
+[PDF p.~171]; no solution in the book. Basic.}
+\textbf{2.30 Exercise.} For $M\in\mathscr M^{c,\mathrm{loc}}$, $X\in\mathscr P^*$, and $Z$ an $\F_s$-measurable random variable, show that
+\[
+\int_s^tZX_u\,dM_u=Z\int_s^tX_u\,dM_u;\qquad s\le t<\infty,\ \text{a.s.}
+\]
+\begin{refmaterial}
+KS, p.~146 [PDF p.~169]: ``\textbf{2.22 Definition.} We denote by $\mathscr P$ the collection of equivalence classes of all measurable,
+$\{\F_t\}$-adapted processes $X=\{X_t,\F_t;0\le t<\infty\}$ satisfying
+\[
+P\Bigl[\int_0^TX_t^2\,d\langle M\rangle_t<\infty\Bigr]=1\quad\text{for every }T\in[0,\infty).\qquad(2.31)
+\]
+We denote by $\mathscr P^*$ the collection of equivalence classes of all \emph{progressively measurable} processes satisfying this condition.''
+KS, p.~147 [PDF p.~170]: ``\textbf{2.24 Proposition.} Consider a local martingale $M\in\mathscr M^{c,\mathrm{loc}}$ and a process $X\in\mathscr P^*(M)$.
+The stochastic integral $I^M(X)$ is the unique local martingale $\Phi\in\mathscr M^{c,\mathrm{loc}}$ which satisfies (2.30) for every
+$N\in\mathscr M_2^c$ (or equivalently, for every $N\in\mathscr M^{c,\mathrm{loc}}$).'' KS, p.~144 [PDF p.~167]:
+\[
+\langle\Phi,N\rangle_t=\int_0^tX_u\,d\langle M,N\rangle_u;\quad0\le t<\infty,\ \text{a.s.\ }P.\qquad(2.30)
+\]
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\int_s^t$ means $I_t-I_s$ for the integral of the process restricted to $(s,\infty)$; $Y_u:=ZX_u\ind_{(s,\infty)}(u)$, $L_t:=\int_0^tX_u\ind_{(s,\infty)}(u)\,dM_u=I_t(X)-I_{t\wedge s}(X)$.
+\end{notacao}
+\passo{1 --- $Y\in\mathscr P^*$}{$Y$ is progressive: on $[0,u]\times\Omega$ with $u>s$, $Z$ is $\F_s\subseteq\F_u$-measurable. And
+$\int_0^TY^2d\langle M\rangle=Z^2\int_{s\wedge T}^TX^2d\langle M\rangle<\infty$ a.s.}
+\passo{2 --- $ZL$ is a continuous local martingale}{$L$ is a continuous local martingale vanishing on $[0,s]$. Let $R_n=\infty$ on $\{|Z|\le n\}$ and
+$R_n=s$ on $\{|Z|>n\}$: a stopping time, since $\{|Z|>n\}\in\F_s$. Let $S_k\uparrow\infty$ reduce $L$ to bounded martingales. For $s\le u\le t$,
+$E[Z\ind_{\{|Z|\le n\}}(L^{S_k}_t-L^{S_k}_u)\mid\F_u]=Z\ind_{\{|Z|\le n\}}E[L^{S_k}_t-L^{S_k}_u\mid\F_u]=0$, and for $u<s$ use the tower property through
+$\F_s$ ($L^{S_k}_{s}=0$). Since $(ZL)^{R_n\wedge S_k}=Z\ind_{\{|Z|\le n\}}L^{S_k}$ and $R_n\wedge S_k\uparrow\infty$, $ZL$ is a continuous local martingale.}
+\passo{3 --- brackets}{For $N\in\mathscr M^{c,\mathrm{loc}}$, $LN-\langle L,N\rangle$ is a continuous local martingale vanishing on $[0,s]$ (both $L$ and
+$\langle L,N\rangle$ vanish there), so by Step~2, $Z(LN-\langle L,N\rangle)$ is a local martingale. Hence $\langle ZL,N\rangle=Z\langle L,N\rangle$, and by (2.30)
+for $L=I(X\ind_{(s,\infty)})$,
+\[
+\langle ZL,N\rangle_t=Z\int_0^tX_u\ind_{(s,\infty)}(u)\,d\langle M,N\rangle_u=\int_0^tY_u\,d\langle M,N\rangle_u .
+\]}
+\passo{4 --- conclusion by uniqueness}{By Proposition 2.24, $ZL=I(Y)$, i.e.\ $\int_0^tY\,dM=Z\int_0^tX\ind_{(s,\infty)}dM$ for all $t$, a.s.; for $t\ge s$ this
+is $\int_s^tZX_u\,dM_u=Z\int_s^tX_u\,dM_u$. No integrability of $Z$ is required: this is why the local theory, not the $\mathscr M_2$ theory, is the
+natural setting.}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Characterisation'', ``Localisation''; KS \S3.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q4
+\questao{$\int_0^tB_s^2\,dB_s$ from the definition.}
+\fonte{B.~\O ksendal, \textit{Stochastic Differential Equations}, 6th ed., Ch.~3, Exercise 3.2, printed p.~38 [PDF p.~69]; no answer in the book.
+Medium.}
+\textbf{3.2.} Prove directly from the definition of It\^o integrals that
+\[
+\int_0^tB_s^2\,dB_s=\tfrac13B_t^3-\int_0^tB_s\,ds .
+\]
+\begin{refmaterial}
+Definitions 3.1.4 and 3.1.6 of \O ksendal: see Question~1.
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item As in Question~1, a partition of $[0,t]$ with mesh $\|\Pi\|\to0$, $B_j=B_{s_j}$, $\Delta B_j$, $\Delta s_j$; $\phi=\sum_jB_j^2\ind_{[s_j,s_{j+1})}$.
+\end{notacao}
+\passo{1 --- the elementary approximation}{$B^2\in\mathcal V(0,t)$ and $\phi$ is elementary. By independence of $B_s-B_j$ from $B_j$,
+$E(B_s^2-B_j^2)^2=E(B_s-B_j)^2(B_s+B_j)^2\le\sqrt{3(s-s_j)^2}\sqrt{E(B_s+B_j)^4}\le C(s-s_j)$, so $E\int_0^t(B_s^2-\phi)^2ds\le Ct\|\Pi\|\to0$. Hence
+$\int_0^tB^2dB=\lim\sum_jB_j^2\Delta B_j$ in $L^2$.}
+\passo{2 --- telescoping the cube}{$B_{j+1}^3-B_j^3=3B_j^2\Delta B_j+3B_j(\Delta B_j)^2+(\Delta B_j)^3$, so
+\begin{equation}
+\sum_jB_j^2\Delta B_j=\tfrac13B_t^3-\sum_jB_j(\Delta B_j)^2-\tfrac13\sum_j(\Delta B_j)^3 .\label{q4:tel}
+\end{equation}}
+\passo{3 --- the quadratic term}{Write $\sum_jB_j(\Delta B_j)^2=\sum_jB_j\Delta s_j+\sum_jB_j\xi_j$ with $\xi_j=(\Delta B_j)^2-\Delta s_j$. The $\xi_j$ have mean $0$,
+variance $2\Delta s_j^2$, and $\xi_k$ is independent of $\F_{s_k}$; for $j<k$, $E[B_j\xi_jB_k\xi_k]=E[B_j\xi_jB_kE(\xi_k\mid\F_{s_k})]=0$. Hence
+$E(\sum_jB_j\xi_j)^2=\sum_jE B_j^2\cdot2\Delta s_j^2\le2t^2\|\Pi\|\to0$. And $\sum_jB_j\Delta s_j\to\int_0^tB_s\,ds$ in $L^2$ as in Question~1, Step~3.}
+\passo{4 --- the cubic term}{The $(\Delta B_j)^3$ are independent with mean $0$ and $E(\Delta B_j)^6=15\Delta s_j^3$, so
+$E(\sum_j(\Delta B_j)^3)^2=15\sum_j\Delta s_j^3\le15t\|\Pi\|^2\to0$.}
+\passo{5 --- answer}{Taking $L^2$ limits in \eqref{q4:tel}: $\int_0^tB_s^2\,dB_s=\frac13B_t^3-\int_0^tB_s\,ds$. The term $-\int_0^tB_s\,ds$ is the trace of the
+quadratic variation, $\frac12\int f''(B)\,d\langle B\rangle$ for $f(x)=x^3/3$: this is It\^o's formula in a special case (Class 08). \texttt{L07-check.py}
+verifies $E[(\sum_jB_j^2\Delta B_j-\frac13B_t^3+\sum_jB_j\Delta s_j)^2]\to0$ like $\|\Pi\|$ by simulation.}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Elementary integrands'', ``Riemann sums''; OK \S3.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{The evaluation point decides the limit: It\^o, Fisk--Stratonovich and backward integrals.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~3, \S3.2, Problem 2.29, printed p.~148
+[PDF p.~171]; solution in the book, \S3.8, printed p.~229 [PDF p.~252]. Medium.}
+\textbf{2.29 Problem.} Let $W$ be a standard Brownian motion, $\epsilon$ a number in $[0,1]$, and $\Pi=\{t_0,t_1,\dots,t_m\}$ a partition of $[0,t]$ with
+$0=t_0<t_1<\dots<t_m=t$. Consider the approximating sum
+\[
+S_\epsilon(\Pi)\triangleq\sum_{i=0}^{m-1}[(1-\epsilon)W_{t_i}+\epsilon W_{t_{i+1}}](W_{t_{i+1}}-W_{t_i})\qquad(2.36)
+\]
+for the stochastic integral $\int_0^tW_s\,dW_s$. Show that
+\[
+\lim_{\|\Pi\|\to0}S_\epsilon(\Pi)=\tfrac12W_t^2+\Bigl(\epsilon-\tfrac12\Bigr)t,\qquad(2.37)
+\]
+where the limit is in $L^2$. The right-hand side of (2.37) is a martingale if and only if $\epsilon=0$, so that $W$ is evaluated at the left-hand
+endpoint of each interval $[t_i,t_{i+1}]$ in the approximating sum (2.36); this corresponds to the It\^o integral. With $\epsilon=\frac12$ we obtain the
+\emph{Fisk--Stratonovich integral}, which obeys the usual rules of calculus such as $\int_0^tW_s\circ dW_s=\frac12W_t^2$; we shall have more to say about
+this in Problems 3.14, 3.15. Finally, $\epsilon=1$ leads to the \emph{backward It\^o integral} (McKean (1969), p.~35). The sensitivity of the limit in
+(2.37) to the value of $\epsilon$ is a consequence of the unbounded variation of the Brownian path.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\Delta_i=W_{t_{i+1}}-W_{t_i}$, $\delta_i=t_{i+1}-t_i$, $Q(\Pi)=\sum_i\Delta_i^2$.
+\end{notacao}
+\passo{1 --- an exact identity}{$W_{t_i}\Delta_i=\frac12(W_{t_{i+1}}^2-W_{t_i}^2)-\frac12\Delta_i^2$ and $W_{t_{i+1}}\Delta_i=\frac12(W_{t_{i+1}}^2-W_{t_i}^2)+\frac12\Delta_i^2$. Hence
+\begin{equation}
+S_\epsilon(\Pi)=\tfrac12W_t^2+\bigl(\epsilon-\tfrac12\bigr)Q(\Pi)\qquad\text{for every partition.}\label{q5:id}
+\end{equation}}
+\passo{2 --- quadratic variation in $L^2$}{The $\Delta_i^2-\delta_i$ are independent, mean $0$, variance $2\delta_i^2$, so $E(Q(\Pi)-t)^2=2\sum_i\delta_i^2\le2t\|\Pi\|\to0$.}
+\passo{3 --- conclusion}{By \eqref{q5:id}, $S_\epsilon(\Pi)-[\frac12W_t^2+(\epsilon-\frac12)t]=(\epsilon-\frac12)(Q(\Pi)-t)$, whose $L^2$ norm is $|\epsilon-\frac12|\sqrt{2\sum_i\delta_i^2}\to0$.
+This proves (2.37). On a uniform grid with $m$ steps the error is exactly $|\epsilon-\frac12|\,t\sqrt{2/m}$ in $L^2$; for $\epsilon=\frac12$ the sum equals $\frac12W_t^2$
+for every partition.}
+\passo{4 --- the martingale remark}{$\frac12W_t^2+(\epsilon-\frac12)t=\frac12(W_t^2-t)+\epsilon t$, and $W_t^2-t$ is a martingale; a martingale plus the deterministic
+function $\epsilon t$ is a martingale iff $\epsilon t$ is constant, i.e.\ $\epsilon=0$.}
+\passo{5 --- answer}{$S_\epsilon(\Pi)\to\frac12W_t^2+(\epsilon-\frac12)t$ in $L^2$: It\^o ($\epsilon=0$) $\frac12(W_t^2-t)$, Stratonovich ($\epsilon=\frac12$) $\frac12W_t^2$, backward ($\epsilon=1$)
+$\frac12(W_t^2+t)$. The book's solution expands the sum the same way; we agree. \texttt{L07-check.py} confirms \eqref{q5:id} pathwise to machine precision and
+the $L^2$ error formula by simulation.}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Endpoints matter'', ``Stratonovich integral''; KS \S3.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{The Stratonovich integral with the true midpoint.}
+\fonte{B.~\O ksendal, \textit{Stochastic Differential Equations}, 6th ed., Ch.~3, Exercise 3.9, printed p.~39 [PDF p.~70]; answer in the book's
+``Solutions and Additional Hints'', printed p.~335 [PDF p.~361]. Medium.}
+\textbf{3.9.*} Suppose $f\in\mathcal V(0,T)$ and that $t\to f(t,\omega)$ is continuous for a.a.\ $\omega$. Then we have shown that
+\[
+\int_0^Tf(t,\omega)\,dB_t(\omega)=\lim_{\Delta t_j\to0}\sum_jf(t_j,\omega)\Delta B_j\quad\text{in }L^2(P).
+\]
+Similarly we define the \emph{Stratonovich integral} of $f$ by
+\[
+\int_0^Tf(t,\omega)\circ dB_t(\omega)=\lim_{\Delta t_j\to0}\sum_jf(t_j^*,\omega)\Delta B_j,\quad\text{where }t_j^*=\tfrac12(t_j+t_{j+1}),
+\]
+whenever the limit exists in $L^2(P)$. In general these integrals are different. For example, compute
+\[
+\int_0^TB_t\circ dB_t
+\]
+and compare with Example 3.1.9.
+\begin{refmaterial}
+\O ksendal, p.~29 [PDF p.~60]: ``\textbf{Example 3.1.9} Assume $B_0=0$. Then $\int_0^tB_s\,dB_s=\frac12B_t^2-\frac12t$.''
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $\Delta B_j=B_{t_{j+1}}-B_{t_j}$, $\delta_j=t_{j+1}-t_j$; $U_j=B_{t_j^*}-B_{t_j}$, $V_j=B_{t_{j+1}}-B_{t_j^*}$, independent $N(0,\delta_j/2)$, $\Delta B_j=U_j+V_j$.
+\end{notacao}
+\passo{1 --- split}{$\sum_jB_{t_j^*}\Delta B_j=\sum_jB_{t_j}\Delta B_j+\sum_jU_j^2+\sum_jU_jV_j$.}
+\passo{2 --- three limits in $L^2$}{(a) $\sum_jB_{t_j}\Delta B_j\to\int_0^TB\,dB=\frac12B_T^2-\frac12T$ (Example 3.1.9). (b) The $U_j^2-\delta_j/2$ are independent, mean $0$, variance
+$2(\delta_j/2)^2$: $E(\sum_jU_j^2-\frac T2)^2=\frac12\sum_j\delta_j^2\to0$. (c) The $U_jV_j$ are independent, mean $0$, variance $\delta_j^2/4$: $E(\sum_jU_jV_j)^2=\frac14\sum_j\delta_j^2\to0$.}
+\passo{3 --- answer}{$\int_0^TB_t\circ dB_t=\frac12B_T^2-\frac12T+\frac12T=\frac12B_T^2$: the ordinary chain rule holds, while the It\^o integral carries the correction
+$-\frac12T$. Agrees with the book's answer. Unlike the average $\frac12(B_{t_j}+B_{t_{j+1}})$ of Question~5 (which gives $\frac12B_T^2$ exactly for every partition), the true
+midpoint gives $\frac12B_T^2$ only in the limit: using $\sum_jB_{t_j}\Delta B_j=\frac12B_T^2-\frac12\sum_j(U_j+V_j)^2$, one finds exactly
+$\sum_jB_{t_j^*}\Delta B_j-\frac12B_T^2=\frac12\sum_j(U_j^2-V_j^2)$, whose $L^2$ norm is $\frac12\sqrt{\sum_j\delta_j^2}$ ($=T/(2\sqrt m)$ on a uniform grid; checked in
+\texttt{L07-check.py}). In
+general $\int Y\circ dX=\int Y\,dX+\frac12\langle Y,X\rangle$.}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Endpoints matter'', ``Stratonovich integral'', Self-check 3; OK \S3.3.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{$\frac1{B_t}\int_0^tH_s\,dB_s$ as $t\downarrow0$.}
+\fonte{J.-F.~Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus}, GTM 274, Springer 2016, Ch.~5, Exercise 5.25, printed p.~141
+[PDF p.~153]; no answer in the book. Medium.}
+\emph{In the following exercises, processes are defined on a probability space $(\Omega,\F,P)$ equipped with a complete filtration $(\F_t)_{t\in[0,\infty]}$.}
+
+\textbf{Exercise 5.25} Let $B$ be an $(\F_t)$-Brownian motion with $B_0=0$, and let $H$ be an adapted process with continuous sample paths. Show that
+$\frac1{B_t}\int_0^tH_s\,dB_s$ converges in probability when $t\to0$ and determine the limit.
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $R_t:=\int_0^t(H_s-H_0)\,dB_s$; $\tau_\epsilon=\inf\{s\ge0:|H_s-H_0|\ge\epsilon\}$, a stopping time with $\tau_\epsilon>0$ a.s.\ (continuity).
+\end{notacao}
+\passo{1 --- reduction}{$H_0$ is $\F_0$-measurable, so $\int_0^tH_0\,dB_s=H_0B_t$ (Question~3 with $s=0$), and $\frac1{B_t}\int_0^tH\,dB=H_0+R_t/B_t$ ($B_t\ne0$ a.s.). It suffices to
+show $R_t/B_t\to0$ in probability.}
+\passo{2 --- the stopped remainder is small in $L^2$}{$(H-H_0)\ind_{[0,\tau_\epsilon]}$ is bounded by $\epsilon$, so by the isometry
+$E\bigl(\int_0^t(H_s-H_0)\ind_{\{s\le\tau_\epsilon\}}dB_s\bigr)^2\le\epsilon^2t$, and this integral equals $R_t$ on $\{\tau_\epsilon\ge t\}$ (stopping rule).}
+\passo{3 --- the denominator is of order $\sqrt t$}{$B_t/\sqrt t\sim N(0,1)$, so $P(|B_t|<\delta\sqrt t)=P(|N|<\delta)\le\delta\sqrt{2/\pi}$.}
+\passo{4 --- combine}{For $\eta,\delta,\epsilon>0$,
+\[
+\begin{aligned}
+P\Bigl(\Bigl|\frac{R_t}{B_t}\Bigr|>\eta\Bigr)&\le P(\tau_\epsilon<t)+P(|B_t|<\delta\sqrt t)+P\Bigl(\Bigl|\int_0^t(H-H_0)\ind_{[0,\tau_\epsilon]}dB\Bigr|>\eta\delta\sqrt t\Bigr)\\
+&\le P(\tau_\epsilon<t)+\delta\sqrt{\tfrac2\pi}+\frac{\epsilon^2}{\eta^2\delta^2}.
+\end{aligned}
+\]
+Choose $\delta$ to make the second term small, then $\epsilon$ for the third, then let $t\downarrow0$: $P(\tau_\epsilon<t)\to P(\tau_\epsilon=0)=0$. Hence $R_t/B_t\to0$ in probability.}
+\passo{5 --- answer}{$\frac1{B_t}\int_0^tH_s\,dB_s\to H_0$ in probability. Example: $H=1+B$ gives $\frac1{B_t}\int_0^t(1+B)\,dB=1+\frac{B_t^2-t}{2B_t}$, and $\frac{B_t^2-t}{2B_t}=\frac{\sqrt t}2(N-1/N)$ in law,
+$\to0$ in probability. The convergence is not in $L^1$ in general ($E|1/B_t|=\infty$).}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Localisation'', ``Characterisation'' (stopping rule); LG \S5.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q8
+\questao{Linearity of the stochastic integral in the integrator.}
+\fonte{I.~Karatzas and S.~E.~Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed., Ch.~3, \S3.2, Problem 2.25, printed p.~147
+[PDF p.~170]; no solution in the book. Medium.}
+\textbf{2.25 Problem.} Suppose $M,N\in\mathscr M^{c,\mathrm{loc}}$ and $X\in\mathscr P^*(M)\cap\mathscr P^*(N)$. Show that for every pair $(\alpha,\beta)$ of real
+numbers we have
+\[
+I^{\alpha M+\beta N}(X)=\alpha I^M(X)+\beta I^N(X).
+\]
+\begin{refmaterial}
+Definition 2.22 ($\mathscr P^*$), Proposition 2.24 and (2.30): see Question~3.
+\end{refmaterial}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $L=\alpha M+\beta N\in\mathscr M^{c,\mathrm{loc}}$; $\Phi=\alpha I^M(X)+\beta I^N(X)$; $N'$ a generic element of $\mathscr M^{c,\mathrm{loc}}$.
+\end{notacao}
+\passo{1 --- $X\in\mathscr P^*(L)$}{$\langle L\rangle=\alpha^2\langle M\rangle+2\alpha\beta\langle M,N\rangle+\beta^2\langle N\rangle$, and $2|\alpha\beta|\,|d\langle M,N\rangle|\le\alpha^2d\langle M\rangle+\beta^2d\langle N\rangle$
+(Kunita--Watanabe, or $\langle\alpha M\pm\beta N\rangle\ge0$ on intervals). So $\int_0^TX^2d\langle L\rangle\le2\alpha^2\int_0^TX^2d\langle M\rangle+2\beta^2\int_0^TX^2d\langle N\rangle<\infty$ a.s.;
+$X$ is progressive. Hence $I^L(X)$ is defined.}
+\passo{2 --- brackets}{$\Phi\in\mathscr M^{c,\mathrm{loc}}$, and by bilinearity of the bracket and (2.30) for $I^M(X)$ and $I^N(X)$,
+\[
+\langle\Phi,N'\rangle_t=\alpha\int_0^tX\,d\langle M,N'\rangle+\beta\int_0^tX\,d\langle N,N'\rangle=\int_0^tX\,d\langle L,N'\rangle,
+\]
+the last step because $\langle L,N'\rangle=\alpha\langle M,N'\rangle+\beta\langle N,N'\rangle$ as signed measures on each path (the integrals are pathwise Stieltjes integrals,
+absolutely convergent by Kunita--Watanabe).}
+\passo{3 --- answer}{$\Phi$ satisfies (2.30) relative to $L$ for every $N'\in\mathscr M^{c,\mathrm{loc}}$, so Proposition 2.24 gives $\Phi=I^L(X)$:
+$I^{\alpha M+\beta N}(X)=\alpha I^M(X)+\beta I^N(X)$. The characterisation turns every algebraic rule into a one-line bracket computation; associativity
+$I^{I^M(X)}(Y)=I^M(XY)$ is proved the same way.}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Characterisation''; rules 06, ``Brackets and Kunita--Watanabe''; KS \S3.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{An integrand in $L^2_{\rm loc}(W)$ but not in $L^2(W)$.}
+\origem{original exercise on the localised stochastic integral, built on \texttt{rules/07\_stochastic-integration.md}, ``Spaces'', ``Localisation'',
+``Common pitfalls'' (first item) and Self-check 4; deck class 07.}
+Let $W$ be a Brownian motion with $W_0=0$ and $H_s=\exp(W_s^2)$, $s\in[0,1]$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $H\in L^2_{\rm loc}(W)$ on $[0,1]$, so that $X_t=\int_0^tH_s\,dW_s$, $t\le1$, is a well-defined continuous local martingale.
+\item Compute $E H_s^2$ and show that $E\int_0^tH_s^2\,ds<\infty$ iff $t\le\frac14$. Deduce $E X_t^2=\frac12(1-\sqrt{1-4t})$ for $t\le\frac14$.
+\item Show that $X$ is not an $L^2$-bounded martingale on $[0,1]$, although $X_t$ is defined for all $t\le1$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $L^2_{\rm loc}(W)$: progressive $H$ with $\int_0^tH_s^2\,ds<\infty$ a.s.\ for all $t$; $T_n=\inf\{t:\int_0^tH^2ds\ge n\}\wedge1$.
+\end{notacao}
+\passo{1 --- (a)}{$H$ is continuous and adapted, hence progressive, and $\int_0^1H_s^2ds\le\sup_{s\le1}e^{2W_s^2}<\infty$ for every $\omega$. So $H\in L^2_{\rm loc}(W)$. The
+stopped integrands $H\ind_{[0,T_n]}$ are in $L^2(W)$ ($E\int H^2\ind_{[0,T_n]}\le n$), the integrals $X^{(n)}=\int H\ind_{[0,T_n]}dW$ are consistent ($X^{(n+1)}=X^{(n)}$ on $[0,T_n]$ by the
+stopping rule) and $T_n=1$ for $n$ large, a.s. Their common extension $X$ is a continuous local martingale with $\langle X\rangle_t=\int_0^tH^2ds$.}
+\passo{2 --- (b), a Gaussian integral}{For
+$Z\sim N(0,1)$ and $a<\frac12$,
+\[
+E e^{aZ^2}=\int(2\pi)^{-1/2}e^{-(1-2a)z^2/2}\,dz=(1-2a)^{-1/2},
+\]
+and $E e^{aZ^2}=\infty$ for $a\ge\frac12$.
+With $W_s=\sqrt sZ$: $E H_s^2=E e^{2sZ^2}=(1-4s)^{-1/2}$ for $s<\frac14$ and $=\infty$ for $s\ge\frac14$. By Tonelli,
+\[
+E\int_0^tH_s^2\,ds=\int_0^t\frac{ds}{\sqrt{1-4s}}=\frac{1-\sqrt{1-4t}}2\quad(t\le\tfrac14),\qquad=\infty\quad(t>\tfrac14).
+\]
+For $t\le\frac14$, $H\in L^2(W)$ on $[0,t]$, $X$ is an $\mathbb H^2$ martingale there and the isometry gives $E X_t^2=\frac12(1-\sqrt{1-4t})$; e.g.\ $E X_{0.1}^2=0.112702$, $E X_{1/4}^2=\frac12$.}
+\passo{3 --- (c)}{If $X$ were an $L^2$-bounded martingale on $[0,1]$, then $X\in\mathbb H^2$ and $E\langle X\rangle_1=E X_1^2<\infty$ (rules 06, ``$L^2$-bounded martingales''). But
+$E\langle X\rangle_1=E\int_0^1H^2ds=\infty$ by (b). So $X$ is not in $\mathbb H^2$ on $[0,1]$: the isometry is unavailable, and statements like $E X_t=0$ or $E X_t^2=E\int_0^tH^2$ must be
+justified separately beyond $t=\frac14$.}
+\passo{4 --- answer}{(a) $H\in L^2_{\rm loc}$ and $X$ is a local martingale; (b) $E H_s^2=(1-4s)^{-1/2}$ ($s<\frac14$), $E\int_0^tH^2<\infty$ iff $t\le\frac14$, $E X_t^2=\frac12(1-\sqrt{1-4t})$; (c) $X\notin\mathbb H^2$
+on $[0,1]$. \texttt{L07-check.py} checks $E H_{0.1}^2=1/\sqrt{0.6}$ by quadrature and $E X_{0.1}^2=0.112702$ by seeded simulation (fourth moments are finite for $t<\frac18$, so the
+Monte Carlo standard error is meaningful there).}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Spaces'', ``Localisation'', ``Common pitfalls''; LG \S5.1.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{The stochastic dominated convergence theorem and left-point Riemann sums.}
+\origem{original exercise on the stochastic dominated convergence theorem, built on \texttt{rules/07\_stochastic-integration.md},
+``Stochastic dominated convergence'', ``Endpoints matter'', ``Proofs to write out'' and Self-check 5; LG \S5.1.}
+Let $X=X_0+M+A$ be a continuous semimartingale ($M$ a continuous local martingale, $A$ continuous of finite variation, $M_0=A_0=0$), and $t>0$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $H^n,H$ be progressive with $H^n_s(\omega)\to H_s(\omega)$ for all $(s,\omega)$ and $|H^n|\le K$, where $K$ is progressive and locally bounded (there are
+stopping times $S_k\uparrow\infty$ with $|K|\ind_{(0,S_k]}\le k$). Prove $\sup_{s\le t}|(H^n\cdot X)_s-(H\cdot X)_s|\to0$ in probability.
+\item Deduce that for $H$ adapted with continuous paths and partitions $\Pi_n$ of $[0,t]$ with mesh $\to0$, $\sum_iH_{t_i}(X_{t_{i+1}}-X_{t_i})\to\int_0^tH\,dX$ in probability.
+\item For $H=X=W$ (Brownian motion) and the uniform partition with $n$ steps, show that the $L^2$ error of the left-point sum is exactly $t/\sqrt{2n}$.
+\end{enumerate}
+\resolespaco
+\begin{sol}
+\begin{notacao}
+\item $D^n=H^n-H$, $|D^n|\le2K$, $D^n\to0$ pointwise; $|dA|$ the total variation measure of $A$.
+\end{notacao}
+\passo{1 --- (a), finite-variation part}{Fix $\omega$. $K$ is bounded on $[0,t]$ for each $\omega$ (since $S_k(\omega)>t$ for $k$ large), and $\int_0^t|dA|<\infty$; pathwise dominated
+convergence gives $\sup_{s\le t}|\int_0^sD^n\,dA|\le\int_0^t|D^n|\,|dA|\to0$ for every $\omega$.}
+\passo{2 --- (a), martingale part after localisation}{Let $R_k=S_k\wedge\inf\{s:|M_s|\ge k\text{ or }\langle M\rangle_s\ge k\}$. Then $M^{R_k}\in\mathbb H^2$ and $|D^n|\ind_{(0,R_k]}\le2k$. By Doob's $L^2$
+inequality and the isometry,
+\[
+E\sup_{s\le t}\Bigl|\int_0^{s\wedge R_k}D^n\,dM\Bigr|^2\le4E\int_0^{t\wedge R_k}(D^n_s)^2\,d\langle M\rangle_s\xrightarrow[n\to\infty]{}0
+\]
+by dominated convergence (integrand $\le4k^2$, $\langle M\rangle_{R_k}\le k$). Hence
+$P(\sup_{s\le t}|(D^n\cdot M)_s|>\epsilon)\le P(R_k\le t)+\epsilon^{-2}E\sup_{s\le t}|(D^n\cdot M)_{s\wedge R_k}|^2$, using $(D^n\cdot M)^{R_k}=(D^n\ind_{(0,R_k]})\cdot M^{R_k}$. Let
+$n\to\infty$, then $k\to\infty$ ($R_k\uparrow\infty$).}
+\passo{3 --- (b)}{Put $H^n_s=H_0\ind_{\{0\}}(s)+\sum_iH_{t_i}\ind_{(t_i,t_{i+1}]}(s)$: progressive (left-continuous, adapted), $H^n_s\to H_s$ for every $s$ by continuity, and
+$|H^n_s|\le K_s:=\sup_{u\le s}|H_u|$, which is continuous and adapted, hence locally bounded ($S_k=\inf\{s:K_s\ge k\}$). For elementary integrands
+$(H^n\cdot X)_t=\sum_iH_{t_i}(X_{t_{i+1}}-X_{t_i})$ (for unbounded $H_{t_i}$ this follows from the bounded case and Question~3). By (a) the sums converge to
+$\int_0^tH\,dX$ in probability, even uniformly in the upper limit.}
+\passo{4 --- (c)}{$\sum_iW_{t_i}\Delta_i=\frac12W_t^2-\frac12Q$ and $\int_0^tW\,dW=\frac12W_t^2-\frac12t$ (Question~5), so the error is $\frac12(t-Q)$ with $E(Q-t)^2=2\sum_i\delta_i^2=2t^2/n$:
+\[
+\Bigl\|\sum_iW_{t_i}\Delta_i-\int_0^tW\,dW\Bigr\|_{L^2}=\tfrac12\sqrt{2t^2/n}=\frac t{\sqrt{2n}} .
+\]
+For $t=1$, $n=100$: $0.070711$ (checked by simulation in \texttt{L07-check.py}).}
+\passo{5 --- answer and the role of left points}{(a) holds; (b) left-point Riemann sums converge in probability to the It\^o integral for continuous adapted
+integrands; (c) error $t/\sqrt{2n}$. The left endpoint matters in Step~3: with $H_{t_{i+1}}$ the approximating integrand is not adapted, so (a) does not apply, and
+indeed the limit changes (Question~5).}
+\refbib{\texttt{rules/07\_stochastic-integration.md}, ``Stochastic dominated convergence'', ``Endpoints matter''; LG \S5.1 (stochastic dominated convergence and Riemann sums).}
+\end{sol}
+
+\end{document}

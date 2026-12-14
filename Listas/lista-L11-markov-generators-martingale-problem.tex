@@ -1,0 +1,682 @@
+% L11 exercise list + answer key (one source). From Listas/:
+%   list: pdflatex -interaction=nonstopmode -halt-on-error lista-L11-markov-generators-martingale-problem.tex   (twice)
+%   key:  pdflatex -interaction=nonstopmode -halt-on-error -jobname=lista-L11-markov-generators-martingale-problem-gabarito "\def\buildkey{}\input{lista-L11-markov-generators-martingale-problem.tex}"   (twice)
+% Numbers: python check/L11-check.py
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % Type 1 vector fonts (replaces PK bitmaps)
+\usepackage{cmap}      % ToUnicode CMap -> copyable text and accents
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools,mathrsfs}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{comment}
+% One cut file per job: parallel builds in one folder would otherwise share comment.cut and
+% swap solutions. Redefine DefaultCutFileName; overriding CommentCutFile alone is reset by comment.sty.
+\def\DefaultCutFileName{\def\CommentCutFile{\jobname.cut}}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{black!55},showstringspaces=false}
+
+% ====================== CONFIGURATION ======================
+\newif\ifsolucoes
+\ifdefined\buildkey\solucoestrue\else\solucoesfalse\fi
+
+\newcommand{\disciplina}{Advanced Stochastic Calculus (measure-theoretic)}
+\newcommand{\espacoresol}{4.5cm}   % height of the solving space in the blank list
+
+% ====================== MACHINERY ======================
+\ifsolucoes\includecomment{sol}\else\excludecomment{sol}\fi
+
+\pagestyle{fancy}\fancyhf{}
+\lhead{\footnotesize\disciplina}
+\rhead{\footnotesize List \listanum\ifsolucoes{} --- Solutions\fi}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{topsep=2pt,itemsep=2pt}
+\newcounter{questao}
+% Equations are numbered per question, (Q<question>.<n>), so they never collide with the
+% books' own numbers, which keep their printed tags.
+\renewcommand{\theequation}{Q\thequestao.\arabic{equation}}
+
+\newcommand{\bloco}[3]{\bigskip\noindent
+  {\large\bfseries\color{blue!55!black}Block #1 --- #2}\hfill\textit{(#3)}\par
+  \noindent\rule{\linewidth}{0.3pt}\smallskip}
+\newcommand{\questao}[1]{\refstepcounter{questao}\setcounter{equation}{0}\medskip\needspace{5\baselineskip}\noindent
+  \textbf{Question \thequestao.}~#1\par}
+\newcommand{\fonte}[1]{\par\noindent{\small\textit{Source:} #1}\par\smallskip}
+\newcommand{\origem}[1]{\par\noindent{\small\sloppy\textit{Origin:} #1\par}\smallskip}
+\newenvironment{refmaterial}{\par\smallskip\noindent\begingroup\small\textbf{Referenced material.}~}{\endgroup\par\smallskip}
+\newenvironment{notacao}{\par\smallskip\noindent\textbf{Notation.}\begin{itemize}[leftmargin=1.4em,topsep=1pt,itemsep=0pt]\small}{\end{itemize}}
+\allowdisplaybreaks
+\newcommand{\resolespaco}{\ifsolucoes\else\par\textit{Solution:}\vspace{\espacoresol}\par\fi}
+\newcommand{\passo}[2]{\par\smallskip\noindent\textbf{Step #1.}~#2}
+\newcommand{\refbib}[1]{\par\smallskip\noindent{\footnotesize\color{black!60}\textbf{Ref:} #1}}
+% Probability shorthands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\listanum}{L11}
+\newcommand{\listatema}{L11 --- Markov processes, generators and the martingale problem}
+
+% =============================================================================
+\begin{document}
+\begin{center}
+  {\Large\bfseries \disciplina}\\[2pt]
+  {\large Exercise list: \listatema}\ifsolucoes\\[2pt]\textit{Solutions}\fi
+\end{center}
+\vspace{2pt}
+
+{\footnotesize\noindent\textbf{Instructions.} Class 11 (\texttt{rules/11\_markov-generators-martingale-problem.md}, deck
+\texttt{Aula/class-11}). Ten questions. Nine are book exercises (Le Gall, Schilling--Partzsch, Øksendal, Karatzas--Shreve 2nd ed.),
+reproduced verbatim and opened by a source line; what a statement refers to (a definition, a theorem, a standing notation, an
+example) follows it in a \emph{Referenced material} block. One is an original exercise (speed measures and stationary laws of OU and CIR,
+with a numerical generator check), marked \emph{Origin}. Difficulty: Questions 2, 4, 5 basic; 1, 3, 7, 8, 9 medium; 6 and 10 hard. Every
+number in the solutions is reproduced by \texttt{Listas/check/L11-check.py}. Write complete proofs.\par}
+
+% =============================================================================
+\bloco{1}{Semigroups, generators, resolvents}{Le Gall \S6.1--6.2, Schilling--Partzsch ch.~7 \,\textbullet\, Questions 1--3}
+
+% ---------------------------------------------------------------- Q1
+\questao{Reflected Brownian motion: semigroup, Feller property, generator.}
+\fonte{J.-F. Le Gall, \textit{Brownian Motion, Martingales, and Stochastic Calculus} (Springer, GTM 274, 2016), ch.~6, Exercise 6.23,
+printed p.~179 [PDF p.~191]; no answer given in the book.}
+
+\textbf{Exercise 6.23} (\emph{Reflected Brownian motion}) We consider a probability space equipped with a filtration
+$(\mathcal F_t)_{t\in[0,\infty]}$. Let $a\ge0$ and let $B=(B_t)_{t\ge0}$ be an $(\mathcal F_t)$-Brownian motion such that $B_0=a$. For every
+$t>0$ and every $z\in\mathbb R$, we set
+\[p_t(z)=\frac1{\sqrt{2\pi t}}\exp\Bigl(-\frac{z^2}{2t}\Bigr).\]
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item We set $X_t=|B_t|$ for every $t\ge0$. Verify that, for every $s\ge0$ and $t\ge0$, for every bounded measurable function
+$f:\mathbb R_+\longrightarrow\mathbb R$,
+\[E[f(X_{s+t})\mid\mathcal F_s]=Q_tf(X_s),\]
+where $Q_0f=f$ and, for every $t>0$, for every $x\ge0$,
+\[Q_tf(x)=\int_0^\infty\bigl(p_t(y-x)+p_t(y+x)\bigr)f(y)\,dy .\]
+\item Infer that $(Q_t)_{t\ge0}$ is a transition semigroup, then that $(X_t)_{t\ge0}$ is a Markov process with values in $E=\mathbb R_+$, with
+respect to the filtration $(\mathcal F_t)$, with semigroup $(Q_t)_{t\ge0}$.
+\item Verify that $(Q_t)_{t\ge0}$ is a Feller semigroup. We denote its generator by $L$.
+\item Let $f$ be a twice continuously differentiable function on $\mathbb R_+$, such that $f$ and $f''$ belong to $C_0(\mathbb R_+)$. Show that, if
+$f'(0)=0$, $f$ belongs to the domain of $L$, and $Lf=\frac12f''$. (\emph{Hint}: One may observe that the function $g:\mathbb R\to\mathbb R$
+defined by $g(y)=f(|y|)$ is then twice continuously differentiable on $\mathbb R$.) Show that, conversely, if $f'(0)\neq0$, $f$ does not belong to
+the domain of $L$.
+\end{enumerate}
+
+\begin{refmaterial}
+Le Gall, printed pp.~158--162. \textbf{Definition 6.7} \emph{Let $(Q_t)_{t\ge0}$ be a transition semigroup on $E$. We say that $(Q_t)_{t\ge0}$ is a
+Feller semigroup if: (i) $\forall f\in C_0(E)$, $Q_tf\in C_0(E)$; (ii) $\forall f\in C_0(E)$, $\|Q_tf-f\|\longrightarrow0$ as $t\to0$.}
+\textbf{Definition 6.9} $D(L)=\{f\in C_0(E):\frac{Q_tf-f}{t}$ converges in $C_0(E)$ when $t\downarrow0\}$ and, for every $f\in D(L)$,
+$Lf=\lim_{t\downarrow0}\frac{Q_tf-f}{t}$. For Brownian motion on $\mathbb R$ (printed p.~162): ``$D(L)=\{h\in C^2(\mathbb R):h$ and
+$h''\in C_0(\mathbb R)\}$ and [\dots] $Lh=\frac12h''$.''
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $P_t$: the Brownian (heat) semigroup on $\mathbb R$, $P_tg(x)=\int p_t(y-x)g(y)\,dy=E[g(x+\sqrt tZ)]$, $Z\sim N(0,1)$.
+\item For $f$ on $\mathbb R_+$, $\bar f(y)=f(|y|)$ is its even extension, and $Q_tf(x)=P_t\bar f(x)$ for $x\ge0$ (Step 1).
+\end{notacao}
+
+\passo{1 (question 1)}{$B_{s+t}-B_s$ is $N(0,t)$ and independent of $\mathcal F_s$, so $E[\bar f(B_{s+t})\mid\mathcal F_s]=P_t\bar f(B_s)$. Now
+\begin{align}
+P_t\bar f(x)&=\int_{-\infty}^\infty p_t(y-x)f(|y|)\,dy=\int_0^\infty\bigl(p_t(y-x)+p_t(-y-x)\bigr)f(y)\,dy\notag\\
+&=\int_0^\infty\bigl(p_t(y-x)+p_t(y+x)\bigr)f(y)\,dy,
+\end{align}
+($p_t$ is even), and this expression is even in $x$. Hence $E[f(X_{s+t})\mid\mathcal F_s]=P_t\bar f(B_s)=Q_tf(|B_s|)=Q_tf(X_s)$.}
+
+\passo{2 (question 2)}{$Q_t(x,dy)=(p_t(y-x)+p_t(y+x))\mathbf 1_{y>0}dy$ is a probability kernel, jointly measurable in $(t,x)$. For $x\ge0$ apply
+question 1 with $a=x$ and condition first on $\mathcal F_s$: $Q_{s+t}f(x)=E[f(X_{s+t})]=E[Q_tf(X_s)]=Q_s(Q_tf)(x)$ (question 1 at time 0 with
+$t$ replaced by $s$, applied to the bounded function $Q_tf$). With $Q_0=\mathrm{Id}$ this is Chapman--Kolmogorov, so $(Q_t)$ is a transition
+semigroup, and question 1 is exactly the Markov property of $X$ with respect to $(\mathcal F_t)$.}
+
+\passo{3 (question 3)}{Let $f\in C_0(\mathbb R_+)$; then $\bar f\in C_0(\mathbb R)$ is uniformly continuous. $Q_tf(x)=E\bar f(x+\sqrt tZ)$ is continuous in $x$ (dominated
+convergence) and tends to 0 as $x\to\infty$ ($|x+\sqrt tZ|\to\infty$ a.s.), so $Q_tf\in C_0(\mathbb R_+)$. Given $\epsilon>0$ choose $\delta$ with
+$|\bar f(u)-\bar f(v)|\le\epsilon$ for $|u-v|\le\delta$; then $\|Q_tf-f\|\le\epsilon+2\|f\|P(\sqrt t|Z|>\delta)\to\epsilon$. So $(Q_t)$ is Feller.}
+
+\passo{4 (question 4, $f'(0)=0$)}{$\bar f'(y)=\sgn(y)f'(|y|)$ for $y\neq0$ and $(\bar f(y)-\bar f(0))/y\to\pm f'(0)=0$, so $\bar f'$ exists and is continuous
+(also at 0, because $f'(0)=0$). For $y\ne0$, $\bar f''(y)=f''(|y|)$, and $(\bar f'(y)-0)/y=f'(|y|)/|y|\to f''(0)$, so $\bar f\in C^2(\mathbb R)$ with
+$\bar f''=\overline{f''}$. Since $\bar f,\bar f''\in C_0(\mathbb R)$, $\bar f$ is in the domain of the Brownian generator and
+$\|(P_t\bar f-\bar f)/t-\frac12\bar f''\|_{\infty}\to0$. Restricting to $x\ge0$: $\|(Q_tf-f)/t-\frac12f''\|\to0$, i.e.\ $f\in D(L)$, $Lf=\frac12f''$.}
+
+\passo{5 (question 4, $f'(0)\neq0$)}{Taylor's formula with $\|f''\|<\infty$ gives $|f(y)-f(0)-f'(0)y|\le\frac12\|f''\|y^2$ for $y\ge0$. With
+$E\sqrt t|Z|=\sqrt{2t/\pi}$ and $E tZ^2=t$:
+\begin{equation}
+\frac{Q_tf(0)-f(0)}{t}=\frac{E[f(\sqrt t|Z|)]-f(0)}{t}=f'(0)\sqrt{\frac{2}{\pi t}}+O(1)\xrightarrow[t\downarrow0]{}\pm\infty .
+\end{equation}
+The quotient does not even converge at the point $0$, so $f\notin D(L)$. (Numerically, for $f(y)=e^{-y}$ the quotient is
+$-\sqrt{2/(\pi t)}+\frac12+O(\sqrt t)$; the check script confirms this at $t=10^{-2},10^{-4},10^{-6}$, and $Lf=\frac12f''$ for $f(y)=e^{-y^2}$.)}
+
+\par\smallskip\noindent\textbf{Answer.} $Q_tf=P_t\bar f$ on $\mathbb R_+$; $(Q_t)$ is a Feller semigroup and $X=|B|$ a Feller process; $\{f\in C^2:f,f''\in C_0,\
+f'(0)=0\}\subseteq D(L)$ with $Lf=\frac12f''$, while $f'(0)\ne0$ forces $(Q_tf(0)-f(0))/t\sim f'(0)\sqrt{2/(\pi t)}$. The Neumann condition
+$f'(0)=0$ is how the generator ``sees'' reflection.
+\refbib{rules/11 ``Feller semigroups'', ``Common pitfalls'' (not every $C^2$ function is in $D(L)$); Le Gall \S6.2.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q2
+\questao{The potential operator of Brownian motion in $d\ge3$.}
+\fonte{R.\,L. Schilling and L. Partzsch, \textit{Brownian Motion: An Introduction to Stochastic Processes} (De Gruyter, 2012), ch.~7,
+Problem 14, printed p.~112 [PDF p.~126]; a solution is in R. Schilling, \textit{Brownian Motion \dots Solution Manual} (2013) on disk (used
+only to check).}
+
+\textbf{14.} Let $(B_t)_{t\ge0}$ be a BM$^d$. Then $Uf=\lim_{\alpha\to0}U_\alpha f$ is called the zero-potential or potential operator and
+$Nu:=\lim_{\alpha\to0}(\alpha\,\mathrm{id}-A)^{-1}u$ is the zero-resolvent.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $Uf=Nf=\int_0^\infty P_tf\,dt$.
+\item Show that $Uf(x)=\int f(y)g(x-y)\,dy$ where $g=\frac{\Gamma(d/2)}{\pi^{d/2}(d-2)}|x|^{2-d}$, $d\ge3$.
+\end{enumerate}
+
+\begin{refmaterial}
+Schilling--Partzsch, printed pp.~96--97: ``Let $(P_t)_{t\ge0}$ be a Feller semigroup. Then the integral
+\[U_\alpha u(x):=\int_0^\infty e^{-\alpha t}P_tu(x)\,dt,\quad\alpha>0,\ x\in\mathbb R^d,\ u\in\mathcal B_b(\mathbb R^d),\tag{7.14}\]
+exists and defines a linear operator $U_\alpha:\mathcal B_b(\mathbb R^d)\to\mathcal B_b(\mathbb R^d)$. \textbf{7.12 Definition.} Let $(P_t)_{t\ge0}$ be
+a Feller semigroup and $\alpha>0$. The operator $U_\alpha$ given by (7.14) is the \emph{$\alpha$-potential operator}.'' \textbf{7.13 Proposition}
+f): ``$(U_\alpha)_{\alpha>0}$ is the resolvent: For all $\alpha>0$, $\alpha\,\mathrm{id}-A$ is invertible with a bounded inverse
+$U_\alpha=(\alpha\,\mathrm{id}-A)^{-1}$''; $(A,\mathfrak D(A))$ is the generator.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $g_t(x)=(2\pi t)^{-d/2}e^{-|x|^2/2t}$, so $P_tf(x)=\int f(y)g_t(x-y)dy$; limits are taken for $f\ge0$ measurable (then for $f$ with $U|f|<\infty$ by linearity).
+\end{notacao}
+
+\passo{1 (a)}{For $f\ge0$, $e^{-\alpha t}P_tf(x)\uparrow P_tf(x)$ as $\alpha\downarrow0$, so by monotone convergence
+$Uf(x)=\lim_{\alpha\to0}\int_0^\infty e^{-\alpha t}P_tf(x)dt=\int_0^\infty P_tf(x)dt\in[0,\infty]$. Since $U_\alpha=(\alpha\,\mathrm{id}-A)^{-1}$ (Proposition 7.13 f),
+$Nf=\lim_{\alpha\to0}U_\alpha f=Uf$. For general $f$ split $f=f^+-f^-$ whenever $U|f|(x)<\infty$ (dominated convergence).}
+
+\passo{2 (b)}{By Tonelli, $Uf(x)=\int f(y)\bigl(\int_0^\infty g_t(x-y)dt\bigr)dy$. With $r=|z|>0$ and the substitution $s=r^2/(2t)$, $dt=-\frac{r^2}{2s^2}ds$:
+\begin{equation}
+\int_0^\infty\frac{e^{-r^2/2t}}{(2\pi t)^{d/2}}dt=\frac{1}{(2\pi)^{d/2}}\Bigl(\frac{r^2}{2}\Bigr)^{1-\frac d2}\int_0^\infty s^{\frac d2-2}e^{-s}ds
+=\frac{\Gamma(\frac d2-1)}{2\pi^{d/2}}\,r^{2-d},
+\end{equation}
+finite iff $\frac d2-1>0$, i.e.\ $d\ge3$. Since $\Gamma(\frac d2)=(\frac d2-1)\Gamma(\frac d2-1)$, $\frac{\Gamma(d/2-1)}{2\pi^{d/2}}=\frac{\Gamma(d/2)}{\pi^{d/2}(d-2)}$.}
+
+\passo{3 (meaning)}{$U\mathbf 1_C(x)=E^x\int_0^\infty\mathbf 1_C(B_t)dt$ is the expected total time spent in $C$; for bounded $C$ it is finite iff $d\ge3$ (transience). For
+$d=3$, $g(x)=\frac{1}{2\pi|x|}$: the Green function of $-\frac12\Delta$ ($=2\times$ the Newtonian kernel $\frac1{4\pi|x|}$ of $-\Delta$, because the
+generator is $\frac12\Delta$).}
+
+\par\smallskip\noindent\textbf{Answer.} $Uf=Nf=\int_0^\infty P_tf\,dt$ and $Uf=f*g$ with $g(x)=\frac{\Gamma(d/2)}{\pi^{d/2}(d-2)}|x|^{2-d}$ ($d\ge3$). Agrees with the
+solution manual. The check script verifies the time integral numerically for $d=3,4,5$.
+\refbib{rules/11 ``Feller semigroups'' (resolvent $R_\lambda=(\lambda-L)^{-1}$); Schilling--Partzsch \S7.3.}
+\end{sol}
+
+\noindent{\small\textbf{Standing notation for Questions 3, 6, 7} (Le Gall, printed p.~180, verbatim): ``In the remaining exercises, we use the
+following notation. $(E,d)$ is a locally compact metric space, which is countable at infinity, and $(Q_t)_{t\ge0}$ is a Feller semigroup on $E$. We
+consider an $E$-valued process $(X_t)_{t\ge0}$ with càdlàg sample paths, and a collection $(P_x)_{x\in E}$ of probability measures on $E$, such
+that, under $P_x$, $(X_t)_{t\ge0}$ is a Markov process with semigroup $(Q_t)_{t\ge0}$, with respect to the filtration $(\mathcal F_t)$, and
+$P_x(X_0=x)=1$. We write $L$ for the generator of the semigroup $(Q_t)_{t\ge0}$, $D(L)$ for the domain of $L$ and $R_\lambda$ for the
+$\lambda$-resolvent, for every $\lambda>0$.'' Here $R_\lambda f(x)=\int_0^\infty e^{-\lambda t}Q_tf(x)\,dt$ (Definition 6.5), and (Proposition 6.12,
+printed p.~160) for $g\in C_0(E)$, $R_\lambda g\in D(L)$ and $(\lambda-L)R_\lambda g=g$; if $f\in D(L)$, $R_\lambda(\lambda-L)f=f$. Theorem 6.17 (strong
+Markov property, printed p.~169): \emph{for a stopping time $T$ of $(\mathcal F_{t+})$ and measurable $\Phi:\mathbb D(E)\to\mathbb R_+$,
+$E[\mathbf 1_{\{T<\infty\}}\Phi((Y_{T+t})_{t\ge0})\mid\mathcal F_T]=\mathbf 1_{\{T<\infty\}}\mathbb E_{Y_T}[\Phi]$.}\par}
+
+% ---------------------------------------------------------------- Q3
+\questao{The Feynman--Kac semigroup and its generator $L-v$.}
+\fonte{Le Gall, ch.~6, Exercise 6.26, printed p.~181 [PDF p.~193]; no answer given in the book.}
+
+\textbf{Exercise 6.26} (\emph{Feynman--Kac formula}) Let $v$ be a nonnegative function in $C_0(E)$. For every $x\in E$ and every $t\ge0$, we
+set, for every $\varphi\in B(E)$,
+\[Q_t^*\varphi(x)=E_x\Bigl[\varphi(X_t)\exp\Bigl(-\int_0^tv(X_s)\,ds\Bigr)\Bigr].\]
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Show that, for every $\varphi\in B(E)$ and $s,t\ge0$, $Q_{t+s}^*\varphi=Q_t^*(Q_s^*\varphi)$.
+\item After observing that
+\[1-\exp\Bigl(-\int_0^tv(X_s)\,ds\Bigr)=\int_0^tv(X_s)\exp\Bigl(-\int_s^tv(X_r)\,dr\Bigr)ds\]
+show that, for every $\varphi\in B(E)$,
+\[Q_t\varphi-Q_t^*\varphi=\int_0^tQ_s(v\,Q_{t-s}^*\varphi)\,ds .\]
+\item Assume that $\varphi\in D(L)$. Show that
+\[\frac{d}{dt}Q_t^*\varphi_{|t=0}=L\varphi-v\varphi .\]
+\end{enumerate}
+
+\begin{refmaterial}
+The standing notation above. $B(E)$ denotes the bounded measurable functions on $E$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $A_t=\int_0^tv(X_s)ds$ (well defined: $s\mapsto v(X_s)$ is càdlàg and bounded); $\theta_t$: shift, $(X\circ\theta_t)_s=X_{t+s}$.
+\end{notacao}
+
+\passo{1 (question 1)}{$A_{t+s}=A_t+A_s\circ\theta_t$. Conditioning on $\mathcal F_t$ and using the (simple) Markov property with the bounded functional
+$\Phi(\omega)=\varphi(\omega(s))e^{-\int_0^sv(\omega(r))dr}$:
+\begin{align}
+Q^*_{t+s}\varphi(x)&=E_x\bigl[e^{-A_t}E_x[\Phi\circ\theta_t\mid\mathcal F_t]\bigr]=E_x\bigl[e^{-A_t}E_{X_t}[\Phi]\bigr]\notag\\
+&=E_x\bigl[e^{-A_t}Q^*_s\varphi(X_t)\bigr]=Q^*_t(Q^*_s\varphi)(x).
+\end{align}
+($x\mapsto E_x[\Phi]=Q^*_s\varphi(x)$ is measurable, as for any bounded measurable functional.)}
+
+\passo{2 (the identity)}{$s\mapsto\exp(-\int_s^tv(X_r)dr)$ is absolutely continuous on $[0,t]$ with derivative $v(X_s)\exp(-\int_s^tv(X_r)dr)$ a.e.; integrating
+from $0$ to $t$ gives $1-e^{-A_t}$.}
+
+\passo{3 (question 2)}{Multiply the identity by $\varphi(X_t)$, take $E_x$ and use Fubini (the integrand is bounded by $\|v\|\|\varphi\|$):
+\begin{align}
+Q_t\varphi(x)-Q^*_t\varphi(x)&=\int_0^tE_x\Bigl[v(X_s)\,\varphi(X_t)e^{-\int_s^tv(X_r)dr}\Bigr]ds\notag\\
+&=\int_0^tE_x\bigl[v(X_s)Q^*_{t-s}\varphi(X_s)\bigr]ds=\int_0^tQ_s(vQ^*_{t-s}\varphi)(x)ds,
+\end{align}
+where the middle equality is the Markov property at time $s$, exactly as in Step 1.}
+
+\passo{4 (question 3)}{First, $\|Q^*_u\varphi-\varphi\|\le\|Q_u\varphi-\varphi\|+\|Q_u\varphi-Q^*_u\varphi\|\le\|Q_u\varphi-\varphi\|+u\|v\|\|\varphi\|\to0$ as $u\to0$ (using
+$1-e^{-A_u}\le u\|v\|$). For $0\le s\le t$,
+\begin{equation}
+\bigl|Q_s(vQ^*_{t-s}\varphi)-v\varphi\bigr|\le\|v\|\,\|Q^*_{t-s}\varphi-\varphi\|+\|Q_s(v\varphi)-v\varphi\|,
+\end{equation}
+and both terms tend to 0 uniformly in $s\le t$ as $t\to0$ ($v\varphi\in C_0(E)$ and $(Q_t)$ is Feller). Hence by question 2
+\begin{equation}
+\frac{Q^*_t\varphi-\varphi}{t}=\frac{Q_t\varphi-\varphi}{t}-\frac1t\int_0^tQ_s(vQ^*_{t-s}\varphi)ds\xrightarrow[t\downarrow0]{\|\cdot\|}L\varphi-v\varphi .
+\end{equation}}
+
+\par\smallskip\noindent\textbf{Answer.} $(Q^*_t)$ is a (sub-Markov) semigroup --- the semigroup of $X$ killed at rate $v$ --- satisfying the Duhamel formula of
+question 2, and its generator acts on $D(L)$ as $L-v$ (convergence even in sup norm). This is the semigroup behind the Feynman--Kac
+formula of Unit 12.
+\refbib{rules/11 Self-check 6 (BM killed at rate $V$); Le Gall \S6.2; KS \S4.4.}
+\end{sol}
+
+% =============================================================================
+\bloco{2}{Dynkin's formula, exit problems, scale}{Øksendal \S7.4, Le Gall ch.~6 exercises \,\textbullet\, Questions 4--7}
+
+% ---------------------------------------------------------------- Q4
+\questao{Exit probabilities of a one-dimensional diffusion.}
+\fonte{B. Øksendal, \textit{Stochastic Differential Equations}, 6th ed.\ (Springer, 2013), ch.~7, Exercise 7.18*, printed pp.~138--139 [PDF
+pp.~168--169]; answer in ``Solutions and Additional Hints'', printed p.~344 [PDF p.~370].}
+
+\textbf{7.18.*} a) Let
+\[dX_t=b(X_t)dt+\sigma(X_t)dB_t\ ;\qquad X_0=x\]
+be a 1-dimensional Itô diffusion with characteristic operator $\mathcal A$. Let $f\in C^2(\mathbf R)$ be a solution of the differential equation
+\[\mathcal Af(x)=b(x)f'(x)+\tfrac12\sigma^2(x)f''(x)=0\ ;\qquad x\in\mathbf R .\tag{7.5.9}\]
+Let $(a,b)\subset\mathbf R$ be an open interval such that $x\in(a,b)$ and put
+\[\tau=\inf\{t>0;\ X_t\notin(a,b)\}.\]
+Assume that $\tau<\infty$ a.s.\ $Q^x$ and define
+\[p=Q^x[X_\tau=b].\]
+Use Dynkin's formula to prove that
+\[p=\frac{f(x)-f(a)}{f(b)-f(a)}.\tag{7.5.10}\]
+In other words, the \emph{harmonic measure} $\mu^x_{(a,b)}$ of $X$ on $\partial(a,b)=\{a,b\}$ is given by
+\[\mu^x_{(a,b)}(b)=\frac{f(x)-f(a)}{f(b)-f(a)}\ ,\quad\mu^x_{(a,b)}(a)=\frac{f(b)-f(x)}{f(b)-f(a)}.\tag{7.5.11}\]
+b) Now specialize to the process
+\[X_t=x+B_t\ ;\qquad t\ge0 .\]
+Prove that
+\[p=\frac{x-a}{b-a}.\tag{7.5.12}\]
+c) Find $p$ if
+\[X_t=x+\mu t+\sigma B_t\ ;\qquad t\ge0\]
+where $\mu,\sigma\in\mathbf R$ are nonzero constants.
+
+\begin{refmaterial}
+Theorem 7.4.1 (Dynkin's formula) (printed p.~127): \emph{Let $f\in C_0^2(\mathbf R^n)$. Suppose $\tau$ is a stopping time, $E^x[\tau]<\infty$. Then
+$E^x[f(X_\tau)]=f(x)+E^x\bigl[\int_0^\tau Af(X_s)ds\bigr]$} (7.4.1). Remark (i): ``Note that if $\tau$ is the first exit time of a bounded set,
+$E^x[\tau]<\infty$, then (7.4.1) holds for any function $f\in C^2$.'' (Context, not quoted: $Q^x$ is the law of $X$ started at $x$; $b,\sigma$ satisfy the Itô conditions
+of Theorem 5.2.1, so $X$ is a strong Markov Itô diffusion and $\mathcal A f=Af=bf'+\frac12\sigma^2f''$ for $f\in C^2$.)
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\tau_n=\tau\wedge n$; we need $f(b)\neq f(a)$, which holds when $f$ is a nonconstant solution (then $f$ is strictly monotone if $\sigma>0$).
+\end{notacao}
+
+\passo{1 (a, Dynkin at bounded times)}{The hypothesis is $\tau<\infty$ a.s., not $E^x\tau<\infty$, so apply Itô's formula to $f(X_{t\wedge\tau})$: for
+$t<\tau$, $X_t\in(a,b)$, so $f'$ and $\sigma$ are bounded along the stopped path, and
+$f(X_{\tau_n})=f(x)+\int_0^{\tau_n}\mathcal Af(X_s)ds+\int_0^{\tau_n}f'(X_s)\sigma(X_s)dB_s$. The first integral is $0$ by (7.5.9); the stochastic
+integral has a bounded integrand (on $[0,\tau]$) and expectation 0. Hence $E^xf(X_{\tau_n})=f(x)$ for every $n$ (Dynkin's formula with the bounded
+stopping time $\tau_n$, $f$ modified outside $[a,b]$ to be in $C_0^2$).}
+
+\passo{2 (a, the limit)}{$f$ is bounded on $[a,b]$ and $X_{\tau_n}\to X_\tau\in\{a,b\}$ a.s.\ since $\tau<\infty$; bounded convergence gives
+$f(x)=E^xf(X_\tau)=pf(b)+(1-p)f(a)$, i.e.\ (7.5.10), and $\mu^x(a)=1-p$ gives (7.5.11).}
+
+\passo{3 (b)}{$b\equiv0$, $\sigma\equiv1$: $f''=0$, $f(y)=y$. $\tau<\infty$ a.s.\ for BM (e.g.\ $E^x\tau=(x-a)(b-x)<\infty$ by Dynkin with $f(y)=y^2$, or by
+$\limsup B=+\infty$). So $p=\frac{x-a}{b-a}$.}
+
+\passo{4 (c)}{$\mathcal Af=\mu f'+\frac12\sigma^2f''=0$ gives $f'(y)=Ce^{-2\mu y/\sigma^2}$; take $f(y)=e^{-2\mu y/\sigma^2}$. $\tau<\infty$ a.s.\ since
+$X_t/t\to\mu\ne0$. Therefore
+\begin{equation}
+\boxed{p=\frac{e^{-2\mu x/\sigma^2}-e^{-2\mu a/\sigma^2}}{e^{-2\mu b/\sigma^2}-e^{-2\mu a/\sigma^2}} .}
+\end{equation}
+As $\mu\to0$ it tends to $\frac{x-a}{b-a}$ (b). Example: $a=0$, $b=1$, $x=0.3$, $\mu=\frac12$, $\sigma=1$: $p=\frac{1-e^{-0.3}}{1-e^{-1}}=0.41002$.}
+
+\par\smallskip\noindent\textbf{Answer.} $p=\frac{f(x)-f(a)}{f(b)-f(a)}$ with $f$ the scale function; (b) $\frac{x-a}{b-a}$; (c) the boxed formula, which agrees with the
+book's answer (printed p.~344). The only subtle point is to stop at $\tau\wedge n$, since $E^x\tau<\infty$ is not assumed.
+\refbib{rules/11 ``One-dimensional diffusions'' (exit probabilities); Øksendal \S7.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q5
+\questao{Brownian motion hits 0 a.s., but not in finite mean time.}
+\fonte{Øksendal, 6th ed., ch.~7, Exercise 7.4*, printed p.~132 [PDF p.~162]; answer in ``Solutions and Additional Hints'', printed p.~343
+[PDF p.~369].}
+
+\textbf{7.4.*} Let $B_t^x$ be 1-dimensional Brownian motion starting at $x\in\mathbf R^+$. Put
+\[\tau=\inf\{t>0;\ B_t^x=0\}.\]
+a) Prove that $\tau<\infty$ a.s.\ $P^x$ for all $x>0$. (Hint: See Example 7.4.2, second part).\\
+b) Prove that $E^x[\tau]=\infty$ for all $x>0$. (Hint: See Example 7.4.2, first part).
+
+\begin{refmaterial}
+Example 7.4.2 (printed pp.~127--128), first part: for $n$-dimensional BM from $a$, $|a|<R$, and $\tau_K$ the first exit time from the ball
+$K_R$, ``choose an integer $k$ and apply Dynkin's formula with $X=B$, $\tau=\sigma_k=\min(k,\tau_K)$, and $f\in C_0^2$ such that $f(x)=|x|^2$ for
+$|x|\le R$: $E^a[f(B_{\sigma_k})]=f(a)+E^a[\int_0^{\sigma_k}\frac12\Delta f(B_s)ds]=|a|^2+n\cdot E^a[\sigma_k]$. Hence
+$E^a[\sigma_k]\le\frac1n(R^2-|a|^2)$ for all $k$. So letting $k\to\infty$ we conclude that $\tau_K=\lim\sigma_k<\infty$ a.s.\ and
+$E^a[\tau_K]=\frac1n(R^2-|a|^2)$.'' (7.4.2). Second part: with $\alpha_k$ the first exit time from the annulus $A_k=\{R<|x|<2^kR\}$ and $f$ harmonic
+in $A_k$, Dynkin gives $E^b[f(B_{\alpha_k})]=f(b)$ (7.4.3), whence, for $n=2$, ``$P^b[T_K<\infty]=1$'' (7.4.5). Dynkin's formula: Theorem 7.4.1
+(see Question 4).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\tau_k=\inf\{t>0:B^x_t\in\{0,k\}\}$ for integers $k>x>0$; $p_k=P^x[B^x_{\tau_k}=k]$.
+\end{notacao}
+
+\passo{1 ($\tau_k$ has finite mean)}{By the first part of Example 7.4.2 in dimension 1 (ball $(0,k)$ centred at $k/2$), $E^x\tau_k=(x-0)(k-x)<\infty$;
+directly: Dynkin with $f(y)=y^2$ (any $C^2$ $f$, by Remark (i)) at $\tau_k$ gives $E^x[(B_{\tau_k})^2]=x^2+E^x\tau_k$, i.e.\ $k^2p_k=x^2+E^x\tau_k$.}
+
+\passo{2 (exit probabilities)}{Dynkin with $f(y)=y$: $kp_k=x$, so $p_k=x/k$ (this is Question 4 (b) with $a=0$, $b=k$). Combining,
+$E^x\tau_k=k^2\frac xk-x^2=x(k-x)$.}
+
+\passo{3 (a)}{$\{\tau<\infty\}\supseteq\{B_{\tau_k}=0\}$ for every $k$ (the path reaches 0 at time $\tau_k$). So $P^x[\tau<\infty]\ge1-p_k=1-\frac xk\to1$.}
+
+\passo{4 (b)}{$\tau_k\uparrow\tau$: $\tau_k\le\tau$, and on $\{\tau<\infty\}$ the path is bounded on $[0,\tau]$, so $\tau_k=\tau$ for $k$ large. Monotone
+convergence: $E^x\tau=\lim_kE^x\tau_k=\lim_kx(k-x)=\infty$.}
+
+\par\smallskip\noindent\textbf{Answer.} $P^x[\tau<\infty]=1$ and $E^x\tau=\infty$ (from $E^x\tau_k=x(k-x)$ and $P^x[B_{\tau_k}=0]=1-x/k$). Agrees with the book's
+(S1)--(S4). Moral (rules/11 pitfall): Dynkin's formula cannot be applied at $\tau$ itself --- $E^xB_\tau=0\neq x$ --- one must stop at bounded or
+integrable times and pass to the limit.
+\refbib{rules/11 ``Martingales from the generator'' and ``Common pitfalls''; Øksendal \S7.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q6
+\questao{Dynkin's formula from the resolvent, and the generator as a limit of exit means.}
+\fonte{Le Gall, ch.~6, Exercise 6.29, printed pp.~182--183 [PDF pp.~194--195]; no answer given in the book.}
+
+\textbf{Exercise 6.29} (\emph{Dynkin's formula})
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Let $g\in C_0(E)$ and $x\in E$, and let $T$ be a stopping time. Justify the equality
+\[E_x\Bigl[\mathbf 1_{\{T<\infty\}}e^{-\lambda T}\int_0^\infty e^{-\lambda t}g(X_{T+t})\,dt\Bigr]=E_x[\mathbf 1_{\{T<\infty\}}e^{-\lambda T}R_\lambda g(X_T)].\]
+\item Infer that
+\[R_\lambda g(x)=E_x\Bigl[\int_0^Te^{-\lambda t}g(X_t)\,dt\Bigr]+E_x[\mathbf 1_{\{T<\infty\}}e^{-\lambda T}R_\lambda g(X_T)].\]
+\item Show that, if $f\in D(L)$,
+\[f(x)=E_x\Bigl[\int_0^Te^{-\lambda t}(\lambda f-Lf)(X_t)\,dt\Bigr]+E_x[\mathbf 1_{\{T<\infty\}}e^{-\lambda T}f(X_T)].\]
+\item Assuming that $E_x[T]<\infty$, infer from the previous question that
+\[E_x\Bigl[\int_0^TLf(X_t)\,dt\Bigr]=E_x[f(X_T)]-f(x).\]
+How could this formula have been established more directly?
+\item For every $\varepsilon>0$, we set $T_{\varepsilon,x}=\inf\{t\ge0:d(x,X_t)>\varepsilon\}$. Assume that $E_x[T_{\varepsilon,x}]<\infty$, for every sufficiently
+small $\varepsilon$. Show that (still under the assumption $f\in D(L)$) one has
+\[Lf(x)=\lim_{\varepsilon\downarrow0}\frac{E_x[f(X_{T_{\varepsilon,x}})]-f(x)}{E_x[T_{\varepsilon,x}]}.\]
+\item Show that the assumption $E_x[T_{\varepsilon,x}]<\infty$ for every sufficiently small $\varepsilon$ holds if the point $x$ is not absorbing, that is, if
+there exists a $t>0$ such that $Q_t(x,\{x\})<1$. (\emph{Hint}: Observe that there exists a nonnegative function $h\in C_0(E)$ which vanishes on a
+ball centered at $x$ and is such that $Q_th(x)>0$. Infer that one can choose $\alpha>0$ and $\eta\in(0,1)$ such that $P_x(T_{\alpha,x}>nt)\le(1-\eta)^n$
+for every integer $n\ge1$.)
+\end{enumerate}
+
+\begin{refmaterial}
+The standing notation above Question 3 (resolvent, Proposition 6.12, strong Markov property Theorem 6.17). Theorem 6.14 (printed p.~162):
+\emph{Let $h,g\in C_0(E)$. The following two conditions are equivalent: (i) $h\in D(L)$ and $Lh=g$. (ii) For every $x\in E$, the process
+$h(X^x_t)-\int_0^tg(X^x_s)\,ds$ is a martingale, with respect to the filtration $(\mathcal F_t)$.}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item Stopping times are taken for $(\mathcal F_{t+})$, as Theorem 6.17 allows; $\Phi_\lambda(\omega)=\int_0^\infty e^{-\lambda t}g(\omega(t))\,dt$, a bounded
+measurable functional on càdlàg paths ($|\Phi_\lambda|\le\|g\|/\lambda$).
+\end{notacao}
+
+\passo{1 (question 1)}{By Fubini, $E_y[\Phi_\lambda]=\int_0^\infty e^{-\lambda t}Q_tg(y)dt=R_\lambda g(y)$. Apply Theorem 6.17 to $\Phi_\lambda$ (split
+$g=g^+-g^-$ to have nonnegative functionals): $E_x[\mathbf 1_{\{T<\infty\}}\Phi_\lambda(X_{T+\cdot})\mid\mathcal F_T]=\mathbf 1_{\{T<\infty\}}R_\lambda g(X_T)$.
+Multiply by the $\mathcal F_T$-measurable bounded variable $e^{-\lambda T}\mathbf 1_{\{T<\infty\}}$ and take expectations.}
+
+\passo{2 (question 2)}{$R_\lambda g(x)=E_x\int_0^\infty e^{-\lambda t}g(X_t)dt$. Split at $T$: on $\{T<\infty\}$, $\int_T^\infty e^{-\lambda t}g(X_t)dt=e^{-\lambda T}\int_0^\infty
+e^{-\lambda t}g(X_{T+t})dt$; on $\{T=\infty\}$ the second piece is absent. Take $E_x$ (everything is integrable) and use question 1.}
+
+\passo{3 (question 3)}{For $f\in D(L)$, $g:=\lambda f-Lf\in C_0(E)$ and $R_\lambda g=f$ (Proposition 6.12 (ii)). Substitute in question 2.}
+
+\passo{4 (question 4)}{Let $\lambda\downarrow0$ in question 3. Since $E_xT<\infty$, $T<\infty$ a.s.\ and $\int_0^T|\lambda f-Lf|(X_t)dt\le T(\lambda\|f\|+\|Lf\|)$ is
+dominated by $T(\|f\|+\|Lf\|)\in L^1$ for $\lambda\le1$; also $\lambda\int_0^Te^{-\lambda t}|f(X_t)|dt\le\lambda T\|f\|\to0$ and $e^{-\lambda T}f(X_T)\to f(X_T)$ boundedly.
+Dominated convergence gives $f(x)=-E_x\int_0^TLf(X_t)dt+E_xf(X_T)$. \emph{More directly}: by Theorem 6.14, $M_t=f(X_t)-f(X_0)-\int_0^tLf(X_s)ds$
+is a martingale; optional stopping at the bounded times $T\wedge n$ gives $E_xf(X_{T\wedge n})-f(x)=E_x\int_0^{T\wedge n}Lf(X_s)ds$; since
+$T<\infty$, $T\wedge n=T$ for $n$ large, and $|\int_0^{T\wedge n}Lf|\le T\|Lf\|$, so $n\to\infty$ by dominated convergence.}
+
+\passo{5 (question 5)}{Write $T_\varepsilon=T_{\varepsilon,x}$. By right-continuity at 0 and $X_0=x$, $T_\varepsilon>0$ $P_x$-a.s., so $E_xT_\varepsilon>0$. For
+$t<T_\varepsilon$, $d(x,X_t)\le\varepsilon$, hence $|Lf(X_t)-Lf(x)|\le\omega(\varepsilon):=\sup_{d(y,x)\le\varepsilon}|Lf(y)-Lf(x)|$, which tends to 0 because $Lf$ is
+continuous. By question 4,
+\begin{equation}
+\Bigl|E_xf(X_{T_\varepsilon})-f(x)-Lf(x)E_xT_\varepsilon\Bigr|=\Bigl|E_x\int_0^{T_\varepsilon}\bigl(Lf(X_t)-Lf(x)\bigr)dt\Bigr|\le\omega(\varepsilon)E_xT_\varepsilon .
+\end{equation}
+Divide by $E_xT_\varepsilon$ and let $\varepsilon\downarrow0$. (Example: linear BM, $E_xT_\varepsilon=\varepsilon^2$, $E_xf(X_{T_\varepsilon})=\frac12(f(x+\varepsilon)+f(x-\varepsilon))$:
+the ratio is the symmetric second difference $\to\frac12f''(x)$; checked numerically.)}
+
+\passo{6 (question 6: the function $h$)}{$Q_t(x,\cdot)$ is a probability measure (transition kernels, Definition 6.1), so $Q_t(x,E\setminus\{x\})=1-Q_t(x,\{x\})>0$. As $E\setminus\{x\}=\bigcup_m\{d(\cdot,x)>2/m\}$, there is
+$r>0$ with $Q_t(x,\{d(\cdot,x)\ge2r\})>0$, and by inner regularity of the finite Borel measure $Q_t(x,\cdot)$ on the $\sigma$-compact metric space $E$
+a compact $K\subseteq\{d(\cdot,x)\ge2r\}$ with $Q_t(x,K)>0$. Urysohn's lemma (locally compact $E$) gives $h\in C_c(E)\subseteq C_0(E)$, $0\le h\le1$,
+$h=1$ on $K$, $h=0$ on the closed ball $\bar B(x,r)$. Then $Q_th(x)\ge Q_t(x,K)>0$.}
+
+\passo{7 (question 6: geometric tail)}{$Q_th$ is continuous (Feller), so there is $\alpha\in(0,r)$ with $Q_th(y)\ge\eta:=\frac12Q_th(x)\in(0,1)$ for
+$d(y,x)\le\alpha$. For such $y$, $\{T_{\alpha,x}>t\}\subseteq\{d(x,X_t)\le\alpha\}\subseteq\{h(X_t)=0\}$, so $P_y(T_{\alpha,x}>t)\le1-E_yh(X_t)\le1-\eta$
+($0\le h\le1$). $T_{\alpha,x}$ is the entrance time of the open set $\{d(\cdot,x)>\alpha\}$ by a càdlàg process, an $(\mathcal F_{t+})$-stopping time. On
+$\{T_{\alpha,x}>nt\}$ we have $d(x,X_{nt})\le\alpha$ and $\{T_{\alpha,x}>(n+1)t\}\subseteq\{T_{\alpha,x}>nt\}\cap\{T_{\alpha,x}\circ\theta_{nt}>t\}$; by the Markov
+property at $nt$,
+\begin{equation}
+P_x(T_{\alpha,x}>(n+1)t)\le E_x\bigl[\mathbf 1_{\{T_{\alpha,x}>nt\}}P_{X_{nt}}(T_{\alpha,x}>t)\bigr]\le(1-\eta)P_x(T_{\alpha,x}>nt),
+\end{equation}
+so $P_x(T_{\alpha,x}>nt)\le(1-\eta)^n$ and $E_xT_{\alpha,x}=\int_0^\infty P_x(T_{\alpha,x}>s)ds\le t\sum_{n\ge0}(1-\eta)^n=t/\eta<\infty$. For $\varepsilon\le\alpha$,
+$T_{\varepsilon,x}\le T_{\alpha,x}$, so $E_xT_{\varepsilon,x}<\infty$. (Note that the bound $P_y(T_{\alpha,x}>t)\le1-\eta$ is applied to the exit time from the
+ball centred at the \emph{fixed} point $x$, started at $y=X_{nt}$.)}
+
+\par\smallskip\noindent\textbf{Answer.} Questions 1--3: resolvent identity at a stopping time via the strong Markov property; 4: Dynkin's formula
+$E_x\int_0^TLf(X_t)dt=E_xf(X_T)-f(x)$ (directly: optional stopping of $M^f$ at $T\wedge n$); 5: Dynkin's characteristic-operator formula
+$Lf(x)=\lim\frac{E_xf(X_{T_\varepsilon})-f(x)}{E_xT_\varepsilon}$; 6: at a non-absorbing point exit times from small balls have geometric tails.
+\refbib{rules/11 ``Martingales from the generator'' (Dynkin's formula, proof to write out); Le Gall \S6.2--6.4.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q7
+\questao{A scale function from hitting probabilities.}
+\fonte{Le Gall, ch.~6, Exercise 6.25, printed p.~180 [PDF p.~192]; no answer given in the book.}
+
+\textbf{Exercise 6.25} (\emph{Scale function}) In this exercise, we assume that $E=\mathbb R_+$ and that the sample paths of $X$ are continuous.
+For every $x\in\mathbb R_+$, we set
+\[T_x:=\inf\{t\ge0:X_t=x\}\quad\text{and}\quad\varphi(x):=P_x(T_0<\infty).\]
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Show that, if $0\le x\le y$,
+\[\varphi(y)=\varphi(x)P_y(T_x<\infty).\]
+\item We assume that $\varphi(x)<1$ and $P_x(\sup_{t\ge0}X_t=+\infty)=1$, for every $x>0$. Show that, if $0<x\le y$,
+\[P_x(T_0<T_y)=\frac{\varphi(x)-\varphi(y)}{1-\varphi(y)}.\]
+\end{enumerate}
+
+\begin{refmaterial}
+The standing notation above Question 3 (in particular the strong Markov property, Theorem 6.17).
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $T_x$ is the hitting time of the closed set $\{x\}$ by a continuous adapted process: a stopping time, and $X_{T_x}=x$ on $\{T_x<\infty\}$.
+\end{notacao}
+
+\passo{1 (question 1)}{If $x=0$ both sides equal $\varphi(y)$ ($\varphi(0)=1$, $T_0=0$ under $P_0$). Let $0<x\le y$. Under $P_y$ a continuous path from $y\ge x$ to $0$ must
+pass through $x$: $T_x\le T_0$, so $\{T_0<\infty\}\subseteq\{T_x<\infty\}$ and on $\{T_x<\infty\}$, $T_0=T_x+T_0\circ\theta_{T_x}$. By the strong Markov
+property at $T_x$ with $\Phi=\mathbf 1\{T_0<\infty\}$:
+\begin{equation}
+\varphi(y)=P_y(T_0<\infty)=E_y\bigl[\mathbf 1_{\{T_x<\infty\}}P_{X_{T_x}}(T_0<\infty)\bigr]=P_y(T_x<\infty)\,\varphi(x).
+\end{equation}}
+
+\passo{2 (question 2)}{Fix $0<x\le y$. Since $\sup X=+\infty$ $P_x$-a.s.\ and paths are continuous, $T_y<\infty$ $P_x$-a.s. As $0\ne y$, exactly one of
+$\{T_0<T_y\}$, $\{T_y<T_0\}$ occurs (with $T_0=\infty$ allowed in the second). Thus, with $p=P_x(T_0<T_y)$ and the strong Markov property at
+$T_y$ ($X_{T_y}=y$, and $\{T_y<T_0\}\in\mathcal F_{T_y}$):
+\begin{equation}
+\varphi(x)=P_x(T_0<T_y)+P_x(T_y<T_0<\infty)=p+E_x\bigl[\mathbf 1_{\{T_y<T_0\}}\varphi(y)\bigr]=p+(1-p)\varphi(y).
+\end{equation}
+Since $\varphi(y)<1$, $p=\frac{\varphi(x)-\varphi(y)}{1-\varphi(y)}$. (For $x=y$: $T_y=0$ and $p=0$, consistent.)}
+
+\passo{3 (interpretation and example)}{With $\varphi(0)=1$ the formula reads $P_x(T_0<T_y)=\frac{\varphi(y)-\varphi(x)}{\varphi(y)-\varphi(0)}$, the exit formula of Question 4 with
+$f=\varphi$: $\varphi$ is a (decreasing) scale function, $\varphi(X_{t\wedge T_0\wedge T_y})$ is a martingale. Example: BM with drift $\mu>0$ absorbed at 0 has
+$\varphi(x)=e^{-2\mu x}$ ((5.13) of KS, Question 4 (c) with $b\to\infty$); for $\mu=0.8$, $x=0.5$, $y=2$: $P_x(T_0<T_y)=0.42593$.}
+
+\par\smallskip\noindent\textbf{Answer.} $\varphi(y)=\varphi(x)P_y(T_x<\infty)$ (strong Markov at $T_x$, continuity forces $T_x\le T_0$) and
+$P_x(T_0<T_y)=\frac{\varphi(x)-\varphi(y)}{1-\varphi(y)}$ (strong Markov at $T_y$): $\varphi$ is a scale function.
+\refbib{rules/11 ``One-dimensional diffusions'' (scale $p$, exit probabilities); Le Gall \S6.4.}
+\end{sol}
+
+% =============================================================================
+\bloco{3}{The martingale problem and one-dimensional diffusions}{KS \S5.4, \S5.5 \,\textbullet\, Questions 8--10}
+
+% ---------------------------------------------------------------- Q8
+\questao{Lévy's martingale characterization as a martingale problem.}
+\fonte{I. Karatzas and S.\,E. Shreve, \textit{Brownian Motion and Stochastic Calculus}, 2nd ed.\ (Springer, GTM 113), ch.~5, Problem 4.4, printed
+p.~314 [PDF p.~337]; no solution in the book.}
+
+\textbf{4.4 Problem.} A continuous, adapted process $W=\{W_t,\mathcal F_t;\ 0\le t<\infty\}$ is a $d$-dimensional Brownian motion if and only if
+\[f(W_t)-f(W_0)-\frac12\int_0^t\Delta f(W_s)\,ds,\quad\mathcal F_t;\ 0\le t<\infty,\]
+is in $\mathcal M^{c,\mathrm{loc}}$ for every $f\in C^2(\mathbb R^d)$.
+
+\begin{refmaterial}
+KS printed p.~314: ``The simplest case in Proposition 4.2 is that of a $d$-dimensional Brownian motion, which corresponds to $b_i(t,x)\equiv0$ and
+$\sigma_{ij}(t,x)\equiv\delta_{ij}$; $1\le i,j\le d$. Then the operator in (4.1) becomes $\mathscr Af=\frac12\Delta f=\frac12\sum_{i=1}^d\frac{\partial^2f}{\partial x_i^2}$;
+$f\in C^2(\mathbb R^d)$.'' $\mathcal M^{c,\mathrm{loc}}$: continuous local martingales $M$ with $M_0=0$ a.s. A $d$-dimensional Brownian motion
+(KS Definition 2.5.1) need not start at 0: $W_0$ has some initial distribution and $W_t-W_s$ is independent of $\mathcal F_s$ and $N(0,(t-s)I)$.
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $M^f_t=f(W_t)-f(W_0)-\frac12\int_0^t\Delta f(W_s)ds$; $M=W-W_0$.
+\end{notacao}
+
+\passo{1 ($\Rightarrow$)}{If $W$ is a $d$-dimensional BM, then $\langle W^i,W^j\rangle_t=\delta_{ij}t$ and Itô's formula gives $M^f_t=\sum_i\int_0^t\partial_if(W_s)dW^i_s$, a
+stochastic integral of a continuous adapted integrand, hence in $\mathcal M^{c,\mathrm{loc}}$ (only local: $f$ is arbitrary $C^2$).}
+
+\passo{2 ($\Leftarrow$, first moments)}{Take $f(x)=x_i$: $\Delta f=0$, so $M^i=W^i-W^i_0\in\mathcal M^{c,\mathrm{loc}}$.}
+
+\passo{3 ($\Leftarrow$, brackets)}{Take $f(x)=x_ix_j$: $\frac12\Delta f=\delta_{ij}$, so $N^{ij}:=W^iW^j-W^i_0W^j_0-\delta_{ij}t\in\mathcal M^{c,\mathrm{loc}}$. Expanding
+$W^i=W^i_0+M^i$,
+\begin{equation}
+M^iM^j-\delta_{ij}t=N^{ij}-W^i_0M^j-W^j_0M^i .
+\end{equation}
+$W^i_0$ is $\mathcal F_0$-measurable, so $W^i_0M^j=\int_0^\cdot W^i_0\,dM^j$ is a continuous local martingale. Hence $M^iM^j-\delta_{ij}t\in\mathcal M^{c,\mathrm{loc}}$, i.e.\
+$\langle M^i,M^j\rangle_t=\delta_{ij}t$ (uniqueness of the bracket).}
+
+\passo{4 (Lévy)}{By Lévy's characterization (KS Theorem 3.3.16), $M$ is a $d$-dimensional $(\mathcal F_t)$-Brownian motion from 0: $M_t-M_s$ is
+$N(0,(t-s)I)$ and independent of $\mathcal F_s$. Then $W=W_0+M$ with $W_0\in\mathcal F_0$ has the same increments, so $W$ is a $d$-dimensional
+BM with initial distribution $P\circ W_0^{-1}$.}
+
+\par\smallskip\noindent\textbf{Answer.} BM $\iff$ $W$ solves the (local) martingale problem for $\frac12\Delta$; for $\Leftarrow$ only $f=x_i$ and $f=x_ix_j$ are needed
+(they identify the drift $0$ and the diffusion matrix $I$), and Lévy finishes. This is the prototype of KS Proposition 4.6 (martingale problem
+$\Rightarrow$ weak solution).
+\refbib{rules/11 ``Martingale problem (KS 5.4)'' (proof of $\Rightarrow$ via $f=x_i$, $x_ix_j$); KS \S5.4.A.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q9
+\questao{The martingale problem does not depend on the filtration's completion.}
+\fonte{Karatzas--Shreve, 2nd ed., ch.~5, Problem 4.13, printed pp.~318--319 [PDF pp.~341--342]; solution in the book's ``Solutions to Selected
+Problems'', \S5.9, printed p.~392 [PDF p.~415].}
+
+\textbf{4.13 Problem.} Assume either
+\begin{itemize}[leftmargin=3.2em]
+\item[(A.1)$'$] $\|b(t,y)\|+\|\sigma(t,y)\|\le K_T$; $0\le t\le T$, $y\in C[0,\infty)^d$, for every $0<T<\infty$, where $K_T$ is a constant depending on $T$,
+or else
+\item[(A.2)$'$] $b_i(t,y)$ and $\sigma_{ij}(t,y)$ are of the form $b_i(t,y)=\tilde b_i(t,y(t))$, $\sigma_{ij}(t,y)=\tilde\sigma_{ij}(t,y(t))$, where the
+Borel-measurable functions $\tilde b_i,\tilde\sigma_{ij}:[0,\infty)\times\mathbb R^d\to\mathbb R$ are bounded on compact sets.
+\end{itemize}
+Let $P$ be a probability measure on $(C[0,\infty)^d,\mathscr B(C[0,\infty)^d))$; $\{\mathcal F_t\}$ be as in Definition 4.5; and $f\in C_0^2(\mathbb R^d)$. Show
+that if $\{M^f_t,\mathscr B_t;\ 0\le t<\infty\}$ is a martingale, then so is $\{M^f_t,\mathcal F_t;\ 0\le t<\infty\}$.
+
+\begin{refmaterial}
+KS printed pp.~313--314. For progressively measurable functionals $b_i(t,y)$, $\sigma_{ij}(t,y)$ on $[0,\infty)\times C[0,\infty)^d$,
+$a_{ik}(t,y)\triangleq\sum_{j=1}^r\sigma_{ij}(t,y)\sigma_{kj}(t,y)$ (4.6) and
+\[(\mathscr A_tu)(y)=\frac12\sum_{i=1}^d\sum_{k=1}^da_{ik}(t,y)\frac{\partial^2u(y(t))}{\partial x_i\partial x_k}+\sum_{i=1}^db_i(t,y)\frac{\partial u(y(t))}{\partial x_i};\tag{4.1$'$}\]
+$0\le t<\infty$, $u\in C^2(\mathbb R^d)$, $y\in C[0,\infty)^d$. \textbf{4.5 Definition.} \emph{A probability measure $P$ on $(C[0,\infty)^d,\mathscr B(C[0,\infty)^d))$,
+under which}
+\[M^f_t=f(y(t))-f(y(0))-\int_0^t(\mathscr A_sf)(y)\,ds,\quad\mathcal F_t;\ 0\le t<\infty,\tag{4.8}\]
+\emph{is a continuous, local martingale for every $f\in C^2(\mathbb R^d)$, is called a solution to the local martingale problem associated with
+$\{\mathscr A_t\}$. Here $\mathcal F_t=\mathscr G_{t+}$, and $\{\mathscr G_t\}$ is the augmentation under $P$ of the canonical filtration
+$\mathscr B_t\triangleq\mathscr B_t(C[0,\infty)^d)$ as in (3.19).}
+\end{refmaterial}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $K=\operatorname{supp}f$ (compact); $\mathcal N$: $P$-null sets of $\mathscr B(C[0,\infty)^d)$; $\mathscr G_t=\sigma(\mathscr B_t\cup\mathcal N)$.
+\end{notacao}
+
+\passo{1 ($M^f$ is bounded on bounded intervals)}{$(\mathscr A_sf)(y)$ vanishes unless $y(s)\in K$. Under (A.1)$'$, $|a_{ik}|\le\|\sigma\|^2\le K_T^2$ and $|b_i|\le K_T$
+on $[0,T]$, so $|\mathscr A_sf|\le C_T:=\frac{d^2}2K_T^2\|D^2f\|_\infty+dK_T\|\nabla f\|_\infty$. Under (A.2)$'$, $(\mathscr A_sf)(y)$ involves
+$\tilde b,\tilde\sigma$ only at $(s,y(s))\in[0,T]\times K$, a compact set on which they are bounded, so again $\sup_{s\le T,y}|\mathscr A_sf(y)|=:C_T<\infty$.
+Hence $|M^f_t|\le2\|f\|_\infty+C_Tt$ for $t\le T$; $M^f$ is continuous in $t$ and $\mathscr B_t$-adapted.}
+
+\passo{2 (augmentation)}{Every $A\in\mathscr G_s$ differs from some $A'\in\mathscr B_s$ by a subset of a $P$-null set (the sets with this property form a
+$\sigma$-field containing $\mathscr B_s\cup\mathcal N$). So for $s<t$, $E[\mathbf 1_A(M^f_t-M^f_s)]=E[\mathbf 1_{A'}(M^f_t-M^f_s)]=0$: $M^f$ is a
+$\{\mathscr G_t\}$-martingale.}
+
+\passo{3 (right limits)}{Let $s<t$ and $A\in\mathcal F_s=\bigcap_{n}\mathscr G_{s+1/n}$. For $n>(t-s)^{-1}$, $A\in\mathscr G_{s+1/n}$ and Step 2 gives
+$E[\mathbf 1_A(M^f_t-M^f_{s+1/n})]=0$. As $n\to\infty$, $M^f_{s+1/n}\to M^f_s$ by continuity, boundedly (Step 1), so $E[\mathbf 1_A(M^f_t-M^f_s)]=0$.
+$M^f_s$ is $\mathcal F_s$-measurable and integrable, so $\{M^f_t,\mathcal F_t\}$ is a martingale.}
+
+\par\smallskip\noindent\textbf{Answer.} Boundedness of $M^f$ on $[0,T]$ (from (A.1)$'$ or (A.2)$'$ and the compact support of $f$) lets the martingale property pass
+from $\mathscr B_t$ to its augmentation (null sets) and then to the right-continuous $\mathscr G_{t+}$ (bounded convergence). The book's solution
+(\S5.9) uses the same right-limit argument.
+\refbib{rules/11 ``Martingale problem (KS 5.4)''; KS \S5.4.B.}
+\end{sol}
+
+% ---------------------------------------------------------------- Q10
+\questao{Speed measures and stationary laws: Ornstein--Uhlenbeck and CIR.}
+\origem{original exercise on scale, speed measure, stationary laws and boundary behaviour of one-dimensional diffusions, built on
+rules/11\_markov-generators-martingale-problem.md (``One-dimensional diffusions (KS 5.5; OK 7--8)'' and ``Code patterns''), deck Aula/class-11,
+KS \S5.5.B (scale function (5.42)--(5.43), printed p.~339).}
+
+Let $dX=b(X)dt+\sigma(X)dW$ on an interval $(l,r)$ with $b,\sigma$ continuous, $\sigma>0$, generator $\mathcal Af=bf'+\frac12\sigma^2f''$, scale density
+$p'(x)=\exp(-\int_c^x2b/\sigma^2)$ and speed density $m=2/(\sigma^2p')$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\pi>0$ be a $C^2$ probability density on $(l,r)$. Show that $\int\mathcal Af\,\pi=0$ for all $f\in C_c^2((l,r))$ iff the flux
+$J=\frac12(\sigma^2\pi)'-b\pi$ is constant, and that $J=0$ iff $\pi=m/\int_l^rm$.
+\item OU, $dX=-\kappa X\,dt+\sigma\,dW$ on $\mathbb R$ ($\kappa,\sigma>0$): compute $p'$ and $m$ and identify the normalised speed measure.
+\item CIR, $dX=\kappa(\theta-X)dt+\sigma\sqrt X\,dW$ on $(0,\infty)$ ($\kappa,\theta,\sigma>0$): compute $p'$ and $m$; identify the normalised speed
+measure; show that $p(0+)=-\infty$ iff $\nu:=2\kappa\theta/\sigma^2\ge1$ and deduce $P_x(T_0<T_b)=0$ for $0<x<b$ in that case.
+\item Take $\kappa=2$, $\theta=0.05$, $\sigma=0.3$. Give $\nu$, the stationary mean and variance. Using the exact transform
+$E_x e^{-ur_h}=(1+2c_hu)^{-\nu}\exp\bigl(-\frac{ue^{-\kappa h}x}{1+2c_hu}\bigr)$, $c_h=\frac{\sigma^2(1-e^{-\kappa h})}{4\kappa}$, check numerically that
+$(Q_hf-f)/h\to\mathcal Af$ at $x=0.04$ for $f(y)=e^{-10y}$, with error $O(h)$, and that $h\to\infty$ reproduces the stationary law.
+\end{enumerate}
+\resolespaco
+
+\begin{sol}
+\begin{notacao}
+\item $\nu=2\kappa\theta/\sigma^2$; $\Gamma(\nu,\beta)$: Gamma law with shape $\nu$ and rate $\beta$, density $\frac{\beta^\nu}{\Gamma(\nu)}x^{\nu-1}e^{-\beta x}$.
+\end{notacao}
+
+\passo{1 (a)}{For $f\in C_c^2$, two integrations by parts (no boundary terms):
+\begin{equation}
+\int_l^r\bigl(bf'+\tfrac12\sigma^2f''\bigr)\pi\,dx=\int_l^rf'\Bigl(b\pi-\tfrac12(\sigma^2\pi)'\Bigr)dx=-\int_l^rf'J\,dx=\int_l^rfJ'\,dx .
+\end{equation}
+This vanishes for all $f\in C_c^2$ iff $J'=0$, i.e.\ $J$ is constant. If $J=0$: $(\sigma^2\pi)'/(\sigma^2\pi)=2b/\sigma^2$, so $\sigma^2\pi=C\exp(\int_c^x2b/\sigma^2)=C/p'$
+and $\pi=\frac C2m$; conversely $\pi\propto m$ gives $\sigma^2\pi\propto1/p'$ and $J=0$. Normalising requires $\int_l^rm<\infty$. (Infinitesimal invariance
+$\int\mathcal Af\,\pi=0$ is the stationarity of $\pi$ once the boundaries are inaccessible or reflecting; with $J\ne0$ there is a net probability current.)}
+
+\passo{2 (b)}{$2b/\sigma^2=-2\kappa x/\sigma^2$, $p'(x)=e^{\kappa x^2/\sigma^2}$ ($c=0$), $m(x)=\frac2{\sigma^2}e^{-\kappa x^2/\sigma^2}$, integrable: the normalised speed
+measure is $N(0,\frac{\sigma^2}{2\kappa})$, the OU stationary law. Boundaries $\pm\infty$: $p(\pm\infty)=\pm\infty$, natural.}
+
+\passo{3 (c)}{$\frac{2b}{\sigma^2}=\frac{2\kappa\theta}{\sigma^2x}-\frac{2\kappa}{\sigma^2}$, so ($c=1$, constants dropped) $p'(x)=x^{-\nu}e^{2\kappa x/\sigma^2}$ and
+$m(x)=\frac{2}{\sigma^2}x^{\nu-1}e^{-2\kappa x/\sigma^2}$, integrable on $(0,\infty)$ for every $\nu>0$: the normalised speed measure is
+$\Gamma(\nu,2\kappa/\sigma^2)$, mean $\theta$, variance $\frac{\theta\sigma^2}{2\kappa}$. Near 0, $p'(x)\sim x^{-\nu}$, so $p(0+)=p(1)-\int_0^1p'$ is $-\infty$ iff $\nu\ge1$. Then
+for $0<x<b$ and $\epsilon<x$, Question 4 gives $P_x(T_\epsilon<T_b)=\frac{p(b)-p(x)}{p(b)-p(\epsilon)}\to0$ as $\epsilon\downarrow0$; since $T_0\ge T_\epsilon$,
+$P_x(T_0<T_b)\le P_x(T_\epsilon<T_b)\to0$. Letting $b\to\infty$ ($p(\infty)=\infty$, so $T_b\to\infty$): 0 is never reached --- the Feller condition. For $\nu<1$, $p(0+)$
+and $m$ are both integrable at 0: 0 is a regular boundary, reached with positive probability, and the CIR solution is instantaneously reflected
+there (drift $\kappa\theta>0$); $\Gamma(\nu,2\kappa/\sigma^2)$ is still stationary because the flux $J$ vanishes (a)\ and nothing is lost at 0.}
+
+\passo{4 (d, numbers)}{$\nu=2\cdot2\cdot0.05/0.09=2.2222\ge1$ (Feller condition holds); stationary mean $\theta=0.05$, variance $\frac{0.05\cdot0.09}{4}=0.001125$. At
+$x_0=0.04$, $u=10$: $\mathcal Af(x_0)=\bigl(-\kappa(\theta-x_0)u+\frac12\sigma^2x_0u^2\bigr)e^{-ux_0}=(-0.2+0.18)e^{-0.4}=-0.0134064$. For
+$h=2^{-6},\dots,2^{-13}$ the error $|(Q_hf-f)/h-\mathcal Af|$ has log-log slope $1.00\pm0.05$ (check script), the $O(h)$ of the first-order expansion
+$Q_hf=f+h\mathcal Af+\frac{h^2}2\mathcal A^2f+o(h^2)$. As $h\to\infty$, $c_h\to\sigma^2/(4\kappa)$ and $E_xe^{-ur_h}\to(1+\frac{u\sigma^2}{2\kappa})^{-\nu}$, the
+Laplace transform of $\Gamma(\nu,2\kappa/\sigma^2)$, independent of $x$.}
+
+\par\smallskip\noindent\textbf{Answer.} (a) $\int\mathcal Af\,\pi=0\iff J$ constant; $J=0\iff\pi\propto m$. (b) OU: $m\propto e^{-\kappa x^2/\sigma^2}$, stationary $N(0,\sigma^2/2\kappa)$.
+(c) CIR: $m\propto x^{\nu-1}e^{-2\kappa x/\sigma^2}$, stationary $\Gamma(2\kappa\theta/\sigma^2,2\kappa/\sigma^2)$; 0 inaccessible iff $\nu\ge1$. (d) $\nu=2.2222$, mean
+$0.05$, variance $0.001125$, $\mathcal Af(0.04)=-0.0134064$, first-order convergence of the generator quotient confirmed.
+\refbib{rules/11 ``One-dimensional diffusions'', ``Common pitfalls'' (stationarity needs boundary checks), ``Code patterns''; KS \S5.5.B--C; Unit 10 (Feller condition).}
+\end{sol}
+
+\end{document}

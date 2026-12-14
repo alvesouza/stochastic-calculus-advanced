@@ -1,0 +1,143 @@
+Class 04, part 3 of 6: weak convergence on path space, Donsker's invariance principle, the Brownian bridge and d-dimensional Brownian motion.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part six: weak convergence on path space.
+
+Six point one, weak convergence and tightness, Karatzas and Shreve section 2.4, part A.
+
+Definitions, Karatzas and Shreve 2.4.3 and 2.4.6. Let S be a metric space with metric rho. P n converges weakly to P if the integral of f d P n converges to the integral of f d P for every bounded continuous f from S to R. A family capital Pi of probability measures is relatively compact if every sequence in the family has a weakly convergent subsequence. It is tight if for every positive epsilon there is a compact K with P of K at least 1 minus epsilon for all P in the family.
+
+Prohorov's theorem, Karatzas and Shreve theorem 2.4.7, printed page 62. On a complete separable metric space, a family of probability measures is relatively compact if and only if it is tight.
+
+Two remarks. First, the continuous mapping theorem: if X n converges in law to X in S and F from S to S prime is continuous, then F of X n converges in law to F of X. This is immediate from the definition, because f composed with F is bounded and continuous. Second, our space is S equal to C of zero to infinity with the metric rho of Karatzas and Shreve equation 4.1, which is complete and separable.
+
+Six point two, compactness in C of zero to infinity: Arzelà-Ascoli.
+
+The modulus of continuity on zero to T, Karatzas and Shreve equation 4.3: m T of omega comma delta is the maximum of the absolute value of omega of s minus omega of t, over s and t in zero to T with the absolute value of s minus t at most delta. It is continuous in omega, nondecreasing in delta, and tends to zero as delta decreases to zero; that is Karatzas and Shreve problem 2.4.8.
+
+Theorem, Karatzas and Shreve 2.4.9, printed page 62. A subset A of C of zero to infinity has compact closure if and only if two conditions hold. Condition 4.4: the supremum over omega in A of the absolute value of omega of zero is finite. Condition 4.5: for every positive T, the limit as delta decreases to zero of the supremum over omega in A of m T of omega comma delta is zero.
+
+The proof idea, for the "if" direction. Conditions 4.4 and 4.5 bound the absolute value of omega of t uniformly on zero to T, by chaining from zero in steps of a fixed delta one. A diagonal argument gives a subsequence converging at every rational. Equicontinuity, condition 4.5, upgrades this to uniform convergence on zero to T for every T, by an epsilon over three argument.
+
+For the "only if" direction: the sets K delta, the omega in the closure of A with m T of omega comma delta at least epsilon, are compact and decrease to the empty set, so one of them is empty.
+
+Six point three, the tightness criterion on C of zero to infinity: Karatzas and Shreve theorem 2.4.10, printed page 63.
+
+Theorem. A sequence P n of probability measures on C of zero to infinity with its Borel sigma-field is tight if and only if two conditions hold. Condition 4.6: the limit as lambda increases to infinity of the supremum over n of P n of the event that the absolute value of omega of zero exceeds lambda is zero. Condition 4.7: for every positive T and epsilon, the limit as delta decreases to zero of the supremum over n of P n of the event that m T of omega comma delta exceeds epsilon is zero.
+
+The "only if" direction. Given eta, take a compact K with P n of K at least 1 minus eta for all n. By Arzelà-Ascoli, the absolute value of omega of zero is at most some lambda on K, and m T of omega comma delta is at most epsilon on K for delta at most some delta zero. So both probabilities are at most eta.
+
+In words: tightness means "starting points do not escape" plus "uniform control of the modulus of continuity in probability". The rule file states the same criterion on C of zero to one.
+
+Six point four, proof of the tightness criterion, the "if" direction.
+
+Fix a positive eta. Four steps.
+
+Step one. By condition 4.6, choose lambda with the supremum over n of P n of the event that the absolute value of omega of zero exceeds lambda at most eta over 2.
+
+Step two. By condition 4.7, for each integer T at least one and each k at least one, choose a positive delta T k with the supremum over n of P n of the event that m T of omega comma delta T k exceeds one over k at most eta times 2 to the minus T plus k plus 1.
+
+Step three. Let A be the set where the absolute value of omega of zero is at most lambda, intersected, over all T and k at least one, with the sets where m T of omega comma delta T k is at most one over k. A satisfies conditions 4.4 and 4.5, so its closure K is compact by Arzelà-Ascoli. In fact A is closed, because m T of dot comma delta is continuous.
+
+Step four, the union bound. For every n, P n of the complement of K is at most eta over 2 plus the double sum over T at least one and k at least one of eta times 2 to the minus T plus k plus 1. The double sum is eta over 2. So the total is eta over 2 plus eta over 2, which is eta. End of proof.
+
+The key idea: a countable family of "small modulus" constraints, each violated with summably small probability, cuts out one compact set. The same summation pattern drove Borel-Cantelli in Kolmogorov-Čentsov.
+
+Six point five, finite-dimensional convergence plus tightness gives weak convergence: Karatzas and Shreve theorem 2.4.15, printed page 65.
+
+Theorem. Let X n be a tight sequence of continuous processes such that, for all zero at most t one less than and so on up to t d, the vector X n at t one up to X n at t d converges in law. Then the laws P n on C of zero to infinity converge weakly to a P under which the coordinate process has those limiting finite-dimensional laws.
+
+Proof, three steps. Step one: every subsequence is tight, hence, by Prohorov, has a further subsequence converging to some P. Step two: two such limits P and Q have the same finite-dimensional laws, because the projections from omega to the vector of omega of t i are continuous; so P equals Q, because cylinders determine a law on C. Step three: if P n does not converge weakly to P, then some bounded continuous f and some subsequence keep the absolute value of the integral of f d P n prime minus the integral of f d P at least epsilon. No further subsequence can then converge to P, contradicting steps one and two. End of proof.
+
+Six point six, finite-dimensional convergence alone is not enough: Karatzas and Shreve exercise 2.4.14, printed page 65.
+
+The book's exercise considers the nonrandom processes X n t equal to n t on zero to one over 2 n, equal to 1 minus n t on one over 2 n to one over n, and zero afterwards, for n at least one, and X t identically zero. It asks to show that all finite-dimensional distributions of X n converge weakly to those of X, but the processes X n do not converge in distribution to X.
+
+The answer. For fixed positive t, X n t is zero once one over n is less than t; and X n zero is zero. So every finite-dimensional law converges. But the maximum over t of X n t is one half for every n, and the maximum is continuous on C of zero to one. If X n converged in law to zero, then one half would converge to zero. Tightness fails: m 1 of X n comma delta equals one half once one over 2 n is at most delta.
+
+The picture: a tent of height one half squeezed into zero to one over n, drawn for n equal to 2, n equal to 8, and a larger n. It is invisible to any fixed finite set of times.
+
+Checklist for part six. You should be able to define weak convergence, relative compactness and tightness, and state Prohorov. You should be able to state Arzelà-Ascoli on C of zero to infinity with the modulus m T. You should be able to prove the tightness criterion in both directions, including the choice eta times 2 to the minus T plus k plus 1. You should be able to prove that finite-dimensional convergence plus tightness gives weak convergence. And you should be able to explain the moving-tent counterexample.
+
+Part seven: Donsker's invariance principle.
+
+Seven point one, the interpolated random walk, Karatzas and Shreve section 2.4, part D.
+
+Let xi one, xi two, and so on be independent and identically distributed, with mean zero and variance sigma squared, strictly between zero and infinity. S zero is zero and S k is the sum of xi j for j up to k. Define Y t equal to S at the integer part of t, plus t minus its integer part, times xi at the integer part of t plus one. And define X n t equal to one over sigma times the square root of n, times Y at n t. These are Karatzas and Shreve equations 4.9 and 4.10. The process is continuous and piecewise linear, and its slope changes only at times in one over n times the integers.
+
+Increments over the intervals from k over n to k plus 1 over n are independent with mean zero and variance one over n: "approximately" a Brownian motion. No normality is assumed: the central limit theorem supplies it.
+
+The picture shows three seeded plus-or-minus-one walks from the script coords: grey with n equal to 8, red with n equal to 32, and blue with n equal to 512, drawn at every sixteenth node.
+
+Seven point two, step one: finite-dimensional convergence, Karatzas and Shreve theorem 2.4.17, printed page 67.
+
+Theorem. For zero at most t one less than and so on up to t d, the vector X n at t one up to X n at t d converges in law to B at t one up to B at t d, with B a standard Brownian motion.
+
+Proof, for d equal to 2 and s less than t, in five steps.
+
+Step one, the interpolation error. The absolute value of X n t minus one over sigma root n times S at the integer part of t n is at most the absolute value of xi at the integer part of t n plus one, over sigma root n. By Chebyshev, the probability that this exceeds epsilon is at most one over epsilon squared times n, which tends to zero. By Karatzas and Shreve problem 2.4.16, Slutsky's lemma on a metric space, it suffices to treat the pair one over sigma root n times S at the integer part of s n and S at the integer part of t n.
+
+Step two. Equivalently, treat the pair one over sigma root n times S at the integer part of s n, and S at the integer part of t n minus S at the integer part of s n. That pair is a continuous image of the first.
+
+Step three. The two blocks are sums over disjoint index sets, so they are independent, and the characteristic function factorises.
+
+Step four. The central limit theorem for each block: one over sigma root n times S at the integer part of s n converges in law to N of zero comma s, and the second block converges in law to N of zero comma t minus s.
+
+Step five. The limit is a pair of independent normals, N of zero comma s and N of zero comma t minus s: the law of B s and B t minus B s. End of proof.
+
+Seven point three, step two: a maximal inequality, Karatzas and Shreve lemmas 2.4.18 and 2.4.19, printed pages 68 to 69.
+
+Lemma. Under the same assumptions, for every positive epsilon and T, two statements hold.
+
+Statement a: the limit as delta decreases to zero of the limsup as n tends to infinity of one over delta times the probability that the maximum over j up to the integer part of n delta plus one of the absolute value of S j exceeds epsilon sigma root n, is zero.
+
+Statement b: the limit as delta decreases to zero of the limsup as n tends to infinity of the probability that the maximum, over j from 1 to the integer part of n delta plus one and over k from zero to the integer part of n T plus one, of the absolute value of S j plus k minus S k exceeds epsilon sigma root n, is zero.
+
+The idea of statement a, in three steps. Step one: the central limit theorem for the endpoint. The probability that the absolute value of S at the integer part of n delta plus one is at least lambda sigma times the square root of n delta tends to the probability that the absolute value of a standard normal Z is at least lambda, which is at most the expectation of the absolute value of Z cubed, over lambda cubed. Step two: an Ottaviani-type argument, as in Kolmogorov's inequality. At the first j with the absolute value of S j above epsilon sigma root n, the rest of the walk falls back by sigma times the square root of 2 n delta with probability at most one half, by Chebyshev. So the probability of the maximum is at most twice the endpoint probability, with epsilon replaced by epsilon minus the square root of 2 delta. Step three: with lambda equal to epsilon minus the square root of 2 delta, over the square root of delta, the bound is of order delta to the 3 over 2, which is small compared with delta.
+
+Seven point four, step two continued: from one block to every window, Karatzas and Shreve lemma 2.4.19.
+
+Proof of statement b from statement a. Let L be the integer part of n delta plus one, and m, depending on delta and at least 2, the integer with T over m less than delta at most T over m minus one. Four steps.
+
+Step one. For large n, the integer part of n T plus one is at most L m: the times from zero to the integer part of n T plus one fit in m blocks, from p L to p plus 1 times L, for p less than m.
+
+Step two. A window from k to k plus j, with j at most L, lies in one block or straddles two consecutive ones. If the absolute value of S k plus j minus S k exceeds epsilon sigma root n, then some increment from a block's left end, the absolute value of S at p L plus i minus S at p L with i at most L, exceeds one third of epsilon sigma root n. That is the triangle inequality over at most three pieces.
+
+Step three. By stationary increments, each block's event has the probability of the event that the maximum over i up to L of the absolute value of S i exceeds one third epsilon sigma root n. The union bound gives: the probability that the maximum over j and k of the absolute value of S j plus k minus S k exceeds epsilon sigma root n is at most m plus 1 times the probability that the maximum over i up to L of the absolute value of S i exceeds one third epsilon sigma root n.
+
+Step four. m plus 1 is less than T over delta plus 2, and by statement a with epsilon over 3, the last probability is small compared with delta as n tends to infinity and then delta decreases to zero. The product tends to zero. End of proof.
+
+The key idea: the per-block bound must be small compared with delta, not just small, because there are about T over delta blocks. The central limit theorem's third moment supplies order delta to the 3 over 2.
+
+Seven point five, Donsker's theorem: Donsker 1951, Karatzas and Shreve theorem 2.4.20, printed page 70.
+
+Theorem. Let the xi i be independent and identically distributed with mean zero and variance sigma squared strictly between zero and infinity, and X n as in equation 4.10. The laws P n of X n on C of zero to infinity converge weakly to a measure P star under which the coordinate process is a standard Brownian motion.
+
+Proof. By theorem 2.4.15 and step one, it remains to show tightness, by theorem 2.4.10. Three steps. Step one: condition 4.6 is trivial, because X n zero is zero. Step two: for condition 4.7, finitely many n can be handled by shrinking delta, so it suffices to bound the limsup in n. Since Y is piecewise linear with kinks at the integers, m T of X n comma delta is at most one over sigma root n times the maximum, over j from 1 to the integer part of n delta plus one and k from zero to the integer part of n T plus one, of the absolute value of S j plus k minus S k. Step three: lemma 2.4.19 gives condition 4.7. End of proof.
+
+Karatzas and Shreve definition 2.4.21: the limit P star is the Wiener measure. Donsker is a third existence proof of Brownian motion, needing only the central limit theorem and Prohorov.
+
+Seven point six, using Donsker: continuous functionals.
+
+If F from C of zero to one into R is continuous, or continuous off a Wiener-null set, then F of X n converges in law to F of B. The slide's table has five rows; here they are as a list.
+
+First, the maximum of omega of t over t up to 1. It is continuous, indeed 1-Lipschitz. The limit is the maximum of B t over t up to 1, which has the law of the absolute value of a standard normal; that is class 05.
+
+Second, the integral from zero to 1 of omega of t d t. It is continuous. The limit is N of zero comma one third.
+
+Third, the integral from zero to 1 of the indicator that omega of t is positive, d t: the occupation time of the positive half-line. It is continuous off a Wiener-null set. The limit is the arcsine law; that is class 12.
+
+Fourth, the first time omega reaches a level a. It is continuous off a Wiener-null set. The limit is the law of the passage time T a; that is class 05.
+
+Fifth, omega at one half. It is continuous. The limit is N of zero comma one half, and here the finite-dimensional laws already suffice.
+
+Two remarks. First, for the maximum: the maximum over t up to 1 of X n t equals the maximum over k up to n of S k, divided by sigma root n, because a piecewise linear function peaks at a node. Second, "invariance": the limit does not depend on the law of xi. Compute with the easiest walk, often plus or minus one, or compute the Brownian answer and transfer it to every walk.
+
+Seven point seven, the Brownian bridge and d-dimensional Brownian motion.
+
+The Brownian bridge: b t equal to B t minus t B 1, for t in zero to one. Three facts. First, it is centred Gaussian and continuous, with b zero equal to b one equal to zero, and the covariance of b s and b t is s minimum t minus s t. Second, the covariance of b t and B 1 is t minus t, which is zero, and the pair b, B 1 is jointly Gaussian; so b is independent of B 1, by theorem 1.9. So B equal to b plus t B 1 splits B into independent pieces, and b is "B given B 1 equal to zero"; that is worked example 4. Third, the empirical process: the uniform empirical distribution function satisfies the square root of n times F n of t minus t converging in law to b. That is Donsker's theorem for empirical processes, not proved here, and it underlies the Kolmogorov-Smirnov test.
+
+d-dimensional Brownian motion, Le Gall definition 2.24 and Karatzas and Shreve definition 2.5.1: B equal to B one up to B d, with independent real Brownian motions as coordinates. Two facts. First, it is Gaussian with the expectation of B i s times B j t equal to delta i j times s minimum t, where delta i j is one when i equals j and zero otherwise. For an orthogonal matrix O, O B has the same covariance, so d-dimensional Brownian motion is rotation invariant. Second, Kolmogorov-Čentsov applies coordinatewise, or with E equal to R d directly.
+
+Checklist for part seven. You should be able to define the interpolated walk and prove finite-dimensional convergence by the central limit theorem and Slutsky. You should be able to state the maximal inequality and explain why the per-block bound must be small compared with delta. You should be able to prove Donsker from tightness plus finite-dimensional convergence. You should be able to transfer continuous functionals, and say which ones need continuity only off a Wiener-null set. And you should be able to give the bridge covariance and its independence from B 1.

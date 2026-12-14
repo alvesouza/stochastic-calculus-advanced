@@ -1,0 +1,275 @@
+Class 07, part 3 of 4: worked examples, computation, numerical verification, pitfalls, in-class exercises, and the wrap-up.
+
+This is one track of the full narration of this class. Mathematics is spoken in words, and every in-class exercise comes with a pause cue before its answer.
+
+Part seven: worked examples. This part covers the deck's seventh section: five worked examples, each with its source, the problem, every step, the answer, and the interpretation.
+
+Worked example 1: Karatzas and Shreve, Problem 3.2.29. The problem.
+
+The source: Karatzas and Shreve, Problem 3.2.29, printed page 148, PDF page 171. A solution is in KS section 3.8; the deck notes it was not checked.
+
+The statement, quoted: "Let W be a standard Brownian motion, theta a number in" the closed interval from zero to one, "and" Pi, the set of points t zero, t one, up to t m, "a partition of" the interval from zero to t "with" zero equal to t zero, less than t one, less than and so on, less than t m equal to t. "Consider the approximating sum" S theta of Pi, defined as the sum, for i from zero to m minus 1, of one minus theta times W at t i plus theta times W at t i plus one, all times W at t i plus one minus W at t i, "for the stochastic integral" from zero to t of W s d W s. "Show that" the limit, as the mesh of Pi tends to zero, of S theta of Pi equals one half W t squared plus theta minus one half, times t, "where the limit is in" L two.
+
+The method: write S theta as S zero plus theta times the sum of the squared increments, and compute S zero by a telescoping identity.
+
+Worked example 1: the steps.
+
+Step one, telescoping. Write Delta i for the increment W at t i plus one minus W at t i. Then W at t i plus one squared, minus W at t i squared, equals two W at t i times Delta i, plus Delta i squared. Summing over i: S zero of Pi equals one half W t squared, minus one half the sum over i of Delta i squared.
+
+Step two. S theta equals S zero plus theta times the sum of Delta i squared, which equals one half W t squared, plus theta minus one half, times the sum of Delta i squared.
+
+Step three. The sum of Delta i squared tends to t in L two, and the expectation of the square of the sum of Delta i squared minus t equals two times the sum of the squared cell lengths, t i plus one minus t i, squared; and that is at most two t times the mesh of Pi. That is from class 05. Hence the expectation of the square of S theta minus one half W t squared minus theta minus one half times t, equals theta minus one half, squared, times two times the sum of the squared cell lengths.
+
+The answer. The limit is one half W t squared plus theta minus one half, times t. For a uniform partition of the interval from zero to one into n cells, and theta equal to zero or one, the L two error is exactly one half times the square root of two over n, which is one over the square root of two n.
+
+Worked example 1: the computed check and the interpretation.
+
+The computation comes from the script d07.py, with 20,000 paths for each n. "Mid" evaluates W at the time midpoint of each cell; "avg" is theta equal to one half. The slide's table has four rows, each giving the sum, its target, the L two error at n equal to 16, the L two error at n equal to 2048, and the fitted slope in n.
+
+Row one, the left sum, theta equal to zero. Target: W one squared minus one, over two. Error 0.1757 at n equal to 16, and 0.01562 at n equal to 2048. Fitted slope minus 0.499.
+
+Row two, the right sum, theta equal to one. Target: W one squared plus one, over two. Error 0.1757 at n equal to 16, and 0.01562 at n equal to 2048. Fitted slope minus 0.499.
+
+Row three, the average, theta equal to one half. Target: W one squared over two. Error 0.0000 at n equal to 16, and 0.00000 at n equal to 2048. No slope.
+
+Row four, the time midpoint. Target: W one squared over two. Error 0.1250 at n equal to 16, and 0.01117 at n equal to 2048. Fitted slope minus 0.499.
+
+The theory for the left and right sums: one over the square root of 32, which is 0.1768, and one over the square root of 4096, which is 0.0156.
+
+Three interpretation points. First, theta equal to one half gives exactly one half W one squared for every partition, by algebra: one half of a plus b, times b minus a, telescopes. So its "error" is rounding. Second, the time midpoint and theta equal to one half share the limit, but not the finite-n behaviour. Third, the Lab 07 target is a slope of minus 0.5, plus or minus 0.05.
+
+Worked example 2: Karatzas and Shreve, Problem 3.2.12 and Exercise 3.2.13, the Wald identities.
+
+The source: Karatzas and Shreve, Problem 3.2.12 and Exercise 3.2.13, printed page 141, PDF page 164.
+
+The statement, quoted: "Let W" equal to the family W t, F t, for t from zero to infinity, "be a standard, one-dimensional Brownian motion, and let T be a stopping time of" the filtration F t "with" the expectation of T "finite. Prove the Wald identities" the expectation of W T equals zero, and the expectation of W T squared equals the expectation of T. "(Warning: The optional sampling theorem cannot be applied directly because W does not have a last element and T may not be bounded. ...)" Exercise 3.2.13: "Let W be as in Problem 2.12, let b be a real number, and let" T b "be the passage time to b .... Use Problem 2.12 to show that for b" different from zero, "we have" the expectation of T b equals infinity.
+
+The method: write W at the minimum of t and T as the integral from zero to t of the indicator that s is at most T, against d W s, and use the isometry. The stopped process is in H two precisely because the expectation of T is finite.
+
+Worked example 2: the steps and the answer.
+
+Step one. H, the indicator of the interval from zero to T, is progressive, being left-continuous and adapted. Its squared L two of W norm is the expectation of the integral from zero to infinity of the indicator that s is at most T, d s, which is the expectation of T, and that is finite.
+
+Step two. So H dot W equals W stopped at T, which is in H two by 5.3, with terminal value W T and squared H two norm equal to the expectation of W T squared.
+
+Step three. The isometry gives the expectation of W T squared equals the expectation of T. And a martingale in H two is closed by its terminal value W T, so the expectation of W T equals the expectation of W zero, which is zero.
+
+Step four, Exercise 3.2.13. If the expectation of T b were finite, the expectation of W at T b would be zero. But W at T b equals b, which is not zero. So the expectation of T b is infinite.
+
+The computed check, from d07.py: the exit time of the interval from minus one to two, with an Euler step of ten to the minus four and 20,000 paths. The exact values are: the expectation of W T is zero, and the expectation of W T squared equals the expectation of T, which is 2. The sample mean of W T is minus 0.0147, with standard error 0.0100. The sample mean of W T squared is 2.0029. The sample mean of T is 2.0118, with standard error 0.0130.
+
+The interpretation. The isometry is the second Wald identity, and the expectation of T being finite is exactly the H two condition. The residual bias is the discrete overshoot of class 05.
+
+Worked example 3: Le Gall, Exercise 5.25. The problem.
+
+The source: Le Gall, Exercise 5.25, printed page 141, PDF page 153; there is no solution in the book.
+
+The statement, quoted: "Let B be an" F t "Brownian motion with" B zero equal to zero, "and let H be an adapted process with continuous sample paths. Show that" one over B t, times the integral from zero to t of H s d B s, "converges in probability when t" tends to zero "and determine the limit."
+
+The answer to show: the limit is H zero.
+
+The method: split the integral from zero to t of H against d B into H zero times B t, plus the integral from zero to t of H s minus H zero, against d B s. Show that the remainder is small in probability compared with the square root of t, while the absolute value of B t is of exact order the square root of t.
+
+Worked example 3: the solution, in four steps.
+
+Step one. One over B t, times the integral from zero to t of H against d B, equals H zero plus R t over B t, where R t is the integral from zero to t of H s minus H zero, against d B s. Note that B t is not zero, almost surely.
+
+Step two, localise. Let tau delta be the infimum of the times s at which the absolute value of H s minus H zero is at least delta. It is strictly positive almost surely, by continuity. On the event that t is less than tau delta, R t equals R prime t, the integral from zero to t of H s minus H zero, times the indicator that s is at most tau delta, against d B s. And the expectation of R prime t squared is at most delta squared times t, by the isometry.
+
+Step three, the ratio. For c greater than zero, the probability that the absolute value of R t over B t exceeds epsilon is at most the sum of three probabilities: the probability that t is at least tau delta; the probability that the absolute value of B t is less than c times the square root of t; and the probability that the absolute value of R prime t exceeds epsilon times c times the square root of t. This in turn is at most the probability that t is at least tau delta, plus two c over the square root of two pi, plus delta squared over epsilon squared c squared.
+
+Step four. Letting t tend to zero kills the first term; then choose c small, then delta small. That ends the proof.
+
+The computed check: H s equals one plus B s plus s, so H zero equals one; from d07.py, with 50,000 paths and 2000 Euler steps on the interval from zero to t. Let R be one over B t times the integral from zero to t of H against d B. The median of the absolute value of R minus one is 0.199, 0.061 and 0.019; and the estimated probability that the absolute value of R minus one exceeds 0.1 is 0.72, 0.33 and 0.12; at t equal to ten to the minus one, ten to the minus two, and ten to the minus three.
+
+The interpretation. Near zero, the integral "is" H zero times B t: the integrand is frozen at its left value. The convergence is only in probability, because one over B t has no moments.
+
+Worked example 4, labelled on the slide as Lab 07, part b: the isometry for a stopped integrand. In the lab list on the wrap-up slide, this same test appears as part c.
+
+The problem. Let H t equal the sine of W t times the indicator that t is at most tau, where tau is the infimum of the times t at which W t equals one half, on the interval from zero to one. Check that the expectation of the square of H dot W at time one equals the expectation of the integral from zero to one of H t squared d t, and that the expectation of H dot W at time one is zero.
+
+Why it holds. The absolute value of H is at most one, so H is in L two of W on the interval from zero to one. H is progressive: it is the product of a continuous adapted process and the left-continuous adapted indicator of the interval from zero to tau. So Theorem 5.4 applies.
+
+The computed check, from d07.py, with 100,000 paths and left-point sums with n equal to 1000 steps. The sample mean of I squared is 0.13497; the sample mean of the integral of H squared is 0.13509; their difference is minus 0.00012, with standard error 0.00110, a t statistic of minus 0.11. The sample mean of I is minus 0.00038, with standard error 0.00116.
+
+The interpretation, two points. First, the left-point discretisation satisfies the discrete isometry exactly in expectation. What the test detects is a bug: for example, evaluating H after the increment, or updating the indicator that t is at most tau too early. Second, replace H at t i by H at t i plus one in the code, and the expectation of H dot W at time one becomes approximately the expectation of the integral from zero to one of the cosine of W t times the indicator that t is at most tau, d t, which is not zero. The test then fails loudly.
+
+Worked example 5: a Wiener integral and integration by parts.
+
+The problem. Find the law of I, the integral from zero to one of s against d B s, and of J, the integral from zero to one of B s d s, and their covariance.
+
+The steps.
+
+Step one, the Wiener integral. I is normal with mean zero and variance the integral from zero to one of s squared d s; that is, normal with mean zero and variance one third.
+
+Step two, integration by parts: the right-point identity of Le Gall with X t equal to t B t, or Itô's product rule from class 08. B one equals the integral from zero to one of s against d B s, plus the integral from zero to one of B s d s. That is, J equals B one minus I.
+
+Step three. The covariance of I and B one is the expectation of the integral from zero to one of s against d B s, times the integral from zero to one of one against d B s; by the polarised isometry, that is the integral from zero to one of s d s, which is one half.
+
+Step four. The variance of J is one, minus two times one half, plus one third, which is one third. The covariance of I and J is one half minus one third, which is one sixth.
+
+The interpretation. The triple I, J, B one is a Gaussian vector, because every coordinate is a Wiener integral of a deterministic function; in particular J is the integral from zero to one of one minus s, against d B s. Random integrands break Gaussianity; deterministic ones never do.
+
+Checklist for part seven. You should be able to derive the limit of S theta by telescoping, with its exact L two error, and read the table of Riemann-sum errors. You should be able to prove both Wald identities from the isometry, and deduce that the expected passage time to a nonzero level is infinite. You should be able to prove that one over B t times the integral of H against d B tends to H zero in probability, with the three-term bound. You should be able to say why the stopped sine integrand satisfies the isometry, and what bug the test detects. And you should be able to compute the joint law of I, J and B one.
+
+Part eight: computation. This part covers the deck's eighth section, three code slides. The code is never read aloud. Each routine is described by its inputs, its order of operations, and the trap that breaks it.
+
+Routine one: Riemann sums for the integral from zero to one of W against d W.
+
+The random generator is seeded with seed 7. The routine, called riemann errors, takes the number of cells n, the number of paths P, and the generator. It returns the L two errors of the left, right and time-midpoint sums on a uniform grid of n cells.
+
+The order of operations. First, it draws a matrix of standard normals with P rows and two n columns, scaled by one over the square root of two n, and takes cumulative sums along each row, with a zero prepended: this is a fine path with two n steps. The time midpoint needs that two n step path. Second, it splits the fine path: the even-indexed points form the coarse grid W, the odd-indexed points are the cell midpoints. Third, it takes the increments of the coarse grid, and the final value W one. Fourth, it forms three sums per path: the left sum, coarse W at the left point times each increment; the right sum, coarse W at the right point times each increment; and the midpoint sum, W at the midpoint times each increment. Fifth, it returns the root mean square of three differences: the left sum minus W one squared minus one, over two; the right sum minus W one squared plus one, over two; and the midpoint sum minus W one squared over two.
+
+Two remarks from the slide. Each n uses fresh paths, so the fitted slope measures L two convergence, not almost sure convergence along one path. And as a check, the left and right errors should agree with one over the square root of two n to within Monte Carlo noise.
+
+Routine two: the Itô isometry with a stopped integrand.
+
+The inputs: n equal to 1000 steps, P equal to 100,000 paths, and step d t equal to one over n. The state per path: W, starting at zero; a flag "alive", the indicator that t is at most tau, starting true; the running integral I, starting at zero; and the running integral Q of H squared d t, starting at zero.
+
+The loop, n times, in this order. One: compute H as the sine of W times the alive flag; this is H at the left point t i. Two: draw the Brownian increment, the square root of d t times a standard normal. Three: add H times the increment to I, the stochastic integral. Four: add H squared times d t to Q. Five: add the increment to W. Six: update the alive flag, keeping it true only if W is still below 0.5. The stopping time is updated after H has been used.
+
+After the loop: form d, equal to I squared minus Q, path by path, and compute the t statistic as the mean of d divided by its standard error, the sample standard deviation with the unbiased divisor over the square root of P. This is the isometry test.
+
+The traps, from the slide. The order of the last three updates is the whole content of "progressive, left-point". And tau detected on the grid is late, as in class 05; the identity tested is for the discretely stopped integrand, which is what the code integrates.
+
+Routine three: Stratonovich through the trapezoid, and the conversion check.
+
+The routine, called Ito and Strat, takes two arrays Y and X, with paths in rows. It computes the increments of X along each row; the Itô sum, Y at the left point times each increment, summed; and the Stratonovich sum, the average of Y at the left and right points times each increment, summed. It returns both.
+
+The check: Stratonovich minus Itô should tend to one half the bracket of Y and X at time t, the realised covariation. For example, with Y and X both equal to W, Stratonovich minus Itô equals one half the sum of the squared increments of W, which tends to t over two.
+
+Two remarks from the slide. For Y equal to f of W and X equal to W, Stratonovich minus Itô tends to one half the integral from zero to t of f prime of W s d s. And the identity, Stratonovich minus Itô equals one half the sum of the products of the increments of Y and X, holds exactly on every grid; the theorem is the limit of the right side.
+
+Checklist for part eight. You should be able to describe the Riemann-sum routine, why the time midpoint needs a path with twice as many steps, and why fresh paths are used for each n. You should be able to describe the isometry routine and the order of its updates, and say which reordering turns Itô into a backward integral. And you should be able to describe the Itô and Stratonovich routine, and the exact grid identity it rests on.
+
+Part nine: numerical verification. This part covers the deck's ninth section, three slides: from theorem to test, the results, and the threats.
+
+From theorem to test. The slide is a table with three columns: the statement, the estimator, and the test or target. Six rows.
+
+Row one. Statement: Riemann sums converge to the Itô, Stratonovich, or backward integral. Estimator: the L two error against the closed forms. Target: a slope of minus 0.5, plus or minus 0.05, in n.
+
+Row two. Statement: the isometry. Estimator: the sample mean of I squared minus the integral of H squared. Test: the absolute t statistic at most 3.
+
+Row three. Statement: the martingale property. Estimator: the sample mean of I, and the sample mean of the increment I t minus I s times the indicator of an event A. Test: the absolute t statistic at most 3.
+
+Row four. Statement: the bracket formula, the bracket of H dot W equals the integral of H squared. Estimator: the realised sum of the squared increments of I, against the integral of H squared. Target: the L one error tends to zero.
+
+Row five. Statement: the Wald identities. Estimator: the sample means of W T, of W T squared, and of T. Target: agreement, with a bias check in the step d t.
+
+Row six. Statement: the local behaviour, LG Exercise 5.25. Estimator: one over B t times the integral from zero to t of H against d B, minus H zero. Target: the median tends to zero as t tends to zero.
+
+The results, all from d07.py, with seed 7; the output is in the file d07.out. Five points.
+
+First, Riemann sums, the L two error from n equal to 16 to n equal to 2048: left and right go from 0.1757 to 0.01562, against the theory 0.1768 to 0.0156; the time midpoint goes from 0.1250 to 0.01117; the fitted slopes are minus 0.499 for all three.
+
+Second, the theta equal to one half sums: error 0.0000 at every n. That is an algebraic identity, not a convergence.
+
+Third, the isometry with the stopped sine integrand: difference minus 0.00012, standard error 0.00110, a t statistic of minus 0.11. The mean of the integral is minus 0.00038, standard error 0.00116.
+
+Fourth, Wald: the sample mean of W T squared is 2.0029; the sample mean of T is 2.0118, plus or minus 0.0130; the exact value is 2. The sample mean of W T is minus 0.0147, plus or minus 0.0100.
+
+Fifth, LG Exercise 5.25: the median of the absolute value of R minus one falls from 0.199 to 0.061 to 0.019 as t falls by factors of 10. That is roughly the square root of t, consistent with R minus one being of order the square root of t in probability, for this smooth H.
+
+The threats. Five of them.
+
+Anticipation bugs. Using H at t i plus one, or updating a stopping indicator before using it, turns Itô into a backward integral. The isometry and mean-zero tests catch it; the L two rate test may not.
+
+Strict local martingales. For H in L two loc but not in L two, the mean-zero test can fail legitimately. Check that the expectation of the integral of H squared against d of the bracket of M is finite before testing.
+
+Heavy tails. One over B t times the integral of H against d B has no mean. Use medians and exceedance probabilities, not means and standard errors.
+
+Discretised stopping. A tau detected on the grid is late, by an amount of order the square root of d t in level. Separate the discretisation bias from the Monte Carlo error by varying d t.
+
+Exact algebraic identities, such as the trapezoid for the Stratonovich integral of W against d W, or telescoping, pass any test with zero error. They verify the code, not the theorem.
+
+Checklist for part nine. You should be able to match each statement of the class to its estimator and its test. You should be able to recite the main results: slopes of minus 0.499, the isometry t statistic of minus 0.11, the Wald means near 2, and the medians 0.199, 0.061 and 0.019. And you should be able to name the five threats and the defence against each.
+
+Part ten: pitfalls. This part covers the deck's tenth section, four pitfall slides. The support part on pitfalls, near the end, repeats them in the "error and correction" form together with the rule file's list.
+
+Pitfall one: the integral is not pathwise. Three points. First, the integral from zero to t of H against d M is an element of H two, or a local martingale, defined up to indistinguishability. Changing H on a set that is null for d P times d of the bracket of M does not change it; but there is no omega-wise formula. Second, Riemann sums converge in probability, and almost surely along fast subsequences, and only for left-point, adapted integrands with continuous, or at least suitable, paths. Third, rough-path theory, in unit 15 and Friz and Hairer sections 5.1 to 5.2, makes the integral pathwise by adding the iterated integral of W against d W as extra data.
+
+Pitfall two: measurability of the integrand. Three points. First, the integrand must be progressive, or predictable; merely measurable and adapted is not enough in general. Second, anticipating integrands, such as H s equal to W one for s up to one, are not in L two of W. "The integral from zero to one of W one against d W s equals W one squared" is not an Itô integral; its mean is 1. Anticipating calculus, the Skorokhod integral of unit 15, gives a different answer. Third, elementary processes are left-continuous, on intervals from t i, open, to t i plus one, closed. Using intervals closed at the left and open at the right, with F t i plus one measurable coefficients, is the most common way to break this.
+
+Pitfall three: moments after localisation. Three points. First, H in L two loc of M gives a local martingale; the mean being zero, and the isometry, need the expectation of the integral of H squared against d of the bracket of M to be finite. Second, the example: H s equal to e to the W s squared, on the interval from zero to one. The integral from zero to one of H squared d s is finite almost surely, but the expectation of the integral from zero to one of e to the two W s squared, d s, is infinite, because the expectation of e to the two W s squared is infinite for s at least one quarter. Third, positivity does not rescue you: a nonnegative local martingale is a supermartingale, by Fatou, so its mean can only decrease.
+
+The slide's warning: writing that the expectation of the integral from zero to t of H against d W is zero, without checking that the expectation of the integral from zero to t of H squared d s is finite, is the single most common error in applied stochastic calculus.
+
+Pitfall four: Itô versus Stratonovich in modelling. Three points. First, the same symbols give different processes. The Itô equation d X equals sigma X d W has solution X t equals X zero times e to the sigma W t minus sigma squared t over two. The Stratonovich equation d X equals sigma X circle d W has solution X t equals X zero times e to the sigma W t. Second, converting requires the bracket of sigma of X and W, that is, a semimartingale integrand. Third, numerical schemes inherit the choice: Euler–Maruyama approximates Itô; schemes built on smoothed noise, in the Wong–Zakai sense, approximate Stratonovich.
+
+The slide's warning: simulating "white-noise" ordinary differential equations with smooth noise and comparing with an Itô closed form produces a drift mismatch of exactly one half sigma sigma prime.
+
+Checklist for part ten. You should be able to state the four pitfalls: no pathwise formula; the integrand must be progressive and non-anticipating; moment identities need the finite expected integral of H squared; and Itô and Stratonovich models differ by one half sigma sigma prime. And for each, you should be able to give the example on the slide.
+
+Part eleven: in-class exercises. This part covers the deck's eleventh section, four exercises. Each question is read in full, then comes a pause cue, then the answer as the slide gives it.
+
+In-class exercise 1: an isometry computation.
+
+The statement. Compute the expectation of the square of the integral from zero to one of W s against d W s, in two ways.
+
+Pause the audio here and work it out before you go on.
+
+The answer. By the isometry: the expectation of the integral from zero to one of W s squared d s, which is the integral from zero to one of s d s, which is one half. By the closed form: the integral from zero to one of W against d W is one half of W one squared minus one, and the expectation of one quarter of W one squared minus one, squared, is one quarter of the variance of W one squared, which is one quarter times 2, which is one half.
+
+In-class exercise 2: stopping inside the integral.
+
+The statement. Let T be the infimum of the times t at which the absolute value of W t equals one. Show that the integral from zero to the minimum of t and T of W s against d W s is a martingale bounded in L two, and compute the expectation of the integral from zero to T of W s squared d s.
+
+Pause the audio here and work it out before you go on.
+
+The answer. H equal to W times the indicator of the interval from zero to T satisfies the absolute value of H at most one, and the expectation of the integral from zero to infinity of H squared d s is at most the expectation of T, which is 1, from class 03. So H dot W is in H two, and it equals W dot W stopped at T, by 5.3. Using that the integral from zero to T of W against d W equals one half of W T squared minus T, which is one half of one minus T, and the isometry: the expectation of the integral from zero to T of W s squared d s equals one quarter of the expectation of one minus T, squared, which is one quarter of the variance of T. With the expectation of T squared equal to five thirds for the exit from the interval from minus one to one, this is one quarter of five thirds minus one, which is one sixth. The expectation of T squared is derived in class 08 from the martingale W to the fourth, minus six t W squared, plus three t squared.
+
+In-class exercise 3: associativity in practice.
+
+The statement. Let Y t be the integral from zero to t of e to the s against d W s. Express the integral from zero to t of e to the minus s against d Y s as an integral against W, and compute the bracket of Y at time t.
+
+Pause the audio here and work it out before you go on.
+
+The answer. By associativity, LG Proposition 5.5: the integral from zero to t of e to the minus s against d Y s equals the integral from zero to t of e to the minus s times e to the s against d W s, which is W t. The bracket: the bracket of Y at time t is the integral from zero to t of e to the two s d s, which is one half of e to the two t minus one.
+
+In-class exercise 4: the Stratonovich integral of f of W.
+
+The statement. Show that the Stratonovich integral from zero to t of f prime of W s, circle, d W s, equals f of W t minus f of W zero, for f three times continuously differentiable, assuming Itô's formula: f of W t minus f of W zero equals the integral from zero to t of f prime of W against d W, plus one half the integral from zero to t of f double prime of W d s. Itô's formula is proved in class 08.
+
+Pause the audio here and work it out before you go on.
+
+The answer. The Stratonovich integral of f prime of W, circle, d W equals the Itô integral of f prime of W against d W, plus one half the bracket of f prime of W and W at time t. By Itô's formula, f prime of W equals f prime of W zero, plus the integral of f double prime of W against d W, plus a finite-variation term. So the bracket of f prime of W and W at time t is the integral from zero to t of f double prime of W s d s. Substituting gives exactly Itô's formula: f of W t minus f of W zero. The Stratonovich integral obeys the ordinary chain rule.
+
+Checklist for part eleven. You should be able to compute the second moment of the integral of W against d W both ways; to prove the stopped integral is in H two and get one sixth; to use associativity to collapse the integral against Y; and to derive the Stratonovich chain rule from Itô's formula.
+
+Part twelve: wrap-up. This part covers the deck's last section: Lab 07, the readings, the self-check questions, the summary, and the next class. The readings and the self-check questions are listed briefly here and treated fully in the support parts.
+
+Lab 07, in the folder Labs, lab-07-stochastic-integration. Four tasks.
+
+Task a. Left and right sums for the integral from zero to one of W against d W: an L two error slope of minus 0.5, plus or minus 0.05, in n, against W one squared minus one, over two, and W one squared plus one, over two. The trapezoid equals W one squared over two to within ten to the minus twelve. The true-midpoint error slope is minus 0.5, plus or minus 0.05.
+
+Task b. The expectation of L n is zero, while the expectation of R n is 1, within 3 standard errors: only the left sum is a martingale transform.
+
+Task c. The isometry for H t equal to the sine of W t times the indicator that t is at most tau, where tau is the minimum of one and the infimum of the times t at which W t equals 0.5; with n equal to two to the twelve steps and 100,000 paths. The paired difference must be within 3 standard errors.
+
+Task d. The Stratonovich conversion for f equal to the sine: the Stratonovich integral of f of W, circle, d W, equals the Itô integral of f of W against d W, plus one half the integral of f prime of W d t, and this equals one minus the cosine of W one.
+
+The deck's own runs, from d07.py: slopes of minus 0.499; and the isometry t statistic of minus 0.11 with n equal to 1000.
+
+The readings: Le Gall section 5.1, primary, and Karatzas and Shreve section 3.2, with supporting texts; the full addresses are in the reading route, part sixteen. The exercises listed on the slide: KS Problems 3.2.12, 3.2.27 to 3.2.29, and Exercise 3.2.13; Le Gall Exercise 5.25; and Øksendal Exercises 3.1 to 3.5.
+
+The self-check questions are seven; they are read, each with a pause, in the self-test, part seventeen.
+
+The summary has six points.
+
+One. H two, with norm the square root of the expectation of the bracket at infinity, is a Hilbert space; L two of M is the L two space of d P times d of the bracket of M on the progressive sigma-field; and elementary processes are dense.
+
+Two. H dot M is the isometric extension from elementary processes, characterised by the bracket of H dot M and N equals H dot the bracket of M and N.
+
+Three. Stopping, associativity, the bracket of H dot M equals H squared dot the bracket of M, and the moment identities in H two.
+
+Four. For local martingales, localise; moments need the expectation of the integral of H squared against d of the bracket of M to be finite. For semimartingales, add the Stieltjes integral.
+
+Five. The stochastic dominated convergence theorem implies that left-point Riemann sums converge in probability; right-point sums add the bracket of X.
+
+Six. Stratonovich equals Itô plus one half the bracket of Y and X; it obeys the chain rule; and it is the Wong–Zakai limit of smoothed noise.
+
+The next class, class 08: Itô's formula, Lévy, Dambis–Dubins–Schwarz, and Burkholder–Davis–Gundy. Six topics: the multidimensional Itô formula for continuous semimartingales; the stochastic exponential of M; Lévy's characterisation of Brownian motion; the Dambis–Dubins–Schwarz time change, and Knight's theorem, statement only; the Burkholder–Davis–Gundy inequalities for all p greater than zero; and Bessel processes, recurrence and transience.
+
+Today's tools that reappear: the right-point identity, X t squared equals X zero squared plus two times the integral of X against d X plus the bracket of X at t; the stochastic dominated convergence theorem; and stopping and localisation.
+
+Checklist for part twelve. You should be able to state the four lab targets and the deck's own results. And you should be able to recite the six summary points from memory.

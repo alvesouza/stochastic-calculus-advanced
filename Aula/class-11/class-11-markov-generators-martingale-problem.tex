@@ -1,0 +1,1048 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\title{Class 11 --- Markov Processes, Generators and the Martingale Problem}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Exp}{\mathcal{E}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Cz}{C_0(E)}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: what object determines the law of a diffusion?
+    \item Transition semigroups, Markov processes, resolvents, Feller semigroups, generators
+    \item Semigroup calculus: Kolmogorov equations, $R_\lambda=(\lambda-L)^{-1}$, Hille--Yosida (statement),
+      martingale characterisation of $L$
+    \item Feller processes: c\`adl\`ag modification and the strong Markov property (proofs)
+    \item Dynkin's formula and the characteristic operator
+    \item The Stroock--Varadhan martingale problem $\Leftrightarrow$ weak solutions; well-posedness $\Rightarrow$ strong Markov
+    \item SDE solutions as Feller diffusions; one-dimensional diffusions: scale, speed, stationary laws, boundaries
+    \item Worked examples, code, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 10):} strong and weak solutions of SDEs; scale function and Feller's test.
+    \item \textbf{This class:} the \emph{law} of a diffusion as a Markov family; its generator
+      $\A f=\frac12\sum a_{ij}\partial_{ij}f+\sum b_i\partial_if$, $a=\sigma\sigma^\top$; the martingale problem as the law-level
+      formulation of weak solutions.
+    \item \textbf{Next (Class 12):} the generator meets PDEs: Kolmogorov backward/forward equations, Feynman--Kac, the
+      Dirichlet problem.
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L21--L22 (diffusions, Dynkin, generators, recurrence); Columbia
+      STAT GR6302 (Nutz 2024) ``introduction to Markov processes, diffusions'' (catalog); Oxford C8.2 synopsis (search only);
+      MIT 18.676 (Le Gall Ch.~6).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Move between kernels, semigroups, resolvents and generators; prove $\frac{\dd}{\dd t}Q_tf=Q_tLf=LQ_tf$ and
+      $R_\lambda=(\lambda-L)^{-1}$.
+    \item Prove that Feller processes have c\`adl\`ag modifications and the strong Markov property.
+    \item Prove Dynkin's formula and use it for exit times and hitting probabilities.
+    \item Formulate the martingale problem and prove its equivalence with weak solutions (KS \S5.4.B).
+    \item Explain why well-posedness implies the strong Markov property.
+    \item Compute scale, speed, stationary laws and boundary behaviour for OU and CIR; verify them numerically.
+  \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------ motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: one operator for a whole family of laws}
+  \begin{itemize}
+    \item For $\dd X=b(X)\dd t+\sigma(X)\dd B$, It\^o gives for $f\in C^2_c$:
+      \begin{gather*}
+        f(X_t)-f(X_0)-\int_0^t\A f(X_s)\,\dd s=\int_0^t\nabla f(X_s)^\top\sigma(X_s)\,\dd B_s ,\\
+        \A f=\tfrac12\textstyle\sum_{ij}a_{ij}\partial_{ij}f+\sum_ib_i\partial_if .
+      \end{gather*}
+    \item The right side is a martingale. Only $a=\sigma\sigma^\top$ and $b$ enter $\A$: different $\sigma$ with the same
+      $a$ give the same law.
+    \item Conversely: if a law on path space makes all these processes martingales, is it the law of a solution? Is it
+      unique? Is the process Markov?
+  \end{itemize}
+  \keyidea{The generator is the infinitesimal description of the law; martingales are how it is read off a path.}
+\end{frame}
+
+\begin{frame}{Motivation 2: questions you can answer without solving anything}
+  \begin{itemize}
+    \item Expected exit time of $d$-dimensional BM from the ball $B(0,R)$ started at $a$: apply Dynkin with
+      $f(x)=|x|^2$, $\A f=d$:
+      \[
+        \E_a[\tau_R]=\frac{R^2-|a|^2}{d}\qquad(\text{\O ksendal Example 7.4.2}).
+      \]
+    \item Probability that OU started at $x$ leaves $(a,b)$ through $a$: the scale function $s$ with $\A s=0$ gives
+      $\frac{s(b)-s(x)}{s(b)-s(a)}$.
+    \item Stationary law of CIR: the speed measure, a Gamma law, read off $b$ and $\sigma$.
+  \end{itemize}
+  All three are ``solve $\A u=g$ with boundary data'' --- the bridge to PDEs (Class 12).
+\end{frame}
+
+\begin{frame}{Motivation 3: Markov vs strong Markov}
+  \begin{columns}
+  \begin{column}{0.55\textwidth}
+  A process on $\R$ (a standard counterexample):
+  \begin{itemize}
+    \item from $x\ne0$: move right at unit speed;
+    \item from $0$: wait an $\mathrm{Exp}(1)$ time, then move right at unit speed.
+  \end{itemize}
+  Started at $x<0$, the path crosses $0$ without stopping. At fixed times it is a Markov process (it is at $0$ with
+  probability zero), but at $T=\inf\{t:X_t=0\}$ the future (no waiting) is not the law $\PP_0$ (waiting): the strong
+  Markov property fails.
+  \end{column}
+  \begin{column}{0.42\textwidth}
+  \begin{tikzpicture}[xscale=0.9,yscale=0.9]
+    \draw[->] (0,0) -- (4.2,0) node[right] {\small $t$};
+    \draw[->] (0,-1.3) -- (0,1.8) node[above] {\small $X$};
+    \draw[accent,thick] (0,-1) -- (1,0) -- (3,2.0);
+    \draw[warn,thick] (0,0) -- (1.5,0) -- (3.3,1.8);
+    \node[accent,font=\scriptsize] at (2.9,0.9) {from $x<0$};
+    \node[warn,font=\scriptsize] at (1.2,-0.35) {from $0$: wait};
+  \end{tikzpicture}
+  \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  The semigroup is not Feller: $Q_tf(x)$ jumps at $x=0$. Today: \emph{Feller $\Rightarrow$ strong Markov}.
+\end{frame}
+
+% ------------------------------------------------------------ setup
+\section{Formal setup}
+
+\begin{frame}{Transition semigroups (Le Gall Def.~6.1)}
+  \begin{definition}
+    A collection $(Q_t)_{t\ge0}$ of transition kernels on a measurable space $E$ is a \emph{transition semigroup} if
+    \begin{enumerate}
+      \item[(i)] $Q_0(x,\cdot)=\delta_x$;
+      \item[(ii)] $Q_{t+s}=Q_tQ_s$, i.e.\ $\int Q_t(x,\dd y)Q_s(y,A)=Q_{t+s}(x,A)$ (Chapman--Kolmogorov);
+      \item[(iii)] $(t,x)\mapsto Q_t(x,A)$ is measurable for every $A$.
+    \end{enumerate}
+  \end{definition}
+  \begin{itemize}
+    \item $Q_t$ acts on bounded measurable $f$: $Q_tf(x)=\int Q_t(x,\dd y)f(y)$; contraction in sup norm.
+    \item Example: BM, $Q_tf(x)=\int(2\pi t)^{-d/2}e^{-|y-x|^2/2t}f(y)\,\dd y$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Markov processes (Le Gall Def.~6.2, Thm.~6.3)}
+  \begin{definition}
+    An adapted process $X$ is Markov with semigroup $(Q_t)$ w.r.t.\ $(\F_t)$ if for all $s,t\ge0$ and bounded measurable $f$:
+    \[
+      \E[f(X_{s+t})\mid\F_s]=Q_tf(X_s).
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item Finite-dimensional laws are determined by $(Q_t)$ and the law of $X_0$:
+      $\E[f_1(X_{t_1})\cdots f_p(X_{t_p})]=\int\mu(\dd x_0)\int Q_{t_1}(x_0,\dd x_1)f_1(x_1)\cdots$.
+    \item \textbf{Existence} (Thm.~6.3, Cor.~6.4): on a Polish $E$, for any initial law there is a Markov process with
+      semigroup $(Q_t)$ (Kolmogorov extension on $E^{\R_+}$). No path regularity yet.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The resolvent (Le Gall Def.~6.5)}
+  \begin{definition}
+    For $\lambda>0$, $R_\lambda f(x)=\int_0^\infty e^{-\lambda t}Q_tf(x)\,\dd t$, $f$ bounded measurable.
+  \end{definition}
+  \begin{enumerate}
+    \item[(i)] $\|R_\lambda f\|\le\lambda^{-1}\|f\|$; \quad (ii) $0\le f\le1\Rightarrow0\le\lambda R_\lambda f\le1$;
+    \item[(iii)] \textbf{resolvent equation} $R_\lambda-R_\mu+(\lambda-\mu)R_\lambda R_\mu=0$.
+  \end{enumerate}
+  \textbf{Proof of (iii)} ($\lambda\ne\mu$). By Chapman--Kolmogorov and Fubini,
+  \begin{align*}
+    R_\lambda R_\mu f&=\int_0^\infty\!\!\int_0^\infty e^{-\lambda s}e^{-\mu t}Q_{s+t}f\,\dd t\,\dd s
+    =\int_0^\infty Q_rf\,e^{-\mu r}\int_0^re^{-(\lambda-\mu)s}\dd s\,\dd r\\
+    &=\int_0^\infty Q_rf\,\frac{e^{-\mu r}-e^{-\lambda r}}{\lambda-\mu}\dd r .
+  \end{align*}
+  The last integral is $(R_\mu f-R_\lambda f)/(\lambda-\mu)$. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Feller semigroups (Le Gall Def.~6.7)}
+  $E$ metrizable, locally compact, countable at infinity; $C_0(E)$ = continuous functions vanishing at infinity, a Banach
+  space under $\|\cdot\|_\infty$.
+  \begin{definition}
+    $(Q_t)$ is \emph{Feller} if (i) $Q_tf\in C_0(E)$ for all $f\in C_0(E)$, and (ii) $\|Q_tf-f\|\to0$ as $t\downarrow0$ for all
+    $f\in C_0(E)$. A Markov process is a \emph{Feller process} if its semigroup is Feller.
+  \end{definition}
+  \begin{itemize}
+    \item (ii) can be weakened to pointwise convergence (Revuz--Yor, cited in Le Gall).
+    \item (ii) + contraction give uniform continuity of $t\mapsto Q_tf$ in $C_0(E)$:
+      $\|Q_{s+t}f-Q_sf\|=\|Q_s(Q_tf-f)\|\le\|Q_tf-f\|$.
+    \item $R_\lambda f\in C_0(E)$ for $f\in C_0(E)$ (dominated convergence).
+    \item Prop.~6.8: $\mathcal R=R_\lambda(C_0(E))$ does not depend on $\lambda$ and is dense, since $\lambda R_\lambda f\to f$ as $\lambda\to\infty$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The generator (Le Gall Def.~6.9)}
+  \begin{definition}
+    \[
+      D(L)=\Bigl\{f\in C_0(E):\frac{Q_tf-f}{t}\text{ converges in }C_0(E)\text{ as }t\downarrow0\Bigr\},\qquad
+      Lf=\lim_{t\downarrow0}\frac{Q_tf-f}{t}.
+    \]
+  \end{definition}
+  \begin{itemize}
+    \item Convergence is \emph{uniform} on $E$; this is what makes $D(L)$ small (and $L$ closed).
+    \item The domain is part of the generator: two operators with the same formula and different domains generate
+      different semigroups (e.g.\ BM killed vs reflected at $0$).
+    \item In general $D(L)$ is hard to identify; Theorem 6.14 identifies elements through martingales.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Examples of generators}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    Process & $Lf(x)$ & Source\\
+    \midrule
+    BM in $\R^d$ & $\frac12\Delta f$ & LG \S6.2\\
+    OU, $\dd X=-\kappa X\dd t+\sigma\dd B$ & $-\kappa xf'+\frac12\sigma^2f''$ & \O ksendal Ex.~7.1(a)\\
+    SDE, Lipschitz $b,\sigma$ & $\frac12\sum(\sigma\sigma^\top)_{ij}\partial_{ij}f+\sum b_i\partial_if$, $f\in C^2_c$ & LG Thm.~8.7\\
+    Poisson, rate $\lambda$ & $\lambda(f(x+1)-f(x))$ & ---\\
+    Jump process, finite $E$ & $q(x)\sum_{y\ne x}\Pi(x,y)(f(y)-f(x))$ & LG Prop.~6.19\\
+    L\'evy process & integro-differential (Class 14) & LG \S6.5.2; AP \S3.3\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Local operators (no jumps) $\leftrightarrow$ continuous paths; nonlocal terms $\leftrightarrow$ jumps.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ semigroup calculus
+\section{Semigroup calculus}
+
+\begin{frame}{Kolmogorov's equations in semigroup form (Le Gall Props.~6.10--6.11)}
+  \begin{proposition}
+    If $f\in D(L)$ and $s\ge0$, then $Q_sf\in D(L)$ and $L(Q_sf)=Q_s(Lf)$. Moreover
+    \[
+      Q_tf=f+\int_0^tQ_s(Lf)\,\dd s=f+\int_0^tL(Q_sf)\,\dd s,\qquad t\ge0 .
+    \]
+  \end{proposition}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item $\frac{Q_t(Q_sf)-Q_sf}{t}=Q_s\bigl(\frac{Q_tf-f}{t}\bigr)\to Q_sLf$, since $Q_s$ is a contraction: first claim.
+    \item $\varepsilon^{-1}(Q_{t+\varepsilon}f-Q_tf)=Q_t\bigl(\varepsilon^{-1}(Q_\varepsilon f-f)\bigr)\to Q_tLf$, uniformly in $t$. So
+      $t\mapsto Q_tf(x)$ has right derivative $Q_tLf(x)$, continuous in $t$; hence it is $C^1$ and integrates to the formula.
+      \hfill$\square$
+  \end{enumerate}
+  \begin{itemize}
+    \item $\partial_tu=Lu$ with $u(t)=Q_tf$: the \textbf{backward equation} (Class 12) in abstract form.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resolvent = inverse of $\lambda-L$ (Le Gall Prop.~6.12)}
+  \begin{proposition}
+    Let $\lambda>0$. (i) For $g\in C_0(E)$: $R_\lambda g\in D(L)$ and $(\lambda-L)R_\lambda g=g$. (ii) For $f\in D(L)$:
+    $R_\lambda(\lambda-L)f=f$. Hence $D(L)=\mathcal R$ and $R_\lambda=(\lambda-L)^{-1}$.
+  \end{proposition}
+  \textbf{Proof of (i).}
+  \[
+    \frac{Q_\varepsilon R_\lambda g-R_\lambda g}{\varepsilon}
+    =\frac{e^{\lambda\varepsilon}-1}{\varepsilon}\int_\varepsilon^\infty e^{-\lambda s}Q_sg\,\dd s
+    -\frac{1}{\varepsilon}\int_0^\varepsilon e^{-\lambda s}Q_sg\,\dd s
+    \ \xrightarrow[\varepsilon\downarrow0]{}\ \lambda R_\lambda g-g ,
+  \]
+  since $Q_\varepsilon R_\lambda g=e^{\lambda\varepsilon}\int_\varepsilon^\infty e^{-\lambda s}Q_sg\,\dd s$, and by uniform continuity of $t\mapsto Q_tg$. So $LR_\lambda g=\lambda R_\lambda g-g$.
+\end{frame}
+
+\begin{frame}{Resolvent: proof of (ii) and uniqueness of the semigroup}
+  \textbf{Proof of (ii).} For $f\in D(L)$, by the previous proposition and Fubini,
+  \[
+    R_\lambda f=\int_0^\infty e^{-\lambda t}\Bigl(f+\int_0^tQ_sLf\,\dd s\Bigr)\dd t
+    =\frac f\lambda+\int_0^\infty\frac{e^{-\lambda s}}{\lambda}Q_sLf\,\dd s=\frac f\lambda+\frac1\lambda R_\lambda Lf ,
+  \]
+  i.e.\ $R_\lambda(\lambda-L)f=f$. \hfill$\square$
+  \begin{corollary}[Le Gall Cor.~6.13]
+    A Feller semigroup is determined by its generator $(L,D(L))$.
+  \end{corollary}
+  \textbf{Proof.} $R_\lambda f$ is the unique $h\in D(L)$ with $(\lambda-L)h=f$. Knowing $\lambda\mapsto R_\lambda f(x)$ for all $\lambda>0$
+  determines the continuous function $t\mapsto Q_tf(x)$ (uniqueness of Laplace transforms). \hfill$\square$
+\end{frame}
+
+\begin{frame}{Hille--Yosida (statement)}
+  \begin{theorem}[Hille--Yosida, Feller form]
+    A linear operator $L$ on $C_0(E)$ is the generator of a Feller semigroup iff
+    \begin{enumerate}
+      \item $D(L)$ is dense in $C_0(E)$;
+      \item $L$ satisfies the \emph{positive maximum principle}: if $f\in D(L)$ and $f(x_0)=\sup f\ge0$, then $Lf(x_0)\le0$;
+      \item $\lambda-L$ has dense range (indeed is onto) for some $\lambda>0$.
+    \end{enumerate}
+  \end{theorem}
+  \begin{itemize}
+    \item Not proved here (Le Gall does not prove it either); the rule file for this unit lists it as ``statement''.
+    \item Check for $\frac12f''$ on $\{f\in C^2:f,f''\in C_0(\R)\}$: at a nonnegative maximum $f''(x_0)\le0$; ontoness of
+      $\lambda-\frac12\partial_{xx}$ is the explicit resolvent of Example 1.
+    \item The PMP is the abstract form of ``$\A$ has no zero-order term of the wrong sign and $a\ge0$''.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Martingale characterisation of the generator (Le Gall Thm.~6.14)}
+  \begin{theorem}
+    Let $X^x$ be c\`adl\`ag Markov processes with Feller semigroup $(Q_t)$, $X^x_0=x$. For $h,g\in C_0(E)$ the following are
+    equivalent:
+    \begin{enumerate}
+      \item[(i)] $h\in D(L)$ and $Lh=g$;
+      \item[(ii)] for every $x$, $h(X^x_t)-\int_0^tg(X^x_s)\,\dd s$ is an $(\F_t)$-martingale.
+    \end{enumerate}
+  \end{theorem}
+  \textbf{Proof (i)$\Rightarrow$(ii).} Markov property and Prop.~6.11:
+  \begin{gather*}
+    \E[h(X_{t+s})\mid\F_t]=Q_sh(X_t)=h(X_t)+\int_0^sQ_rg(X_t)\,\dd r,\\
+    \E\Bigl[\int_t^{t+s}g(X_r)\dd r\Bigm|\F_t\Bigr]=\int_0^sQ_rg(X_t)\,\dd r .
+  \end{gather*}
+  Subtract. \textbf{(ii)$\Rightarrow$(i).} Taking expectations, $Q_th-h=\int_0^tQ_rg\,\dd r$, so
+  $t^{-1}(Q_th-h)=t^{-1}\int_0^tQ_rg\,\dd r\to g$ in $C_0(E)$. \hfill$\square$
+\end{frame}
+
+% ------------------------------------------------------------ regularity, strong Markov
+\section{Regularity and the strong Markov property}
+
+\begin{frame}{The resolvent supermartingales (Le Gall Lemma 6.6)}
+  \begin{lemma}
+    If $X$ is Markov with semigroup $(Q_t)$, $h\ge0$ bounded measurable and $\lambda>0$, then $e^{-\lambda t}R_\lambda h(X_t)$ is an
+    $(\F_t)$-supermartingale.
+  \end{lemma}
+  \textbf{Proof.} $Q_sR_\lambda h=\int_0^\infty e^{-\lambda t}Q_{s+t}h\,\dd t$, so
+  \[
+    e^{-\lambda s}Q_sR_\lambda h=\int_s^\infty e^{-\lambda t}Q_th\,\dd t\le R_\lambda h .
+  \]
+  Then $\E[e^{-\lambda(t+s)}R_\lambda h(X_{t+s})\mid\F_t]=e^{-\lambda(t+s)}Q_sR_\lambda h(X_t)\le e^{-\lambda t}R_\lambda h(X_t)$. \hfill$\square$
+  \begin{itemize}
+    \item Supermartingales have regular paths along countable dense sets (upcrossings, Class 03). The lemma transports this
+      regularity to $X$ through enough functions $R_\lambda h$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{C\`adl\`ag modification (Le Gall Thm.~6.15)}
+  \begin{theorem}
+    Let $X$ be Markov with Feller semigroup $(Q_t)$ w.r.t.\ $(\F_t)$, and $\widetilde\F_t=\F_{t+}\vee\sigma(\mathcal N)$. Then $X$ has a
+    c\`adl\`ag modification $\widetilde X$, adapted to $(\widetilde\F_t)$, which is Markov with semigroup $(Q_t)$ w.r.t.\ $(\widetilde\F_t)$.
+  \end{theorem}
+  \textbf{Proof, step 1 (limits along a dense set).}
+  \begin{enumerate}
+    \item Choose $(f_n)\subset C_0^+(E)$ separating points of $E_\Delta=E\cup\{\Delta\}$. Then
+      $\mathcal H=\{R_pf_n:p\ge1,n\ge0\}$ is countable and still separates points ($\|pR_pf-f\|\to0$).
+    \item For $h\in\mathcal H$, $e^{-pt}h(X_t)$ is a supermartingale (Lemma 6.6): outside a null set $N_h$, limits along a countable
+      dense $D$ from the right and left exist at every $t$.
+    \item Off $N=\bigcup_hN_h$, $\lim_{D\ni s\downarrow\downarrow t}X_s$ exists in $E_\Delta$ (two accumulation points would be separated by some
+      $h$). Define $\widetilde X_t$ as this limit; it is c\`adl\`ag in $E_\Delta$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{C\`adl\`ag modification: steps 2--3}
+  \textbf{Step 2 ($\widetilde X$ is a modification).} For $f,g\in C_0(E)$ and $D\ni t_n\downarrow t$:
+  \[
+    \E[f(X_t)g(\widetilde X_t)]=\lim_n\E[f(X_t)g(X_{t_n})]=\lim_n\E[f(X_t)Q_{t_n-t}g(X_t)]=\E[f(X_t)g(X_t)] ,
+  \]
+  using the Feller property $Q_{t_n-t}g\to g$ uniformly. So $(X_t,\widetilde X_t)\overset{d}{=}(X_t,X_t)$: $X_t=\widetilde X_t$ a.s.
+
+  \textbf{Markov property w.r.t.\ $(\widetilde\F_t)$.} For $A\in\F_{s+}$, $D\ni s_n\downarrow s$:
+  $\E[\1_Af(X_{s+t})]=\E[\1_AQ_{s+t-s_n}f(X_{s_n})]\to\E[\1_AQ_tf(\widetilde X_s)]$ by Feller continuity.
+
+  \textbf{Step 3 (no explosion to $\Delta$).} With $h=R_1g$, $g>0$: $Y_t=e^{-t}h(\widetilde X_t)$ is a nonnegative c\`adl\`ag
+  supermartingale, $h(\Delta)=0$. If $T=\lim T_{(n)}$, $T_{(n)}=\inf\{t:Y_t<1/n\}$, optional stopping gives
+  $\E[Y_{T+q}\1_{\{T<\infty\}}]\le1/n$ for all $n$, so $Y\equiv0$ after $T$ --- impossible since $Y_k>0$ a.s. Hence
+  $\PP(T<\infty)=0$. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Picture: how Feller regularity is proved}
+  \begin{center}
+  \begin{tikzpicture}[font=\small,node distance=0.5cm and 0.8cm,
+      box/.style={draw,rounded corners,align=center,minimum height=0.9cm}]
+    \node[box,fill=accent!10] (a) {Feller\\ semigroup};
+    \node[box,right=of a] (b) {resolvent\\ $R_pf_n\in C_0$};
+    \node[box,right=of b] (c) {$e^{-pt}R_pf_n(X_t)$\\ supermartingale};
+    \node[box,right=of c] (d) {upcrossings:\\ limits along $D$};
+    \node[box,below=0.9cm of d,fill=ok!10] (e) {c\`adl\`ag\\ modification};
+    \node[box,left=of e,fill=ok!10] (f) {strong Markov\\ (Thm.~6.17)};
+    \node[box,left=of f] (g) {$Q_t\varphi$ continuous\\ (Feller)};
+    \draw[->,thick] (a) -- (b); \draw[->,thick] (b) -- (c); \draw[->,thick] (c) -- (d);
+    \draw[->,thick] (d) -- node[right] {separating $\mathcal H$} (e); \draw[->,thick] (e) -- (f); \draw[->,thick] (g) -- (f);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Feller is used twice: to define a separating family in $C_0$, and to pass to the limit in
+      $Q_t\varphi(X_{[T]_n})\to Q_t\varphi(X_T)$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Strong Markov property (Le Gall Thm.~6.17)}
+  \begin{theorem}
+    Let $Y$ be c\`adl\`ag Markov with Feller semigroup $(Q_t)$, $T$ a stopping time of $(\F_{t+})$ and
+    $\Phi:D(E)\to\R_+$ measurable. Then
+    \[
+      \E\bigl[\1_{\{T<\infty\}}\Phi((Y_{T+t})_{t\ge0})\bigm|\F_T\bigr]=\1_{\{T<\infty\}}\E_{Y_T}[\Phi] .
+    \]
+  \end{theorem}
+  \textbf{Proof.} By induction on cylinder functionals it suffices to show, for $A\in\F_T$, $\varphi\in C_0(E)$:
+  \[
+    \E[\1_{A\cap\{T<\infty\}}\varphi(Y_{T+t})]=\E[\1_{A\cap\{T<\infty\}}Q_t\varphi(Y_T)].
+  \]
+  Let $[T]_n$ be the smallest $i2^{-n}>T$. Then (next frame) approximate $T$ by $[T]_n$.
+\end{frame}
+
+\begin{frame}{Strong Markov: the dyadic approximation}
+  \begin{align*}
+    \E[\1_{A\cap\{T<\infty\}}\varphi(Y_{T+t})]
+    &=\lim_n\E[\1_{A\cap\{T<\infty\}}\varphi(Y_{[T]_n+t})]
+     =\lim_n\sum_{i\ge1}\E\bigl[\1_{A_{n,i}}\varphi(Y_{i2^{-n}+t})\bigr]\\
+    &=\lim_n\sum_{i\ge1}\E\bigl[\1_{A_{n,i}}Q_t\varphi(Y_{i2^{-n}})\bigr]
+     =\lim_n\E[\1_{A\cap\{T<\infty\}}Q_t\varphi(Y_{[T]_n})]\\
+    &=\E[\1_{A\cap\{T<\infty\}}Q_t\varphi(Y_T)].
+  \end{align*}
+  \begin{itemize}
+    \item 1st and last equalities: right-continuity of paths and, in the last, \textbf{continuity of $Q_t\varphi$} (Feller).
+    \item 3rd: simple Markov property at the fixed time $i2^{-n}$, since $A_{n,i}=A\cap\{(i-1)2^{-n}\le T<i2^{-n}\}\in\F_{i2^{-n}}$.
+    \item The counterexample of Motivation 3 fails exactly at the last step.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ Dynkin
+\section{Dynkin's formula}
+
+\begin{frame}{Dynkin's formula}
+  \begin{theorem}[\O ksendal Thm.~7.4.1; Le Gall Exercise 6.29]
+    Let $X$ be a Feller process (e.g.\ an It\^o diffusion) with generator $L$, $f\in D(L)$ (for It\^o diffusions:
+    $f\in C^2_c$, $L=\A$), and $\tau$ a stopping time with $\E_x\tau<\infty$. Then
+    \[
+      \E_x[f(X_\tau)]=f(x)+\E_x\Bigl[\int_0^\tau Lf(X_s)\,\dd s\Bigr].
+    \]
+  \end{theorem}
+  \textbf{Proof.} By Thm.~6.14, $M_t=f(X_t)-f(x)-\int_0^tLf(X_s)\dd s$ is a martingale. Optional stopping at $\tau\wedge n$:
+  $\E_xM_{\tau\wedge n}=0$. Let $n\to\infty$: $f(X_{\tau\wedge n})\to f(X_\tau)$ boundedly (right-continuity), and
+  $|\int_0^{\tau\wedge n}Lf|\le\|Lf\|\tau\in L^1$: dominated convergence. \hfill$\square$
+  \begin{itemize}
+    \item \O ksendal Remark (i): if $\tau$ is the exit time of a bounded set and $\E_x\tau<\infty$, any $f\in C^2$ works (modify $f$
+      outside the set).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The characteristic operator (Le Gall Exercise 6.29(5); \O ksendal \S7.5)}
+  \begin{itemize}
+    \item With $T_{\varepsilon,x}=\inf\{t:d(x,X_t)>\varepsilon\}$ and $\E_xT_{\varepsilon,x}<\infty$ for small $\varepsilon$:
+      \[
+        Lf(x)=\lim_{\varepsilon\downarrow0}\frac{\E_x[f(X_{T_{\varepsilon,x}})]-f(x)}{\E_x[T_{\varepsilon,x}]},\qquad f\in D(L).
+      \]
+    \item Proof: Dynkin at $T_{\varepsilon,x}$, and $Lf$ is continuous at $x$:
+      $\bigl|\E_x\int_0^{T_\varepsilon}(Lf(X_s)-Lf(x))\dd s\bigr|\le\sup_{B(x,\varepsilon)}|Lf-Lf(x)|\,\E_xT_\varepsilon$.
+    \item $\E_xT_{\varepsilon,x}<\infty$ holds when $x$ is not absorbing (Le Gall Ex.~6.29(6); \O ksendal Lemma 7.5.3 for traps).
+    \item Use: harmonic functions are those with mean-value property along exits --- Class 12 (Dirichlet problem).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ martingale problem
+\section{The martingale problem}
+
+\begin{frame}{The (local) martingale problem (KS Defs.~5.4.5, 5.4.10)}
+  Canonical space $\Omega=C([0,\infty),\R^d)$, coordinate process $y(t)$, filtration $\F_t$ (augmented).
+  For progressively measurable $b_i(t,y)$, $a_{ik}(t,y)=\sum_j\sigma_{ij}\sigma_{kj}$, and $f\in C^2(\R^d)$:
+  \begin{gather*}
+    M^f_t=f(y(t))-f(y(0))-\int_0^t(\A_sf)(y)\,\dd s,\\
+    \A_sf(y)=\tfrac12\textstyle\sum_{i,k}a_{ik}(s,y)\,\partial_{ik}f(y(s))+\sum_ib_i(s,y)\,\partial_if(y(s)).
+  \end{gather*}
+  \begin{definition}
+    $\PP$ on $\Omega$ solves the \textbf{local martingale problem} if $M^f$ is a continuous local martingale for every $f\in C^2$,
+    and the \textbf{martingale problem} (Stroock--Varadhan) if $M^f$ is a martingale for every $f\in C^2_0$ (compact support).
+  \end{definition}
+  \begin{itemize}
+    \item KS Prop.~5.4.11: existence of a weak solution with initial law $\mu$ $\Leftrightarrow$ a solution of the local martingale
+      problem $\Leftarrow$ a solution of the martingale problem (with equivalence under local boundedness).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Martingale problem $\Leftrightarrow$ weak solution (KS Prop.~5.4.6, Cors.~5.4.8--9)}
+  \begin{theorem}
+    \begin{enumerate}
+      \item If $(X,W)$ is a weak solution, the law $\PP=\mathrm{Law}(X)$ solves the local martingale problem.
+      \item If $\PP$ makes $M^f$ a continuous local martingale for $f(x)=x_i$ and $f(x)=x_ix_k$, then on an extension of
+        $(\Omega,\F,\PP)$ there is an $r$-dimensional BM $W$ such that $(y,W)$ is a weak solution.
+    \end{enumerate}
+    Hence existence (resp.\ uniqueness) for the local martingale problem $\Leftrightarrow$ weak existence (resp.\ uniqueness in law).
+  \end{theorem}
+  \textbf{Proof of 1.} It\^o for $f(X)$: $M^f_t=\int_0^t\nabla f(X_s)^\top\sigma(s,X)\,\dd W_s$, a continuous local martingale; it is a
+  functional of $X$ alone, so its local martingale property transfers to the canonical space. \hfill$\square$
+\end{frame}
+
+\begin{frame}{Proof of 2 (1/2): identify the brackets}
+  \begin{enumerate}
+    \item $f=x_i$: $M^{(i)}_t=y_i(t)-y_i(0)-\int_0^tb_i(s,y)\dd s$ is a continuous local martingale.
+    \item $f=x_ix_k$: $y_iy_k(t)-y_iy_k(0)-\int_0^t[y_ib_k+y_kb_i+a_{ik}](s,y)\dd s$ is a continuous local martingale.
+    \item By It\^o's product rule, $M^{(i)}M^{(k)}-\int_0^ta_{ik}(s,y)\dd s$ equals the process in 2 minus a continuous local
+      martingale \emph{plus} a continuous process of finite variation (KS (4.11)).
+    \item That FV process is then a continuous local martingale of finite variation, hence $\equiv0$. Therefore
+      \[
+        \br{M^{(i)},M^{(k)}}_t=\int_0^ta_{ik}(s,y)\,\dd s .
+      \]
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Proof of 2 (2/2): build the Brownian motion}
+  \begin{enumerate}
+    \item Representation of continuous local martingales with absolutely continuous brackets (KS Thm.~3.4.2): on an extension,
+      $M_t=\int_0^t\rho(s)\,\dd\widetilde W_s$ with $\widetilde W$ a $d$-dim BM and $\rho\rho^\top=a(s,y)$ a.e.
+    \item Square up dimensions ($r=d$ by padding with zeros). KS Problem 5.4.7: there is a Borel $R(\rho,\sigma)$ with
+      $\sigma=\rho R$, $RR^\top=I$ whenever $\rho\rho^\top=\sigma\sigma^\top$.
+    \item Set $W_t=\int_0^tR^\top(\rho(s),\sigma(s,y))\,\dd\widetilde W_s$. Then $\br{W^i,W^j}_t=\delta_{ij}t$: $W$ is a BM (L\'evy), and
+      $\int\sigma(s,y)\dd W_s=\int\rho R R^\top\dd\widetilde W=\int\rho\,\dd\widetilde W=M$.
+    \item So $y(t)=y(0)+\int_0^tb\,\dd s+\int_0^t\sigma\,\dd W_s$. \hfill$\square$
+  \end{enumerate}
+  \pitfall{The extension is needed when $a$ is degenerate: the driving BM carries randomness not present in $y$. Only
+  $a=\sigma\sigma^\top$ is identified by the law.}
+\end{frame}
+
+\begin{frame}{Well-posedness $\Rightarrow$ strong Markov (KS Def.~5.4.15, Thm.~5.4.20)}
+  \begin{definition}
+    For time-homogeneous $b(x)$, $\sigma(x)$ bounded on compacts, the martingale problem is \textbf{well posed} if for every
+    $x\in\R^d$ there is exactly one solution $\PP^x$ with $\PP^x[y(0)=x]=1$.
+  \end{definition}
+  \begin{theorem}
+    If the time-homogeneous martingale problem is well posed, then for every stopping time $T$, $F\in\mathcal B(C[0,\infty)^d)$ and $x$:
+    \[
+      \PP^x\bigl[\theta_T^{-1}F\bigm|\F_T\bigr](\omega)=\PP^{y(T,\omega)}[F],\quad\PP^x\text{-a.s.\ on }\{T<\infty\}.
+    \]
+  \end{theorem}
+  \textbf{Idea.} Take a regular conditional probability $Q_\omega$ of $\PP^x$ given $\F_T$ (exists: $\F_T$ is countably
+  determined, KS Lemma 5.4.18). For $\PP^x$-a.e.\ $\omega$, the shifted measure $Q_\omega\circ\theta_T^{-1}$ solves the martingale
+  problem started at $y(T,\omega)$ (KS Lemma 5.4.19). By uniqueness it equals $\PP^{y(T,\omega)}$.
+\end{frame}
+
+\begin{frame}{Picture: why uniqueness gives the strong Markov property}
+  \begin{center}
+  \begin{tikzpicture}[xscale=1.3,yscale=1]
+    \draw[->] (0,0) -- (7,0) node[right] {\small $t$};
+    \draw[->] (0,-0.3) -- (0,2.4);
+    \draw[accent,thick] (0,0.5) -- (0.5,0.8) -- (1,0.6) -- (1.5,1.1) -- (2,0.9) -- (2.5,1.4) -- (3,1.2);
+    \draw[dashed] (3,0) node[below] {\small $T(\omega)$} -- (3,2.3);
+    \fill[warn] (3,1.2) circle (2pt) node[above left] {\small $y(T)$};
+    \draw[gray] (3,1.2) -- (3.5,1.6) -- (4,1.4) -- (4.5,1.9) -- (5,1.7) -- (5.5,2.1) -- (6,1.9);
+    \draw[gray] (3,1.2) -- (3.5,0.9) -- (4,1.1) -- (4.5,0.6) -- (5,0.8) -- (5.5,0.4) -- (6,0.6);
+    \draw[gray] (3,1.2) -- (3.5,1.3) -- (4,1.0) -- (4.5,1.2) -- (5,1.3) -- (5.5,1.0) -- (6,1.2);
+    \node[font=\small,align=left,anchor=west] at (3.3,-0.75) {conditional law of the future $=$\\ \emph{a} solution started at $y(T)$ $=$ \emph{the} solution $\PP^{y(T)}$};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Existence of a solution is local information; \emph{uniqueness} is what pins the conditional law down.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Existence and uniqueness results (KS \S5.4.D--E)}
+  \begin{itemize}
+    \item \textbf{Existence (Skorokhod; Stroock--Varadhan; KS Thm.~5.4.22):} $b,\sigma$ bounded continuous, initial law with a
+      moment of order $2m>2$: a weak solution exists (tightness of Euler-type approximations).
+    \item \textbf{Uniqueness by duality (KS Thm.~5.4.28):} if for every $f\in C_0^\infty$ the Cauchy problem $\partial_tu=\A u$,
+      $u(0,\cdot)=f$ has a bounded classical solution on strips, there is at most one solution for each $x$.
+      KS Cor.~5.4.29: with bounded continuous $b,a$, the problem is then well posed.
+    \item \textbf{Stroock--Varadhan theorem (statement; their book is not on disk):} $a$ bounded, continuous and uniformly
+      positive definite, $b$ bounded measurable $\Rightarrow$ well posed.
+    \item \textbf{Lipschitz case (Le Gall Thms.~8.6--8.7, Cor.~8.8):} solutions of $E(\sigma,b)$ form a Markov family with Feller
+      semigroup $Q_tf(x)=\E[f(X^x_t)]$, $C^2_c\subset D(L)$, $L=\A$ there; hence strong Markov.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ 1-d diffusions
+\section{One-dimensional diffusions}
+
+\begin{frame}{Scale and speed as natural coordinates}
+  For $\dd X=b(X)\dd t+\sigma(X)\dd W$ on $(\ell,r)$, $\sigma>0$ (Class 10):
+  \[
+    p'(x)=\exp\Bigl(-\int_c^x\frac{2b}{\sigma^2}\,\dd z\Bigr),\qquad m(x)=\frac{2}{\sigma^2(x)p'(x)} .
+  \]
+  \begin{itemize}
+    \item The generator factorises (direct check):
+      \[
+        \A f=\tfrac12\sigma^2f''+bf'=\frac{1}{m(x)}\frac{\dd}{\dd x}\Bigl(\frac{f'(x)}{p'(x)}\Bigr)
+        =\frac{\dd}{\dd m}\frac{\dd}{\dd p}f .
+      \]
+    \item $\A p=0$: $p(X)$ is a local martingale (natural scale).
+    \item Exit probabilities $\PP_x(T_a<T_b)=\frac{p(b)-p(x)}{p(b)-p(a)}$; expected exit times via the Green function (KS (5.55)).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Stationary law from the speed measure}
+  \begin{proposition}
+    If $\int_\ell^rm(x)\,\dd x<\infty$ and both boundaries are inaccessible, $\pi(\dd x)=m(x)\dd x/\int m$ satisfies
+    $\int\A f\,\dd\pi=0$ for $f\in C^2_c((\ell,r))$ (infinitesimal invariance).
+  \end{proposition}
+  \textbf{Proof.} With the factorisation, $\int_\ell^r\A f(x)\,m(x)\,\dd x=\int_\ell^r\bigl(f'/p'\bigr)'\,\dd x=0$ since $f'$ has
+  compact support. \hfill$\square$
+  \begin{itemize}
+    \item Infinitesimal invariance $\Rightarrow$ invariance ($\pi Q_t=\pi$) needs a uniqueness argument (e.g.\ well-posedness + the
+      core property of $C^2_c$); we verify it numerically in the lab.
+    \item OU: $m\propto e^{-\kappa x^2/\sigma^2}$, i.e.\ $\pi=N(0,\frac{\sigma^2}{2\kappa})$.
+    \item CIR: $m\propto x^{2\kappa\theta/\sigma^2-1}e^{-2\kappa x/\sigma^2}$, i.e.\ Gamma(shape $\frac{2\kappa\theta}{\sigma^2}$, rate $\frac{2\kappa}{\sigma^2}$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Boundary classification (Feller; survey)}
+  At an endpoint $\ell$, with $c\in(\ell,r)$, $M(x,y)=\int_x^ym$, define
+  \[
+    \Sigma(\ell)=\int_\ell^cM(x,c)\,p'(x)\,\dd x,\qquad N(\ell)=\int_\ell^c\bigl(p(c)-p(x)\bigr)m(x)\,\dd x .
+  \]
+  \begin{center}
+  \small
+  \begin{tabular}{lcc l}
+    \toprule
+    Boundary & $\Sigma(\ell)$ & $N(\ell)$ & Behaviour\\
+    \midrule
+    regular & $<\infty$ & $<\infty$ & reached; boundary condition needed\\
+    exit & $<\infty$ & $=\infty$ & reached, cannot restart\\
+    entrance & $=\infty$ & $<\infty$ & not reached; process can start there\\
+    natural & $=\infty$ & $=\infty$ & neither\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item $\Sigma(\ell)<\infty$ means accessible; $\Sigma(\ell)=v(\ell+)$, the function of Feller's test (Class 10).
+    \item Survey only (standard, e.g.\ Karlin--Taylor; not in the on-disk readings). CIR at $0$: entrance iff
+      $2\kappa\theta\ge\sigma^2$, regular otherwise.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ worked examples
+\section{Worked examples}
+
+\begin{frame}{Example 1 (Le Gall \S6.1--6.2): resolvent and generator of BM --- problem}
+  \textbf{Problem.} For real BM compute $R_\lambda f$, then identify $D(L)$ and $L$.
+
+  \textbf{Method.}
+  \begin{enumerate}
+    \item $R_\lambda f(x)=\int r_\lambda(y-x)f(y)\,\dd y$ with
+      $r_\lambda(z)=\int_0^\infty e^{-\lambda t}(2\pi t)^{-1/2}e^{-z^2/2t}\,\dd t$.
+    \item Evaluate $r_\lambda$ through the hitting time $T_a$ of $a=|z|$: its density is $\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/2t}$ and
+      $\E e^{-\lambda T_a}=e^{-a\sqrt{2\lambda}}$.
+    \item Use $D(L)=R_\lambda(C_0)$ and $(\lambda-L)R_\lambda=\mathrm{Id}$ (Prop.~6.12).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 1: steps}
+  \begin{enumerate}
+    \item Differentiate the Laplace transform in $\lambda$:
+      $\E[T_ae^{-\lambda T_a}]=\frac{a}{\sqrt{2\lambda}}e^{-a\sqrt{2\lambda}}$. Written with the density, the left side is
+      $\int_0^\infty t\,e^{-\lambda t}\frac{a}{\sqrt{2\pi t^3}}e^{-a^2/2t}\dd t=a\,r_\lambda(a)$. Hence
+      \[
+        r_\lambda(z)=\frac{1}{\sqrt{2\lambda}}\,e^{-\sqrt{2\lambda}\,|z|} .
+      \]
+    \item Take $\lambda=\frac12$: $h=R_{1/2}f=\int e^{-|y-x|}f(y)\,\dd y$. Differentiating under the integral,
+      $h'(x)=\int\mathrm{sgn}(y-x)e^{-|y-x|}f(y)\dd y$, and the jump of $\mathrm{sgn}$ at $y=x$ gives
+      \[
+        h''=-2f+h .
+      \]
+    \item $(\frac12-L)h=f$ then gives $Lh=-f+\frac12h=\frac12h''$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 1: answer and interpretation}
+  \begin{itemize}
+    \item \textbf{Answer.} $D(L)=\{h\in C^2(\R):h,h''\in C_0(\R)\}$ and $Lh=\frac12h''$.
+    \item The inclusion $\subseteq$ is the computation above. For $\supseteq$: given such $g$, put $f=\frac12(g-g'')$ and
+      $h=R_{1/2}f\in D(L)$; then $(h-g)''=h-g$ with $h-g\in C_0(\R)$, so $h=g$.
+    \item In $d\ge2$ only $\{h\in C^2:h,\Delta h\in C_0\}\subseteq D(L)$ is obtained this way (Le Gall, via Thm.~6.14).
+    \item \textbf{Interpretation.} The resolvent kernel is the Green function of $\lambda-\frac12\partial_{xx}$ on $\R$;
+      $R_\lambda f(x)=\E_x\int_0^\infty e^{-\lambda t}f(B_t)\dd t$ is the expected discounted reward --- the probabilistic solution of
+      the ODE $(\lambda-\frac12\partial_{xx})u=f$ (Class 12 in PDE form).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Example 2 (\O ksendal Example 7.4.2): exit time from a ball}
+  \textbf{Problem.} $B$ an $n$-dim BM started at $a$, $|a|<R$, $\tau_K$ its exit time from $K=\{|x|<R\}$. Find $\E_a\tau_K$.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item $\tau_k=\min(k,\tau_K)$ is bounded; take $f\in C^2_0$ with $f(x)=|x|^2$ on $|x|\le R$, so $\frac12\Delta f=n$ there.
+    \item Dynkin: $\E_a[f(B_{\tau_k})]=|a|^2+n\,\E_a[\tau_k]$.
+    \item $f(B_{\tau_k})\le R^2$, so $\E_a\tau_k\le\frac1n(R^2-|a|^2)$; monotone convergence: $\tau_K<\infty$ a.s.
+    \item Now $|B_{\tau_K}|=R$, and letting $k\to\infty$ (bounded convergence):
+      \[
+        \E_a[\tau_K]=\frac1n\bigl(R^2-|a|^2\bigr).
+      \]
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 2 (continued): recurrence and transience}
+  For $|b|>R$, will $B$ from $b$ ever hit $K$? Exit time $\sigma_k$ of the annulus $A_k=\{R<|x|<2^kR\}$; $f$ harmonic on $A_k$:
+  \[
+    f(x)=-\log|x|\ (n=2),\qquad f(x)=|x|^{2-n}\ (n>2).
+  \]
+  With $p_k=\PP^b(|B_{\sigma_k}|=R)$, $q_k=1-p_k$, Dynkin gives $\E^b f(B_{\sigma_k})=f(b)$:
+  \begin{itemize}
+    \item $n=2$: $-\log R\cdot p_k-(\log R+k\log2)q_k=-\log|b|$ forces $q_k\to0$: $\PP^b(T_K<\infty)=1$ (recurrent).
+    \item $n>2$: $p_kR^{2-n}+q_k(2^kR)^{2-n}=|b|^{2-n}$, so $\PP^b(T_K<\infty)=\lim p_k=\bigl(|b|/R\bigr)^{2-n}<1$ (transient).
+  \end{itemize}
+  \textbf{Interpretation.} Every quantity came from a function $f$ with $\A f$ known ($n$ or $0$) and the optional stopping theorem ---
+  no distributional computation.
+\end{frame}
+
+\begin{frame}{Example 3: Ornstein--Uhlenbeck, generator and stationary law}
+  \textbf{Problem.} $\dd X=-\kappa X\dd t+\sigma\dd B$, $\kappa=1.5$, $\sigma=0.7$. (a) Verify $(Q_hf-f)/h\to\A f$ at $x=0.8$ for
+  $f=\sin$, with $\A f=-\kappa xf'+\frac12\sigma^2f''$. (b) Derive the stationary law from the speed measure.
+
+  \textbf{(a) Method.} $X_h\mid X_0=x\sim N(xe^{-\kappa h},\frac{\sigma^2}{2\kappa}(1-e^{-2\kappa h}))$: compute $Q_hf(x)$ by 60-node
+  Gauss--Hermite quadrature (no Monte Carlo noise).
+
+  \textbf{(a) Answer} (script \texttt{d11/nums.py}): for $h=2^{-3},\dots,2^{-11}$ the error falls from $7.40\times10^{-2}$ to
+  $2.93\times10^{-4}$, halving with $h$; fitted slope $0.998$. First order, because
+  $Q_hf=f+h\A f+\frac{h^2}2\A^2f+O(h^3)$ for smooth $f$.
+\end{frame}
+
+\begin{frame}{Example 3 (b): the speed measure gives $N(0,\sigma^2/2\kappa)$}
+  \begin{enumerate}
+    \item $p'(x)=\exp\bigl(\int_0^x\frac{2\kappa z}{\sigma^2}\dd z\bigr)=e^{\kappa x^2/\sigma^2}$, so $m(x)=\frac{2}{\sigma^2}e^{-\kappa x^2/\sigma^2}$.
+    \item $\int_\R m<\infty$ and $\pm\infty$ are natural (OU does not explode), so $\pi\propto m$:
+      \[
+        \pi=N\Bigl(0,\frac{\sigma^2}{2\kappa}\Bigr)=N(0,\,0.1633).
+      \]
+    \item Check: one exact chain, thinned at spacing $5/\kappa$, $10^4$ draws: KS test against $N(0,0.1633)$ gives $p=0.086>0.01$.
+    \item Cross-check with Example 3 of Class 10: $\mathrm{Var}X_t=\frac{\sigma^2}{2\kappa}(1-e^{-2\kappa t})\to\frac{\sigma^2}{2\kappa}$.
+  \end{enumerate}
+  \textbf{Interpretation.} Scale makes the process a martingale; speed tells how long it lingers. Long-run occupation is
+  proportional to speed.
+\end{frame}
+
+\begin{frame}{Example 4: CIR --- speed measure and the boundary at $0$}
+  \textbf{Problem.} $\dd X=\kappa(\theta-X)\dd t+\sigma\sqrt X\dd W$ with $\kappa=2$, $\theta=0.04$, $\sigma=0.3$. Stationary law and
+  behaviour at $0$.
+  \begin{enumerate}
+    \item $\frac{2b}{\sigma^2}=\frac{2\kappa\theta}{\sigma^2x}-\frac{2\kappa}{\sigma^2}$, so $p'(x)\propto x^{-2\kappa\theta/\sigma^2}e^{2\kappa x/\sigma^2}$ and
+      \[
+        m(x)\propto\frac{1}{\sigma^2x}\,x^{2\kappa\theta/\sigma^2}e^{-2\kappa x/\sigma^2}\propto x^{\frac{2\kappa\theta}{\sigma^2}-1}e^{-\frac{2\kappa}{\sigma^2}x}.
+      \]
+    \item Gamma law, shape $\frac{2\kappa\theta}{\sigma^2}=1.7778$, rate $\frac{2\kappa}{\sigma^2}=44.44$, mean $\theta=0.04$.
+    \item Boundary: $p(0+)=-\infty$ iff $\frac{2\kappa\theta}{\sigma^2}\ge1$; here $0.16\ge0.09$, so $0$ is not reached (entrance).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example 4: check and interpretation}
+  \begin{itemize}
+    \item Exact chain (non-central $\chi^2$ steps, spacing $5/\kappa$, $10^4$ draws): KS test against the Gamma law, $p=0.673$.
+    \item The Gamma density is integrable at $0$ even when $\frac{2\kappa\theta}{\sigma^2}<1$: the stationary law exists in both regimes;
+      what changes is whether $0$ is visited (regular, instantaneously reflecting) or not.
+    \item \textbf{Interpretation.} The same parameter $\frac{2\kappa\theta}{\sigma^2}$ is (i) the Gamma shape, (ii) half the squared-Bessel
+      dimension $\delta=\frac{4\kappa\theta}{\sigma^2}$ of Class 10, (iii) the Feller condition.
+  \end{itemize}
+  \begin{center}
+  \begin{tikzpicture}[xscale=60,yscale=0.07]
+    \draw[->] (0,0) -- (0.16,0) node[right] {\small $x$};
+    \draw[->] (0,0) -- (0,22);
+    \draw[accent,thick,domain=0.0005:0.15,samples=80,smooth] plot (\x,{(44.44^1.7778)/1.0*\x^(0.7778)*exp(-44.44*\x)/0.9256});
+    \node[accent,font=\scriptsize] at (0.11,14) {Gamma$(1.78,\ 44.4)$};
+    \draw (0.04,0) -- (0.04,-1.5) node[below,font=\scriptsize] {$\theta$};
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Example 5 (Le Gall Prop.~6.19): a two-state jump process}
+  \textbf{Problem.} $E=\{0,1\}$, jump rates $0\to1$ at $\alpha$, $1\to0$ at $\beta$. Find $L$, $Q_t$ and the stationary law.
+
+  \textbf{Steps.}
+  \begin{enumerate}
+    \item Prop.~6.19: $L\varphi(x)=q(x)\sum_{y\ne x}\Pi(x,y)(\varphi(y)-\varphi(x))$; as a matrix
+      $L=\begin{pmatrix}-\alpha&\alpha\\ \beta&-\beta\end{pmatrix}$, $D(L)=B(E)$.
+    \item $Q_t=e^{tL}$ (finite state space: Prop.~6.11 is a linear ODE). Eigenvalues $0$ and $-(\alpha+\beta)$ give
+      \[
+        Q_t(0,1)=\frac{\alpha}{\alpha+\beta}\bigl(1-e^{-(\alpha+\beta)t}\bigr),\qquad
+        Q_t(1,0)=\frac{\beta}{\alpha+\beta}\bigl(1-e^{-(\alpha+\beta)t}\bigr).
+      \]
+    \item Stationary: $\pi L=0\Rightarrow\pi=\bigl(\frac{\beta}{\alpha+\beta},\frac{\alpha}{\alpha+\beta}\bigr)$.
+  \end{enumerate}
+  \textbf{Interpretation.} $L(x,y)=\frac{\dd}{\dd t}\PP_x(X_t=y)|_{t=0}$ is the instantaneous rate; holding times are $\mathrm{Exp}(q(x))$
+  (Le Gall Prop.~6.20). The diffusion generator is the continuous-space analogue.
+\end{frame}
+
+% ------------------------------------------------------------ code and numerics
+\section{Code and numerical verification}
+
+\begin{frame}[fragile]{Code 1: generator by exact transition and quadrature}
+\begin{lstlisting}[language=Python]
+import numpy as np
+kap, sig, x = 1.5, 0.7, 0.8
+f  = np.sin
+Af = lambda y: -kap*y*np.cos(y) - 0.5*sig**2*np.sin(y)    # generator applied to f
+gx, gw = np.polynomial.hermite_e.hermegauss(60)          # nodes/weights for e^{-z^2/2}
+def Qh(h):                                               # Q_h f(x), exact Gaussian law
+    m, v = x*np.exp(-kap*h), sig**2*(1 - np.exp(-2*kap*h))/(2*kap)
+    return np.sum(gw * f(m + np.sqrt(v)*gx)) / np.sqrt(2*np.pi)
+hs  = 2.0 ** -np.arange(3, 12)
+err = [abs((Qh(h) - f(x))/h - Af(x)) for h in hs]
+print(np.polyfit(np.log(hs), np.log(err), 1)[0])         # expect ~ 1
+\end{lstlisting}
+  \begin{itemize}
+    \item No Monte Carlo: the error is pure $O(h)$ plus quadrature/rounding; for very small $h$ the difference quotient loses
+      digits ($\approx10^{-16}/h$) --- drop those $h$ and say so.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 2: exit probability vs the scale function}
+\begin{lstlisting}[language=Python]
+from scipy.integrate import quad
+a, b, h, P = -0.5, 0.8, 1e-3, 10**4
+s = lambda z: quad(lambda y: np.exp(kap*y**2/sig**2), 0, z)[0]   # scale function
+p_scale = (s(b) - s(x0)) / (s(b) - s(a))                         # P_x0(T_a < T_b)
+# MC: exact OU steps + Brownian-bridge crossing test between grid points
+e1, sd1 = np.exp(-kap*h), np.sqrt(sig**2*(1 - np.exp(-2*kap*h))/(2*kap))
+# per step, for alive paths with old value xo and new value xn:
+#   pa = exp(-2 (xo-a)(xn-a) / (sig^2 h))   crossing probability of level a
+#   pb = exp(-2 (b-xo)(b-xn) / (sig^2 h))   crossing probability of level b
+# a path stops at a if xn <= a or (U < pa); at b if xn >= b or (U' < pb)
+\end{lstlisting}
+  \begin{itemize}
+    \item The bridge test removes the $O(\sqrt h)$ bias of discrete monitoring (Class 05); local volatility $\sigma$ is constant for OU.
+    \item Full script: \texttt{d11/nums.py}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code 3: stationary law from a long exact chain}
+\begin{lstlisting}[language=Python]
+from scipy import stats
+k, th, s_ = 2.0, 0.04, 0.3
+shape, rate = 2*k*th/s_**2, 2*k/s_**2           # speed measure: Gamma(shape, rate)
+dt = 5/k                                        # thinning: corr ~ e^{-k dt} = e^{-5}
+c, d = s_**2*(1 - np.exp(-k*dt))/(4*k), 4*k*th/s_**2
+Y, y = np.empty(10**4), th
+for i in range(Y.size):                         # exact CIR transition (Class 10)
+    y = c * rng.noncentral_chisquare(d, y*np.exp(-k*dt)/c); Y[i] = y
+print(stats.kstest(Y, 'gamma', args=(shape, 0, 1/rate)).pvalue)   # pass if > 0.01
+\end{lstlisting}
+  \begin{itemize}
+    \item Thinning at $5/\kappa$ makes successive draws nearly independent (lag correlation $e^{-5}\approx0.007$ for CIR's mean),
+      which the KS test assumes.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: results (seed 11)}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Check & Measured & Target\\
+    \midrule
+    OU generator, $f=\sin$, $x=0.8$ & slope $0.998$ ($h=2^{-3}\dots2^{-11}$) & $1\pm0.1$\\
+    OU stationary $N(0,0.1633)$ & KS $p=0.086$ & $>0.01$\\
+    CIR stationary Gamma$(1.778,44.44)$ & KS $p=0.673$ & $>0.01$\\
+    OU exit, $x=0$, $(a,b)=(-0.5,0.8)$ & MC $0.7400$, SE $0.0044$; scale $0.7363$ & within 3 SE\\
+    OU exit, $x=0.4$ & MC $0.5471$, SE $0.0050$; scale $0.5469$ & within 3 SE\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Exit MC: exact OU steps with $h=10^{-3}$, bridge correction, $10^4$ paths; $z$-scores $0.85$ and $0.04$.
+    \item Dynkin for OU with $f=x^2$: $\E_xX_t^2-x^2=\int_0^t\E_x\A f(X_s)\dd s$ is an identity between closed forms (lab task 2).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Numerical verification: how and what can go wrong}
+  \begin{itemize}
+    \item \textbf{Generators} are tested by difference quotients of an \emph{exact} transition (quadrature), never by Monte Carlo:
+      MC noise $\sim n^{-1/2}/h$ swamps the $O(h)$ signal.
+    \item \textbf{Stationary laws}: a single long chain is autocorrelated; thin (or use batch means) before a KS test. Burn-in
+      from a fixed start matters when the chain is slow.
+    \item \textbf{Exit problems}: discrete monitoring misses crossings ($O(\sqrt h)$ bias); use bridge corrections and halve $h$ once to
+      show the remaining bias is below the SE.
+    \item \textbf{Boundaries}: Euler-type schemes for CIR can produce values at or below $0$ even when $0$ is an entrance boundary;
+      exact transitions avoid this.
+    \item \textbf{Martingale problem}: numerically, test $\E[(M^f_t-M^f_s)\,g(X_{s})]=0$ for several $f,g$ (3 SE): a direct check that a
+      simulated law solves the martingale problem.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfalls (1/4): the domain is part of the generator}
+  \pitfall{``$f\in C^2$, so $f\in D(L)$.''}
+  \begin{itemize}
+    \item $D(L)\subset C_0(E)$: $f(x)=x^2$ is not in $D(L)$ for BM on $\R$. Use $C^2_c$ and localise, or work with the local
+      martingale problem.
+    \item The formula $\frac12f''$ with domain $\{f'(0)=0\}$ (reflection) or $\{f(0)=0\}$ (killing) on $[0,\infty)$ defines different processes.
+    \item Hille--Yosida requires \emph{all} of: dense domain, positive maximum principle, range condition.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (2/4): Dynkin with $\E_x\tau=\infty$}
+  \pitfall{Applying Dynkin's formula to the hitting time of a level by 1-d BM.}
+  \begin{itemize}
+    \item $T_0$ for BM from $x>0$: $T_0<\infty$ a.s.\ but $\E_xT_0=\infty$ (\O ksendal Exercise 7.4). With $f(x)=x$, ``Dynkin'' would
+      give $0=\E_x B_{T_0}=x$: false.
+    \item Always apply Dynkin at $\tau\wedge n$ (or at the exit of a bounded set) and justify the limit (dominated/monotone
+      convergence, uniform integrability).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (3/4): $a$ versus $\sigma$, and the factor $\frac12$}
+  \pitfall{Writing $\A f=\sum a_{ij}\partial_{ij}f+\dots$ (no $\frac12$), or identifying $\sigma$ from the law.}
+  \begin{itemize}
+    \item $\A=\frac12\sum a_{ij}\partial_{ij}+\sum b_i\partial_i$ with $a=\sigma\sigma^\top$. Dropping $\frac12$ doubles the diffusion; speed measures
+      $m=2/(\sigma^2p')$ change by a factor $2$.
+    \item The martingale problem identifies $a$ only. $\sigma$ and $\sigma U$ ($U$ orthogonal) give the same law; strong-solution
+      statements (pathwise) do depend on the choice of $\sigma$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pitfalls (4/4): stationarity and Markov properties}
+  \pitfall{``$\int m<\infty$, so the normalised speed measure is the stationary law'' --- without checking boundaries.}
+  \begin{itemize}
+    \item If a boundary is exit or regular with absorption, mass leaks out; the stationary law may be $\delta_\ell$.
+    \item Infinitesimal invariance $\int\A f\,\dd\pi=0$ on a core is needed, not just on some functions.
+    \item Markov $\not\Rightarrow$ strong Markov (Motivation 3); Feller or well-posedness is what upgrades it.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------ exercises
+\section{In-class exercises}
+
+\begin{frame}{Exercise 1 (\O ksendal Exercise 7.1(a)--(b))}
+  Find the generators of
+  \begin{enumerate}
+    \item[(a)] the Ornstein--Uhlenbeck process $\dd X_t=\mu X_t\,\dd t+\sigma\,\dd B_t$;
+    \item[(b)] geometric BM $\dd X_t=rX_t\,\dd t+\alpha X_t\,\dd B_t$,
+  \end{enumerate}
+  on $f\in C^2_0(\R)$. For (b), compute $\A f$ for $f(x)=x^\gamma$, $x>0$.
+\end{frame}
+
+\begin{frame}{Exercise 1: answer}
+  \begin{itemize}
+    \item (a) $\A f(x)=\mu xf'(x)+\frac12\sigma^2f''(x)$ (\O ksendal's answer key: $\mu xf'+\frac12\sigma^2f''$).
+    \item (b) $\A f(x)=rxf'(x)+\frac12\alpha^2x^2f''(x)$.
+    \item For $f=x^\gamma$: $\A f=\gamma x^\gamma\bigl(r+\frac12\alpha^2(\gamma-1)\bigr)$.
+    \item $\A x^\gamma=0$ iff $\gamma=0$ or $\gamma=\gamma_1=1-\frac{2r}{\alpha^2}$: $x^{\gamma_1}$ is the scale function of GBM (compare
+      Class 10, Example 4, where $p\propto x^{1-2\mu/\nu^2}$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercise 2 (\O ksendal Exercise 7.4)}
+  Let $B^x$ be 1-dim BM started at $x>0$ and $\tau=\inf\{t>0:B^x_t=0\}$.
+  \begin{enumerate}
+    \item[(a)] Prove $\tau<\infty$ a.s.\ $\PP^x$ for all $x>0$.
+    \item[(b)] Prove $\E^x[\tau]=\infty$ for all $x>0$.
+  \end{enumerate}
+  \emph{Hint:} Example 2, with the interval $(0,k)$ in place of the ball/annulus.
+\end{frame}
+
+\begin{frame}{Exercise 2: answer}
+  Let $\tau_k$ be the exit time of $(0,k)$, $k>x$; $\E^x\tau_k<\infty$ (Example 2 type bound).
+  \begin{enumerate}
+    \item[(a)] Dynkin with $f(y)=y$ ($\A f=0$): $x=k\,\PP^x(B_{\tau_k}=k)$, so $\PP^x(\text{hit }0\text{ before }k)=1-\frac xk\to1$: $\tau<\infty$ a.s.
+    \item[(b)] Dynkin with $f(y)=y^2$ ($\A f=1$): $\E^x\tau_k=\E^xB_{\tau_k}^2-x^2=k^2\cdot\frac xk-x^2=kx-x^2$. Since $\tau\ge\tau_k$,
+      $\E^x\tau\ge kx-x^2\to\infty$.
+  \end{enumerate}
+  \textbf{Lesson.} Recurrent but \emph{null}: this is the Pitfall (2/4) example.
+\end{frame}
+
+\begin{frame}{Exercise 3 (\O ksendal Exercise 7.9(b))}
+  $\dd X_t=rX_t\dd t+\alpha X_t\dd B_t$, $X_0=x>0$, with $r<\frac12\alpha^2$ (so $X_t\to0$ a.s.). For $x<R$, show that the probability that
+  $X$ ever hits $R$ is
+  \[
+    p=\Bigl(\frac xR\Bigr)^{\gamma_1},\qquad\gamma_1=1-\frac{2r}{\alpha^2}.
+  \]
+  \emph{Hint:} Dynkin with $f(x)=x^{\gamma_1}$ on $(\rho,R)$, then $\rho\downarrow0$.
+\end{frame}
+
+\begin{frame}{Exercise 3: answer}
+  \begin{enumerate}
+    \item $\A x^{\gamma_1}=0$ (Exercise 1). Let $\tau_\rho$ be the exit time of $(\rho,R)$, $0<\rho<x$ (finite expectation: bounded interval,
+      non-degenerate diffusion).
+    \item Dynkin: $x^{\gamma_1}=R^{\gamma_1}\PP(X_{\tau_\rho}=R)+\rho^{\gamma_1}\PP(X_{\tau_\rho}=\rho)$.
+    \item $\gamma_1>0$, so $\rho^{\gamma_1}\to0$; and $\{X_{\tau_\rho}=R\}\uparrow\{X\text{ hits }R\}$ as $\rho\downarrow0$ ($X$ never hits $0$). Hence
+      $p=(x/R)^{\gamma_1}$.
+  \end{enumerate}
+  \textbf{Check:} $r\uparrow\frac12\alpha^2$ gives $\gamma_1\to0$, $p\to1$: the recurrent case (iii) of Class 10, Example 4.
+\end{frame}
+
+\begin{frame}{Exercise 4: resolvent of the Poisson process}
+  $N$ a Poisson process of rate $q$ on $E=\mathbb{Z}_+$ (or $\mathbb{Z}$), $Lf(x)=q(f(x+1)-f(x))$.
+  \begin{enumerate}
+    \item Compute $R_\lambda f(x)$ explicitly.
+    \item Check $(\lambda-L)R_\lambda f=f$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Exercise 4: answer}
+  \begin{enumerate}
+    \item $Q_tf(x)=\sum_{k\ge0}e^{-qt}\frac{(qt)^k}{k!}f(x+k)$ and $\int_0^\infty e^{-(\lambda+q)t}\frac{(qt)^k}{k!}\dd t=\frac{q^k}{(\lambda+q)^{k+1}}$, so
+      \[
+        R_\lambda f(x)=\sum_{k\ge0}\frac{q^k}{(\lambda+q)^{k+1}}f(x+k).
+      \]
+    \item $(\lambda+q)R_\lambda f(x)-qR_\lambda f(x+1)=\sum_{k\ge0}\frac{q^k}{(\lambda+q)^k}f(x+k)-\sum_{k\ge0}\frac{q^{k+1}}{(\lambda+q)^{k+1}}f(x+k+1)=f(x)$.
+      Since $(\lambda-L)u=(\lambda+q)u(x)-qu(x+1)$, this is $(\lambda-L)R_\lambda f=f$.
+  \end{enumerate}
+  \textbf{Remark.} A geometric sum over jumps: the discrete analogue of $\frac{1}{\sqrt{2\lambda}}e^{-\sqrt{2\lambda}|z|}$.
+\end{frame}
+
+% ------------------------------------------------------------ closing
+\section{Wrap-up}
+
+\begin{frame}{Lab 11}
+  \labbox{\texttt{Labs/lab-11-markov-generators-martingale-problem/} --- exact simulation, no discretisation error where avoidable
+  \begin{enumerate}
+    \item[(a)] $(P_hf-f)/h\to\A f$ for OU (Gauss--Hermite) and CIR (non-central $\chi^2$ quadrature), $f\in\{\sin x,e^{-x^2}\}$ (OU),
+      $e^{-5x}$ (CIR), 5 points, $h=2^{-2},\dots,2^{-14}$: slope $1\pm0.1$.
+    \item[] Dynkin for OU with $f=x^2$: closed-form identity to $10^{-12}$.
+    \item[(b)] Stationary laws from the speed measure: OU $N(0,\sigma^2/2\kappa)$, CIR Gamma; thinned exact chains, KS $p>0.01$.
+    \item[(c)] $\PP_x(T_a<T_b)$ from the scale function vs Monte Carlo (exact OU steps + bridge), within 3 SE at 5 starting points.
+  \end{enumerate}}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{\textbf{P} Le Gall Ch.~6 (\S6.1--6.5)}{PDF pp.~163--196}
+    \reading{\textbf{P} Le Gall \S8.3 (SDE solutions as Markov processes)}{PDF pp.~232--236}
+    \reading{\textbf{P} Karatzas--Shreve \S5.4 (A--F), the martingale problem}{PDF pp.~334--351}
+    \reading{\textbf{S} \O ksendal \S7.1--7.5, \S8.3--8.5}{PDF pp.~145--191}
+    \reading{\textbf{S} \c{C}inlar IX.1--IX.2; Applebaum \S3.1--3.3 (L\'evy generators)}{}
+    \reading{\textbf{S} Schilling--Partzsch Ch.~6--7, 19; Klebaner \S6.1--6.9}{}
+    \reading{\textbf{S} Karatzas--Shreve \S5.5.A--B (time change, scale and speed)}{}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \begin{enumerate}
+    \item Prove $\frac{\dd}{\dd t}Q_tf=Q_tLf$ for $f\in D(L)$ and deduce $R_\lambda=(\lambda-L)^{-1}$.
+    \item Where exactly is the Feller property used in the proof of the strong Markov property?
+    \item Prove Dynkin's formula and compute $\E_x\tau$ for BM leaving a ball in $\R^n$.
+    \item Show that a weak solution's law solves the martingale problem; sketch the converse. Why might an extension be needed?
+    \item Why does well-posedness imply the strong Markov property? What object carries the proof?
+    \item Compute scale and speed for CIR and check the Gamma stationary law; what does $2\kappa\theta\ge\sigma^2$ change?
+    \item Give the generator of BM killed at rate $V(x)\ge0$ (preview of Feynman--Kac).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item Kernels $\to$ semigroup $(Q_t)$ $\to$ resolvent $R_\lambda=(\lambda-L)^{-1}$ $\to$ generator $L$; a Feller semigroup is determined by
+      $(L,D(L))$; Hille--Yosida characterises generators.
+    \item $h(X_t)-\int_0^tLh(X_s)\dd s$ is a martingale iff $Lh$ is the generator applied to $h$: Dynkin's formula follows.
+    \item Feller processes have c\`adl\`ag versions and are strong Markov; the proofs use resolvent supermartingales and continuity
+      of $Q_t\varphi$.
+    \item Martingale problem $\Leftrightarrow$ weak solutions; well-posedness $\Rightarrow$ strong Markov; Lipschitz SDEs give Feller diffusions with
+      $L=\A$ on $C^2_c$.
+    \item In one dimension: $\A=\frac{\dd}{\dd m}\frac{\dd}{\dd p}$; scale gives exit laws, speed gives stationary laws, both give boundaries.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class: PDEs, Feynman--Kac and Kolmogorov's equations}
+  \begin{itemize}
+    \item $u(t,x)=Q_tf(x)$ solves the backward equation $\partial_tu=\A u$; densities solve the forward (Fokker--Planck) equation.
+    \item Feynman--Kac with potential and killing: $\E_x[e^{-\int_0^tV(X_s)\dd s}f(X_t)]$; the generator of killed BM is $\frac12\Delta-V$.
+    \item The Dirichlet problem: harmonic functions, the mean-value property (today's characteristic operator), regular boundary
+      points and Poincar\'e's cone condition.
+    \item Recurrence/transience (today's Example 2) and the arcsine law via Feynman--Kac.
+    \item Read ahead: KS \S4.1--4.4, \S5.7; Le Gall Ch.~7.
+  \end{itemize}
+\end{frame}
+
+\end{document}

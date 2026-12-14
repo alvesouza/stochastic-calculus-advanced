@@ -1,0 +1,1640 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../_preamble.tex}
+\usepackage{mathrsfs}
+\title{Class 04 --- Gaussian Processes and the Constructions of Brownian Motion}
+\subtitle{Advanced Stochastic Calculus (measure-theoretic)}
+\author{Self-study course}
+\date{}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+  \begin{enumerate}
+    \item Motivation: finite-dimensional laws are easy, paths are hard
+    \item Gaussian vectors, Gaussian spaces, conditioning as projection
+    \item Gaussian white noise and pre-Brownian motion
+    \item Kolmogorov extension, and why it cannot produce continuous paths
+    \item Kolmogorov--\v{C}entsov continuity theorem (with proof); Wiener measure
+    \item L\'evy--Ciesielski (Haar/Schauder) construction (with proof)
+    \item Weak convergence on $C[0,\infty)$: Prohorov, Arzel\`a--Ascoli, tightness (with proof)
+    \item Donsker's invariance principle; Brownian bridge; $d$-dimensional BM
+    \item Worked examples, code, numerical verification, pitfalls, exercises, lab
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Where this sits}
+  \begin{itemize}
+    \item \textbf{Previous (Class 03):} continuous-time martingales, modifications and indistinguishability,
+      regularisation of paths, Doob--Meyer.
+    \item \textbf{This class:} Brownian motion \emph{exists}, in three ways, and each construction teaches a tool
+      used for the rest of the course.
+    \item \textbf{Next (Class 05):} Markov and strong Markov properties, reflection, the fine structure of the paths
+      (quadratic variation, nowhere differentiability, LIL).
+    \item \textbf{Model course:} CMU 21-880 (Iyer 2013) L6--L7 (BM by consistency + Kolmogorov--\v{C}entsov, an
+      alternate construction); Princeton MAT 486 (Sly 2019) Sep 23 -- Oct 2 (Gaussian processes, Donsker); MIT
+      18.676 (Le Gall Ch.~1--2).
+    \item \textbf{Main text:} Le Gall (LG) Ch.~1 and \S\S2.1--2.2; Karatzas--Shreve (KS) \S\S2.1--2.4.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Learning goals}
+  \begin{enumerate}
+    \item Characterise Gaussian vectors and processes by mean and covariance; prove that orthogonality is
+      independence inside a Gaussian space, and that conditioning there is orthogonal projection.
+    \item Build pre-Brownian motion from a Gaussian white noise and characterise it four ways.
+    \item Prove the Kolmogorov--\v{C}entsov theorem and read off the H\"older exponents it gives.
+    \item Prove that the L\'evy--Ciesielski series converges uniformly a.s.\ to a Brownian motion.
+    \item Prove the tightness criterion on $C[0,\infty)$ and use it for Donsker's invariance principle.
+    \item Verify each theorem numerically, and know what a simulation can and cannot test.
+  \end{enumerate}
+\end{frame}
+
+% ============================================================ Motivation
+\section{Motivation}
+
+\begin{frame}{Motivation 1: the finite-dimensional laws are easy, the path is not}
+  \small
+  Everything we want from Brownian motion is written in its finite-dimensional laws:
+  \[
+    \P(B_{t_1}\in\dd x_1,\dots,B_{t_n}\in\dd x_n)=\prod_{i=1}^np_{t_i-t_{i-1}}(x_i-x_{i-1})\,\dd x_1\cdots\dd x_n,
+    \qquad p_t(x)=\frac{e^{-x^2/2t}}{\sqrt{2\pi t}} .
+  \]
+  \begin{itemize}
+    \item Kolmogorov's extension theorem turns a consistent family of such laws into a measure on
+      $\R^{[0,\infty)}$, the space of \emph{all} functions.
+    \item But the events we care about --- ``the path is continuous'', ``$\max_{t\le1}B_t>a$'',
+      ``$B$ hits $0$ before $1$'' --- involve uncountably many times.
+    \item They are \emph{not measurable} for the product $\sigma$-field (worked example 1).
+  \end{itemize}
+  \keyidea{A process is more than its finite-dimensional laws. Constructing BM means constructing a random
+  \emph{continuous function} with those laws.}
+\end{frame}
+
+\begin{frame}{Motivation 2: three constructions, three tools}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm and 0.6cm,
+      box/.style={draw,rounded corners,align=center,font=\scriptsize,text width=3.4cm,minimum height=1.1cm},
+      tool/.style={align=center,font=\scriptsize,text width=3.4cm,text=accent}]
+    \node[box,fill=accent!8] (a) {Kolmogorov extension\\+ Kolmogorov--\v{C}entsov};
+    \node[box,fill=ok!8,right=of a] (b) {L\'evy--Ciesielski\\(Haar / Schauder series)};
+    \node[box,fill=warn!8,right=of b] (c) {Donsker\\(scaled random walk)};
+    \node[tool,below=0.3cm of a] (ta) {moment bound $\Rightarrow$ continuous modification; dyadic chaining};
+    \node[tool,below=0.3cm of b] (tb) {white noise in an orthonormal basis; Gaussian tails + Borel--Cantelli};
+    \node[tool,below=0.3cm of c] (tc) {weak convergence on path space; tightness; continuous mapping};
+    \node[box,fill=gray!10,below=1.5cm of b,text width=6cm] (w) {the same law $\mathbb W$ on $C[0,\infty)$:\\ Wiener measure};
+    \draw[-Latex] (ta.south) -- (w);
+    \draw[-Latex] (tb) -- (w);
+    \draw[-Latex] (tc.south) -- (w);
+  \end{tikzpicture}
+
+  \small
+  Each tool returns: Kolmogorov--\v{C}entsov for SDE solutions (Class 10) and stochastic flows; white-noise
+  expansions for Wiener integrals (Class 07) and Malliavin calculus (Class 15); weak convergence for diffusion
+  approximation and the martingale problem (Class 11).
+\end{frame}
+
+\begin{frame}{Motivation 3: a simulation is a construction}
+  \small
+  Two standard ways to draw a Brownian path on a computer:
+  \begin{enumerate}
+    \item \textbf{Random walk:} cumulative sums of $\pm1$ (or Gaussian) steps, scaled by $1/\sqrt n$.
+    \item \textbf{Midpoint refinement:} draw $B_1$, then $B_{1/2}$ given $(B_0,B_1)$, then the quarter points,
+      \dots\ (Brownian-bridge interpolation).
+  \end{enumerate}
+  Which statements about the \emph{path} (maximum, hitting time, modulus) do these pictures get right?
+  \begin{itemize}
+    \item (2) is exact on the dyadic grid at every level and converges uniformly: it \emph{is} the L\'evy--Ciesielski
+      series.
+    \item (1) is exact only in the limit, and only for functionals that are continuous on $C[0,1]$: this is
+      Donsker's theorem. Its error for the maximum is of order $n^{-1/2}$ (we compute it exactly).
+  \end{itemize}
+  \keyidea{Every theorem today has a numerical shadow; we check each one with a seeded script.}
+\end{frame}
+
+% ============================================================ Gaussian
+\section{Gaussian vectors and Gaussian spaces}
+
+\begin{frame}{Gaussian variables and $L^2$ limits (LG \S1.1)}
+  \small
+  $X\sim N(m,\sigma^2)$: $\E e^{iuX}=e^{ium-\sigma^2u^2/2}$ ($\sigma=0$ allowed: a constant). Sums of
+  \emph{independent} Gaussians are Gaussian.
+  \begin{block}{Proposition (LG Prop.~1.1)}
+    Let $X_n\sim N(m_n,\sigma_n^2)$ converge in $L^2$ to $X$. Then (i) $X\sim N(m,\sigma^2)$ with $m=\lim m_n$,
+    $\sigma=\lim\sigma_n$; (ii) the convergence holds in every $L^p$, $1\le p<\infty$.
+  \end{block}
+  \textbf{Proof of (i).}
+  \begin{enumerate}
+    \item $L^2$ convergence gives $m_n=\E X_n\to\E X=:m$ and $\sigma_n^2=\Var X_n\to\Var X=:\sigma^2$.
+    \item $L^2$ convergence implies convergence in law, so
+      $\E e^{iuX}=\lim_n e^{ium_n-\sigma_n^2u^2/2}=e^{ium-\sigma^2u^2/2}$.
+  \end{enumerate}
+  (ii) uses that $\sup_n\E|X_n|^q<\infty$ for every $q$ (Gaussian moments are polynomial in $m_n,\sigma_n$), hence
+  uniform integrability of $|X_n-X|^p$.
+\end{frame}
+
+\begin{frame}{Gaussian vectors (LG \S1.2)}
+  \small
+  \begin{block}{Definition}
+    $X$ with values in $\R^d$ is a \emph{Gaussian vector} if $\langle u,X\rangle$ is a real Gaussian variable for every
+    $u\in\R^d$.
+  \end{block}
+  \begin{itemize}
+    \item With $m=\E X$ and $K=\Cov(X)$: $\E e^{i\langle u,X\rangle}=e^{i\langle u,m\rangle-\frac12\langle u,Ku\rangle}$; the law is
+      $N(m,K)$, determined by $(m,K)$.
+    \item \textbf{LG Prop.~1.2:} the coordinates of a Gaussian vector are independent \emph{iff} $K$ is diagonal.
+      Proof: if $K=\mathrm{diag}(\sigma_j^2)$ the characteristic function factorises into $\prod_j\E e^{iu_jX_j}$.
+    \item \textbf{LG Thm.~1.3:} for every symmetric nonnegative $K$ there is a centred Gaussian vector with
+      covariance $K$ ($X=K^{1/2}Y$, $Y$ standard); in an eigenbasis of $K$, $X=\sum_{j\le r}Y_j\varepsilon_j$ with independent
+      $Y_j\sim N(0,\lambda_j)$, $r=\operatorname{rank}K$.
+  \end{itemize}
+  \pitfall{``Each coordinate is normal'' does not make a Gaussian vector: joint Gaussianity is a property of all
+  linear combinations.}
+\end{frame}
+
+\begin{frame}{Gaussian spaces and Gaussian processes (LG \S1.3)}
+  \small
+  \begin{block}{Definitions (LG Def.~1.4, 1.6)}
+    A (centred) \emph{Gaussian space} is a closed linear subspace of $L^2(\Omega,\F,\P)$ containing only centred
+    Gaussian variables. A process $(X_t)_{t\in T}$ is a (centred) \emph{Gaussian process} if every finite linear
+    combination $\sum_ic_iX_{t_i}$ is centred Gaussian.
+  \end{block}
+  \begin{itemize}
+    \item \textbf{LG Prop.~1.7:} the closed span in $L^2$ of $\{X_t:t\in T\}$ is a Gaussian space, the Gaussian
+      space \emph{generated} by $X$. Proof: an $L^2$ limit of centred Gaussians is centred Gaussian (Prop.~1.1).
+    \item The law of a centred Gaussian process (its finite-dimensional laws) is fixed by the covariance
+      $\Gamma(s,t)=\E[X_sX_t]$, which is symmetric and of \emph{positive type}:
+      $\sum_{i,j}c_ic_j\Gamma(t_i,t_j)=\E\bigl(\sum_ic_iX_{t_i}\bigr)^2\ge0$.
+    \item Example: $\Gamma(s,t)=s\wedge t$ on $\R_+$ --- positive type because
+      $s\wedge t=\langle\1_{[0,s]},\1_{[0,t]}\rangle_{L^2(\R_+)}$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Orthogonality is independence (LG Thm.~1.9)}
+  \small
+  \begin{block}{Theorem (LG Thm.~1.9, printed p.~8)}
+    Let $H$ be a centred Gaussian space and $(H_i)_{i\in I}$ linear subspaces of $H$. The $H_i$ are pairwise
+    orthogonal in $L^2$ if and only if the $\sigma$-fields $\sigma(H_i)$, $i\in I$, are independent.
+  \end{block}
+  \textbf{Proof.} ($\Leftarrow$) $X\in H_i$, $Y\in H_j$, $i\neq j$: $\E[XY]=\E X\,\E Y=0$.
+
+  ($\Rightarrow$) Independence of a family means independence of every finite subfamily
+  $\sigma(H_{i_1}),\dots,\sigma(H_{i_p})$.
+  \begin{enumerate}
+    \item By a monotone-class argument it suffices to show that finite vectors $(\xi^j_1,\dots,\xi^j_{n_j})$ from
+      $H_{i_j}$, $j=1,\dots,p$, are independent.
+    \item Choose an orthonormal basis $(\eta^j_1,\dots,\eta^j_{m_j})$ of $\mathrm{span}(\xi^j_1,\dots,\xi^j_{n_j})$.
+    \item The concatenated vector $(\eta^1,\dots,\eta^p)$ is Gaussian (its components lie in $H$) with identity
+      covariance (orthogonality across $j$), so its components are independent (Prop.~1.2).
+    \item Each $\xi^j$ is a linear function of $\eta^j$, so the vectors $\xi^1,\dots,\xi^p$ are independent.\hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{The common Gaussian space is essential}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \small
+      \textbf{LG remark after Thm.~1.9.} $X\sim N(0,1)$, $\varepsilon=\pm1$ with probability $\frac12$ each,
+      independent of $X$. Put $X_1=X$, $X_2=\varepsilon X$.
+      \begin{itemize}
+        \item Both are $N(0,1)$, and $\E[X_1X_2]=\E\varepsilon\,\E X^2=0$.
+        \item Not independent: $|X_1|=|X_2|$.
+        \item $(X_1,X_2)$ is not Gaussian: $X_1+X_2=0$ with probability $\frac12$, an atom no Gaussian
+          variable with positive variance has.
+      \end{itemize}
+      \textbf{Computed} (\texttt{d04.py}, $10^6$ draws): $\widehat{\mathrm{corr}}(X_1,X_2)=-0.0005$;
+      $\widehat{\mathrm{corr}}(X_1^2,X_2^2)=1.0$; $\widehat\P(X_1+X_2=0)=0.5$.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]
+        \draw[-Latex] (-1.8,0) -- (1.9,0) node[right,font=\scriptsize] {$X_1$};
+        \draw[-Latex] (0,-1.8) -- (0,1.9) node[above,font=\scriptsize] {$X_2$};
+        \draw[accent,very thick] (-1.6,-1.6) -- (1.6,1.6);
+        \draw[warn,very thick] (-1.6,1.6) -- (1.6,-1.6);
+        \node[font=\scriptsize,accent] at (1.25,1.75) {$\varepsilon=+1$};
+        \node[font=\scriptsize,warn] at (1.3,-1.8) {$\varepsilon=-1$};
+      \end{tikzpicture}
+
+      \scriptsize The joint law lives on two lines: uncorrelated, dependent, not Gaussian.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Conditioning in a Gaussian space is projection (LG Cor.~1.10)}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{block}{Corollary (LG Cor.~1.10)}
+        $H$ a centred Gaussian space, $K\subseteq H$ a closed subspace, $p_K$ the orthogonal projection, $X\in H$.
+        (i) $\E[X\mid\sigma(K)]=p_K(X)$. (ii) Given $\sigma(K)$, $X$ has law $N\bigl(p_K(X),\sigma^2\bigr)$,
+        $\sigma^2=\E(X-p_KX)^2$.
+      \end{block}
+      \textbf{Proof.}
+      \begin{enumerate}
+        \item $X-p_KX\in H$ is orthogonal to $K$; by Thm.~1.9 it is independent of $\sigma(K)$.
+        \item $\E[X\mid\sigma(K)]=p_KX+\E[X-p_KX]=p_KX$.
+        \item For (ii): $X=p_KX+(X-p_KX)$, the first $\sigma(K)$-measurable, the second independent
+          $N(0,\sigma^2)$; apply the freezing lemma (Class 01).\hfill$\square$
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.0]
+        \fill[accent!10] (-0.5,-0.4) -- (2.8,-0.4) -- (3.3,0.6) -- (0,0.6) -- cycle;
+        \node[font=\scriptsize,accent] at (2.7,-0.2) {$K$};
+        \draw[-Latex,thick] (0.6,0.1) -- (2.0,1.9) node[above,font=\scriptsize] {$X$};
+        \draw[-Latex,thick,accent] (0.6,0.1) -- (2.0,0.1) node[below,font=\scriptsize] {$p_KX$};
+        \draw[dashed,warn] (2.0,0.1) -- (2.0,1.9);
+        \node[font=\scriptsize,warn,right] at (2.0,1.0) {$\perp K$};
+      \end{tikzpicture}
+
+      \scriptsize Linear, and the conditional variance is non-random. Both facts fail outside a common
+      Gaussian space (Pitfall 2).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Existence of Gaussian processes: Kolmogorov extension}
+  \small
+  \begin{block}{Theorem (Daniell--Kolmogorov; KS Thm.~2.2.2, printed p.~50)}
+    Let $\{Q_{\mathbf t}\}$ be a \emph{consistent} family of finite-dimensional distributions, indexed by finite
+    sequences $\mathbf t=(t_1,\dots,t_n)$ of distinct times: (a) invariant under permuting the $t_i$ together with
+    the coordinates; (b) $Q_{\mathbf t}(A\times\R)=Q_{\mathbf s}(A)$ when $\mathbf s$ drops the last time. Then there is a
+    probability $P$ on $(\R^{[0,\infty)},\B(\R^{[0,\infty)}))$ with $P[(\omega(t_1),\dots,\omega(t_n))\in A]=Q_{\mathbf t}(A)$.
+  \end{block}
+  \begin{itemize}
+    \item $\B(\R^{[0,\infty)})$ is the product $\sigma$-field, generated by cylinder sets
+      $\{(\omega(t_1),\dots,\omega(t_n))\in A\}$.
+    \item \textbf{LG Thm.~1.11:} for any symmetric function $\Gamma$ of positive type on $T\times T$ there is a centred
+      Gaussian process with covariance $\Gamma$ (the family $N(0,(\Gamma(t_i,t_j))_{ij})$ is consistent).
+    \item \textbf{KS Cor.~2.2.6:} hence a measure on $\R^{[0,\infty)}$ under which the coordinate process has the
+      Brownian finite-dimensional laws.
+  \end{itemize}
+  \pitfall{This measure says nothing about continuity: $C[0,\infty)\notin\B(\R^{[0,\infty)})$ (worked example 1).}
+\end{frame}
+
+% ============================================================ White noise
+\section{White noise and pre-Brownian motion}
+
+\begin{frame}{Gaussian white noise (LG \S1.4)}
+  \small
+  \begin{block}{Definition (LG Def.~1.12)}
+    $(E,\mathcal E,\mu)$ $\sigma$-finite. A \emph{Gaussian white noise} with intensity $\mu$ is a linear isometry
+    $G:L^2(E,\mathcal E,\mu)\to$ a centred Gaussian space. So $\E[G(f)G(g)]=\int fg\,\dd\mu$ and
+    $G(A):=G(\1_A)\sim N(0,\mu(A))$.
+  \end{block}
+  \begin{block}{Proposition (LG Prop.~1.13): existence}
+    Take an orthonormal basis $(f_i)$ of $L^2(\mu)$ (countable when $L^2(\mu)$ is separable) and iid $\xi_i\sim N(0,1)$.
+    Set $G(f)=\sum_i\langle f,f_i\rangle\,\xi_i$.
+  \end{block}
+  \textbf{Proof.} The $\xi_i$ are orthonormal in $L^2(\P)$ and $\sum_i\langle f,f_i\rangle^2=\|f\|^2<\infty$ (Parseval), so the series
+  converges in $L^2(\P)$ and $\E G(f)^2=\|f\|^2$. $G$ is linear and maps an orthonormal basis to an orthonormal
+  system: an isometry. Its values lie in the closed span of the $\xi_i$, a Gaussian space (Prop.~1.7).\hfill$\square$
+
+  \textbf{LG Prop.~1.14:} if partitions $A=\bigcup_jA^n_j$ have mesh $\max_j\mu(A^n_j)\to0$, then
+  $\sum_jG(A^n_j)^2\to\mu(A)$ in $L^2$ --- quadratic variation in embryo.
+\end{frame}
+
+\begin{frame}{Pre-Brownian motion (LG \S2.1)}
+  \small
+  \begin{block}{Definition and Proposition (LG Def.~2.1, Prop.~2.2)}
+    Let $G$ be a white noise on $\R_+$ with Lebesgue intensity. $B_t:=G(\1_{[0,t]})$ is a \emph{pre-Brownian
+    motion}: a centred Gaussian process with $\E[B_sB_t]=\int_0^\infty\1_{[0,s]}\1_{[0,t]}\,\dd r=s\wedge t$.
+  \end{block}
+  \begin{itemize}
+    \item The \emph{Wiener integral}: $\int_0^\infty f(s)\,\dd B_s:=G(f)\sim N\bigl(0,\int f^2\bigr)$, consistent with
+      $\int_u^v\dd B_s=G((u,v])=B_v-B_u$.
+    \item It is defined as an $L^2$ limit, \emph{not} path by path: a white noise is not a random measure
+      $\omega\mapsto G(\cdot)(\omega)$. Class 07 extends this to random integrands.
+    \item ``Pre'': nothing yet about paths. Each $B_t$ is an equivalence class in $L^2$; the map $t\mapsto B_t(\omega)$
+      is not even well defined until we choose versions.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Four characterisations of pre-Brownian motion}
+  \small
+  \begin{block}{Proposition (LG Prop.~2.3, printed p.~20)}
+    For a real process $(X_t)_{t\ge0}$ the following are equivalent:
+    \begin{enumerate}
+      \item[(i)] $X$ is a pre-Brownian motion;
+      \item[(ii)] $X$ is a centred Gaussian process with covariance $s\wedge t$;
+      \item[(iii)] $X_0=0$ a.s., and for $0\le s<t$, $X_t-X_s$ is independent of $\sigma(X_r,r\le s)$ and $N(0,t-s)$;
+      \item[(iv)] $X_0=0$ a.s., and for $0=t_0<t_1<\dots<t_p$ the increments $X_{t_i}-X_{t_{i-1}}$ are independent
+        $N(0,t_i-t_{i-1})$.
+    \end{enumerate}
+  \end{block}
+  \begin{itemize}
+    \item (i)$\Rightarrow$(ii) is Prop.~2.2; (iii)$\Rightarrow$(iv) is immediate by peeling off the last increment.
+    \item \textbf{LG Cor.~2.4:} (iv) gives the density of $(B_{t_1},\dots,B_{t_n})$:
+      $\prod_ip_{t_i-t_{i-1}}(x_i-x_{i-1})$, $x_0=0$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof of (ii)$\Rightarrow$(iii) and (iv)$\Rightarrow$(i)}
+  \small
+  \textbf{(ii)$\Rightarrow$(iii).} Let $H$ be the Gaussian space generated by $X$.
+  \begin{enumerate}
+    \item $\Var X_0=0\wedge0=0$, so $X_0=0$ a.s.
+    \item Fix $s$. Let $H_s=\mathrm{span}(X_r,r\le s)$, $\tilde H_s=\mathrm{span}(X_{s+u}-X_s,u\ge0)$. For $r\le s$:
+      $\E[X_r(X_{s+u}-X_s)]=r\wedge(s+u)-r\wedge s=r-r=0$.
+    \item Both lie in $H$, so by Thm.~1.9 $\sigma(H_s)\perp\!\!\!\perp\sigma(\tilde H_s)$; and
+      $\Var(X_t-X_s)=t-2s+s=t-s$.
+  \end{enumerate}
+  \textbf{(iv)$\Rightarrow$(i).} $X$ is centred Gaussian (linear image of independent Gaussians).
+  \begin{enumerate}
+    \item For a step function $f=\sum_i\lambda_i\1_{(t_{i-1},t_i]}$ put $G(f)=\sum_i\lambda_i(X_{t_i}-X_{t_{i-1}})$ (well defined:
+      refine to a common subdivision).
+    \item Independence of increments gives $\E[G(f)G(g)]=\int fg\,\dd t$: an isometry on step functions.
+    \item Step functions are dense in $L^2(\R_+)$: extend $G$ to a white noise, and $G(\1_{[0,t]})=X_t$.\hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Invariances (LG Prop.~2.5) and the general recipe}
+  \small
+  If $B$ is a pre-Brownian motion, so are:
+  \begin{itemize}
+    \item $-B$ (symmetry); $B^\lambda_t=\lambda^{-1}B_{\lambda^2t}$, $\lambda>0$ (scaling);
+    \item $B^{(s)}_t=B_{s+t}-B_s$, which is moreover independent of $\sigma(B_r,r\le s)$ (simple Markov property);
+    \item $tB_{1/t}$ (time inversion, LG Ex.~2.25), and on $[0,1]$: $B_1-B_{1-t}$ (time reversal, LG Ex.~2.31).
+  \end{itemize}
+  \textbf{Recipe.} To show $Y$ is a pre-BM: (1) $Y$ is a linear image of $B$, hence centred Gaussian; (2) compute
+  $\E[Y_sY_t]=s\wedge t$; (3) conclude by Prop.~2.3(ii).
+
+  Example: $\E[\lambda^{-2}B_{\lambda^2s}B_{\lambda^2t}]=\lambda^{-2}(\lambda^2s\wedge\lambda^2t)=s\wedge t$.
+
+  \keyidea{For BMs (continuous paths), the same recipe gives equality of laws on $C[0,\infty)$, because the
+  finite-dimensional laws determine a law on $C$ (Wiener measure, below). Continuity at $0$ of $tB_{1/t}$ needs
+  an extra argument (in-class exercise 2 of Class 05).}
+\end{frame}
+
+% ============================================================ Kolmogorov-Centsov
+\section{Kolmogorov--\v{C}entsov}
+
+\begin{frame}{Modifications, indistinguishability (recap of Class 03)}
+  \small
+  \begin{block}{Definitions (LG Def.~2.7, 2.8)}
+    $\tilde X$ is a \emph{modification} of $X$ if $\P(\tilde X_t=X_t)=1$ for every $t$. $\tilde X$ is
+    \emph{indistinguishable} from $X$ if there is a null set $N$ with $\tilde X_t(\omega)=X_t(\omega)$ for all $t$ and all
+    $\omega\notin N$.
+  \end{block}
+  \begin{itemize}
+    \item A modification has the same finite-dimensional laws, but may have very different paths. Example: $X\equiv0$
+      and $\tilde X_t=\1_{\{t=U\}}$, $U$ uniform on $[0,1]$.
+    \item Two modifications with continuous (even right-continuous) paths are indistinguishable: they agree a.s.\
+      on $\Q_+$, hence everywhere by continuity.
+    \item So ``the continuous modification'' is unique up to indistinguishability, and its law on $C[0,\infty)$ is
+      unique.
+  \end{itemize}
+  \keyidea{Kolmogorov--\v{C}entsov turns a moment bound on increments into a continuous modification.}
+\end{frame}
+
+\begin{frame}{The Kolmogorov--\v{C}entsov theorem}
+  \small
+  \begin{block}{Theorem (LG Thm.~2.9 ``Kolmogorov's lemma'', printed p.~24; KS Thm.~2.2.8, printed p.~53)}
+    Let $X=(X_t)_{t\in I}$, $I$ a bounded interval, take values in a complete metric space $(E,d)$. Suppose there are
+    $q,\varepsilon,C>0$ with
+    \[
+      \E\bigl[d(X_s,X_t)^q\bigr]\le C|t-s|^{1+\varepsilon},\qquad s,t\in I .
+    \]
+    Then $X$ has a modification $\tilde X$ whose paths are H\"older continuous with exponent $\gamma$ for every
+    $\gamma\in(0,\varepsilon/q)$: for each $\omega$ and each such $\gamma$ there is $C_\gamma(\omega)<\infty$ with
+    $d(\tilde X_s(\omega),\tilde X_t(\omega))\le C_\gamma(\omega)|t-s|^\gamma$.
+  \end{block}
+  \begin{itemize}
+    \item KS notation: $\E|X_t-X_s|^\alpha\le C|t-s|^{1+\beta}$, exponents $\gamma<\beta/\alpha$.
+    \item $I=\R_+$: apply on $[0,1],[1,2],\dots$ and glue: \emph{locally} H\"older.
+    \item It suffices to treat one fixed $\gamma$: modifications for $\gamma_k\uparrow\varepsilon/q$ are continuous, hence
+      indistinguishable.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof, step 1: one dyadic level (Chebyshev)}
+  \small
+  Take $I=[0,1]$ and fix $\gamma\in(0,\varepsilon/q)$. For $a>0$, Markov's inequality and the hypothesis give
+  \[
+    \P\bigl(d(X_s,X_t)\ge a\bigr)\le a^{-q}\,\E d(X_s,X_t)^q\le C\,a^{-q}|t-s|^{1+\varepsilon}.
+  \]
+  Apply it to $s=(i-1)2^{-n}$, $t=i2^{-n}$, $a=2^{-\gamma n}$:
+  \[
+    \P\bigl(d(X_{(i-1)2^{-n}},X_{i2^{-n}})\ge2^{-\gamma n}\bigr)\le C\,2^{nq\gamma}\,2^{-(1+\varepsilon)n}.
+  \]
+  Union over the $2^n$ increments of level $n$:
+  \[
+    \P\Bigl(\bigcup_{i=1}^{2^n}\bigl\{d(X_{(i-1)2^{-n}},X_{i2^{-n}})\ge2^{-\gamma n}\bigr\}\Bigr)\le C\,2^{-n(\varepsilon-q\gamma)}.
+  \]
+  \keyidea{The extra ``$1+$'' in the exponent pays for the $2^n$ terms of the union bound; what is left,
+  $\varepsilon-q\gamma>0$, makes the bound summable in $n$.}
+\end{frame}
+
+\begin{frame}{Proof, step 2: all levels (Borel--Cantelli)}
+  \small
+  Since $\varepsilon-q\gamma>0$, $\sum_nC2^{-n(\varepsilon-q\gamma)}<\infty$. By Borel--Cantelli, a.s.\ there is $n_0(\omega)$ with
+  \[
+    d\bigl(X_{(i-1)2^{-n}},X_{i2^{-n}}\bigr)\le2^{-\gamma n}\qquad\text{for all }n\ge n_0(\omega),\ 1\le i\le2^n .
+  \]
+  Hence
+  \[
+    K_\gamma(\omega):=\sup_{n\ge1}\ \max_{1\le i\le2^n}\frac{d(X_{(i-1)2^{-n}},X_{i2^{-n}})}{2^{-\gamma n}}<\infty\quad\text{a.s.}
+  \]
+  (for $n\ge n_0$ the ratio is $\le1$; finitely many levels remain).
+
+  \textbf{What remains is deterministic:} a function on the dyadics $D=\{i2^{-n}\}$ whose \emph{adjacent} dyadic
+  increments are bounded by $K2^{-\gamma n}$ is $\gamma$-H\"older on all of $D$. That is Lemma 2.10.
+\end{frame}
+
+\begin{frame}{Lemma 2.10: dyadic chaining}
+  \small
+  \begin{block}{Lemma (LG Lemma 2.10)}
+    Let $f:D\to E$ satisfy $d\bigl(f((i-1)2^{-n}),f(i2^{-n})\bigr)\le K2^{-\gamma n}$ for all $n\ge1$, $1\le i\le2^n$. Then
+    \[
+      d(f(s),f(t))\le\frac{2K}{1-2^{-\gamma}}\,|t-s|^\gamma,\qquad s,t\in D .
+    \]
+  \end{block}
+  \centering
+  \begin{tikzpicture}[x=11cm,y=0.8cm]
+    \draw[thick] (0,0) -- (1,0);
+    \foreach \x in {0,0.125,...,1} \draw (\x,0.12) -- (\x,-0.12);
+    \foreach \x/\l in {0/0,0.25/\frac14,0.75/\frac34,1/1} \node[below,font=\scriptsize] at (\x,-0.12) {$\l$};
+    \node[below,font=\scriptsize,accent] at (0.5,-0.12) {$k2^{-p}=\frac12$};
+    \fill[warn] (0.3125,0) circle (1.8pt); \node[below,font=\scriptsize,warn] at (0.3125,-0.12) {$s=\frac5{16}$};
+    \fill[ok] (0.65625,0) circle (1.8pt); \node[below,font=\scriptsize,ok] at (0.68,-0.12) {$t=\frac{21}{32}$};
+    \draw[warn,-Latex,thick] (0.5,0.15) to[bend right=50] node[above,font=\tiny] {$-2^{-3}$} (0.375,0.15);
+    \draw[warn,-Latex,thick] (0.375,0.15) to[bend right=60] node[above,font=\tiny] {$-2^{-4}$} (0.3125,0.15);
+    \draw[ok,-Latex,thick] (0.5,0.15) to[bend left=50] node[above,font=\tiny] {$+2^{-3}$} (0.625,0.15);
+    \draw[ok,-Latex,thick] (0.625,0.15) to[bend left=60] node[above,font=\tiny] {$+2^{-5}$} (0.65625,0.15);
+  \end{tikzpicture}
+
+  \small Example: $t-s=\frac{11}{32}$, so $p=2$, $k=2$. Walk from the anchor down to $s$ and up to $t$ with at most one
+  step per level ($\varepsilon'_0=0$ here): two geometric series.
+\end{frame}
+
+\begin{frame}{Proof of Lemma 2.10}
+  \small
+  Fix $s<t$ in $D$. Let $p\ge1$ be the smallest integer with $2^{-p}\le t-s$, and $k$ the smallest with $k2^{-p}\ge s$.
+  Then $s\le k2^{-p}<s+2^{-p}\le t$ and $t-k2^{-p}<2^{-p+1}$, so (binary expansions, finite since $s,t\in D$)
+  \[
+    s=k2^{-p}-\varepsilon_12^{-p-1}-\dots-\varepsilon_l2^{-p-l},\qquad
+    t=k2^{-p}+\varepsilon'_02^{-p}+\varepsilon'_12^{-p-1}+\dots+\varepsilon'_m2^{-p-m},
+  \]
+  with $\varepsilon_i,\varepsilon'_j\in\{0,1\}$. Let $s_i,t_j$ be the partial sums ($s_0=k2^{-p}$, $t_0=k2^{-p}+\varepsilon'_02^{-p}$). Each
+  consecutive pair is $0$ or one adjacent step of level $p+i$ (or $p+j$), so by the hypothesis
+  \[
+    d(f(s),f(t))\le\underbrace{K2^{-\gamma p}}_{(s_0,t_0)}+\sum_{i=1}^lK2^{-\gamma(p+i)}+\sum_{j=1}^mK2^{-\gamma(p+j)}
+    \le\frac{2K}{1-2^{-\gamma}}\,2^{-\gamma p}\le\frac{2K}{1-2^{-\gamma}}\,(t-s)^\gamma .
+  \]
+  The last step uses $2^{-p}\le t-s$.\hfill$\square$
+\end{frame}
+
+\begin{frame}{Proof, step 3: extension and modification}
+  \small
+  \begin{enumerate}
+    \item On $\{K_\gamma<\infty\}$ (probability $1$), Lemma 2.10 with $f=X_\cdot(\omega)$ gives
+      $d(X_s,X_t)\le C_\gamma(\omega)|t-s|^\gamma$ on $D$, with $C_\gamma=2K_\gamma/(1-2^{-\gamma})$: uniform continuity on $D$.
+    \item $E$ is complete, so $t\mapsto X_t(\omega)|_D$ extends uniquely to a continuous, still $\gamma$-H\"older, map
+      on $[0,1]$. Define
+      \[
+        \tilde X_t(\omega)=\lim_{s\to t,\,s\in D}X_s(\omega)\ \text{ if }K_\gamma(\omega)<\infty,\qquad\tilde X_t(\omega)=x_0\ \text{ otherwise}.
+      \]
+    \item \textbf{Modification.} Fix $t$. By the hypothesis and Markov, $X_s\to X_t$ in probability as $s\to t$. Along
+      $D\ni s\to t$ the same variables converge a.s.\ to $\tilde X_t$. Limits in probability are a.s.\ unique:
+      $\tilde X_t=X_t$ a.s.\hfill$\square$
+  \end{enumerate}
+  \pitfall{$\tilde X=X$ on $D$ only a.s.\ and only at each fixed $t$ elsewhere: the original $X$ can have wild paths
+  (Motivation 1). Everything continuous is a property of $\tilde X$.}
+\end{frame}
+
+\begin{frame}{Corollary: Brownian motion exists and is $\gamma$-H\"older for $\gamma<\frac12$}
+  \small
+  \begin{block}{Corollary (LG Cor.~2.11) and Definition (LG Def.~2.12)}
+    A pre-Brownian motion has a modification with continuous, locally $\gamma$-H\"older paths for every
+    $\gamma<\frac12$. A \emph{Brownian motion} is a pre-Brownian motion all of whose paths are continuous.
+  \end{block}
+  \textbf{Proof.} $B_t-B_s\overset d=\sqrt{t-s}\,U$, $U\sim N(0,1)$, so for every $q>0$:
+  \[
+    \E|B_t-B_s|^q=C_q|t-s|^{q/2},\qquad C_q=\E|U|^q<\infty .
+  \]
+  For $q>2$ this is the hypothesis with $\varepsilon=\frac q2-1$, giving every $\gamma<\frac{\varepsilon}{q}=\frac{q-2}{2q}=\frac12-\frac1q$. Let
+  $q\to\infty$.\hfill$\square$
+  \begin{itemize}
+    \item $q=2$ gives $\varepsilon=0$: nothing. The variance alone cannot decide continuity (Pitfall 3, Poisson).
+    \item $\frac12$ is sharp: BM is nowhere $\gamma$-H\"older for $\gamma>\frac12$ (Class 05).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Wiener measure and the canonical process (LG \S2.2)}
+  \small
+  \begin{itemize}
+    \item $C(\R_+,\R)$ with $\mathcal C=\sigma(w\mapsto w(t),t\ge0)$. $\mathcal C$ equals the Borel $\sigma$-field of the topology of
+      uniform convergence on compacts, metrised by
+      $\rho(w,w')=\sum_{n\ge1}2^{-n}\bigl(\max_{t\le n}|w(t)-w'(t)|\wedge1\bigr)$ (KS (4.1)): a Polish space.
+    \item A BM is a measurable map $\omega\mapsto B_\cdot(\omega)\in C(\R_+,\R)$; its image law is the \emph{Wiener measure}
+      $\mathbb W$.
+    \item On cylinder sets ($0=t_0<\dots<t_n$):
+      $\mathbb W(w(t_1)\in A_1,\dots,w(t_n)\in A_n)=\int_{A_1\times\dots\times A_n}\prod_ip_{t_i-t_{i-1}}(x_i-x_{i-1})\,\dd x$.
+    \item Cylinder sets form a $\pi$-system generating $\mathcal C$: $\mathbb W$ is determined by them, so \emph{the law of BM
+      does not depend on the construction}.
+    \item Canonical process $X_t(w)=w(t)$ on $(C(\R_+,\R),\mathcal C,\mathbb W)$ is a BM.
+  \end{itemize}
+  \keyidea{On $C$, ``same finite-dimensional laws'' $\Rightarrow$ ``same law''. On $\R^{[0,\infty)}$ the
+  continuity event is not even measurable.}
+\end{frame}
+
+% ============================================================ Levy-Ciesielski
+\section{L\'evy--Ciesielski}
+
+\begin{frame}{Haar and Schauder functions}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      Le Gall's indexing (LG Ex.~1.18; the lab uses it): $h_0\equiv1$ and for $n\ge0$, $0\le k<2^n$,
+      \[
+        h^n_k=2^{n/2}\bigl(\1_{L^n_k}-\1_{R^n_k}\bigr),
+      \]
+      $L^n_k=[2k2^{-n-1},(2k+1)2^{-n-1})$, $R^n_k=[(2k+1)2^{-n-1},(2k+2)2^{-n-1})$: the two halves of $I^n_k$.
+      Schauder functions $g^n_k(t)=\int_0^th^n_k(s)\,\dd s$:
+      \begin{itemize}
+        \item tents supported on $I^n_k=[k2^{-n},(k+1)2^{-n}]$, peak $2^{n/2}\cdot2^{-n-1}=2^{-n/2-1}$ at the midpoint;
+        \item at a fixed level $n$ the supports have disjoint interiors.
+      \end{itemize}
+      KS \S2.3 indexes by odd $k$ and levels shifted by one (heights $2^{-(n+1)/2}$): same functions.
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[x=4.4cm,y=0.5cm]
+        \draw[-Latex] (0,0) -- (1.06,0) node[right,font=\scriptsize] {$t$};
+        \draw[-Latex] (0,-2.3) -- (0,2.5);
+        \draw[accent,thick] (0.25,0) -- (0.25,2) -- (0.375,2) -- (0.375,-2) -- (0.5,-2) -- (0.5,0);
+        \node[accent,font=\scriptsize] at (0.72,1.6) {$h^2_1=\pm2$};
+        \foreach \x in {0.25,0.5,0.75,1} \draw (\x,0.08) -- (\x,-0.08);
+        \node[below,font=\scriptsize] at (1,-0.08) {$1$};
+      \end{tikzpicture}
+
+      \begin{tikzpicture}[x=4.4cm,y=4cm]
+        \draw[-Latex] (0,0) -- (1.06,0) node[right,font=\scriptsize] {$t$};
+        \draw[-Latex] (0,0) -- (0,0.62);
+        \draw[ok,thick] (0,0) -- (0.5,0.5) -- (1,0);
+        \draw[warn,thick] (0,0) -- (0.25,0.3536) -- (0.5,0) -- (0.75,0.3536) -- (1,0);
+        \draw[accent,thick] (0,0) -- (0.125,0.25) -- (0.25,0) -- (0.375,0.25) -- (0.5,0) -- (0.625,0.25) -- (0.75,0) -- (0.875,0.25) -- (1,0);
+        \node[font=\scriptsize,ok] at (0.3,0.56) {$g^0_0$: $\frac12$};
+        \node[font=\scriptsize,warn] at (0.75,0.47) {$g^1_k$: $\frac{1}{2\sqrt2}$};
+        \node[font=\scriptsize,accent] at (0.5,-0.08) {$g^2_k$: $\frac14$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The Haar system is an orthonormal basis of $L^2[0,1]$}
+  \small
+  \textbf{Orthonormality.}
+  \begin{itemize}
+    \item $\|h^n_k\|^2=2^n\cdot2^{-n}=1$; $\langle h_0,h^n_k\rangle=\int h^n_k=0$.
+    \item Same level, $k\ne k'$: disjoint supports.
+    \item Levels $m<n$: $h^m_j$ is constant on dyadic intervals of length $2^{-m-1}\ge2^{-n}$, hence on $I^n_k$, so
+      $\langle h^m_j,h^n_k\rangle=\mathrm{const}\cdot\int h^n_k=0$.
+  \end{itemize}
+  \textbf{Completeness} (LG Ex.~1.18 hint).
+  \begin{enumerate}
+    \item $V_n$ := functions constant on each $[j2^{-n},(j+1)2^{-n})$; $\dim V_n=2^n$.
+    \item $h_0$ and $h^m_k$, $m<n$, lie in $V_n$, are orthonormal and number $1+\sum_{m<n}2^m=2^n$: a basis of $V_n$.
+    \item $\bigcup_nV_n$ is dense in $L^2[0,1]$ (it uniformly approximates continuous functions, which are dense).
+    \item An $f$ orthogonal to all Haar functions is orthogonal to $\overline{\bigcup V_n}=L^2$: $f=0$.\hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{The series: white noise in the Haar basis}
+  \small
+  Take iid $N_0,(N^n_k)_{n\ge0,\,0\le k<2^n}\sim N(0,1)$. By Prop.~1.13, $G(f)=\langle f,h_0\rangle N_0+\sum_{n,k}\langle f,h^n_k\rangle N^n_k$ is a
+  white noise on $[0,1]$. Since $\langle\1_{[0,t]},h_0\rangle=t$ and $\langle\1_{[0,t]},h^n_k\rangle=g^n_k(t)$,
+  \[
+    B_t:=G(\1_{[0,t]})=t\,N_0+\sum_{n=0}^\infty\sum_{k=0}^{2^n-1}g^n_k(t)\,N^n_k\qquad\text{(convergence in }L^2(\P)\text{)}.
+  \]
+  \begin{itemize}
+    \item This is a pre-BM on $[0,1]$ (LG Ex.~1.18, part 3). Covariance by Parseval:
+      \[
+        \E[B_sB_t]=st+\sum_{n,k}g^n_k(s)g^n_k(t)=\langle\1_{[0,s]},\1_{[0,t]}\rangle=s\wedge t .
+      \]
+    \item \textbf{Computed} (\texttt{d04.py}): $st+\sum_{n<20}\sum_kg^n_k(s)g^n_k(t)-s\wedge t=0$ to machine precision at
+      $(s,t)=(0.25,0.75),(0.3,0.6),(0.125,0.5),(\tfrac13,0.9)$.
+    \item $L^2$ convergence for each $t$ says nothing about the path. The theorem is that the partial sums
+      converge \emph{uniformly in $t$}, a.s.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Theorem: uniform convergence of the L\'evy--Ciesielski series}
+  \small
+  \begin{block}{Theorem (KS Lemma 2.3.1 and Thm.~2.3.2, printed pp.~57--58; LG Ex.~1.18, parts 4--5)}
+    Let $B^{(m)}_t=tN_0+\sum_{n<m}\sum_kg^n_k(t)N^n_k$. Almost surely, $B^{(m)}$ converges uniformly on $[0,1]$ to a
+    continuous function $B'$, and $(B'_t)_{t\in[0,1]}$ is a Brownian motion on $[0,1]$.
+  \end{block}
+  Plan of the proof (three frames):
+  \begin{enumerate}
+    \item A Gaussian tail bound and Borel--Cantelli: $\max_k|N^n_k|\le2\sqrt n$ for all large $n$, a.s.
+    \item Disjoint supports: the level-$n$ block has sup norm $\le2^{-n/2-1}\max_k|N^n_k|$, summable.
+    \item The uniform limit is a.s.\ equal to the $L^2$ limit: a continuous pre-BM, i.e.\ a BM.
+  \end{enumerate}
+  \keyidea{Gaussian maxima grow only like $\sqrt{\log(\text{number of variables})}=\sqrt{n\log2}$, while the tents
+  shrink geometrically: $\sqrt n\,2^{-n/2}$ is summable.}
+\end{frame}
+
+\begin{frame}{Proof, step 1: the Gaussian tail and Borel--Cantelli}
+  \small
+  \textbf{Tail bound} (LG Ex.~1.18 hint). For $N\sim N(0,1)$ and $a\ge1$, with $\varphi$ the standard density:
+  \[
+    \P(|N|\ge a)=2\int_a^\infty\varphi(x)\,\dd x\le2\int_a^\infty\frac xa\varphi(x)\,\dd x=\frac{2\varphi(a)}a=\sqrt{\frac2\pi}\,\frac{e^{-a^2/2}}a\le e^{-a^2/2}.
+  \]
+  \textbf{Union over level $n$.} With $a=2\sqrt n\ge1$ ($n\ge1$):
+  \[
+    \P\Bigl(\max_{0\le k<2^n}|N^n_k|>2\sqrt n\Bigr)\le2^n\,e^{-2n}=\bigl(2e^{-2}\bigr)^n,\qquad\textstyle\sum_n(2e^{-2})^n<\infty .
+  \]
+  \textbf{Borel--Cantelli:} a.s.\ there is $n_1(\omega)$ with $\max_k|N^n_k|\le2\sqrt n$ for all $n\ge n_1(\omega)$.
+
+  \small Computed: at $a=1,2,3$, $\P(|N|\ge a)=0.31731,\ 0.04550,\ 0.00270$ vs $e^{-a^2/2}=0.60653,\ 0.13534,\ 0.01111$ (valid, not
+  tight). Any $c>\sqrt{2\log2}\approx1.18$ in place of $2$ works; KS use $\max_k|\xi|\le n$.
+\end{frame}
+
+\begin{frame}{Proof, step 2: disjoint supports give a summable sup norm}
+  \small
+  For fixed $n$ and $t$, at most one $g^n_k(t)$ is nonzero, and $0\le g^n_k\le2^{-n/2-1}$. Hence
+  \[
+    \sup_{t\in[0,1]}\Bigl|\sum_{k=0}^{2^n-1}g^n_k(t)N^n_k\Bigr|=2^{-n/2-1}\max_k|N^n_k|\le\sqrt n\,2^{-n/2}\qquad(n\ge n_1(\omega)).
+  \]
+  Since $\sum_n\sqrt n\,2^{-n/2}<\infty$, for $m'>m\ge n_1$:
+  \[
+    \sup_t|B^{(m')}_t-B^{(m)}_t|\le\sum_{n=m}^{m'-1}\sqrt n\,2^{-n/2}\xrightarrow[m\to\infty]{}0 .
+  \]
+  So $(B^{(m)}(\omega))_m$ is Cauchy in $(C[0,1],\|\cdot\|_\infty)$, which is complete: it converges uniformly to a
+  continuous $B'(\omega)$.
+
+  \textbf{Why the supports matter:} without disjointness we could only bound by $\sum_k|N^n_k|\,2^{-n/2-1}\approx2^{n/2}$,
+  which diverges. The Schauder basis is ``local'' at each level.
+\end{frame}
+
+\begin{frame}{Proof, step 3: the limit is a Brownian motion}
+  \small
+  \begin{enumerate}
+    \item Let $\Omega_0$ be the event of uniform convergence ($\P(\Omega_0)=1$). Set $B'=\lim_mB^{(m)}$ on $\Omega_0$, $B'\equiv0$
+      off $\Omega_0$: every path is continuous.
+    \item For fixed $t$: $B^{(m)}_t\to B_t$ in $L^2$ (white-noise series) and $B^{(m)}_t\to B'_t$ a.s.; a subsequence of the
+      first converges a.s., so $B'_t=B_t$ a.s.
+    \item Hence $B'$ is a modification of the pre-BM $B$: centred Gaussian with covariance $s\wedge t$, continuous
+      paths --- a Brownian motion on $[0,1]$.\hfill$\square$
+  \end{enumerate}
+  \textbf{On $[0,\infty)$.} Take independent copies $B^{(0)},B^{(1)},\dots$ on $[0,1]$ and glue:
+  $B_t=\sum_{j<\lfloor t\rfloor}B^{(j)}_1+B^{(\lfloor t\rfloor)}_{t-\lfloor t\rfloor}$ (KS Cor.~2.3.4). Independent stationary Gaussian increments
+  and continuity are preserved.
+
+  \textbf{KS Exercise 2.3.3:} the same theorem without Parseval, by checking the increments directly on dyadic
+  times and passing to limits.
+\end{frame}
+
+\begin{frame}{Truncation = Brownian-bridge midpoint refinement}
+  \small
+  \textbf{KS \S2.3, (3.1).} For $s<t$ and $\mu=\frac{x+z}2$: given $B_s=x$, $B_t=z$,
+  \[
+    B_{(s+t)/2}\sim N\Bigl(\frac{x+z}2,\ \frac{t-s}4\Bigr).
+  \]
+  \begin{itemize}
+    \item $B^{(m)}$ is piecewise linear with nodes at $j2^{-m}$, where it is exact: $(B^{(m)}_{j2^{-m}})_j\overset d=(B_{j2^{-m}})_j$.
+    \item Going from $m$ to $m+1$ adds $g^m_k(t)N^m_k$, a tent of height $2^{-m/2-1}$ at each midpoint: the midpoint moves from
+      the linear interpolation $\frac{x+z}2$ by $2^{-m/2-1}N^m_k$, of variance $2^{-m-2}=\frac{2^{-m}}4$. Exactly the bridge law.
+  \end{itemize}
+  \pitfall{Refining with the unconditional variance (e.g.\ $\frac{t-s}2$ instead of $\frac{t-s}4$) produces a process
+  with the wrong covariance. General bridge law: given $B_s,B_u$, $B_t\sim N\bigl(\frac{(u-t)B_s+(t-s)B_u}{u-s},\frac{(t-s)(u-t)}{u-s}\bigr)$.}
+\end{frame}
+
+\begin{frame}{One realisation, levels $0,1,2,3$ and $6$}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \begin{tikzpicture}[x=7.2cm,y=2.4cm]
+        \draw[-Latex] (0,0) -- (1.05,0) node[right,font=\scriptsize] {$t$};
+        \draw[-Latex] (0,-1.55) -- (0,0.3) node[above,font=\scriptsize] {$B^{(m)}_t$};
+        \foreach \y in {-1.5,-1,-0.5} \draw (0.01,\y) -- (-0.01,\y) node[left,font=\tiny] {$\y$};
+        \node[below,font=\scriptsize] at (1,0) {$1$};
+        \draw[gray,thick] (0,0) -- (1,-1.142);
+        \draw[ok,thick] (0,0) -- (0.5,-1.106) -- (1,-1.142);
+        \draw[warn,thick] (0,0.000) -- (0.25,-0.821) -- (0.5,-1.106) -- (0.75,-0.852) -- (1,-1.142);
+        \draw[accent!60,thick] (0,0.000) -- (0.125,-0.670) -- (0.25,-0.821) -- (0.375,-1.220) -- (0.5,-1.106) -- (0.625,-1.077) -- (0.75,-0.852) -- (0.875,-0.650) -- (1,-1.142);
+        \draw[black] plot coordinates {(0,0.000) (0.01562,-0.203) (0.03125,-0.207) (0.04688,-0.558) (0.0625,-0.497) (0.07812,-0.577) (0.09375,-0.609) (0.1094,-0.549) (0.125,-0.670) (0.1406,-0.754) (0.1562,-0.716) (0.1719,-0.736) (0.1875,-0.868) (0.2031,-0.825) (0.2188,-0.839) (0.2344,-0.769) (0.25,-0.821) (0.2656,-0.832) (0.2812,-0.729) (0.2969,-0.889) (0.3125,-0.986) (0.3281,-0.866) (0.3438,-1.030) (0.3594,-1.064) (0.375,-1.220) (0.3906,-1.410) (0.4062,-1.158) (0.4219,-1.036) (0.4375,-1.137) (0.4531,-0.949) (0.4688,-1.116) (0.4844,-1.134) (0.5,-1.106) (0.5156,-1.045) (0.5312,-1.128) (0.5469,-1.151) (0.5625,-1.023) (0.5781,-1.056) (0.5938,-1.099) (0.6094,-1.080) (0.625,-1.077) (0.6406,-1.149) (0.6562,-1.111) (0.6719,-1.008) (0.6875,-1.065) (0.7031,-0.869) (0.7188,-0.769) (0.7344,-0.754) (0.75,-0.852) (0.7656,-0.800) (0.7812,-0.908) (0.7969,-1.105) (0.8125,-0.917) (0.8281,-0.857) (0.8438,-0.858) (0.8594,-0.895) (0.875,-0.650) (0.8906,-0.793) (0.9062,-0.861) (0.9219,-1.000) (0.9375,-1.132) (0.9531,-1.186) (0.9688,-1.047) (0.9844,-1.084) (1,-1.142)};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item Seeded realisation (\texttt{coords.py}, seed 40): grey level $0$ (the chord to $B_1$), green $1$,
+          red $2$, light blue $3$, black $6$ (65 nodes).
+        \item Each level keeps all earlier nodes and moves only the new midpoints.
+        \item Analogue of LG Fig.~1.1 ($m=0,\dots,3$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ Weak convergence
+\section{Weak convergence on path space}
+
+\begin{frame}{Weak convergence and tightness (KS \S2.4.A)}
+  \small
+  \begin{block}{Definitions (KS Def.~2.4.3, 2.4.6)}
+    $(S,\rho)$ metric. $P_n\Rightarrow P$ (weak convergence) if $\int f\,\dd P_n\to\int f\,\dd P$ for every bounded continuous
+    $f:S\to\R$. A family $\Pi$ of probability measures is \emph{relatively compact} if every sequence in $\Pi$ has a weakly
+    convergent subsequence, and \emph{tight} if for every $\varepsilon>0$ there is a compact $K$ with $P(K)\ge1-\varepsilon$ for all
+    $P\in\Pi$.
+  \end{block}
+  \begin{block}{Theorem (Prohorov; KS Thm.~2.4.7, printed p.~62)}
+    On a complete separable metric space, a family of probability measures is relatively compact iff it is tight.
+  \end{block}
+  \begin{itemize}
+    \item Continuous mapping: if $X_n\Rightarrow X$ in $S$ and $F:S\to S'$ is continuous, then $F(X_n)\Rightarrow F(X)$
+      (immediate from the definition: $f\circ F$ is bounded continuous).
+    \item Our space: $S=C[0,\infty)$ with $\rho$ of KS (4.1), complete and separable.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Compactness in $C[0,\infty)$: Arzel\`a--Ascoli}
+  \small
+  Modulus of continuity on $[0,T]$ (KS (4.3)): $m^T(\omega,\delta)=\max\{|\omega(s)-\omega(t)|:\ |s-t|\le\delta,\ 0\le s,t\le T\}$. It is
+  continuous in $\omega$, nondecreasing in $\delta$, and $\to0$ as $\delta\downarrow0$ (KS Problem 2.4.8).
+  \begin{block}{Theorem (KS Thm.~2.4.9, printed p.~62)}
+    $A\subseteq C[0,\infty)$ has compact closure iff
+    \[
+      \text{(4.4)}\ \sup_{\omega\in A}|\omega(0)|<\infty\qquad\text{and}\qquad\text{(4.5)}\ \lim_{\delta\downarrow0}\sup_{\omega\in A}m^T(\omega,\delta)=0\quad\forall T>0 .
+    \]
+  \end{block}
+  \textbf{Proof idea ($\Leftarrow$).} (4.4)+(4.5) bound $|\omega(t)|$ uniformly on $[0,T]$ (chain from $0$ in steps of $\delta_1$). A diagonal
+  argument gives a subsequence converging at every rational; equicontinuity (4.5) upgrades this to uniform
+  convergence on $[0,T]$ for every $T$ (an $\varepsilon/3$ argument).
+
+  \textbf{($\Rightarrow$)} The sets $K_\delta=\{\omega\in\bar A:m^T(\omega,\delta)\ge\varepsilon\}$ are compact and decrease to $\emptyset$, so one is empty.
+\end{frame}
+
+\begin{frame}{The tightness criterion on $C[0,\infty)$}
+  \small
+  \begin{block}{Theorem (KS Thm.~2.4.10, printed p.~63)}
+    A sequence $\{P_n\}$ of probability measures on $(C[0,\infty),\B(C[0,\infty)))$ is tight iff
+    \[
+      \text{(4.6)}\ \lim_{\lambda\uparrow\infty}\sup_{n\ge1}P_n[|\omega(0)|>\lambda]=0,\qquad
+      \text{(4.7)}\ \lim_{\delta\downarrow0}\sup_{n\ge1}P_n[m^T(\omega,\delta)>\varepsilon]=0\ \ \forall T,\varepsilon>0 .
+    \]
+  \end{block}
+  \textbf{($\Rightarrow$).} Given $\eta$, take $K$ compact with $P_n(K)\ge1-\eta$ for all $n$. By Arzel\`a--Ascoli, $|\omega(0)|\le\lambda$ on $K$
+  for some $\lambda$, and $m^T(\omega,\delta)\le\varepsilon$ on $K$ for $\delta\le\delta_0$. So both probabilities are $\le\eta$.
+
+  \textbf{($\Leftarrow$)} next frame. In words: tightness = ``starting points do not escape'' + ``uniform control of
+  the modulus of continuity in probability''.
+\end{frame}
+
+\begin{frame}{Proof of the tightness criterion ($\Leftarrow$)}
+  \small
+  Fix $\eta>0$.
+  \begin{enumerate}
+    \item By (4.6) choose $\lambda$ with $\sup_nP_n[|\omega(0)|>\lambda]\le\eta/2$.
+    \item By (4.7), for each integer $T\ge1$ and $k\ge1$ choose $\delta_{T,k}>0$ with
+      $\sup_nP_n\bigl[m^T(\omega,\delta_{T,k})>\tfrac1k\bigr]\le\eta\,2^{-(T+k+1)}$.
+    \item Let $A=\{|\omega(0)|\le\lambda\}\cap\bigcap_{T,k\ge1}\{m^T(\omega,\delta_{T,k})\le\tfrac1k\}$. $A$ satisfies (4.4) and (4.5), so $K:=\bar A$ is
+      compact (Arzel\`a--Ascoli). In fact $A$ is closed, as $m^T(\cdot,\delta)$ is continuous.
+    \item Union bound, for every $n$:
+      \[
+        P_n(K^c)\le\frac\eta2+\sum_{T\ge1}\sum_{k\ge1}\eta\,2^{-(T+k+1)}=\frac\eta2+\frac\eta2=\eta .\qquad\square
+      \]
+  \end{enumerate}
+  \keyidea{A countable family of ``small modulus'' constraints, each violated with summably small probability,
+  cuts out one compact set. The same summation pattern drove Borel--Cantelli in Kolmogorov--\v{C}entsov.}
+\end{frame}
+
+\begin{frame}{fdd convergence + tightness $\Rightarrow$ weak convergence}
+  \small
+  \begin{block}{Theorem (KS Thm.~2.4.15, printed p.~65)}
+    Let $\{X^{(n)}\}$ be a tight sequence of continuous processes such that, for all $0\le t_1<\dots<t_d$,
+    $(X^{(n)}_{t_1},\dots,X^{(n)}_{t_d})$ converges in law. Then the laws $P_n$ on $C[0,\infty)$ converge weakly to a $P$ under
+    which the coordinate process has those limiting finite-dimensional laws.
+  \end{block}
+  \textbf{Proof.}
+  \begin{enumerate}
+    \item Every subsequence is tight, hence (Prohorov) has a further subsequence converging to some $P$.
+    \item Two such limits $P,Q$ have the same finite-dimensional laws (projections $\omega\mapsto(\omega(t_i))_i$ are continuous),
+      so $P=Q$ (cylinders determine a law on $C$).
+    \item If $P_n\not\Rightarrow P$, some bounded continuous $f$ and subsequence keep $|\int f\,\dd P_{n'}-\int f\,\dd P|\ge\epsilon$; no further
+      subsequence can converge to $P$, contradicting 1--2.\hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{fdd convergence alone is not enough (KS Exercise 2.4.14)}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \small
+      \textbf{Source:} KS Exercise 2.4.14, printed p.~65.
+
+      ``Consider the sequence of (nonrandom) processes
+      $X^{(n)}_t=nt\,\1_{[0,1/2n]}(t)+(1-nt)\,\1_{(1/2n,1/n]}(t)$; $0\le t<\infty$, $n\ge1$ and let $X_t=0$, $t\ge0$. Show that all
+      finite-dimensional distributions of $X^{(n)}$ converge weakly to the corresponding finite-dimensional
+      distributions of $X$, but the sequence of processes $\{X^{(n)}\}$ does not converge in distribution to the
+      process $X$.''
+
+      \textbf{Answer.} For fixed $t>0$, $X^{(n)}_t=0$ once $1/n<t$; and $X^{(n)}_0=0$. But $\max_tX^{(n)}_t=\frac12$ for every $n$, and
+      $\max$ is continuous on $C[0,1]$: if $X^{(n)}\Rightarrow0$ then $\frac12\to0$. Tightness fails:
+      $m^1(X^{(n)},\delta)=\frac12$ once $\frac1{2n}\le\delta$.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[x=4.4cm,y=3cm]
+        \draw[-Latex] (0,0) -- (1.05,0) node[right,font=\scriptsize] {$t$};
+        \draw[-Latex] (0,0) -- (0,0.7);
+        \draw[dashed] (0,0.5) node[left,font=\scriptsize] {$\frac12$} -- (1,0.5);
+        \draw[accent,thick] (0,0) -- (0.25,0.5) -- (0.5,0) -- (1,0);
+        \draw[warn,thick] (0,0) -- (0.0625,0.5) -- (0.125,0) ;
+        \draw[ok,thick] (0,0) -- (0.0156,0.5) -- (0.0312,0);
+        \node[font=\scriptsize,accent] at (0.42,0.42) {$n=2$};
+        \node[font=\scriptsize,warn] at (0.17,0.3) {$n=8$};
+        \node[below,font=\scriptsize] at (1,0) {$1$};
+      \end{tikzpicture}
+
+      \scriptsize A tent of height $\frac12$ squeezed into $[0,1/n]$: invisible to any fixed finite set of times.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ Donsker
+\section{Donsker's invariance principle}
+
+\begin{frame}{The interpolated random walk (KS \S2.4.D)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      $\xi_1,\xi_2,\dots$ iid, mean $0$, variance $\sigma^2\in(0,\infty)$; $S_0=0$, $S_k=\sum_{j\le k}\xi_j$.
+      \[
+        Y_t=S_{\lfloor t\rfloor}+(t-\lfloor t\rfloor)\xi_{\lfloor t\rfloor+1},\qquad X^{(n)}_t=\frac{1}{\sigma\sqrt n}Y_{nt}
+      \]
+      (KS (4.9)--(4.10)). Continuous, piecewise linear, slopes change only at $t\in\frac1n\N$.
+
+      Increments over $[\frac kn,\frac{k+1}n]$ are independent with mean $0$ and variance $\frac1n$: ``approximately'' a BM.
+      No normality assumed --- the CLT supplies it.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=6cm,y=1.5cm]
+        \draw[-Latex] (0,0) -- (1.05,0) node[right,font=\scriptsize] {$t$};
+        \draw[-Latex] (0,-1.2) -- (0,1.2);
+        \node[below,font=\scriptsize] at (1,0) {$1$};
+        \draw[gray,thick] plot coordinates {(0,0.000) (0.125,0.354) (0.25,0.000) (0.375,-0.354) (0.5,0.000) (0.625,0.354) (0.75,0.707) (0.875,0.354) (1,0.000)};
+        \draw[warn,thick] plot coordinates {(0,0.000) (0.03125,-0.177) (0.0625,0.000) (0.09375,-0.177) (0.125,-0.354) (0.1562,-0.530) (0.1875,-0.707) (0.2188,-0.884) (0.25,-0.707) (0.2812,-0.884) (0.3125,-0.707) (0.3438,-0.530) (0.375,-0.354) (0.4062,-0.530) (0.4375,-0.707) (0.4688,-0.884) (0.5,-1.061) (0.5312,-0.884) (0.5625,-1.061) (0.5938,-0.884) (0.625,-0.707) (0.6562,-0.530) (0.6875,-0.354) (0.7188,-0.177) (0.75,0.000) (0.7812,-0.177) (0.8125,-0.354) (0.8438,-0.177) (0.875,-0.354) (0.9062,-0.530) (0.9375,-0.354) (0.9688,-0.177) (1,-0.354)};
+        \draw[accent] plot coordinates {(0,0.000) (0.03125,0.000) (0.0625,0.088) (0.09375,0.088) (0.125,0.000) (0.1562,-0.088) (0.1875,0.000) (0.2188,0.088) (0.25,0.088) (0.2812,0.000) (0.3125,0.354) (0.3438,0.354) (0.375,0.354) (0.4062,0.530) (0.4375,0.530) (0.4688,0.884) (0.5,0.795) (0.5312,0.795) (0.5625,0.530) (0.5938,0.177) (0.625,0.354) (0.6562,0.530) (0.6875,0.354) (0.7188,0.707) (0.75,0.795) (0.7812,0.707) (0.8125,0.530) (0.8438,0.442) (0.875,0.884) (0.9062,0.795) (0.9375,0.884) (0.9688,0.884) (1,0.795)};
+      \end{tikzpicture}
+
+      \scriptsize $\pm1$ walks, seeded (\texttt{coords.py}): grey $n=8$, red $n=32$, blue $n=512$ (drawn every $16$th node).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 1: finite-dimensional convergence (KS Thm.~2.4.17)}
+  \small
+  \begin{block}{Theorem (KS Thm.~2.4.17, printed p.~67)}
+    For $0\le t_1<\dots<t_d$: $(X^{(n)}_{t_1},\dots,X^{(n)}_{t_d})\Rightarrow(B_{t_1},\dots,B_{t_d})$, $B$ a standard BM.
+  \end{block}
+  \textbf{Proof} ($d=2$, $s<t$).
+  \begin{enumerate}
+    \item Interpolation error: $|X^{(n)}_t-\frac{1}{\sigma\sqrt n}S_{\lfloor tn\rfloor}|\le\frac{|\xi_{\lfloor tn\rfloor+1}|}{\sigma\sqrt n}$, and by Chebyshev
+      $\P(\cdot>\varepsilon)\le\frac{1}{\varepsilon^2n}\to0$. By KS Problem 2.4.16 (Slutsky on a metric space) it suffices to treat
+      $\frac{1}{\sigma\sqrt n}(S_{\lfloor sn\rfloor},S_{\lfloor tn\rfloor})$.
+    \item Equivalently the pair $\frac{1}{\sigma\sqrt n}\bigl(S_{\lfloor sn\rfloor},\,S_{\lfloor tn\rfloor}-S_{\lfloor sn\rfloor}\bigr)$, a continuous image.
+    \item The two blocks are sums over disjoint index sets: independent. The characteristic function factorises.
+    \item CLT for each block: $\frac{1}{\sigma\sqrt n}S_{\lfloor sn\rfloor}\Rightarrow N(0,s)$, and the second block $\Rightarrow N(0,t-s)$.
+    \item Limit: independent $N(0,s)$, $N(0,t-s)$ --- the law of $(B_s,B_t-B_s)$.\hfill$\square$
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Step 2: a maximal inequality (KS Lemma 2.4.18)}
+  \small
+  \begin{block}{Lemma (KS Lemmas 2.4.18--2.4.19, printed pp.~68--69)}
+    Under the same assumptions, for every $\varepsilon>0$ and $T>0$:
+    \[
+      \text{(a)}\ \lim_{\delta\downarrow0}\limsup_{n\to\infty}\frac1\delta\,\P\Bigl[\max_{j\le\lfloor n\delta\rfloor+1}|S_j|>\varepsilon\sigma\sqrt n\Bigr]=0;
+    \]
+    \[
+      \text{(b)}\ \lim_{\delta\downarrow0}\limsup_{n\to\infty}\P\Bigl[\max_{1\le j\le\lfloor n\delta\rfloor+1,\ 0\le k\le\lfloor nT\rfloor+1}|S_{j+k}-S_k|>\varepsilon\sigma\sqrt n\Bigr]=0 .
+    \]
+  \end{block}
+  \textbf{Idea of (a).}
+  \begin{enumerate}
+    \item CLT for the endpoint: $\P[|S_{\lfloor n\delta\rfloor+1}|\ge\lambda\sigma\sqrt{n\delta}]\to\P(|Z|\ge\lambda)\le\E|Z|^3/\lambda^3$.
+    \item Ottaviani-type argument (as in Kolmogorov's inequality): at the first $j$ with $|S_j|>\varepsilon\sigma\sqrt n$, the rest of
+      the walk falls back by $\sigma\sqrt{2n\delta}$ with probability $\le\frac12$ (Chebyshev). So the max probability is at most
+      twice the endpoint probability with $\varepsilon$ replaced by $\varepsilon-\sqrt{2\delta}$.
+    \item With $\lambda=(\varepsilon-\sqrt{2\delta})/\sqrt\delta$ the bound is $O(\delta^{3/2})=o(\delta)$.
+  \end{enumerate}
+  (b) is on the next frame.
+\end{frame}
+
+\begin{frame}{Step 2, continued: from one block to every window (KS Lemma 2.4.19)}
+  \footnotesize
+  \textbf{Proof of (b) from (a).} Let $L=\lfloor n\delta\rfloor+1$ and $m=m(\delta)\ge2$ the integer with $T/m<\delta\le T/(m-1)$.
+  \begin{enumerate}
+    \item For large $n$, $\lfloor nT\rfloor+1\le Lm$: the times $0,\dots,\lfloor nT\rfloor+1$ fit in $m$ blocks $[pL,(p+1)L]$, $p<m$.
+    \item A window $[k,k+j]$ with $j\le L$ lies in one block or straddles two consecutive ones. If $|S_{k+j}-S_k|>\varepsilon\sigma\sqrt n$, then
+      some increment from a block's left end, $|S_{pL+i}-S_{pL}|$ with $i\le L$, exceeds $\frac13\varepsilon\sigma\sqrt n$ (triangle inequality over at
+      most three pieces).
+    \item Stationary increments: each block's event has the probability of $\{\max_{i\le L}|S_i|>\frac13\varepsilon\sigma\sqrt n\}$. Union bound:
+      \[
+        \P\Bigl[\max_{j,k}|S_{j+k}-S_k|>\varepsilon\sigma\sqrt n\Bigr]\le(m+1)\,\P\Bigl[\max_{i\le L}|S_i|>\tfrac13\varepsilon\sigma\sqrt n\Bigr].
+      \]
+    \item $m+1<\frac T\delta+2$, and by (a) with $\varepsilon/3$ the last probability is $o(\delta)$ as $n\to\infty$, then $\delta\downarrow0$: the product
+      tends to $0$.\hfill$\square$
+  \end{enumerate}
+  \keyidea{The per-block bound must be $o(\delta)$, not just $o(1)$, because there are $\approx T/\delta$ blocks. The CLT's
+  third moment supplies $O(\delta^{3/2})$.}
+\end{frame}
+
+\begin{frame}{Donsker's theorem}
+  \small
+  \begin{block}{Theorem (Donsker 1951; KS Thm.~2.4.20, printed p.~70)}
+    Let $\xi_i$ be iid with mean $0$ and variance $\sigma^2\in(0,\infty)$, and $X^{(n)}$ as in (4.10). The laws $P_n$ of $X^{(n)}$ on
+    $C[0,\infty)$ converge weakly to a measure $P_*$ under which the coordinate process is a standard Brownian motion.
+  \end{block}
+  \textbf{Proof.} By Thm.~2.4.15 and Step 1 it remains to show tightness (Thm.~2.4.10).
+  \begin{enumerate}
+    \item (4.6) is trivial: $X^{(n)}_0=0$.
+    \item (4.7): for finitely many $n$, shrink $\delta$; so it suffices to bound the $\limsup_n$. Since $Y$ is piecewise linear with
+      kinks at integers,
+      \[
+        m^T(X^{(n)},\delta)\le\frac{1}{\sigma\sqrt n}\max_{\substack{1\le j\le\lfloor n\delta\rfloor+1\\0\le k\le\lfloor nT\rfloor+1}}|S_{j+k}-S_k| .
+      \]
+    \item Lemma 2.4.19 gives (4.7).\hfill$\square$
+  \end{enumerate}
+  \textbf{KS Def.~2.4.21:} the limit $P_*$ is the Wiener measure. Donsker is a \emph{third existence proof} of BM, needing only
+  the CLT and Prohorov.
+\end{frame}
+
+\begin{frame}{Using Donsker: continuous functionals}
+  \small
+  If $F:C[0,1]\to\R$ is continuous (or continuous off a $\mathbb W$-null set), $F(X^{(n)})\Rightarrow F(B)$.
+  \begin{center}
+    \begin{tabular}{lll}
+      \toprule
+      functional $F(\omega)$ & continuous? & limit\\
+      \midrule
+      $\max_{t\le1}\omega(t)$ & yes, $1$-Lipschitz & $\max_{t\le1}B_t\overset d=|N(0,1)|$ (Class 05)\\
+      $\int_0^1\omega(t)\,\dd t$ & yes & $N(0,\frac13)$\\
+      $\int_0^1\1_{\{\omega(t)>0\}}\,\dd t$ & off a $\mathbb W$-null set & arcsine law (Class 12)\\
+      $\inf\{t:\omega(t)\ge a\}$ & off a $\mathbb W$-null set & law of $T_a$ (Class 05)\\
+      $\omega(1/2)$ & yes & $N(0,\frac12)$ --- fdd suffice\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item For the max: $\max_{t\le1}X^{(n)}_t=\max_{k\le n}S_k/(\sigma\sqrt n)$ (a piecewise linear function peaks at a node).
+    \item ``Invariance'': the limit does not depend on the law of $\xi$. Compute with the easiest walk (often $\pm1$), or
+      compute the BM answer and transfer it to every walk.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Brownian bridge and $d$-dimensional Brownian motion}
+  \small
+  \textbf{Brownian bridge.} $b_t=B_t-tB_1$, $t\in[0,1]$.
+  \begin{itemize}
+    \item Centred Gaussian, continuous, $b_0=b_1=0$; $\Cov(b_s,b_t)=s\wedge t-st$.
+    \item $\Cov(b_t,B_1)=t-t=0$ and $(b,B_1)$ jointly Gaussian $\Rightarrow$ $b\perp\!\!\!\perp B_1$ (Thm.~1.9). So
+      $B=b+tB_1$ splits $B$ into independent pieces; $b$ is ``$B$ given $B_1=0$'' (worked example 4).
+    \item Empirical process: the uniform empirical cdf satisfies $\sqrt n(F_n(t)-t)\Rightarrow b$ (Donsker's theorem for empirical
+      processes, not proved here); hence the Kolmogorov--Smirnov test.
+  \end{itemize}
+  \textbf{$d$-dimensional BM} (LG Def.~2.24; KS Def.~2.5.1): $B=(B^1,\dots,B^d)$ with independent real BMs as
+  coordinates.
+  \begin{itemize}
+    \item Gaussian with $\E[B^i_sB^j_t]=\delta_{ij}(s\wedge t)$; for an orthogonal matrix $O$, $OB$ has the same covariance: rotation
+      invariant.
+    \item Kolmogorov--\v{C}entsov applies coordinatewise (or with $E=\R^d$ directly).
+  \end{itemize}
+\end{frame}
+
+% ============================================================ Worked examples
+\section{Worked examples}
+
+\begin{frame}{Worked example 1 (KS Exercise 2.2.7): the product $\sigma$-field cannot see continuity}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Exercise 2.2.7, printed p.~53 [PDF p.~76]; no solution in the book.
+
+  \textbf{Statement.} ``Show that the only $\mathscr B(\R^{[0,\infty)})$-measurable set contained in $C[0,\infty)$ is the empty set.
+  (\emph{Hint}: A typical set in $\mathscr B(\R^{[0,\infty)})$ has the form
+  $E=\{\omega\in\R^{[0,\infty)};(\omega(t_1),\omega(t_2),\dots)\in A\}$, where $A\in\mathscr B(\R\times\R\times\cdots)$.)''
+
+  \textbf{Method.} Show that every measurable set depends on countably many coordinates; then perturb a path at
+  one more time.
+\end{frame}
+
+\begin{frame}{Worked example 1: solution}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \small
+      \begin{enumerate}
+        \item \textbf{Countably many coordinates.} Let $\mathcal D$ be the class of sets of the hint's form. It contains every
+          $\{\omega(t)\in A_1\}$, is closed under complements, and under countable unions (merge the countably many time
+          sequences into one). So $\mathcal D$ is a $\sigma$-field $\supseteq$ the generators: $\mathcal D=\B(\R^{[0,\infty)})$.
+        \item \textbf{Perturb.} Let $E\in\B(\R^{[0,\infty)})$, $E\subseteq C[0,\infty)$, and $\omega\in E$, with times $(t_i)$. Pick
+          $s\notin\{t_i\}$ and $\omega'=\omega+\1_{\{s\}}$. Then $\omega'$ agrees with $\omega$ at every $t_i$, so $\omega'\in E$; but
+          $\omega'\notin C[0,\infty)$. Contradiction: $E=\emptyset$.
+      \end{enumerate}
+      \textbf{Interpretation.} The inner measure of $C[0,\infty)$ under the Kolmogorov extension is $0$; ``$\P(\text{continuous})$''
+      has no meaning there. Hence the detour through a continuous modification.
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \centering
+      \begin{tikzpicture}[x=3.6cm,y=1.2cm]
+        \draw[-Latex] (0,0) -- (1.08,0) node[right,font=\scriptsize] {$t$};
+        \draw[accent,thick] plot[smooth] coordinates {(0,0.3) (0.2,0.7) (0.4,0.5) (0.6,0.9) (0.8,0.6) (1,0.8)};
+        \foreach \x/\y in {0.1,0.3,0.5,0.7,0.9} \draw[gray,dashed] (\x,0) -- (\x,1.4);
+        \fill[warn] (0.6,1.9) circle (1.6pt);
+        \draw[warn,dotted] (0.6,0.9) -- (0.6,1.9);
+        \node[font=\scriptsize,warn,right] at (0.6,1.9) {$\omega'(s)=\omega(s)+1$};
+        \node[font=\scriptsize,gray] at (0.5,-0.3) {dashed: the times $t_i$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Worked example 2 (KS Problem 2.2.10): moments of increments $\to$ H\"older exponent}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 2.2.10, printed p.~55 [PDF p.~78]; no solution in the book.
+
+  \textbf{Statement.} ``Show that if $B_t-B_s$, $0\le s<t$, is normally distributed with mean zero and variance $t-s$, then for each
+  positive integer $n$, there is a positive constant $C_n$ for which $E|B_t-B_s|^{2n}=C_n|t-s|^n$.''
+
+  \textbf{Solution.}
+  \begin{enumerate}
+    \item Integration by parts with $z\varphi(z)=-\varphi'(z)$: $\E Z^{2n}=(2n-1)\E Z^{2n-2}$, so $\E Z^{2n}=(2n-1)!!$.
+    \item Scaling: $B_t-B_s\overset d=\sqrt{t-s}\,Z$, so $C_n=(2n-1)!!=\frac{(2n)!}{2^nn!}$: $C_1=1$, $C_2=3$, $C_3=15$.
+    \item Kolmogorov--\v{C}entsov with $\alpha=2n$, $\beta=n-1$: exponents $\gamma<\frac{n-1}{2n}$, i.e.\ $0,\frac14,\frac13,\dots\uparrow\frac12$.
+  \end{enumerate}
+  \textbf{Computed} (\texttt{d04.py}, $10^6$ normals): $\widehat{\E Z^2},\widehat{\E Z^4},\widehat{\E Z^6}=0.998,\ 2.982,\ 14.8$ vs $1,3,15$ (the sixth
+  moment has a large MC variance: $\Var Z^6=10395-225$).
+\end{frame}
+
+\begin{frame}{Worked example 3 (LG Exercise 1.16): the Kalman filter as projection}
+  \small
+  \textbf{Source:} Le Gall, Exercise 1.16, printed p.~15 [PDF p.~29]; no answer in the book.
+
+  \textbf{Statement.} ``Let $(\epsilon_n)_{n\ge0}$ and $(\eta_n)_{n\ge0}$ be two independent sequences of independent Gaussian random
+  variables such that, for every $n$, $\epsilon_n$ is distributed according to $\mathcal N(0,\sigma^2)$ and $\eta_n$ is distributed according to
+  $\mathcal N(0,\delta^2)$, where $\sigma>0$ and $\delta>0$. We consider two other sequences $(X_n)_{n\ge0}$ and $(Y_n)_{n\ge0}$ defined by the
+  properties $X_0=0$, and, for every $n\ge0$, $X_{n+1}=a_nX_n+\epsilon_{n+1}$ and $Y_n=cX_n+\eta_n$, where $c$ and $a_n$ are positive
+  constants. We set $\hat X_{n/n}=E[X_n\mid Y_0,\dots,Y_n]$, $\hat X_{n+1/n}=E[X_{n+1}\mid Y_0,\dots,Y_n]$.''
+
+  Parts (verbatim): ``1. Verify that $\hat X_{n+1/n}=a_n\hat X_{n/n}$. 2. Show that, for every $n\ge1$,
+  $\hat X_{n/n}=\hat X_{n/n-1}+\frac{E[X_nZ_n]}{E[Z_n^2]}Z_n$, where $Z_n:=Y_n-c\hat X_{n/n-1}$. 3. Evaluate $E[X_nZ_n]$ and $E[Z_n^2]$ in
+  terms of $P_n:=E[(X_n-\hat X_{n/n-1})^2]$ and infer that
+  $\hat X_{n+1/n}=a_n\bigl(\hat X_{n/n-1}+\frac{cP_n}{c^2P_n+\delta^2}Z_n\bigr)$. 4. Verify that $P_1=\sigma^2$ and that
+  $P_{n+1}=\sigma^2+a_n^2\frac{\delta^2P_n}{c^2P_n+\delta^2}$.''
+\end{frame}
+
+\begin{frame}{Worked example 3: method and steps}
+  \small
+  \textbf{Method.} Everything lives in the Gaussian space spanned by $(\epsilon_k),(\eta_k)$, so by Cor.~1.10
+  $E[V\mid Y_0,\dots,Y_n]=p_{H_n}V$, $H_n=\mathrm{span}(Y_0,\dots,Y_n)$.
+  \begin{enumerate}
+    \item \textbf{Part 1.} $\epsilon_{n+1}$ is independent of $(Y_0,\dots,Y_n)$: $\hat X_{n+1/n}=a_n\hat X_{n/n}+\E\epsilon_{n+1}=a_n\hat X_{n/n}$.
+    \item \textbf{Part 2 (innovation).} $p_{H_{n-1}}Y_n=c\hat X_{n/n-1}$ (as $\eta_n\perp H_{n-1}$), so $Z_n=Y_n-p_{H_{n-1}}Y_n\perp H_{n-1}$ and
+      $H_n=H_{n-1}\oplus\R Z_n$. Projections onto orthogonal sums add:
+      $\hat X_{n/n}=\hat X_{n/n-1}+\frac{\langle X_n,Z_n\rangle}{\|Z_n\|^2}Z_n$.
+    \item \textbf{Part 3.} $Z_n=c(X_n-\hat X_{n/n-1})+\eta_n$, and $\hat X_{n/n-1}\perp X_n-\hat X_{n/n-1}$:
+      $\E[X_nZ_n]=cP_n$, $\E Z_n^2=c^2P_n+\delta^2$.
+    \item \textbf{Part 4.} $P_1=\E\epsilon_1^2=\sigma^2$ ($X_1=\epsilon_1\perp Y_0=\eta_0$). Next
+      $X_{n+1}-\hat X_{n+1/n}=a_n(X_n-\hat X_{n/n})+\epsilon_{n+1}$, and by Pythagoras
+      $\E(X_n-\hat X_{n/n})^2=P_n-\frac{c^2P_n^2}{c^2P_n+\delta^2}=\frac{\delta^2P_n}{c^2P_n+\delta^2}$.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Worked example 3: numbers and interpretation}
+  \small
+  \textbf{Computed} (\texttt{d04.py}; same values as \texttt{Listas/check/L04-check.py}): $\sigma=1$, $\delta=0.5$, $c=1$, $a_n\equiv0.9$:
+  \[
+    P_1=1,\qquad P_2=1.162,\qquad P_3=1.166647,\qquad P_n\to P_\infty=1.166767,
+  \]
+  the positive root of $P^2-0.9525P-0.25=0$ (fixed point of the Riccati map $P\mapsto1+0.2025P/(P+0.25)$).
+
+  \textbf{Interpretation.}
+  \begin{itemize}
+    \item The filter is linear in the data and its error variance $P_n$ is \emph{deterministic}: both are Gaussian-space
+      facts (Cor.~1.10(ii)), not properties of $L^2$ projection in general.
+    \item The gain $\frac{cP_n}{c^2P_n+\delta^2}$ trades prior uncertainty $P_n$ against observation noise $\delta^2$.
+    \item Continuous-time version (Kalman--Bucy) is an SDE driven by the innovation process, itself a Brownian
+      motion: a theme for Class 09 (representation) and Class 10.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Worked example 4 (LG Exercise 2.27): the Brownian bridge}
+  \small
+  \textbf{Source:} Le Gall, Exercise 2.27, printed pp.~38--39 [PDF pp.~51--52]; no answer in the book.
+
+  \textbf{Statement.} ``We set $W_t=B_t-tB_1$ for every $t\in[0,1]$. 1. Show that $(W_t)_{t\in[0,1]}$ is a centered Gaussian process and give
+  its covariance function. 2. Let $0<t_1<t_2<\cdots<t_p<1$. Show that the law of $(W_{t_1},\dots,W_{t_p})$ has density
+  $g(x_1,\dots,x_p)=\sqrt{2\pi}\,p_{t_1}(x_1)p_{t_2-t_1}(x_2-x_1)\cdots p_{t_p-t_{p-1}}(x_p-x_{p-1})p_{1-t_p}(-x_p)$, where
+  $p_t(x)=\frac1{\sqrt{2\pi t}}\exp(-x^2/2t)$. Explain why the law of $(W_{t_1},\dots,W_{t_p})$ can be interpreted as the conditional
+  law of $(B_{t_1},\dots,B_{t_p})$ knowing that $B_1=0$. 3. Verify that the two processes $(W_t)_{t\in[0,1]}$ and $(W_{1-t})_{t\in[0,1]}$
+  have the same distribution.''
+
+  \textbf{Method.} Gaussian recipe for 1 and 3; for 2, independence of $W$ and $B_1$ plus the joint density of
+  $(B_{t_1},\dots,B_{t_p},B_1)$.
+\end{frame}
+
+\begin{frame}{Worked example 4: steps, answer, check}
+  \small
+  \begin{enumerate}
+    \item \textbf{Part 1.} Linear image of $B$: centred Gaussian, $\E[W_sW_t]=s\wedge t-st-st+st=s\wedge t-st$.
+    \item \textbf{Independence.} $\Cov(W_t,B_1)=0$, jointly Gaussian: $W\perp\!\!\!\perp B_1$, and $\mathbf B=\mathbf W+\mathbf tB_1$.
+    \item \textbf{Part 2.} $(B_{t_1},\dots,B_{t_p},B_1)$ has density $q(\mathbf x,y)=\prod_ip_{t_i-t_{i-1}}(x_i-x_{i-1})\,p_{1-t_p}(y-x_p)$. For bounded $f,\psi$,
+      $\E[f(\mathbf B)\psi(B_1)]=\int\psi(y)\E f(\mathbf W+\mathbf ty)p_1(y)\,\dd y=\int\psi(y)\int f(\mathbf x)q(\mathbf x,y)\,\dd\mathbf x\,\dd y$, so
+      $\E f(\mathbf W+\mathbf ty)=\int f(\mathbf x)\,q(\mathbf x,y)/p_1(y)\,\dd\mathbf x$ for a.e.\ $y$, and for all $y$ by continuity. At $y=0$:
+      density $q(\mathbf x,0)/p_1(0)=g$, as $1/p_1(0)=\sqrt{2\pi}$.
+    \item \textbf{Interpretation.} $y\mapsto$ law of $\mathbf W+\mathbf ty$ is the continuous version of the conditional law of $\mathbf B$ given
+      $B_1=y$; at $y=0$ it is the law of $\mathbf W$.
+    \item \textbf{Part 3.} $(1-s)\wedge(1-t)-(1-s)(1-t)=s\wedge t-st$: same covariance, continuous paths, same law on $C[0,1]$.
+  \end{enumerate}
+  \textbf{Computed} (\texttt{d04.py}, $2\times10^5$ L\'evy--Ciesielski paths, level 6): $\widehat\Cov(W_{.25},W_{.75})=0.0622$ (exact $0.0625$);
+  $\widehat\Var W_{.5}=0.2494$ (exact $0.25$); $\widehat\Cov(W_{.5},B_1)=0.0012$ (exact $0$; SE $\approx0.0011$).
+\end{frame}
+
+\begin{frame}{Worked example 5 (KS Problem 2.4.11): a moment criterion for tightness}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 2.4.11, printed p.~64 [PDF p.~87]; solution in KS \S2.10.
+
+  \textbf{Statement.} ``Let $\{X^{(m)}\}_{m=1}^\infty$ be a sequence of continuous stochastic processes $X^{(m)}=\{X_t^{(m)};0\le t<\infty\}$ on
+  $(\Omega,\F,P)$, satisfying the following conditions: (i) $\sup_{m\ge1}E|X_0^{(m)}|^\nu\triangleq M<\infty$, (ii)
+  $\sup_{m\ge1}E|X_t^{(m)}-X_s^{(m)}|^\alpha\le C_T|t-s|^{1+\beta}$; $\forall\,T>0$ and $0\le s,t\le T$ for some positive constants $\alpha$, $\beta$, $\nu$
+  (universal) and $C_T$ (depending on $T>0$). Show that the probability measures $P_m\triangleq P(X^{(m)})^{-1}$; $m\ge1$ induced by
+  these processes on $(C[0,\infty),\mathscr B(C[0,\infty)))$ form a tight sequence. (\emph{Hint}: Follow the technique of proof in the
+  Kolmogorov--\v{C}entsov Theorem 2.8, to verify the conditions (4.6), (4.7) of Theorem 4.10.)''
+
+  (4.6), (4.7): the tightness criterion stated above; $m^T$ is the modulus (4.3).
+
+  \textbf{Method.} Markov for (4.6); for (4.7) the Kolmogorov--\v{C}entsov chaining with every constant tracked, so that the bad
+  event's probability does not depend on $m$.
+\end{frame}
+
+\begin{frame}{Worked example 5: steps and answer}
+  \small
+  Fix $T$, $\gamma\in(0,\beta/\alpha)$, dyadic grid $D_n=\{kT2^{-n}\}$, $c_\gamma=2\cdot2^{-\gamma}/(1-2^{-\gamma})$.
+  \begin{enumerate}
+    \item \textbf{(4.6).} Markov: $\sup_mP[|X^{(m)}_0|>\lambda]\le M\lambda^{-\nu}\to0$.
+    \item \textbf{Deterministic chaining} (Lemma 2.10 shape): if all level-$n$ adjacent increments of $f\in C[0,T]$ are $\le2^{-\gamma n}$ for
+      $n\ge N$, then $m^T(f,\delta)\le c_\gamma2^{-\gamma n}$ whenever $\delta<T2^{-n}$, $n\ge N$.
+    \item \textbf{Bad event $A^{(m)}_N$} (some level $n\ge N$ fails), uniformly in $m$, by Chebyshev and (ii):
+      \[
+        P(A^{(m)}_N)\le\sum_{n\ge N}2^n\cdot2^{\alpha\gamma n}C_T(T2^{-n})^{1+\beta}=C_TT^{1+\beta}\sum_{n\ge N}2^{-n(\beta-\alpha\gamma)}=:\eta_N\to0 .
+      \]
+    \item \textbf{(4.7).} Given $\varepsilon,\eta$ pick $N$ with $c_\gamma2^{-\gamma N}<\varepsilon$, $\eta_N<\eta$; for $\delta<T2^{-N}$:
+      $\{m^T(X^{(m)},\delta)>\varepsilon\}\subseteq A^{(m)}_N$, so $\sup_mP_m[m^T>\varepsilon]\le\eta$.
+  \end{enumerate}
+  \textbf{Answer.} Tight. \textbf{Use:} a Donsker proof for walks with $\E\xi^4<\infty$ ($\alpha=4$, $\beta=1$ at grid times), an alternative to
+  Lemmas 2.4.18--19; the book's solution follows the same dyadic route.
+\end{frame}
+
+\begin{frame}{Worked example 6 (List L04, Question 8): the maximum of a walk, and the rate}
+  \small
+  \textbf{Origin:} original exercise (List L04, Q8) on Donsker's principle and the continuous mapping theorem, built on
+  \texttt{rules/04\_brownian-constructions.md} and KS \S2.4.
+
+  \textbf{Problem.} $\xi_i=\pm1$ fair, $M_n=\max_{k\le n}S_k$. (a) Show $M_n/\sqrt n\Rightarrow|N(0,1)|$. (b) Prove
+  $\P(M_n\ge m)=\P(S_n\ge m)+\P(S_n>m)$ for integers $m\ge1$. (c) Compute $D_n=\sup_x|\P(M_n/\sqrt n\le x)-(2\Phi(x)-1)^+|$.
+
+  \textbf{Method and steps.}
+  \begin{enumerate}
+    \item (a) $F(\omega)=\max_{t\le1}\omega(t)$ is $1$-Lipschitz for $\|\cdot\|_\infty$; continuous mapping + Donsker + reflection
+      ($\max_{t\le1}B_t\overset d=|B_1|$, Class 05).
+    \item (b) Reflect the path after $\tau=\min\{k:S_k=m\}$: a bijection between $\{M_n\ge m,S_n<m\}$ and $\{S_n>m\}$ that preserves
+      the uniform measure on $\{\pm1\}^n$.
+    \item (c) (b) gives the exact law of $M_n$ from $\mathrm{Bin}(n,\frac12)$: no simulation needed. Evaluate both one-sided limits at
+      every jump.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Worked example 6: answer and interpretation}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Computed exactly} (\texttt{d04.py}):
+      \begin{center}
+        \begin{tabular}{rcc}
+          \toprule
+          $n$ & $D_n$ & $\sqrt n\,D_n$\\
+          \midrule
+          100 & 0.079589 & 0.7959\\
+          400 & 0.039869 & 0.7974\\
+          1600 & 0.019944 & 0.7978\\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+      LS slope of $\log D_n$ on $\log n$, $n=2^4,\dots,2^{14}$: $-0.4984$.
+      \begin{itemize}
+        \item $\sqrt nD_n\to\sqrt{2/\pi}=0.797885$: the sup sits at $x=0$, where
+          $\P(M_n=0)=\P(S_n\in\{0,-1\})\sim\sqrt{2/(\pi n)}$ (local CLT) while the limit has no atom. Lattice effect.
+        \item Check at $n=1024$: $\P(M_n=0)=0.02493=\sqrt{2/(\pi n)}$ to 5 decimals.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.42cm,y=0.5cm]
+        \draw[-Latex] (3.5,-1.5) -- (15,-1.5) node[right,font=\scriptsize] {$\log_2n$};
+        \draw[-Latex] (3.5,-1.5) -- (3.5,-8) node[below,font=\scriptsize] {$\log_2D_n$};
+        \foreach \x in {4,8,12,14} {\draw (\x,-1.4) -- (\x,-1.6); \node[above,font=\tiny] at (\x,-1.4) {$\x$};}
+        \foreach \y in {-3,-5,-7} {\draw (3.4,\y) -- (3.6,\y); \node[left,font=\tiny] at (3.4,\y) {$\y$};}
+        \foreach \x/\y in {4/-2.348,5/-2.837,6/-3.331,7/-3.829,8/-4.327,9/-4.826,10/-5.326,11/-5.826,12/-6.326,13/-6.826,14/-7.326}
+          \fill[accent] (\x,\y) circle (2pt);
+        \draw[warn,dashed] (4,-2.326) -- (14,-7.326);
+        \node[font=\scriptsize,warn,align=center] at (10.5,-3.0) {slope $-\frac12$:\\$D_n\approx\sqrt{2/(\pi n)}$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ Code
+\section{Computation}
+
+\begin{frame}[fragile]{Code: L\'evy--Ciesielski by midpoint refinement}
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def levy_ciesielski(n_levels, n_paths, rng):
+    """BM on the grid k 2^-n_levels, built level by level (bridge midpoints)."""
+    B = np.zeros((n_paths, 2))
+    B[:, 1] = rng.standard_normal(n_paths)           # level 0: B_1 = N_0
+    for n in range(n_levels):
+        dt = 2.0 ** -(n + 1)                         # half the current spacing
+        mid = 0.5 * (B[:, :-1] + B[:, 1:]) \
+            + np.sqrt(dt / 2) * rng.standard_normal((n_paths, B.shape[1] - 1))
+        out = np.empty((n_paths, 2 * B.shape[1] - 1))
+        out[:, ::2], out[:, 1::2] = B, mid           # keep old nodes, insert midpoints
+        B = out
+    return B
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item Midpoint sd $\sqrt{dt/2}=2^{-n/2-1}$ = tent height at level $n$: the code \emph{is} the Schauder series truncated at level
+      $n_{\text{levels}}-1$, evaluated at its nodes.
+    \item Verify: empirical covariance on the grid vs $s\wedge t$ (next frames); level-$N$ values restricted to a coarser grid are
+      exact in law, so any $N\ge6$ tests the $64$-point grid.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: level gaps and the exact Donsker distance}
+\begin{lstlisting}[language=Python]
+from scipy import stats
+# (1) sup-norm gap between levels n-1 and n: G_n = 2^{-n/2-1} max_k |xi_{n,k}|
+EG = [2.0**(-n/2 - 1) * np.mean([np.abs(rng.standard_normal(2**n)).max()
+      for _ in range(2000)]) for n in range(4, 17)]
+# (2) exact law of the SRW maximum by reflection, then sup-distance to 2Phi-1
+def D(n):
+    k = np.arange(n + 1); pk = stats.binom.pmf(k, n, 0.5); Sn = 2*k - n
+    ms = np.arange(0, n + 2)
+    PMge = np.array([1.0 if m == 0 else pk[Sn >= m].sum() + pk[Sn > m].sum() for m in ms])
+    F = 1 - np.append(PMge[1:], 0.0)                 # P(M_n <= m)
+    Fl = np.concatenate([[0.0], F[:-1]])             # P(M_n <  m)
+    G = 2*stats.norm.cdf(ms/np.sqrt(n)) - 1
+    return max(np.abs(F - G).max(), np.abs(Fl - G).max())
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item (1) samples the level maxima directly: no paths needed, because the sup over a level is a max over disjoint tents.
+    \item (2) checks both one-sided limits at every jump of the step cdf: the sup of $|F-G|$ is attained there.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Code: checking the Kolmogorov--\v{C}entsov mechanism on one path}
+\begin{lstlisting}[language=Python]
+W = levy_ciesielski(16, 1, rng)[0]                   # one path, 65537 nodes
+gamma = 0.4
+for n in range(1, 17):                               # adjacent dyadic increments
+    inc = np.abs(np.diff(W[::2**(16 - n)])).max()
+    print(n, inc, 2**(-gamma*n), inc / 2**(-gamma*n))  # ratio -> K_gamma(omega)
+for j in (4, 8, 12):                                 # modulus at h = 2^-j
+    d = 2**(16 - j)
+    mod = max(np.abs(W[k:] - W[:-k]).max() for k in range(1, d + 1))
+    print(j, mod, np.sqrt(2 * 2.0**-j * np.log(2.0**j)))
+\end{lstlisting}
+  \small
+  \begin{itemize}
+    \item The first loop computes the quantity $K_\gamma(\omega)$ of the proof, truncated at level 16.
+    \item The second compares the modulus of continuity with L\'evy's $\sqrt{2h\log(1/h)}$ (Class 05).
+    \item Results and their (limited) meaning: next section.
+  \end{itemize}
+\end{frame}
+
+% ============================================================ Numerical verification
+\section{Numerical verification}
+
+\begin{frame}{Numerical verification: theorem $\to$ test}
+  \small
+  \begin{center}
+    \begin{tabular}{p{0.3\textwidth}p{0.3\textwidth}p{0.3\textwidth}}
+      \toprule
+      Theorem & Estimator & Test / target\\
+      \midrule
+      LC series has covariance $s\wedge t$ & sample covariance, $64\times64$ grid & $\max|\widehat\Cov-s\wedge t|<10^{-2}$ (Lab (a))\\
+      Uniform convergence, gap $\asymp\sqrt n2^{-n/2}$ & MC mean of $G_n$ & slope of $\log(\E G_n/\sqrt n)$ vs $\log2^n$: $-0.5\pm0.1$\\
+      Donsker for the max & exact $D_n$ (binomial) & slope $-0.5\pm0.1$ in $\log n$\\
+      Donsker, simulated & empirical cdf of $M_{1024}/32$ & within the DKW band\\
+      Bridge covariance, reversal & sample covariance & within $3$ SE\\
+      K--\v{C} H\"older exponent & $K_\gamma(\omega)$ on one path & exhibit only (threats)\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Seeds: \texttt{d04.py} uses \texttt{default\_rng(4)}; figures \texttt{coords.py}, \texttt{default\_rng(40)}.
+\end{frame}
+
+\begin{frame}{Numerical verification: results}
+  \small
+  \textbf{Covariance (Lab (a)).} $10^6$ paths (ten batches of $10^5$), level 6, $64$ grid points: $\max_{64\times64}|\widehat\Cov(W_s,W_t)-s\wedge t|=0.0013$;
+  $\widehat\Var(W_1)=1.001$; SE at $s=t=1$: $\sqrt{2/10^6}=0.0014$. \textcolor{ok}{Pass} ($<10^{-2}$).
+
+  \textbf{Series rate (Lab (b)).} $2000$ draws of each level maximum (the lab asks for $10^4$):
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      $n$ & 4 & 8 & 12 & 16\\
+      \midrule
+      $\widehat{\E G_n}$ & 0.25823 & 0.09505 & 0.02965 & 0.00867\\
+      $\sqrt{2n\log2}\;2^{-n/2-1}$ & 0.29435 & 0.10407 & 0.03186 & 0.00920\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Fitted slope of $\log(\widehat{\E G_n}/\sqrt n)$ vs $\log2^n$, $n=4,\dots,16$: $-0.492$. \textcolor{ok}{Pass}. The heuristic $\sqrt{2n\log2}$ overstates
+  $\E\max$ at small $n$ (the $\log\log$ correction).
+
+  \textbf{Donsker (Lab (c)).} Exact slope $-0.4984$. \textcolor{ok}{Pass}. Simulated $10^5$ walks, $n=1024$:
+  $\sup|F_{\text{emp}}-F_{\text{exact}}|=0.0022$ vs the DKW $99\%$ band $\sqrt{\log(200)/(2\cdot10^5)}=0.0051$; $\E M_n/\sqrt n$: empirical $0.7802$,
+  exact $0.7825$, limit $\sqrt{2/\pi}=0.7979$.
+\end{frame}
+
+\begin{frame}{Numerical verification: what one path can say about H\"older exponents}
+  \small
+  One path, level 16, $\gamma=0.4$ (\texttt{d04.py}):
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      level $n$ & 4 & 8 & 12 & 16\\
+      \midrule
+      $\max_i|\Delta_iW|$ & 0.4629 & 0.1833 & 0.0631 & 0.0163\\
+      $2^{-0.4n}$ & 0.3299 & 0.1088 & 0.0359 & 0.0118\\
+      L\'evy $\sqrt{2\cdot2^{-n}\log2^n}$ & 0.5887 & 0.2081 & 0.0637 & 0.0184\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \emph{No} level $n\le16$ satisfies $\max_i|\Delta_iW|\le2^{-0.4n}$; truncated $K_{0.4}(\omega)=2.02$. The theorem is not
+      violated: $n_0(\omega)$ is beyond the grid. The typical size $\sqrt{2n\log2}\,2^{-n/2}$ drops below $2^{-0.4n}$ only from $n=26$.
+    \item Modulus vs $\sqrt{2h\log(1/h)}$ at $h=2^{-4},2^{-8},2^{-12}$: $0.6178/0.5887$, $0.2319/0.2081$, $0.0713/0.0637$ --- ratios
+      $1.05$--$1.12$, approaching $1$ slowly (Class 05).
+  \end{itemize}
+  \keyidea{H\"older exponents are asymptotic: estimate them from the \emph{slope} of the modulus over many scales,
+  never from one scale.}
+\end{frame}
+
+\begin{frame}{Numerical verification: threats}
+  \small
+  \begin{itemize}
+    \item \textbf{fdd tests cannot see paths.} A covariance check passes for any modification, including discontinuous
+      ones (Motivation 1). Path statements need path functionals (max, modulus) at several resolutions.
+    \item \textbf{Monte Carlo error.} Report SEs: the covariance error $0.0013$ is one SE; a ``pass'' with a threshold far
+      above the SE ($10^{-2}$) tests little. Tighten until it can fail.
+    \item \textbf{Lattice effects.} For the $\pm1$ walk the Donsker error is dominated by the atom at $0$; continuous $\xi$ remove
+      it (rate still $O(n^{-1/2})$ in general --- measure it, do not assume it).
+    \item \textbf{Asymptotic constants.} $\E\max_k|\xi_k|$ vs $\sqrt{2\log m}$, and $n_0(\omega)$ in Borel--Cantelli, are far from their
+      limits at simulable sizes. Fit slopes over ranges; plot, do not threshold.
+    \item \textbf{Exact beats simulated.} Where a reflection or binomial formula exists (Donsker for the max), compute the
+      exact law and use simulation only as a cross-check of the code.
+  \end{itemize}
+\end{frame}
+
+% ============================================================ Pitfalls
+\section{Pitfalls}
+
+\begin{frame}{Pitfall 1: Kolmogorov extension gives continuous paths}
+  \small
+  \begin{itemize}
+    \item It gives a measure on $\R^{[0,\infty)}$ with the right finite-dimensional laws, and nothing more. $C[0,\infty)$ is not
+      measurable and has inner measure $0$ (worked example 1).
+    \item ``$\P(B\text{ continuous})=1$'' only makes sense after replacing $B$ by a continuous modification and pushing the
+      law to $C[0,\infty)$.
+    \item Same issue for $\sup_{t\le1}X_t$: on $\R^{[0,\infty)}$ it is not a random variable. On a separable or continuous
+      modification it is $\sup_{t\in\Q\cap[0,1]}$.
+  \end{itemize}
+  \pitfall{Never write $\sup_{t\in[0,1]}X_t$ for a process you have only through its finite-dimensional laws.}
+\end{frame}
+
+\begin{frame}{Pitfall 2: Gaussian marginals and uncorrelated $\ne$ independent}
+  \small
+  \begin{itemize}
+    \item $X$ and $\varepsilon X$ (LG remark after Thm.~1.9): both $N(0,1)$, uncorrelated, $|X_1|=|X_2|$.
+    \item Theorem 1.9 needs the variables in a \emph{common} Gaussian space. A Gaussian vector embedded in a
+      non-Gaussian process gives no such guarantee: $\E[X\mid Y]$ need not be linear.
+    \item Example: $Y=X+\eta$ with $\eta$ Laplace (not Gaussian): $\E[X\mid Y]$ is a nonlinear function of $Y$; the best
+      \emph{linear} predictor still exists but is not the conditional expectation.
+  \end{itemize}
+  \pitfall{``Each $B_t$ is normal'' does not make a Gaussian process. Check linear combinations, or build everything
+  as linear images of one Gaussian family.}
+\end{frame}
+
+\begin{frame}{Pitfall 3: Kolmogorov--\v{C}entsov with $\beta=0$}
+  \small
+  \begin{itemize}
+    \item Poisson process with rate $\lambda$: $\E|N_t-N_s|=\lambda|t-s|$ ($\alpha=1$, $\beta=0$). Higher moments do not help:
+      $\E|N_t-N_s|^\alpha\ge\P(N_t\ne N_s)\approx\lambda|t-s|$ for every $\alpha$. Its paths jump: with $\lambda=1$, $\P(\text{a jump in }[0,1])=1-e^{-1}=0.6321$.
+    \item BM with $\alpha=2$: $\E|B_t-B_s|^2=|t-s|$, $\beta=0$ again. Continuity of BM comes from the \emph{higher} moments, i.e.\
+      from Gaussian tails.
+    \item The exponent $\beta>0$ beats the $2^n$ terms of the union bound; in dimension $d$ (random fields) one needs
+      $d+\beta$ (KS Problem 2.2.9, in-class exercise 2).
+  \end{itemize}
+  \pitfall{A second-moment bound $\E|X_t-X_s|^2\le C|t-s|$ proves nothing about continuity.}
+\end{frame}
+
+\begin{frame}{Pitfall 4: fdd convergence is not weak convergence on $C$}
+  \small
+  \begin{itemize}
+    \item KS Ex.~2.4.14: a moving tent converges to $0$ in every fdd, but its max is always $\frac12$.
+    \item Max, hitting times, occupation times are functionals of the whole path. Only weak convergence on
+      $C[0,1]$ (fdd + tightness) lets them pass to the limit.
+    \item A continuous mapping theorem needs continuity of $F$ at $\mathbb W$-almost every path; $\inf\{t:\omega(t)\ge a\}$ is discontinuous
+      at paths that touch $a$ without crossing, a $\mathbb W$-null set (Class 05).
+  \end{itemize}
+  \pitfall{``The walk converges to BM'' is a statement about laws on $C$, and needs tightness. Step-function
+  (c\`adl\`ag) walks need the Skorokhod space $D$ instead.}
+\end{frame}
+
+\begin{frame}{Pitfall 5: the bridge variance and the white-noise ``measure''}
+  \small
+  \begin{itemize}
+    \item \textbf{Bridge.} Given $B_s=x$, $B_u=z$, the variance of $B_t$ is $\frac{(t-s)(u-t)}{u-s}$, which is $\frac{u-s}4$ at the midpoint; not
+      $t-s$, not $\frac{u-s}2$. A refinement with the wrong variance passes no covariance test.
+    \item \textbf{White noise.} $G(A)$ is defined up to null sets \emph{for each $A$}; there is no version with
+      $A\mapsto G(A)(\omega)$ a signed measure (otherwise BM would have finite variation, contradicting Class 05).
+      $\int f\,\dd B$ is an $L^2$ object.
+    \item \textbf{Indexing.} KS and Le Gall index Haar functions differently (odd $k$ and shifted levels vs $0\le k<2^n$): tent heights
+      $2^{-(n+1)/2}$ vs $2^{-n/2-1}$. Mixing conventions in code breaks the covariance.
+  \end{itemize}
+\end{frame}
+
+% ============================================================ Exercises
+\section{In-class exercises}
+
+\begin{frame}{In-class exercise 1 (LG Exercise 2.31): time reversal}
+  \small
+  \textbf{Source:} Le Gall, Exercise 2.31, printed p.~39 [PDF p.~52]; no answer in the book.
+
+  \textbf{Statement.} ``We set $B'_t=B_1-B_{1-t}$ for every $t\in[0,1]$. Show that the two processes $(B_t)_{t\in[0,1]}$ and $(B'_t)_{t\in[0,1]}$
+  have the same law (as in the definition of Wiener measure, this law is a probability measure on the space of all
+  continuous functions from $[0,1]$ into $\R$).''
+  \pause
+  \begin{block}{Answer}
+    $B'$ is a linear image of $B$: centred Gaussian, continuous, $B'_0=0$.
+    $\E[B'_sB'_t]=1-(1-t)-(1-s)+(1-s)\wedge(1-t)=s+t-1+1-s\vee t=s\wedge t$. Same fdd and continuous paths, so the same law on $C[0,1]$
+    (cylinders generate its Borel $\sigma$-field). Computed: $\widehat\Cov(B'_{.25},B'_{.75})=0.2507$ (exact $0.25$; $2\times10^5$ paths).
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 2 (KS Problem 2.2.9): Kolmogorov--\v{C}entsov for random fields}
+  \small
+  \textbf{Source:} Karatzas--Shreve, Problem 2.2.9, printed p.~55 [PDF p.~78]; solution in KS \S2.10.
+
+  \textbf{Statement.} ``A \emph{random field} is a collection of random variables $\{X_t;t\in\mathscr A\}$, where $\mathscr A$ is a partially
+  ordered set. Suppose $\{X_t;t\in[0,T]^d\}$, $d\ge2$, is a random field satisfying $E|X_t-X_s|^\alpha\le C\|t-s\|^{d+\beta}$ (2.13) for some
+  positive constants $\alpha$, $\beta$, and $C$. Show that the conclusion of Theorem 2.8 holds, with (2.8) replaced by
+  $P\bigl[\omega;\sup_{0<\|t-s\|<h(\omega),\,s,t\in[0,T]^d}\frac{|\tilde X_t(\omega)-\tilde X_s(\omega)|}{\|t-s\|^\gamma}\le\delta\bigr]=1$ (2.14).''
+
+  Where in the proof does $d$ enter?
+  \pause
+  \begin{block}{Answer}
+    Level-$n$ lattice $\{k2^{-n}\}^d$ has at most $d2^{d(n+1)}$ neighbour pairs; Chebyshev gives
+    $\P(\max|X_t-X_s|\ge2^{-\gamma n})\le dC2^d2^{-n(\beta-\alpha\gamma)}$, summable. Chaining joins $u_{(j-1)}$ to $u_{(j)}$ by at most $d$ neighbour steps,
+    so the H\"older constant picks up a factor $d$. Exponent $d+\beta$ is exactly what beats $2^{nd}$ pairs. Brownian sheet: every
+    $\gamma<\frac12$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 3 (LG Exercise 1.15, part 4): $L^2$ derivatives}
+  \small
+  \textbf{Source:} Le Gall, Exercise 1.15, printed pp.~14--15 [PDF pp.~28--29]; no answer in the book.
+
+  \textbf{Statement (part 4, with the standing assumptions).} ``Let $(X_t)_{t\in[0,1]}$ be a centered Gaussian process [\dots] We denote the
+  covariance function of $X$ by $K$. [\dots] We assume that $K$ is twice continuously differentiable. Show that, for every $t\in[0,1]$,
+  the limit $\dot X_t:=\lim_{s\to t}\frac{X_s-X_t}{s-t}$ exists in $L^2(\Omega)$. Verify that $(\dot X_t)_{t\in[0,1]}$ is a centered Gaussian process and
+  compute its covariance function.'' Then: why does BM have no $L^2$ derivative?
+  \pause
+  \begin{block}{Answer}
+    With $D_s=(X_s-X_t)/(s-t)$: $\E[D_sD_u]=\frac{1}{(s-t)(u-t)}\int_t^s\int_t^u\partial_{12}K\to\partial_{12}K(t,t)$, so $\E(D_s-D_u)^2\to0$: Cauchy in $L^2$.
+    The limit is in the Gaussian space of $X$ (Prop.~1.1): centred Gaussian, $\E[\dot X_s\dot X_t]=\partial_{12}K(s,t)$. For BM, $K=s\wedge t\notin C^2$
+    and $\E D_s^2=1/|s-t|\to\infty$.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 4: the level-$n$ term and the choice of threshold}
+  \small
+  In the L\'evy--Ciesielski proof we used the threshold $\max_k|N^n_k|\le2\sqrt n$. (a) For which constants $c$ does
+  $\max_k|N^n_k|\le c\sqrt n$ eventually hold a.s.\ by the same argument? (b) Would the cruder threshold $2^{n/4}$ (LG's hint)
+  still give uniform convergence? (c) What goes wrong with the threshold $1$?
+  \pause
+  \begin{block}{Answer}
+    (a) $\P(\max_k|N^n_k|>c\sqrt n)\le2^ne^{-c^2n/2}$ is summable iff $c^2/2>\log2$, i.e.\ $c>\sqrt{2\log2}\approx1.18$.
+    (b) Yes: $\P(\max>2^{n/4})\le2^ne^{-2^{n/2}/2}$ is summable, and the level-$n$ block is $\le2^{-n/2-1}2^{n/4}\le2^{-n/4}$, summable.
+    (c) $\P(\max_k|N^n_k|>1)=1-(1-0.31731)^{2^n}\to1$: the event fails at almost every level; Borel--Cantelli gives nothing.
+  \end{block}
+\end{frame}
+
+\begin{frame}{In-class exercise 5: a continuous functional under Donsker}
+  \small
+  Let $X^{(n)}$ be the interpolated $\pm1$ walk. Find the limit in law of $A_n=\frac{1}{n^{3/2}}\sum_{k=1}^nS_k$ and justify each step.
+  \pause
+  \begin{block}{Answer}
+    $F(\omega)=\int_0^1\omega(t)\,\dd t$ is $1$-Lipschitz for $\|\cdot\|_\infty$. $F(X^{(n)})=\frac{1}{n^{3/2}}\bigl(\sum_{k=1}^{n}S_k-\frac{S_n}{2}\bigr)$ (trapezoid rule
+    on a piecewise linear function), so $|A_n-F(X^{(n)})|\le\frac{1}{2\sqrt n}\to0$. By Donsker and continuous mapping (plus Slutsky),
+    $A_n\Rightarrow\int_0^1B_t\,\dd t$, a Gaussian variable (LG Ex.~1.15, part 3) with variance $\int_0^1\int_0^1s\wedge t\,\dd s\,\dd t=\frac13$.
+  \end{block}
+\end{frame}
+
+% ============================================================ Wrap-up
+\section{Wrap-up}
+
+\begin{frame}{Lab 04}
+  \labbox{\texttt{Labs/lab-04-brownian-constructions/} --- Python notebook
+  \begin{enumerate}
+    \item[(a)] Covariance: $N=10$, $10^6$ paths, $64\times64$ grid: $\max|\widehat\Cov-s\wedge t|<10^{-2}$; report the SE at $s=t=1$.
+    \item[(b)] Series rate: $\E G_n$, $n=4,\dots,16$, slope of $\log(\E G_n/\sqrt n)$ vs $\log2^n$ in $-0.5\pm0.1$; explain how
+      $\sum\sqrt n2^{-n/2}<\infty$ and Borel--Cantelli give uniform convergence.
+    \item[(H)] H\"older check: modulus of one $N=16$ path vs $\sqrt{2h\log(1/h)}$.
+    \item[(c)] Donsker, exactly: $D_n$, $n=2^4,\dots,2^{16}$, slope $-0.5\pm0.1$.
+    \item[(d)] Simulation cross-check, $n=1024$, $10^5$ walks: KS $p>0.01$ against the exact law.
+  \end{enumerate}
+  Our run of the same checks: slides ``Numerical verification: results''.}
+\end{frame}
+
+\begin{frame}{Readings}
+  \begin{itemize}
+    \reading{Le Gall, Ch.~1 (1.1--1.4) and \S\S2.1--2.2; Exercises 1.15--1.18, 2.27, 2.31}{PDF pp.~15--41, primary}
+    \reading{Karatzas--Shreve (2nd ed.) \S\S2.1--2.4}{PDF pp.~70--93}
+    \reading{Schilling--Partzsch, \emph{Brownian Motion}, Ch.~2--4, 20 (simulation)}{supporting}
+    \reading{Steele, Ch.~3, \S5.4}{supporting}
+    \reading{\c{C}inlar, VIII.8}{supporting}
+    \reading{Arguin, Ch.~2, \S3.3}{supporting}
+    \reading{Resnick, \S9.6 (selection theorem, tightness, Prohorov)}{supporting}
+  \end{itemize}
+  \small
+  Free: M\"orters--Peres, \emph{Brownian Motion}, \S\S1.1--1.2 (not on disk).
+\end{frame}
+
+\begin{frame}{Self-check questions}
+  \small
+  \begin{enumerate}
+    \item Prove that conditional expectation within a Gaussian space is linear. Why does this fail for a Gaussian
+      marginal vector embedded in a non-Gaussian process?
+    \item In Kolmogorov--\v{C}entsov, where is $\varepsilon>0$ used, and where is completeness of $E$ used?
+    \item Show that $\sum_{n,k}g^n_k(s)g^n_k(t)+st=s\wedge t$.
+    \item Bound the level-$n$ term of the L\'evy--Ciesielski series and conclude uniform convergence.
+    \item Prove that $tB_{1/t}$ is a pre-BM; where must continuity at $0$ be proved separately?
+    \item State Prohorov's theorem and the Arzel\`a--Ascoli tightness criterion; verify tightness for the interpolated
+      random walk.
+    \item Use Donsker to identify the limit law of $\frac1n\#\{k\le n:S_k>0\}$ (answer in Class 12).
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary}
+  \small
+  \begin{itemize}
+    \item Gaussian spaces: orthogonal $\Leftrightarrow$ independent; $\E[X\mid\sigma(K)]=p_KX$, with non-random conditional variance.
+    \item White noise $G$ = isometry $L^2(\mu)\to$ Gaussian space; pre-BM $B_t=G(\1_{[0,t]})$; four equivalent definitions.
+    \item Kolmogorov extension gives fdd, never continuity ($C\notin$ product $\sigma$-field).
+    \item Kolmogorov--\v{C}entsov: $\E d(X_s,X_t)^q\le C|t-s|^{1+\varepsilon}$ $\Rightarrow$ $\gamma$-H\"older modification, $\gamma<\varepsilon/q$; BM: every $\gamma<\frac12$.
+    \item L\'evy--Ciesielski: $B_t=tN_0+\sum g^n_k(t)N^n_k$ converges uniformly a.s.\ (Gaussian maxima $\sim\sqrt n$, tents $2^{-n/2-1}$, disjoint).
+    \item On $C[0,\infty)$: tight $\Leftrightarrow$ relatively compact; tight $\Leftrightarrow$ (4.6)+(4.7); fdd + tight $\Rightarrow$ weak convergence.
+    \item Donsker: interpolated walks $\Rightarrow$ BM; continuous functionals transfer; max rate $\sqrt{2/(\pi n)}$ for $\pm1$ steps.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Next class}
+  \textbf{Class 05 --- Brownian path properties}
+  \begin{itemize}
+    \item Markov property, Brownian filtrations, Blumenthal's 0-1 law;
+    \item strong Markov property and the reflection principle ($\max_{t\le1}B_t\overset d=|B_1|$, used today);
+    \item passage times, the zero set;
+    \item quadratic variation, infinite variation, nowhere differentiability;
+    \item law of the iterated logarithm and L\'evy's modulus of continuity.
+  \end{itemize}
+  \small
+  Today's tools that reappear: the Gaussian recipe for invariances, dyadic approximation (now of stopping times),
+  Borel--Cantelli along dyadic levels, Wiener measure on $C[0,\infty)$.
+\end{frame}
+
+\end{document}

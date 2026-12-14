@@ -1,0 +1,175 @@
+Class 06, part 1 of 4: motivation, finite variation, and continuous local martingales.
+
+This file is one track of the full narration of class 06. It can be heard on its own. All mathematics is spoken in words, and every in-class exercise comes with a pause cue: stop the player, work it out, then hear the answer. Parts keep the numbers they have in the full narration.
+
+How to listen. This is the spoken version of the slides for class 06 of the self-study course Advanced Stochastic Calculus, measure-theoretic. It is not a summary. Every definition, every theorem with all of its hypotheses, every proof step, every worked example and every number on the slides is said out loud, in words.
+
+The narration has twenty parts. Parts one to thirteen follow the thirteen sections of the deck, in order: motivation; finite variation; continuous local martingales; quadratic variation; brackets and the Kunita–Watanabe inequality; continuous semimartingales; strict local martingales; worked examples; computation; numerical verification; pitfalls; in-class exercises; and the wrap-up.
+
+Parts fourteen to twenty are support parts, made for revision: the pitfalls said as errors and corrections, a spoken formula sheet, the lab routines described in words, the reading route, a self-test, a glossary, and the whole topic in five lines. The five lines are the last thing you hear, and the piece worth replaying.
+
+All mathematics is spoken in words. "M t" means the process M at time t. "F t" means the sigma-algebra of the filtration at time t. "M stopped at T", or "M superscript T", is the process whose value at time t is M at the minimum of t and T. "The bracket of M", written on the slides as M in angle brackets, is the quadratic variation process of M. "The bracket of M and N" is their quadratic covariation. "Almost surely" means with probability one. "UI" is said in full as "uniformly integrable", and "FV" as "finite variation".
+
+Book abbreviations, as on the slides: LG is Le Gall, the primary text for this class; KS is Karatzas and Shreve, second edition. A number like "LG Theorem 4.9" is the book's own numbering.
+
+The in-class exercises come with a pause cue. When you hear "Pause the audio here and work it out before you go on", stop the player, work the question on paper, and then come back for the answer exactly as the slide gives it.
+
+Before part one, three framing slides: the agenda, where this class sits, and the learning goals.
+
+The agenda has nine items. One: motivation, why "local", and why the bracket of M. Two: finite-variation functions and processes, and Stieltjes integrals. Three: continuous local martingales, their definition, reduction, and when they are true martingales. Four: a continuous local martingale of finite variation is constant, with proof. Five: existence and uniqueness of the bracket of M as a limit of sums of squares, with proof. Six: martingales bounded in L two and the bracket at infinity; brackets of two martingales; and the Kunita–Watanabe inequality, with proof. Seven: continuous semimartingales and the uniqueness of their decomposition. Eight: strict local martingales, through the inverse Bessel three process. Nine: worked examples, numerical verification, pitfalls, exercises, and the lab.
+
+Where this sits. The previous class, class 05, studied Brownian paths: the sum of squared increments tends to t, the paths have infinite variation, and the strong Markov property holds. Earlier, class 03 used the Doob–Meyer decomposition to define the bracket of M for square-integrable martingales, abstractly.
+
+This class defines the bracket of M for every continuous local martingale, constructed directly as a limit in probability; and it defines the class of integrators, the continuous semimartingales.
+
+The next class, class 07, builds the stochastic integral of H against X, for continuous semimartingales X, on top of the bracket.
+
+The model courses: CMU 21-880, taught by Iyer in 2013, lecture 5; Karatzas's Columbia course G4153, lectures 19 to 21; and MIT 18.676, which follows Le Gall chapter 4.
+
+The primary text: Le Gall chapter 4, sections 4.1 to 4.5, PDF pages 82 to 108; and Karatzas and Shreve section 1.5 for the Doob–Meyer route.
+
+The learning goals are six. One: integrate against finite-variation processes pathwise, as Lebesgue–Stieltjes integrals. Two: localise, and know exactly when a local martingale is a true martingale. Three: prove that a continuous local martingale of finite variation is constant, and that the bracket of M exists as a limit in probability of sums of squares. Four: use brackets of two martingales, the Kunita–Watanabe inequality, and the unique decomposition of a continuous semimartingale. Five: recognise strict local martingales, and derive the expectation, started at x, of one over the absolute value of B t, for a three-dimensional Brownian motion. Six: check all of this numerically, closed form against Monte Carlo, and the realised bracket against the integrated bracket.
+
+Part one: motivation. This part covers the deck's first section, three motivation slides.
+
+Motivation one: integrals that are martingales only locally.
+
+Class 07 will define the integral from zero to t of H s against d W s for every continuous adapted process H. With no moment assumptions, two things happen.
+
+First, the integral from zero to t of e to the W s squared, against d W s, is well defined. But the expectation of the integral from zero to one of e to the two W s squared, d s, is infinite. So there is no reason for the stochastic integral to be integrable, let alone a martingale.
+
+Second, it is a martingale up to every stopping time T n, defined as the infimum of the times t at which the integral from zero to t of e to the two W s squared, d s, is at least n.
+
+The key idea of the slide: a local martingale is a process that becomes a martingale, indeed a uniformly integrable one, after stopping along a sequence of stopping times T n increasing to infinity. It is the natural output of stochastic integration, and the natural input of Itô's formula.
+
+Motivation two: the bracket as a clock.
+
+For Brownian motion, B t squared minus t is a martingale, and the sum of squared increments tends to t. For a general continuous local martingale M, we want an increasing process, the bracket of M, with two properties. First: M squared minus the bracket of M is a continuous local martingale. That is the compensator view of class 03. Second: the sum of squared increments of M tends to the bracket of M at time t, in probability. That is the pathwise, measurable view of class 05.
+
+Three uses lie ahead. First, the expectation of the integral of H squared against d of the bracket of M controls the stochastic integral, in class 07. Second, one half f double prime of X, times d of the bracket of X, is the Itô correction, in class 08. Third, M equals beta evaluated at the bracket of M, for some Brownian motion beta: the bracket is M's intrinsic clock. That is the Dambis–Dubins–Schwarz theorem, in class 08.
+
+Motivation three: integrable is not enough.
+
+Let B be a three-dimensional Brownian motion started from a point x with the absolute value of x equal to one, and let X t be one over the absolute value of B t.
+
+Three facts. First, X is a continuous local martingale: one over the absolute value of y is harmonic away from the origin, and B never hits the origin. Second, the supremum over t of the expectation of X t squared is finite: X is bounded in L two, and hence uniformly integrable as a family indexed by deterministic times. Third, and yet, the expectation of X t equals one over the absolute value of x, times two capital Phi of the absolute value of x over the square root of t, minus one; and this decreases to zero. So X is not a martingale.
+
+Le Gall, after Proposition 4.7, puts it this way: "one might expect that a continuous local martingale ... bounded in L p for some p greater than 1 is automatically a martingale. This is incorrect!!"
+
+The figure on the right of the slide plots the expectation of X t against t, from zero to about 5. A dashed horizontal line marks X zero, equal to one. The curve is two capital Phi of one over the square root of t, minus one, for the absolute value of x equal to one, computed with SciPy. It starts at one, stays near one for very small t, then falls: 0.9545 at t equal to 0.25, 0.6827 at t equal to 1, 0.4998 at t equal to 2.2, and 0.3360 at t equal to 5.3. Four dots mark the values at t equal to 0.5, 1, 2 and 5: 0.8427, 0.6827, 0.5205 and 0.3453.
+
+Checklist for part one. You should be able to explain why stochastic integrals are local martingales rather than martingales, with the example e to the W squared. You should be able to state the two defining properties wanted from the bracket, and its three uses ahead. And you should be able to state the three facts about one over the absolute value of a three-dimensional Brownian motion, and why together they are surprising.
+
+Part two: finite variation. This part covers the deck's second section: finite-variation functions, and finite-variation processes. Le Gall section 4.1.
+
+Finite-variation functions, Le Gall section 4.1.1.
+
+The definition, Le Gall Definition 4.1. A continuous function a from the interval zero to T into the reals, with a of zero equal to zero, has finite variation if a of t equals mu of the interval from zero to t, for some signed measure mu on the interval from zero to T. By continuity of a, the measure mu has no atoms.
+
+Three facts.
+
+First, the Jordan decomposition. Mu equals mu plus minus mu minus, uniquely, with mu plus and mu minus mutually singular positive measures. The total variation measure, the absolute value of mu, is the sum of mu plus and mu minus. We write the integral of f against d a for the integral of f against d mu, and "absolute d a" for the total variation measure.
+
+Second, Le Gall Proposition 4.2. The integral from zero to t of the absolute value of d a equals the supremum, over subdivisions of the interval from zero to t, of the sum over i of the absolute value of a at t i minus a at t i minus one. And the supremum is attained as a limit along any increasing sequence of subdivisions whose mesh tends to zero.
+
+Third, Le Gall Lemma 4.3. For a continuous function f, the left-point Riemann–Stieltjes sums, the sum over i of f at t i minus one times the increment a at t i minus a at t i minus one, converge to the integral from zero to T of f against d a. The proof is dominated convergence against the total variation measure.
+
+The slide's closing remark: Brownian paths are not of finite variation, as class 05 showed. That is why class 07 needs a new integral, and why finite variation and martingale behaviour exclude each other.
+
+Finite-variation processes, Le Gall section 4.1.2.
+
+The definition, Le Gall Definition 4.4. An adapted process A is a finite-variation process if all its paths are finite-variation functions on the half-line. So A zero equals zero and the paths are continuous. A is called increasing if all its paths are nondecreasing.
+
+The proposition, Le Gall Proposition 4.5. If A is a finite-variation process, and H is a progressive process with the integral from zero to t of the absolute value of H s against the absolute value of d A s finite for all t and all omega, then the process H dot A, whose value at time t is the integral from zero to t of H s against d A s, is again a finite-variation process.
+
+The proof idea. The paths are of finite variation pathwise. The work is in adaptedness. For an integrand h equal to the indicator of a time interval from u, exclusive, to v, inclusive, times the indicator of an event capital Gamma in F t, the integral is the indicator of capital Gamma times A v minus A u, which is F t measurable. A monotone class argument extends this to all bounded functions measurable with respect to the product of the Borel sigma-algebra of the interval zero to t and F t. Then truncation removes boundedness. End of proof.
+
+Associativity, Le Gall display 4.1: K dot, H dot A, equals K H, dot A. This is used in class 07 to prove associativity of stochastic integrals.
+
+The rule file adds a convenient sufficient condition: for a locally bounded progressive H, the integral against d A is a pathwise Lebesgue–Stieltjes integral, and the integral of the absolute value of H against the absolute value of d A is finite.
+
+Checklist for part two. You should be able to define a finite-variation function through a signed measure, state the Jordan decomposition, and state Proposition 4.2 on the total variation as a supremum of sums. You should be able to state Lemma 4.3 on left-point Riemann–Stieltjes sums. And you should be able to define a finite-variation process, state Proposition 4.5, and sketch its monotone-class proof of adaptedness.
+
+Part three: continuous local martingales. This part covers the deck's third section: the definition and properties, examples, when a local martingale is a martingale, the theorem that a continuous local martingale of finite variation is constant, and where continuity is used.
+
+The definition, Le Gall Definition 4.6. An adapted continuous process M with M zero equal to zero is a continuous local martingale if there are stopping times T n increasing to infinity such that each stopped process, M superscript T n, whose value at time t is M at the minimum of t and T n, is a uniformly integrable martingale. In general, without M zero equal to zero, M is a continuous local martingale if M minus M zero is one. A sequence T n with this property is said to reduce M.
+
+Five properties, from Le Gall section 4.2.
+
+Property a. A continuous martingale is a continuous local martingale: take T n equal to n.
+
+Property b. "Uniformly integrable martingale" can be replaced by "martingale" in the definition: replace T n by the minimum of T n and n.
+
+Property c. M stopped at T is a continuous local martingale, for every stopping time T.
+
+Property d. If T n reduces M, and S n is any sequence of stopping times increasing to infinity, then the minimum of T n and S n also reduces M.
+
+Property e. Continuous local martingales form a vector space. To reduce a sum, use the minimum of the two reducing sequences, T n and T prime n.
+
+No integrability is required. The process M t equal to Z plus B t, with Z an F zero measurable random variable whose expected absolute value is infinite, is a continuous local martingale and not a martingale. That is Le Gall's Remark two.
+
+Examples of continuous local martingales. Five of them.
+
+One. Every continuous martingale, and every stopped continuous local martingale M superscript T.
+
+Two. Z plus B t, and Z times B t, with Z an arbitrary F zero measurable random variable. These are local martingales, from Le Gall's Remark two after Definition 4.6 and Exercise 4.22, and not martingales if the expected absolute value of Z is infinite.
+
+Three. Stochastic integrals, the integral from zero to t of H s against d B s, whenever the integral from zero to t of H s squared, d s, is finite almost surely. These come in class 07. For example, H equal to e to the B squared.
+
+Four. F of B t, for a function F harmonic on a domain that B never leaves. Examples: the log of the absolute value of B t, for a planar Brownian motion started from a point x different from zero; and the absolute value of B t to the power two minus d, for dimension d at least three. That is Le Gall Exercise 5.33, part 4, and class 08.
+
+Five. The stochastic exponential, script E of M at time t, equal to the exponential of M t minus one half of the bracket of M at time t. It is always a positive local martingale, hence a supermartingale. It is a martingale only under conditions, those of Novikov and Kazamaki, in Unit 09.
+
+The key idea: local martingales arise from pathwise conditions, integrands and harmonic functions. Martingales need integrability on top.
+
+When is a local martingale a martingale? Le Gall Proposition 4.7. Three statements.
+
+Statement one. A nonnegative continuous local martingale with M zero integrable is a supermartingale.
+
+Statement two. If the absolute value of M t is at most Z for all t, with Z integrable, then M is a uniformly integrable martingale.
+
+Statement three. If M zero is integrable, then the stopping times T n, the infimum of the times t with the absolute value of M t at least n, reduce M.
+
+The proofs.
+
+Statement one. For a reducing sequence T n, M at the minimum of s and T n equals the conditional expectation of M at the minimum of t and T n, given F s. Let n tend to infinity and use the conditional Fatou lemma, from class 01: M s is at least the conditional expectation of M t given F s. With s equal to zero, the expectation of M t is at most the expectation of M zero, which is finite.
+
+Statement two. The same identity. Now the absolute value of M at the minimum of t and T n is at most Z, so the conditional dominated convergence theorem gives M s equal to the conditional expectation of M t given F s.
+
+Statement three. M stopped at T n is a continuous local martingale bounded by n plus the absolute value of M zero. Apply statement two. End of proof.
+
+Also, from Karatzas and Shreve Problem 1.4.9, and the rule file: a continuous local martingale is a martingale if and only if it is of class DL, and it is a uniformly integrable martingale if and only if it is of class D.
+
+The theorem: continuous local martingales of finite variation are constant. Le Gall Theorem 4.8.
+
+The statement. If M is a continuous local martingale and also a finite-variation process, so that M zero is zero, then M t equals zero for all t, almost surely.
+
+The proof, four steps.
+
+Step one. Let tau n be the infimum of the times t at which the integral from zero to t of the absolute value of d M s is at least n. It is a stopping time. The stopped process N, equal to M superscript tau n, satisfies: the absolute value of N t is at most the total variation of M up to the minimum of t and tau n, which is at most n. So N is a bounded martingale, by Proposition 4.7, statement two.
+
+Step two. Use the orthogonality of martingale increments, Le Gall Proposition 3.14, from class 03. For any subdivision of the interval from zero to t: the expectation of N t squared equals the expectation of the sum over i of the squared increments N at t i minus N at t i minus one. That is at most the expectation of the supremum over i of the absolute increment, times the sum over i of the absolute increments. And since the sum of absolute increments is at most the total variation, which is at most n, this is at most n times the expectation of the supremum over i of the absolute increment.
+
+Step three. Let the mesh tend to zero. The supremum of the absolute increments tends to zero, by uniform continuity of the path on a compact interval, and it is bounded by two n. So bounded convergence gives the expectation of N t squared equal to zero.
+
+Step four. So M at the minimum of t and tau n is zero almost surely. Let n tend to infinity. Continuity of paths gives the statement for all t at once. End of proof.
+
+The rule file writes the same proof with a single bound K for both M and its variation V after localisation: the expectation of M t squared equals the expectation of the sum of squared increments, which is at most the expectation of V t times the maximal absolute increment, which is at most K times the expected maximal absolute increment, which tends to zero.
+
+Where continuity is used, and why it matters.
+
+Step three needs the supremum of the absolute increments to tend to zero. That is continuity of paths. The compensated Poisson process, N t minus lambda t, from class 03, is a martingale and of finite variation, and it is not constant: its jumps do not shrink.
+
+With jumps, the right statement is: a predictable local martingale of finite variation is constant.
+
+Three consequences.
+
+One: uniqueness of the bracket. If two increasing processes A and A prime both make M squared minus A and M squared minus A prime local martingales, then A minus A prime is a continuous local martingale of finite variation, so A equals A prime.
+
+Two: uniqueness of the semimartingale decomposition, X equals X zero plus M plus A.
+
+Three: density of elementary integrands, in class 07, Le Gall Proposition 5.3.
+
+The key idea: "a continuous martingale has infinite variation unless it is constant". The Brownian phenomenon of class 05 is a theorem about all continuous martingales.
+
+Checklist for part three. You should be able to define a continuous local martingale and a reducing sequence, and prove the five properties. You should be able to give five families of examples, and an example of a local martingale that is not a martingale. You should be able to state and prove the three parts of Proposition 4.7, and quote the class DL and class D criteria. You should be able to prove that a continuous local martingale of finite variation is constant, in four steps. And you should be able to say where continuity is used, why the compensated Poisson process is a counterexample without it, and what the theorem implies for uniqueness.
